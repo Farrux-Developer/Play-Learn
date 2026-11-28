@@ -1,52 +1,85 @@
 /**
- * Production bundle-size gate (`npm run budget:check`):
- * Reads `.next/app-build-manifest.json` and measures gzipped First-Load JS per route.
- * Fails CI if any route exceeds its budget (or reports exact baseline if --report).
+ * Production Vite bundle budget check (`npm run budget:check`):
+ * - Initial entry JS + modulepreloads from dist/index.html <= 120 KB gz
+ * - Each lazy playable game chunk <= 50 KB gz
+ * - Entry CSS <= 25 KB gz
+ * - First-screen Latin woff2 fonts <= 120 KB
  */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 
-const manifestPath = path.resolve('.next/app-build-manifest.json');
-if (!fs.existsSync(manifestPath)) {
-  console.error('Missing .next/app-build-manifest.json. Run `npm run build` first.');
+const distDir = path.resolve('dist');
+const indexPath = path.join(distDir, 'index.html');
+const assetsDir = path.join(distDir, 'assets');
+
+if (!fs.existsSync(indexPath) || !fs.existsSync(assetsDir)) {
+  console.error('Missing dist/ build output. Run `npm run build` first.');
   process.exit(1);
 }
 
-const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-const pages = manifest.pages || {};
+const html = fs.readFileSync(indexPath, 'utf8');
+const assetFiles = fs.readdirSync(assetsDir);
 
-const ROUTE_BUDGETS_KB = {
-  '/page': 122, // ADR-0006 amendment: shared chunk irreducible at 103 KB gz; raised from 120 after Phase 3 vertical slice
-  '/[locale]/learn/[track]/[concept]/page': 130,
-  '/[locale]/play/[workshop]/[level]/page': 250,
-  '/design-gallery/page': 250,
-};
+function gzSizeKb(filePath) {
+  const bytes = zlib.gzipSync(fs.readFileSync(filePath)).length;
+  return Number((bytes / 1024).toFixed(2));
+}
 
-const reportOnly = process.argv.includes('--report');
+function rawSizeKb(filePath) {
+  return Number((fs.statSync(filePath).size / 1024).toFixed(2));
+}
+
+// Parse initial JS (module script + modulepreload links in dist/index.html)
+const initialJsMatches = [...html.matchAll(/assets\/([^"']+\.js)/g)].map((m) => m[1]);
+const uniqueInitialJs = Array.from(new Set(initialJsMatches));
+let initialJsKb = 0;
+for (const file of uniqueInitialJs) {
+  const p = path.join(assetsDir, file);
+  if (fs.existsSync(p)) initialJsKb += gzSizeKb(p);
+}
+initialJsKb = Number(initialJsKb.toFixed(2));
+
+// Parse CSS
+const cssFiles = assetFiles.filter((f) => f.endsWith('.css'));
+let cssKb = 0;
+for (const file of cssFiles) {
+  cssKb += gzSizeKb(path.join(assetsDir, file));
+}
+cssKb = Number(cssKb.toFixed(2));
+
+// Lazy game chunks (every *Game-*.js chunk must be > 0 and <= 50 KB gz)
+const gameChunks = assetFiles.filter((f) => /Game-.*\.js$/.test(f)).sort();
+
+// Base latin woff2 font files rendered on first screen (excludes latin-ext unless characters need it)
+const firstScreenFonts = assetFiles.filter(
+  (f) => f.endsWith('.woff2') && f.includes('-latin-') && !f.includes('-latin-ext-')
+);
+const fontKb = Number(
+  firstScreenFonts.reduce((s, f) => s + rawSizeKb(path.join(assetsDir, f)), 0).toFixed(2)
+);
+
+const checks = [
+  { name: 'Initial JS (entry + preloads)', actual: initialJsKb, budget: 120, unit: 'KB gz' },
+  { name: 'CSS total', actual: cssKb, budget: 25, unit: 'KB gz' },
+  ...gameChunks.map((f) => ({
+    name: `Lazy chunk: ${f.replace(/-.+\.js$/, '')}`,
+    actual: gzSizeKb(path.join(assetsDir, f)),
+    budget: 50,
+    unit: 'KB gz',
+  })),
+  { name: 'First-screen Latin woff2 fonts', actual: fontKb, budget: 120, unit: 'KB raw' },
+];
+
 let failed = false;
-
-console.log('=== First-Load JS Bundle Budget Check ===');
-for (const [route, budgetKb] of Object.entries(ROUTE_BUDGETS_KB)) {
-  const files = pages[route] || [];
-  let totalGz = 0;
-  for (const rel of files) {
-    if (!rel.endsWith('.js')) continue;
-    const full = path.resolve('.next', rel);
-    if (!fs.existsSync(full)) continue;
-    totalGz += zlib.gzipSync(fs.readFileSync(full)).length;
-  }
-  const kb = Number((totalGz / 1024).toFixed(1));
-  const ok = kb <= budgetKb;
-  const status = ok ? 'PASS' : 'OVER_BUDGET';
-  console.log(`${status.padEnd(11)} ${route.padEnd(24)} ${kb} KB gz / ${budgetKb} KB gz`);
-  if (!ok && !reportOnly) failed = true;
+console.log('=== Vite Production Bundle Budgets ===');
+for (const c of checks) {
+  const ok = c.actual <= c.budget && (c.name.includes('Lazy') ? c.actual > 0 : true);
+  if (!ok) failed = true;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${c.name.padEnd(32)} ${c.actual} / ${c.budget} ${c.unit}`);
 }
 
 if (failed) {
-  console.error(
-    '\nBundle budget exceeded! Convert landing shell to Server Components + dynamic islands to meet <= 120 KB gz.'
-  );
+  console.error('\nBudget or code-split check failed!');
   process.exit(1);
 }

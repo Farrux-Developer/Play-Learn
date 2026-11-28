@@ -1,6 +1,6 @@
 /**
  * Build-time OKLCH design token generator & WCAG 2.2 AA contrast verifier (using Culori).
- * Generates app/tokens.css; never shipped to the client runtime.
+ * Generates src/styles/tokens.css with dual surfaces (paper | blueprint) and 12 Silk Road station tokens.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,10 +17,25 @@ const ANCHORS = {
   coral: '#E4572E',
 };
 
-function tuneForContrast(baseHex, bgHex, minRatio, direction) {
-  const base = oklch(baseHex);
-  const current = { ...base };
-  for (let i = 0; i < 60; i += 1) {
+const STATION_IDS = [
+  'samarqand',
+  'buxoro',
+  'xiva',
+  'nukus',
+  'navoiy',
+  'qarshi',
+  'termiz',
+  'jizzax',
+  'guliston',
+  'andijon',
+  'fargona',
+  'toshkent',
+];
+
+function tuneForContrast(baseHexOrOklch, bgHex, minRatio, direction) {
+  const base = typeof baseHexOrOklch === 'string' ? oklch(baseHexOrOklch) : baseHexOrOklch;
+  const current = { mode: 'oklch', l: base.l, c: base.c, h: base.h ?? 0 };
+  for (let i = 0; i < 80; i += 1) {
     const candidateHex = formatHex(current);
     if (wcagContrast(candidateHex, bgHex) >= minRatio) {
       return candidateHex.toUpperCase();
@@ -32,13 +47,29 @@ function tuneForContrast(baseHex, bgHex, minRatio, direction) {
 
 function deriveSurfaceScale() {
   const paperBase = oklch(ANCHORS.paper);
-  const paperRaised = formatHex({ ...paperBase, l: Math.min(0.992, paperBase.l + 0.032), c: paperBase.c * 0.55 }).toUpperCase();
-  const paperInset = formatHex({ ...paperBase, l: paperBase.l - 0.055, c: paperBase.c * 1.45 }).toUpperCase();
+  const paperRaised = formatHex({
+    ...paperBase,
+    l: Math.min(0.992, paperBase.l + 0.032),
+    c: paperBase.c * 0.55,
+  }).toUpperCase();
+  const paperInset = formatHex({
+    ...paperBase,
+    l: paperBase.l - 0.055,
+    c: paperBase.c * 1.45,
+  }).toUpperCase();
   const inkMuted = tuneForContrast('#4B5C78', ANCHORS.paper, 7.0, -1);
 
   const bpBase = oklch(ANCHORS.blueprint);
-  const bpDeep = formatHex({ ...bpBase, l: Math.max(0.18, bpBase.l - 0.08), c: bpBase.c * 0.92 }).toUpperCase();
-  const bpRaised = formatHex({ ...bpBase, l: Math.min(0.42, bpBase.l + 0.065), c: bpBase.c * 0.95 }).toUpperCase();
+  const bpDeep = formatHex({
+    ...bpBase,
+    l: Math.max(0.18, bpBase.l - 0.08),
+    c: bpBase.c * 0.92,
+  }).toUpperCase();
+  const bpRaised = formatHex({
+    ...bpBase,
+    l: Math.min(0.42, bpBase.l + 0.065),
+    c: bpBase.c * 0.95,
+  }).toUpperCase();
   const chalkMuted = tuneForContrast('#B6CCE8', bpRaised, 5.2, 1);
 
   const cobaltDepth = formatHex({ ...oklch(ANCHORS.cobalt), l: oklch(ANCHORS.cobalt).l - 0.12 }).toUpperCase();
@@ -46,18 +77,25 @@ function deriveSurfaceScale() {
   const glazeDepth = formatHex({ ...oklch(ANCHORS.glaze), l: oklch(ANCHORS.glaze).l - 0.17 }).toUpperCase();
   const coralDepth = formatHex({ ...oklch(ANCHORS.coral), l: oklch(ANCHORS.coral).l - 0.17 }).toUpperCase();
 
-  // WCAG AA (>= 4.5:1) semantic text variants on both surfaces
-  const okInkPaper = tuneForContrast(ANCHORS.glaze, paperRaised, 5.4, -1);
+  const okInkPaper = tuneForContrast(ANCHORS.glaze, paperRaised, 5.2, -1);
   const warnInkPaper = tuneForContrast('#C76C00', paperRaised, 5.0, -1);
-  const dangerInkPaper = tuneForContrast(ANCHORS.coral, paperRaised, 5.2, -1);
+  const dangerInkPaper = tuneForContrast(ANCHORS.coral, paperRaised, 5.1, -1);
   const infoInkPaper = tuneForContrast(ANCHORS.cobalt, paperRaised, 5.4, -1);
   const rewardInkPaper = tuneForContrast(ANCHORS.saffron, paperRaised, 4.8, -1);
 
-  const okInkBlueprint = tuneForContrast(ANCHORS.glaze, bpRaised, 5.6, 1);
+  const okInkBlueprint = tuneForContrast(ANCHORS.glaze, bpRaised, 5.4, 1);
   const warnInkBlueprint = tuneForContrast('#F5A800', bpRaised, 5.0, 1);
-  const dangerInkBlueprint = tuneForContrast(ANCHORS.coral, bpRaised, 5.4, 1);
+  const dangerInkBlueprint = tuneForContrast(ANCHORS.coral, bpRaised, 5.2, 1);
   const infoInkBlueprint = tuneForContrast('#66B3FF', bpRaised, 5.4, 1);
   const rewardInkBlueprint = tuneForContrast(ANCHORS.saffron, bpRaised, 4.8, 1);
+
+  // 12 harmonized OKLCH station hues (same C/L rhythm, verified contrast on both surfaces)
+  const stationTokens = STATION_IDS.map((id, idx) => {
+    const hue = (25 + idx * 28) % 360;
+    const onPaper = tuneForContrast({ mode: 'oklch', l: 0.52, c: 0.135, h: hue }, paperRaised, 4.8, -1);
+    const onBlueprint = tuneForContrast({ mode: 'oklch', l: 0.78, c: 0.135, h: hue }, bpRaised, 5.2, 1);
+    return { id, hue, onPaper, onBlueprint };
+  });
 
   return {
     paperRaised,
@@ -80,6 +118,7 @@ function deriveSurfaceScale() {
     dangerInkBlueprint,
     infoInkBlueprint,
     rewardInkBlueprint,
+    stationTokens,
   };
 }
 
@@ -100,6 +139,10 @@ const checks = [
   ['danger-ink on blueprint-raised', s.dangerInkBlueprint, s.bpRaised],
   ['info-ink on blueprint-raised', s.infoInkBlueprint, s.bpRaised],
   ['reward-ink on blueprint-raised', s.rewardInkBlueprint, s.bpRaised],
+  ...s.stationTokens.flatMap((st) => [
+    [`station-${st.id} on paper-raised`, st.onPaper, s.paperRaised],
+    [`station-${st.id} on blueprint-raised`, st.onBlueprint, s.bpRaised],
+  ]),
 ];
 
 for (const [name, fg, bg] of checks) {
@@ -107,13 +150,19 @@ for (const [name, fg, bg] of checks) {
   if (ratio < 4.5) {
     throw new Error(`WCAG AA failure for ${name}: ${ratio.toFixed(2)}:1 (${fg} on ${bg})`);
   }
-  console.log(`WCAG PASS ${ratio.toFixed(2)}:1 — ${name} (${fg} on ${bg})`);
 }
+console.log(`WCAG AA PASS for all ${checks.length} token pairs (>= 4.5:1).`);
+
+const stationVarsPaper = s.stationTokens
+  .map((st) => `    --station-${st.id}: ${st.onPaper};`)
+  .join('\n');
+const stationVarsBlueprint = s.stationTokens
+  .map((st) => `    --station-${st.id}: ${st.onBlueprint};`)
+  .join('\n');
 
 const css = `/* AUTO-GENERATED by scripts/generate-tokens.mjs (Culori OKLCH + WCAG AA) */
 @layer tokens {
   :root {
-    /* Named palette anchors */
     --c-paper: ${ANCHORS.paper};
     --c-paper-elevated: ${s.paperRaised};
     --c-paper-inset: ${s.paperInset};
@@ -135,63 +184,26 @@ const css = `/* AUTO-GENERATED by scripts/generate-tokens.mjs (Culori OKLCH + WC
     --c-coral: ${ANCHORS.coral};
     --c-coral-depth: ${s.coralDepth};
 
-    /* Spacing scale (4px grid) */
-    --sp-1: 0.25rem;
-    --sp-2: 0.5rem;
-    --sp-3: 0.75rem;
-    --sp-4: 1rem;
-    --sp-5: 1.25rem;
-    --sp-6: 1.5rem;
-    --sp-8: 2rem;
-    --sp-10: 2.5rem;
-    --sp-12: 3rem;
-
-    /* Hierarchy radius scale & blueprint chamfers */
     --r-chip: 8px;
     --r-card: 14px;
     --r-panel: 22px;
-    --r-sheet: 32px;
-    --r-pill: 9999px;
-    --chamfer-sm: 10px;
-    --chamfer-md: 16px;
-    --chamfer-lg: 24px;
 
-    /* Z-index layers */
-    --z-base: 1;
-    --z-sticky: 30;
-    --z-header: 40;
-    --z-modal: 50;
-    --z-toast: 60;
-
-    /* Fluid typography scale */
     --text-micro: clamp(0.875rem, 0.85rem + 0.12vw, 0.9375rem);
-    --text-body: clamp(1.0625rem, 1.02rem + 0.22vw, 1.15rem);
-    --text-h2: clamp(1.7rem, 1.25rem + 1.8vw, 2.55rem);
-    --text-hero: clamp(2.4rem, 1.15rem + 4.1vw, 4.35rem);
+    --text-body: clamp(1.0625rem, 1.02rem + 0.18vw, 1.125rem);
+    --text-h2: clamp(1.5rem, 1.2rem + 1.3vw, 2.25rem);
+    --text-hero: clamp(2rem, 1.25rem + 2.8vw, 3.25rem);
 
-    /* Motion duration & curve tokens (Section 8.0) */
     --dur-instant: 90ms;
     --dur-fast: 160ms;
     --dur-base: 260ms;
     --dur-slow: 420ms;
-    --dur-hero: 900ms;
 
     --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-
-    /* Damped springs as CSS linear() (zeta = 0.72 / 0.55 / 0.42) */
     --spring-soft: linear(0, 0.037 4.5%, 0.127 9.1%, 0.246 13.6%, 0.376 18.2%, 0.504 22.7%, 0.622 27.3%, 0.726 31.8%, 0.813 36.4%, 0.883 40.9%, 0.937 45.5%, 0.977 50%, 1.005 54.5%, 1.023 59.1%, 1.033 63.6%, 1.038 68.2%, 1.038 72.7%, 1.036 77.3%, 1.032 81.8%, 1.027 86.4%, 1.022 90.9%, 1.017 95.5%, 1);
     --spring-pop: linear(0, 0.062 4.5%, 0.213 9.1%, 0.404 13.6%, 0.599 18.2%, 0.774 22.7%, 0.916 27.3%, 1.019 31.8%, 1.085 36.4%, 1.118 40.9%, 1.126 45.5%, 1.117 50%, 1.097 54.5%, 1.073 59.1%, 1.048 63.6%, 1.026 68.2%, 1.009 72.7%, 0.996 77.3%, 0.989 81.8%, 0.985 86.4%, 0.984 90.9%, 0.985 95.5%, 1);
-    --spring-jelly: linear(0, 0.106 4.5%, 0.353 9.1%, 0.644 13.6%, 0.907 18.2%, 1.098 22.7%, 1.204 27.3%, 1.234 31.8%, 1.207 36.4%, 1.148 40.9%, 1.08 45.5%, 1.019 50%, 0.976 54.5%, 0.952 59.1%, 0.945 63.6%, 0.952 68.2%, 0.966 72.7%, 0.982 77.3%, 0.996 81.8%, 1.006 86.4%, 1.011 90.9%, 1.013 95.5%, 1);
-
-    /* Pointer & View Transition origin */
-    --mx: 50%;
-    --my: 50%;
-    --vt-x: 50vw;
-    --vt-y: 50vh;
   }
 
-  /* Semantic tokens: PAPER ("Tushunish varagʻi") */
   [data-surface="paper"] {
     --surface: var(--c-paper);
     --surface-raised: var(--c-paper-elevated);
@@ -199,7 +211,7 @@ const css = `/* AUTO-GENERATED by scripts/generate-tokens.mjs (Culori OKLCH + WC
     --on-surface: var(--c-ink);
     --on-surface-muted: var(--c-ink-muted);
     --line: oklch(23.5% 0.056 260 / 0.18);
-    --line-strong: oklch(23.5% 0.056 260 / 0.38);
+    --line-strong: oklch(23.5% 0.056 260 / 0.36);
     --accent: var(--c-cobalt);
     --accent-depth: var(--c-cobalt-depth);
     --on-accent: #FFFFFF;
@@ -207,33 +219,23 @@ const css = `/* AUTO-GENERATED by scripts/generate-tokens.mjs (Culori OKLCH + WC
     --reward-ink: ${s.rewardInkPaper};
     --ok: var(--c-glaze);
     --ok-ink: ${s.okInkPaper};
-    --warning: var(--c-saffron);
-    --warning-ink: ${s.warnInkPaper};
-    --danger: var(--c-coral);
-    --danger-ink: ${s.dangerInkPaper};
     --warn: var(--c-coral);
     --warn-ink: ${s.dangerInkPaper};
-    --info: var(--c-cobalt);
     --info-ink: ${s.infoInkPaper};
-
-    /* 5 surface-tinted shadow levels on paper */
+${stationVarsPaper}
     --sh-1: 0 2px 0 oklch(23.5% 0.056 260 / 0.12);
     --sh-2: 0 4px 10px -2px oklch(23.5% 0.056 260 / 0.12), 0 2px 0 oklch(23.5% 0.056 260 / 0.14);
     --sh-3: 0 12px 24px -8px oklch(23.5% 0.056 260 / 0.16), 0 3px 0 oklch(23.5% 0.056 260 / 0.15);
-    --sh-4: 0 20px 38px -12px oklch(23.5% 0.056 260 / 0.2), 0 4px 0 oklch(23.5% 0.056 260 / 0.16);
-    --sh-5: 0 28px 56px -14px oklch(23.5% 0.056 260 / 0.26);
-    --sh-inset: inset 0 2px 5px oklch(23.5% 0.056 260 / 0.18);
   }
 
-  /* Semantic tokens: BLUEPRINT ("Oʻyin chizmasi") */
   [data-surface="blueprint"] {
     --surface: var(--c-blueprint);
     --surface-raised: var(--c-blueprint-raised);
     --surface-inset: var(--c-blueprint-deep);
     --on-surface: var(--c-chalk);
     --on-surface-muted: var(--c-chalk-muted);
-    --line: oklch(95.5% 0.018 254 / 0.24);
-    --line-strong: oklch(95.5% 0.018 254 / 0.52);
+    --line: oklch(95.5% 0.018 254 / 0.22);
+    --line-strong: oklch(95.5% 0.018 254 / 0.48);
     --accent: var(--c-saffron);
     --accent-depth: var(--c-saffron-depth);
     --on-accent: var(--c-ink);
@@ -241,25 +243,17 @@ const css = `/* AUTO-GENERATED by scripts/generate-tokens.mjs (Culori OKLCH + WC
     --reward-ink: ${s.rewardInkBlueprint};
     --ok: var(--c-glaze);
     --ok-ink: ${s.okInkBlueprint};
-    --warning: var(--c-saffron);
-    --warning-ink: ${s.warnInkBlueprint};
-    --danger: var(--c-coral);
-    --danger-ink: ${s.dangerInkBlueprint};
     --warn: var(--c-coral);
     --warn-ink: ${s.dangerInkBlueprint};
-    --info: #66B3FF;
     --info-ink: ${s.infoInkBlueprint};
-
-    /* 5 surface-tinted shadow levels on blueprint */
+${stationVarsBlueprint}
     --sh-1: 0 2px 0 oklch(16% 0.06 256 / 0.45);
     --sh-2: 0 6px 14px -4px oklch(16% 0.06 256 / 0.5), 0 2px 0 oklch(16% 0.06 256 / 0.55);
     --sh-3: 0 14px 28px -8px oklch(14% 0.06 256 / 0.58), 0 4px 0 oklch(14% 0.06 256 / 0.6);
-    --sh-4: 0 22px 44px -10px oklch(12% 0.06 256 / 0.65), 0 4px 0 oklch(12% 0.06 256 / 0.65);
-    --sh-5: 0 32px 64px -14px oklch(10% 0.06 256 / 0.72);
-    --sh-inset: inset 0 3px 8px oklch(12% 0.06 256 / 0.68);
   }
 }
 `;
 
-fs.writeFileSync(path.resolve('app/tokens.css'), css, 'utf8');
-console.log('Generated app/tokens.css');
+fs.mkdirSync(path.resolve('src/styles'), { recursive: true });
+fs.writeFileSync(path.resolve('src/styles/tokens.css'), css, 'utf8');
+console.log('Generated src/styles/tokens.css');

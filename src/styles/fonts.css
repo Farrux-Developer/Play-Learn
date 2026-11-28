@@ -1,0 +1,36 @@
+/* Self-hosted woff2 fonts with U+02BB (ʻ) and U+02BC (ʼ) verified in subset + metric fallbacks */
+@font-face {
+  font-family: 'OynaDisplayFallback';
+  src: local('Arial');
+  size-adjust: 102%;
+  ascent-override: 96%;
+  descent-override: 24%;
+}
+
+@font-face {
+  font-family: 'OynaBodyFallback';
+  src: local('Arial');
+  size-adjust: 101%;
+  ascent-override: 95%;
+  descent-override: 24%;
+}
+
+@font-face {
+  font-family: 'OynaMonoFallback';
+  src: local('Courier New');
+  size-adjust: 98%;
+}
+
+@import '@fontsource/bricolage-grotesque/700.css';
+@import '@fontsource/bricolage-grotesque/800.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+
+:root {
+  --font-display: 'Bricolage Grotesque', 'OynaDisplayFallback', sans-serif;
+  --font-body: 'Plus Jakarta Sans', 'OynaBodyFallback', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'OynaMonoFallback', monospace;
+}

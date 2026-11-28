@@ -1,0 +1,201 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import './fonts.css';
+
+@layer base {
+  html {
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-family: var(--font-body);
+    font-size: 16px;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--surface);
+    color: var(--on-surface);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  code,
+  pre,
+  .ws-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ws-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--reward);
+    outline-offset: 2px;
+  }
+}
+
+/* Ustaxona paper & blueprint grid textures */
+.ws-surface-paper {
+  background-color: var(--c-paper);
+  background-image:
+    linear-gradient(to right, rgba(15, 30, 58, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 30, 58, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.ws-surface-blueprint {
+  background-color: var(--c-blueprint);
+  background-image:
+    linear-gradient(to right, rgba(234, 242, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 242, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Doppi zigzag border strip */
+.ws-doppi-seam {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--line) 0 4px,
+    transparent 4px 10px
+  );
+  height: 4px;
+}
+
+/* Tactile physical key button (3-4px lip depression + spring) */
+.ws-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--r-card);
+  border: 2px solid var(--line-strong);
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: 0 4px 0 var(--line-strong);
+  transition: transform var(--dur-fast) var(--spring-pop), box-shadow var(--dur-fast) var(--ease-out);
+}
+
+.ws-key:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ws-key:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--line-strong);
+}
+
+.ws-key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ws-key--primary {
+  background-color: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent-depth);
+  box-shadow: 0 4px 0 var(--accent-depth);
+}
+
+.ws-key--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--accent-depth);
+}
+
+.ws-key--glaze {
+  background-color: var(--c-glaze);
+  color: #06211d;
+  border-color: var(--c-glaze-depth);
+  box-shadow: 0 4px 0 var(--c-glaze-depth);
+}
+
+/* Gentle coral sway <= 6px over 280ms */
+@keyframes ws-sway-err {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+.ws-err-sway {
+  animation: ws-sway-err 280ms var(--ease-out);
+}
+
+/* Glaze success pop */
+@keyframes ws-glaze-pop {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ws-ok-pop {
+  animation: ws-glaze-pop var(--dur-base) var(--spring-pop);
+}
+
+/* Scroll-driven SVG Silk Road path drawing (progresses cleanly if unsupported) */
+@supports (animation-timeline: scroll()) {
+  .ws-road-progress {
+    stroke-dasharray: 1200;
+    stroke-dashoffset: 0;
+    animation: ws-draw-road linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 65%;
+  }
+
+  @keyframes ws-draw-road {
+    from {
+      stroke-dashoffset: 480;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Reduced motion & manual animation pause: 150ms opacity/color transitions instead of displacement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 150ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 150ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-motion='paused'] *,
+[data-motion='paused'] *::before,
+[data-motion='paused'] *::after {
+  animation-duration: 150ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 150ms !important;
+  scroll-behavior: auto !important;
+}

@@ -1,233 +1,238 @@
 /**
- * Content & i18n CI validator (`npm run content:check`):
- * - Validates Zod schemas for content/skills.json and content/glossary/*.json
- * - Checks skill graph DAG for missing prerequisites or cycles
- * - Checks locale key parity across uz, ru, en
- * - Audits Uzbek copy for forbidden straight/curly apostrophes (' ‘ ’ ´)
- * - Checks reading-level sentence length on Uzbek glossary definitions
+ * Content, Apostrophe, Reference-Solver & Brand-Hygiene CI validator (`npm run content:check`).
  */
-
 import fs from 'node:fs';
 import path from 'node:path';
+import { traceAlgo } from '../src/engine/algo';
+import { BADGES } from '../src/engine/badges';
 import {
-  GlossaryTermSchema,
-  LevelSchema,
-  SkillSchema,
-} from '../lib/game/content/schemas';
-import {
-  verifyReferenceSolution,
-  type RunnableLevelSpec,
-} from '../lib/game/core';
-import {
-  findUzbekApostropheIssues,
-  isValidAsciiSlug,
-  measureSentenceStats,
-} from '../lib/i18n/apostrophe';
-import { EN_MESSAGES } from '../lib/i18n/messages/en';
-import { RU_MESSAGES } from '../lib/i18n/messages/ru';
-import { UZ_MESSAGES } from '../lib/i18n/messages/uz';
+  GLOSSARY,
+  GLOSSARY_BY_ID,
+  LESSON_SUMMARIES,
+  TRACKS,
+  TRACK_BY_ID,
+} from '../src/content';
+import { STATION_BOSS_BY_TRACK } from '../src/content/stationExtras';
+import { SAMARQAND_LESSONS } from '../src/content/tracks/samarqand';
+import { BUXORO_LESSONS } from '../src/content/tracks/buxoro';
+import { XIVA_LESSONS } from '../src/content/tracks/xiva';
+import { NUKUS_LESSONS } from '../src/content/tracks/nukus';
+import { NAVOIY_LESSONS } from '../src/content/tracks/navoiy';
+import { QARSHI_LESSONS } from '../src/content/tracks/qarshi';
+import { TERMIZ_LESSONS } from '../src/content/tracks/termiz';
+import { JIZZAX_LESSONS } from '../src/content/tracks/jizzax';
+import { GULISTON_LESSONS } from '../src/content/tracks/guliston';
+import { ANDIJON_LESSONS } from '../src/content/tracks/andijon';
+import { FARGONA_LESSONS } from '../src/content/tracks/fargona';
+import { TOSHKENT_LESSONS } from '../src/content/tracks/toshkent';
+import { GAME_CATALOG } from '../src/games/catalog';
+import { runRobotProgram } from '../src/games/robot-labirint/engine';
+import { getRobotLevels } from '../src/games/robot-labirint/levels';
+import { runConveyorProgram } from '../src/games/sikl-konveyeri/engine';
+import { getConveyorLevels } from '../src/games/sikl-konveyeri/levels';
+import { countWords, findUzbekApostropheIssues } from '../src/i18n/apostrophe';
+import { UZ } from '../src/i18n/uz';
+
+const ALL_LESSONS_FULL = [
+  ...SAMARQAND_LESSONS,
+  ...BUXORO_LESSONS,
+  ...XIVA_LESSONS,
+  ...NUKUS_LESSONS,
+  ...NAVOIY_LESSONS,
+  ...QARSHI_LESSONS,
+  ...TERMIZ_LESSONS,
+  ...JIZZAX_LESSONS,
+  ...GULISTON_LESSONS,
+  ...ANDIJON_LESSONS,
+  ...FARGONA_LESSONS,
+  ...TOSHKENT_LESSONS,
+];
 
 const errors: string[] = [];
 
-function flattenKeys(obj: Record<string, unknown>, prefix = ''): string[] {
-  const keys: string[] = [];
-  for (const [k, v] of Object.entries(obj)) {
-    const full = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object' && !Array.isArray(v)) {
-      keys.push(...flattenKeys(v as Record<string, unknown>, full));
-    } else {
-      keys.push(full);
-    }
-  }
-  return keys.sort();
-}
-
-function collectStrings(obj: unknown): string[] {
-  if (typeof obj === 'string') return [obj];
-  if (Array.isArray(obj)) return obj.flatMap(collectStrings);
-  if (obj && typeof obj === 'object') {
-    return Object.values(obj).flatMap(collectStrings);
-  }
-  return [];
-}
-
-// 1. Validate locale dictionary parity
-const uzKeys = flattenKeys(UZ_MESSAGES as unknown as Record<string, unknown>);
-const ruKeys = flattenKeys(RU_MESSAGES as unknown as Record<string, unknown>);
-const enKeys = flattenKeys(EN_MESSAGES as unknown as Record<string, unknown>);
-
-for (const key of uzKeys) {
-  if (!ruKeys.includes(key)) errors.push(`Missing RU translation key: ${key}`);
-  if (!enKeys.includes(key)) errors.push(`Missing EN translation key: ${key}`);
-}
-
-// 2. Audit Uzbek dictionary apostrophes
-for (const text of collectStrings(UZ_MESSAGES)) {
-  const issues = findUzbekApostropheIssues(text);
-  for (const issue of issues) {
-    errors.push(`Forbidden apostrophe in UZ dictionary: "${issue.snippet}"`);
+function checkUzProse(label: string, text: string) {
+  for (const issue of findUzbekApostropheIssues(text)) {
+    errors.push(`Apostrophe issue in ${label}: "${issue.snippet}" (${issue.char})`);
   }
 }
 
-// 3. Validate content/glossary/uz.json
-const glossaryPath = path.resolve('content/glossary/uz.json');
-const glossaryRaw: unknown = JSON.parse(fs.readFileSync(glossaryPath, 'utf8'));
-if (!Array.isArray(glossaryRaw)) {
-  errors.push('content/glossary/uz.json must be an array.');
-} else {
-  const seenSlugs = new Set<string>();
-  for (const item of glossaryRaw) {
-    const parsed = GlossaryTermSchema.safeParse(item);
-    if (!parsed.success) {
-      errors.push(`Glossary validation error: ${parsed.error.message}`);
-      continue;
+function walkStrings(label: string, val: unknown) {
+  if (typeof val === 'string') {
+    checkUzProse(label, val);
+  } else if (Array.isArray(val)) {
+    val.forEach((v, i) => walkStrings(`${label}[${i}]`, v));
+  } else if (val && typeof val === 'object') {
+    for (const [k, v] of Object.entries(val)) {
+      walkStrings(`${label}.${k}`, v);
     }
-    const term = parsed.data;
-    if (seenSlugs.has(term.slug)) {
-      errors.push(`Duplicate glossary slug: ${term.slug}`);
-    }
-    seenSlugs.add(term.slug);
+  }
+}
 
-    if (!isValidAsciiSlug(term.slug)) {
-      errors.push(`Invalid ASCII slug in glossary: ${term.slug}`);
-    }
+// 1. UI copy, badges, glossary, catalog, tracks, station boss specs
+walkStrings('UZ', UZ);
+for (const b of BADGES) {
+  checkUzProse(`badge(${b.id}).title`, b.title);
+  checkUzProse(`badge(${b.id}).desc`, b.desc);
+}
 
-    for (const field of [term.term, term.shortDef, term.example]) {
-      const issues = findUzbekApostropheIssues(field);
-      for (const issue of issues) {
-        errors.push(`Forbidden apostrophe in glossary (${term.slug}): "${issue.snippet}"`);
+const seenGlossary = new Set<string>();
+for (const g of GLOSSARY) {
+  if (seenGlossary.has(g.id)) errors.push(`Duplicate glossary id: ${g.id}`);
+  seenGlossary.add(g.id);
+  checkUzProse(`glossary(${g.id}).term`, g.term);
+  checkUzProse(`glossary(${g.id}).uzTranslation`, g.uzTranslation);
+  checkUzProse(`glossary(${g.id}).definition`, g.definition);
+  if (countWords(g.definition) > 25) {
+    errors.push(`Glossary(${g.id}) definition too long (${countWords(g.definition)} > 25 words)`);
+  }
+}
+
+if (TRACKS.length !== 12) {
+  errors.push(`Expected 12 tracks, got ${TRACKS.length}`);
+}
+
+for (const t of TRACKS) {
+  if (t.status !== 'done') errors.push(`Track(${t.id}) status must be 'done', got '${t.status}'`);
+  checkUzProse(`track(${t.id}).city`, t.city);
+  checkUzProse(`track(${t.id}).title`, t.title);
+  checkUzProse(`track(${t.id}).subtitle`, t.subtitle);
+  const boss = STATION_BOSS_BY_TRACK[t.id];
+  if (!boss) {
+    errors.push(`Missing STATION_BOSS_BY_TRACK for track ${t.id}`);
+  } else {
+    checkUzProse(`boss(${t.id}).question`, boss.question);
+    checkUzProse(`boss(${t.id}).winNote`, boss.winNote);
+    checkUzProse(`boss(${t.id}).retryHint`, boss.retryHint);
+    checkUzProse(`boss(${t.id}).projectDesc`, boss.projectDesc);
+    boss.options.forEach((o, i) => checkUzProse(`boss(${t.id}).opt[${i}]`, o));
+  }
+}
+
+if (GAME_CATALOG.length !== 23) {
+  errors.push(`Expected 23 games in catalog, got ${GAME_CATALOG.length}`);
+}
+for (const g of GAME_CATALOG) {
+  if (!g.playable) errors.push(`Game(${g.id}) is not marked playable: true`);
+  if (!TRACK_BY_ID.has(g.trackId)) errors.push(`Game(${g.id}) references unknown track ${g.trackId}`);
+  checkUzProse(`game(${g.id}).title`, g.title);
+  checkUzProse(`game(${g.id}).shortDesc`, g.shortDesc);
+  checkUzProse(`game(${g.id}).ruleOneLine`, g.ruleOneLine);
+}
+
+// 2. Lessons completeness, summaries sync, word count, glossary coverage, and Algo trace checks
+if (ALL_LESSONS_FULL.length !== LESSON_SUMMARIES.length) {
+  errors.push(
+    `LESSON_SUMMARIES mismatch: ${LESSON_SUMMARIES.length} summaries vs ${ALL_LESSONS_FULL.length} full lessons`
+  );
+}
+
+const seenLessons = new Set<string>();
+for (const lesson of ALL_LESSONS_FULL) {
+  if (seenLessons.has(lesson.id)) errors.push(`Duplicate lesson id: ${lesson.id}`);
+  seenLessons.add(lesson.id);
+  if (!TRACK_BY_ID.has(lesson.track)) errors.push(`Lesson(${lesson.id}) invalid track: ${lesson.track}`);
+
+  for (const termId of lesson.terms) {
+    if (!GLOSSARY_BY_ID.has(termId)) errors.push(`Lesson(${lesson.id}) missing glossary term: ${termId}`);
+  }
+
+  checkUzProse(`lesson(${lesson.id}).title`, lesson.title);
+  lesson.objectives.forEach((o, i) => checkUzProse(`lesson(${lesson.id}).obj[${i}]`, o));
+
+  let hasInteract = false;
+  let hasPredict = false;
+  let hasCheck = false;
+
+  for (const step of lesson.steps) {
+    checkUzProse(`lesson(${lesson.id}).step.title`, step.title);
+    if (step.kind === 'hook') {
+      checkUzProse(`lesson(${lesson.id}).hook.prompt`, step.prompt);
+      checkUzProse(`lesson(${lesson.id}).hook.exampleNote`, step.exampleNote);
+    } else if (step.kind === 'predict') {
+      hasPredict = true;
+      checkUzProse(`lesson(${lesson.id}).predict.q`, step.question);
+      checkUzProse(`lesson(${lesson.id}).predict.reveal`, step.revealNote);
+    } else if (step.kind === 'interact') {
+      hasInteract = true;
+      checkUzProse(`lesson(${lesson.id}).interact.instr`, step.instruction);
+      if (step.mode === 'stepper' && step.initialCode) {
+        const res = traceAlgo(step.initialCode);
+        if (!res.ok) errors.push(`Lesson(${lesson.id}) stepper initialCode failed: ${res.error}`);
       }
+    } else if (step.kind === 'explain') {
+      checkUzProse(`lesson(${lesson.id}).explain.body`, step.body);
+      checkUzProse(`lesson(${lesson.id}).explain.takeaway`, step.takeaway);
+      if (countWords(step.body) > 60) {
+        errors.push(`Lesson(${lesson.id}) explain body > 60 words (${countWords(step.body)})`);
+      }
+    } else if (step.kind === 'check') {
+      hasCheck = true;
+      checkUzProse(`lesson(${lesson.id}).check.q`, step.question);
     }
+  }
 
-    const stats = measureSentenceStats(term.shortDef);
-    if (stats.avgWordsPerSentence > 14) {
-      errors.push(
-        `Reading-level warning in glossary (${term.slug}): avg ${stats.avgWordsPerSentence} words/sentence (> 14)`
-      );
-    }
+  if (!hasInteract) errors.push(`Lesson(${lesson.id}) missing interact step`);
+  if (!hasPredict) errors.push(`Lesson(${lesson.id}) missing predict step`);
+  if (!hasCheck) errors.push(`Lesson(${lesson.id}) missing check step`);
+}
+
+// 3. Verify Robot & Conveyor levels against their reference solvers
+const robotLevels = getRobotLevels('2026-11-28');
+for (const lvl of robotLevels) {
+  const res = runRobotProgram(lvl, lvl.referenceCode);
+  if (!res.solved) {
+    errors.push(`Robot level(${lvl.id}) failed referenceCode: ${res.error}`);
   }
 }
 
-// 4. Validate content/skills.json + prerequisite DAG acyclicity
-const skillsPath = path.resolve('content/skills.json');
-const skillsRaw: unknown = JSON.parse(fs.readFileSync(skillsPath, 'utf8'));
-if (!Array.isArray(skillsRaw)) {
-  errors.push('content/skills.json must be an array.');
-} else {
-  const skillMap = new Map<string, string[]>();
-  for (const item of skillsRaw) {
-    const parsed = SkillSchema.safeParse(item);
-    if (!parsed.success) {
-      errors.push(`Skill validation error: ${parsed.error.message}`);
-      continue;
-    }
-    const skill = parsed.data;
-    if (skillMap.has(skill.id)) {
-      errors.push(`Duplicate skill id: ${skill.id}`);
-    }
-    skillMap.set(skill.id, skill.prerequisites);
-
-    for (const text of [skill.title, ...skill.misconceptions]) {
-      const issues = findUzbekApostropheIssues(text);
-      for (const issue of issues) {
-        errors.push(`Forbidden apostrophe in skill (${skill.id}): "${issue.snippet}"`);
-      }
-    }
-  }
-
-  // Check missing prereqs & DFS cycle detection
-  const state = new Map<string, 'visiting' | 'visited'>();
-  const visit = (id: string): void => {
-    const cur = state.get(id);
-    if (cur === 'visited') return;
-    if (cur === 'visiting') {
-      errors.push(`Cycle detected in skill prerequisites involving "${id}"`);
-      return;
-    }
-    state.set(id, 'visiting');
-    const prereqs = skillMap.get(id) ?? [];
-    for (const p of prereqs) {
-      if (!skillMap.has(p)) {
-        errors.push(`Skill "${id}" references unknown prerequisite "${p}"`);
-      } else {
-        visit(p);
-      }
-    }
-    state.set(id, 'visited');
-  };
-
-  for (const id of skillMap.keys()) {
-    visit(id);
+const conveyorLevels = getConveyorLevels('2026-11-28');
+for (const lvl of conveyorLevels) {
+  const res = runConveyorProgram(lvl, lvl.referenceCode);
+  if (!res.solved) {
+    errors.push(`Conveyor level(${lvl.id}) failed referenceCode: ${res.error}`);
   }
 }
 
-// 5. Validate content/levels/**/*.json + run referenceSolution CI harness
-function collectLevelFiles(dir: string): string[] {
+// 4. Zero deprecated mascot & legacy grade marker scan across codebase
+function collectFiles(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   const out: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...collectLevelFiles(full));
-    else if (entry.isFile() && entry.name.endsWith('.json')) out.push(full);
+    if (entry.isDirectory()) out.push(...collectFiles(full));
+    else if (/\.(ts|tsx|html|css|svg|json|mjs|md)$/.test(entry.name)) out.push(full);
   }
-  return out.sort();
+  return out;
 }
 
-const levelFiles = collectLevelFiles(path.resolve('content/levels'));
-const seenLevelIds = new Set<string>();
-for (const file of levelFiles) {
-  const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
-  const parsed = LevelSchema.safeParse(raw);
-  if (!parsed.success) {
-    errors.push(`Level validation error (${path.relative('.', file)}): ${parsed.error.message}`);
-    continue;
-  }
-  const level = parsed.data;
-  if (seenLevelIds.has(level.id)) {
-    errors.push(`Duplicate level id: ${level.id}`);
-  }
-  seenLevelIds.add(level.id);
+const filesToScan = [
+  ...collectFiles('src'),
+  ...collectFiles('scripts'),
+  ...collectFiles('docs'),
+  'index.html',
+  'metadata.json',
+  'public/icon.svg',
+].filter((f) => fs.existsSync(f));
 
-  for (const text of [level.title, level.goalText ?? '', ...level.hints]) {
-    if (!text) continue;
-    const issues = findUzbekApostropheIssues(text);
-    for (const issue of issues) {
-      errors.push(`Forbidden apostrophe in level (${level.id}): "${issue.snippet}"`);
-    }
-  }
+const FORBIDDEN_MASCOT = new RegExp(['mir', 'zo'].join(''), 'i');
+const FORBIDDEN_GRADE = new RegExp(['5[–-]', '6[–-]si', 'nf'].join(''), 'i');
 
-  // Validate skillIds exist & feedbackRule messageKeys resolve cleanly
-  if (Array.isArray(skillsRaw)) {
-    const validSkills = new Set(
-      (skillsRaw as { id?: string }[]).map((s) => s.id).filter(Boolean)
-    );
-    for (const sid of level.skillIds) {
-      if (!validSkills.has(sid)) {
-        errors.push(`Level "${level.id}" references unknown skill "${sid}"`);
-      }
-    }
+for (const file of filesToScan) {
+  const content = fs.readFileSync(file, 'utf8');
+  if (FORBIDDEN_MASCOT.test(content)) {
+    errors.push(`Forbidden mascot reference found in ${file}`);
   }
-
-  for (const rule of level.feedbackRules) {
-    if (level.feedbackMessages && !(rule.messageKey in level.feedbackMessages)) {
-      errors.push(
-        `Level "${level.id}" feedbackRule "${rule.id}" references missing messageKey "${rule.messageKey}"`
-      );
-    }
-  }
-
-  const check = verifyReferenceSolution(level as unknown as RunnableLevelSpec);
-  if (!check.ok) {
-    errors.push(`Reference solution failed (${level.id}): ${check.reason ?? 'unknown error'}`);
+  if (FORBIDDEN_GRADE.test(content)) {
+    errors.push(`Forbidden legacy grade marker found in ${file}`);
   }
 }
 
 if (errors.length > 0) {
   console.error('CONTENT CHECK FAILED:');
-  for (const err of errors) console.error(` - ${err}`);
+  for (const e of errors) console.error(` - ${e}`);
   process.exit(1);
 }
 
 console.log(
-  `content:check PASSED — ${uzKeys.length} i18n keys (uz/ru/en parity), ${Array.isArray(glossaryRaw) ? glossaryRaw.length : 0} glossary terms, ${Array.isArray(skillsRaw) ? skillsRaw.length : 0} skills, ${levelFiles.length} verified levels.`
+  `content:check PASSED — ${TRACKS.length} tracks, ${ALL_LESSONS_FULL.length} lessons, ${GAME_CATALOG.length} playable games, ${GLOSSARY.length} glossary terms, ${robotLevels.length} Robot levels, ${conveyorLevels.length} Conveyor levels, 0 deprecated mascot/grade hits.`
 );
