@@ -59,25 +59,24 @@ export function verifyPacketMission(
   level: PacketLevel,
   chosenIp: string,
   route: string[]
-): { ok: boolean; error?: string; stars: 1 | 2 | 3 } {
+): { ok: boolean; error?: string; parMet: boolean } {
   const expectedIp = level.dnsRecords.find((r) => r.domain === level.domain)?.ip;
   if (!expectedIp || chosenIp !== expectedIp) {
-    return { ok: false, error: `Avval DNS jadvalidan "${level.domain}" IP-manzilini toʻgʻri tanlang.`, stars: 1 };
+    return { ok: false, error: `Avval DNS jadvalidan "${level.domain}" IP-manzilini toʻgʻri tanlang.`, parMet: false };
   }
   if (route.length === 0 || route[0] !== level.startNode) {
-    return { ok: false, error: 'Marshrut mijoz qurilmasidan boshlanishi shart.', stars: 1 };
+    return { ok: false, error: 'Marshrut mijoz qurilmasidan boshlanishi shart.', parMet: false };
   }
   for (let i = 1; i < route.length; i += 1) {
     if (!isEdgeActive(level.edges, route[i - 1]!, route[i]!)) {
-      return { ok: false, error: `${route[i - 1]} va ${route[i]} orasida faol liniya yoʻq.`, stars: 1 };
+      return { ok: false, error: `${route[i - 1]} va ${route[i]} orasida faol liniya yoʻq.`, parMet: false };
     }
   }
   if (route[route.length - 1] !== level.goalNode) {
-    return { ok: false, error: 'Paket hali manzil serverga yetib bormadi.', stars: 1 };
+    return { ok: false, error: 'Paket hali manzil serverga yetib bormadi.', parMet: false };
   }
   const hops = route.length - 1;
-  const stars: 1 | 2 | 3 = hops <= level.parHops ? 3 : hops <= level.parHops + 1 ? 2 : 1;
-  return { ok: true, stars };
+  return { ok: true, parMet: hops <= level.parHops };
 }
 
 const BASE_NODES: RouterNode[] = [

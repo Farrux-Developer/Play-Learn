@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { runParsonsLines } from './engine';
 import { getParsonsLevels } from './levels';
@@ -23,7 +23,8 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
   const [history, setHistory] = useState<string[][]>([]);
   const [moves, setMoves] = useState(0);
   const [runOut, setRunOut] = useState<{ output: string[]; error?: string } | null>(null);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -32,6 +33,7 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
     setHistory([]);
     setMoves(0);
     setRunOut(null);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
   }, [levels]);
@@ -56,19 +58,19 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
     const res = runParsonsLines(level, lines);
     setRunOut({ output: res.output, error: res.error });
     if (res.solved) {
-      const stars: 1 | 2 | 3 = moves <= level.parMoves + 2 ? 3 : moves <= level.parMoves + 6 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('kod-yigish', level.id, stars, Math.max(1, moves), 3200, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('kod-yigish', level.id, Math.max(1, moves), 3200, {
+        unassisted: !usedHints,
+        skillId: 'kod-yigish',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: moves <= level.parMoves + 2 });
       setStatusMsg('Kod toʻgʻri tartibda ishladi!');
     } else {
       playSound('softError');
       setStatusMsg(res.error ?? 'Tartibni yana tekshiring.');
     }
-  }, [level, lines, moves]);
+  }, [level, lines, moves, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -94,6 +96,7 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -107,7 +110,7 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -125,7 +128,7 @@ export default function KodYigishGame({ initialLevelId }: { initialLevelId?: str
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

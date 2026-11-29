@@ -53,10 +53,8 @@ export function checkCipherAnswer(level: CipherLevel, chosenShift: number): bool
   return norm === level.shift;
 }
 
-export function gradeCipherRun(moves: number, parMoves: number): 1 | 2 | 3 {
-  if (moves <= parMoves) return 3;
-  if (moves <= parMoves + 5) return 2;
-  return 1;
+export function isOptimalCipherRun(moves: number, parMoves: number): boolean {
+  return moves <= parMoves;
 }
 
 const DAILY_PHRASES = [

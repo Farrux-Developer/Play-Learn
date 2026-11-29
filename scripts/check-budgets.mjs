@@ -60,7 +60,7 @@ const fontKb = Number(
 );
 
 const checks = [
-  { name: 'Initial JS (entry + preloads)', actual: initialJsKb, budget: 120, unit: 'KB gz' },
+  { name: 'Initial JS (entry + preloads)', actual: initialJsKb, budget: 70, unit: 'KB gz' },
   { name: 'CSS total', actual: cssKb, budget: 25, unit: 'KB gz' },
   ...gameChunks.map((f) => ({
     name: `Lazy chunk: ${f.replace(/-.+\.js$/, '')}`,

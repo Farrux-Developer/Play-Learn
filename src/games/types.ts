@@ -13,7 +13,7 @@ export interface GameCatalogItem {
 
 export interface GameOutcome {
   solved: boolean;
-  stars: 1 | 2 | 3;
   stepsUsed: number;
   elapsedMs: number;
+  parMet?: boolean;
 }

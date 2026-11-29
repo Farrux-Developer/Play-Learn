@@ -3,12 +3,12 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
   BIT_WEIGHTS,
   bitsToNumber,
-  gradeBitRun,
+  isOptimalBitRun,
   numberToHexByte,
 } from './engine';
 import { getBitLevels } from './levels';
@@ -27,13 +27,15 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
   const [bits, setBits] = useState<boolean[]>(() => Array(8).fill(false));
   const [history, setHistory] = useState<boolean[][]>([]);
   const [toggles, setToggles] = useState(0);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     setBits(Array(8).fill(false));
     setHistory([]);
     setToggles(0);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -53,19 +55,20 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
 
     const val = bitsToNumber(next);
     if (val === level.targetByte) {
-      const stars = gradeBitRun(nextToggles, level.targetByte);
-      playSound('star');
+      const parMet = isOptimalBitRun(nextToggles, level.targetByte);
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('bit-lampalari', level.id, stars, nextToggles, 2500, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('bit-lampalari', level.id, nextToggles, 2500, {
+        unassisted: !usedHints,
+        skillId: 'bit-lampalari',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet });
       setStatusMsg(`Barakalla! ${val} (${next.map((b) => (b ? '1' : '0')).join('')}) hosil boʻldi.`);
     } else {
       playSound('tap');
       setStatusMsg(`Joriy yigʻindi: ${val}`);
     }
-  }, [bits, toggles, outcome, level]);
+  }, [bits, toggles, outcome, level, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -100,7 +103,7 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
 
   return (
     <GameShell
-      title="Bit lampalari"
+      title="Bit chiroqlari"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -112,6 +115,7 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -125,7 +129,7 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -143,7 +147,7 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}
@@ -183,7 +187,6 @@ export default function BitLampalariGame({ initialLevelId }: { initialLevelId?: 
           </div>
         </div>
 
-        {/* 8-Bit Lamps */}
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
           {BIT_WEIGHTS.map((weight, idx) => {
             const on = Boolean(bits[idx]);

@@ -2,7 +2,7 @@ import { GLOSSARY, GLOSSARY_BY_ID } from './glossary';
 import { LESSON_SUMMARIES, LESSON_SUMMARY_BY_ID, TRACKS, TRACK_BY_ID } from './tracks';
 import type { GlossaryEntry, LessonDefinition, LessonSummary, TrackDefinition } from './types';
 import { normalizeUzbekInput } from '@/i18n/apostrophe';
-import type { ProgressV2 } from '@/engine/store';
+import type { ProgressV3 } from '@/engine/store';
 import { GAME_CATALOG } from '@/games/catalog';
 
 export {
@@ -18,14 +18,12 @@ const TRACK_LESSON_LOADERS: Record<string, () => Promise<LessonDefinition[]>> = 
   samarqand: () => import('./tracks/samarqand').then((m) => m.SAMARQAND_LESSONS),
   buxoro: () => import('./tracks/buxoro').then((m) => m.BUXORO_LESSONS),
   xiva: () => import('./tracks/xiva').then((m) => m.XIVA_LESSONS),
-  nukus: () => import('./tracks/nukus').then((m) => m.NUKUS_LESSONS),
-  navoiy: () => import('./tracks/navoiy').then((m) => m.NAVOIY_LESSONS),
-  qarshi: () => import('./tracks/qarshi').then((m) => m.QARSHI_LESSONS),
+  shahrisabz: () => import('./tracks/shahrisabz').then((m) => m.SHAHRISABZ_LESSONS),
   termiz: () => import('./tracks/termiz').then((m) => m.TERMIZ_LESSONS),
-  jizzax: () => import('./tracks/jizzax').then((m) => m.JIZZAX_LESSONS),
-  guliston: () => import('./tracks/guliston').then((m) => m.GULISTON_LESSONS),
   andijon: () => import('./tracks/andijon').then((m) => m.ANDIJON_LESSONS),
+  namangan: () => import('./tracks/namangan').then((m) => m.NAMANGAN_LESSONS),
   fargona: () => import('./tracks/fargona').then((m) => m.FARGONA_LESSONS),
+  nukus: () => import('./tracks/nukus').then((m) => m.NUKUS_LESSONS),
   toshkent: () => import('./tracks/toshkent').then((m) => m.TOSHKENT_LESSONS),
 };
 
@@ -53,35 +51,28 @@ export function getLessonsForTrack(trackId: string): LessonSummary[] {
 }
 
 export function isLessonUnlocked(
-  lesson: Pick<LessonSummary, 'id' | 'track'>,
-  progress: ProgressV2
+  lesson: Pick<LessonSummary, 'id' | 'track' | 'order'>,
+  state: ProgressV3
 ): boolean {
+  const track = TRACK_BY_ID.get(lesson.track);
+  if (track && track.order <= state.placementStageOrder) {
+    return true;
+  }
   const trackLessons = getLessonsForTrack(lesson.track);
   const idx = trackLessons.findIndex((l) => l.id === lesson.id);
   if (idx <= 0) return true;
   const prev = trackLessons[idx - 1];
-  return prev ? Boolean(progress.lessons[prev.id]?.completed) : true;
+  return prev ? Boolean(state.lessons[prev.id]?.completed) : true;
 }
 
-export function getNextRecommendedLesson(progress: ProgressV2): LessonSummary {
-  // Prioritize Qarshi & Termiz for first-time workshop flow, then Samarqand -> Toshkent
-  const preferredTrackOrder = [
-    'qarshi',
-    'termiz',
-    'samarqand',
-    'buxoro',
-    'xiva',
-    'nukus',
-    'navoiy',
-    'jizzax',
-    'guliston',
-    'andijon',
-    'fargona',
-    'toshkent',
-  ];
-  for (const tid of preferredTrackOrder) {
-    for (const lesson of getLessonsForTrack(tid)) {
-      if (!progress.lessons[lesson.id]?.completed) {
+export function getNextRecommendedLesson(state: ProgressV3): LessonSummary {
+  const orderedTracks = [...TRACKS].sort((a, b) => a.order - b.order);
+  const startIdx = Math.max(0, state.placementStageOrder - 1);
+  const rotated = [...orderedTracks.slice(startIdx), ...orderedTracks.slice(0, startIdx)];
+
+  for (const t of rotated) {
+    for (const lesson of getLessonsForTrack(t.id)) {
+      if (!state.lessons[lesson.id]?.completed) {
         return lesson;
       }
     }
@@ -91,7 +82,7 @@ export function getNextRecommendedLesson(progress: ProgressV2): LessonSummary {
 
 export function getTrackCompletion(
   track: TrackDefinition,
-  progress: ProgressV2
+  state: ProgressV3
 ): {
   done: number;
   total: number;
@@ -99,7 +90,7 @@ export function getTrackCompletion(
 } {
   const lessons = getLessonsForTrack(track.id);
   if (lessons.length === 0) return { done: 0, total: 0, pct: 0 };
-  const done = lessons.filter((l) => progress.lessons[l.id]?.completed).length;
+  const done = lessons.filter((l) => state.lessons[l.id]?.completed).length;
   return {
     done,
     total: lessons.length,
@@ -156,7 +147,7 @@ export function searchAcademy(rawQuery: string): SearchHit[] {
       hits.push({
         type: 'game',
         title: g.title,
-        subtitle: `${g.levelCount} daraja`,
+        subtitle: `${g.levelCount} topshiriq`,
         href: `/oyin/${g.id}`,
       });
     }

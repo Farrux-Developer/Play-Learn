@@ -3,12 +3,12 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
   caesarTransform,
   checkCipherAnswer,
-  gradeCipherRun,
+  isOptimalCipherRun,
   letterFrequencies,
 } from './engine';
 import { getCipherLevels } from './levels';
@@ -28,7 +28,8 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
   const [history, setHistory] = useState<number[]>([]);
   const [moves, setMoves] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -36,6 +37,7 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
     setHistory([]);
     setMoves(0);
     setErrorMsg('');
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -56,20 +58,21 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
   const handleSubmit = useCallback(() => {
     if (outcome?.solved) return;
     if (checkCipherAnswer(level, guessShift)) {
-      const stars = gradeCipherRun(Math.max(1, moves), level.parMoves);
-      playSound('star');
+      const parMet = isOptimalCipherRun(Math.max(1, moves), level.parMoves);
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('shifr-ochar', level.id, stars, Math.max(1, moves), 3200, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('shifr-ochar', level.id, Math.max(1, moves), 3200, {
+        unassisted: !usedHints,
+        skillId: 'shifr-ochar',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet });
       setStatusMsg(`Toʻgʻri kalit (${guessShift})! Matn tiklandi.`);
     } else {
       playSound('softError');
       setErrorMsg('Hali maʼno chiqmadi yoki kalit mos emas. Gʻildirakni yana surib koʻring.');
       setStatusMsg('Kalit mos emas.');
     }
-  }, [outcome, level, guessShift, moves]);
+  }, [outcome, level, guessShift, moves, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -125,6 +128,7 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -138,7 +142,7 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -156,7 +160,7 @@ export default function ShifrOcharGame({ initialLevelId }: { initialLevelId?: st
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

@@ -40,7 +40,7 @@ export interface ConveyorRunResult {
   correctCount: number;
   totalCount: number;
   lineCount: number;
-  stars: 1 | 2 | 3;
+  parMet: boolean;
 }
 
 export function runConveyorProgram(level: ConveyorLevel, ruleCode: string): ConveyorRunResult {
@@ -78,7 +78,7 @@ export function runConveyorProgram(level: ConveyorLevel, ruleCode: string): Conv
         correctCount,
         totalCount: level.parcels.length,
         lineCount: ruleCode.split('\n').filter((l) => l.trim().length > 0).length,
-        stars: 1,
+        parMet: false,
       };
     }
 
@@ -96,10 +96,6 @@ export function runConveyorProgram(level: ConveyorLevel, ruleCode: string): Conv
 
   const solved = correctCount === level.parcels.length;
   const lineCount = ruleCode.split('\n').filter((l) => l.trim() && l.trim() !== '}').length;
-  let stars: 1 | 2 | 3 = 1;
-  if (solved) {
-    stars = lineCount <= level.parLines ? 3 : lineCount <= level.parLines + 2 ? 2 : 1;
-  }
 
   return {
     solved,
@@ -108,7 +104,7 @@ export function runConveyorProgram(level: ConveyorLevel, ruleCode: string): Conv
     correctCount,
     totalCount: level.parcels.length,
     lineCount,
-    stars,
+    parMet: solved && lineCount <= level.parLines,
   };
 }
 

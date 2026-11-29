@@ -10,6 +10,6 @@ test('all 12 AI-vs-Human levels pass when matching cues and source verdict are s
     const matchedIds = lvl.cues.filter((c) => c.matches).map((c) => c.id);
     const res = evaluateAiHumanInspection(lvl, matchedIds, lvl.source, 0);
     assert.equal(res.solved, true, `Level ${lvl.id} error: ${res.error}`);
-    assert.equal(res.stars, 3);
+    assert.equal(res.parMet, true);
   }
 });

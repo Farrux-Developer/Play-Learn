@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { analyzePassword, WORD_DICE_TOKENS } from './engine';
 import { getPasswordLevels } from './levels';
@@ -21,12 +21,14 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
 
   const [pwd, setPwd] = useState('');
   const [edits, setEdits] = useState(0);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     setPwd('');
     setEdits(0);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -49,13 +51,13 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
       setStatusMsg('Barcha talablar hali bajarilmadi.');
       return;
     }
-    const stars: 1 | 2 | 3 = edits <= 6 ? 3 : edits <= 14 ? 2 : 1;
-    playSound('star');
+    playSound('chime');
     fireGirihConfetti();
-    const rec = recordGameResult('parol-temirchisi', level.id, stars, Math.max(1, edits), 3200, {
-      isDailyChallenge: level.id === 'kunlik',
+    recordGameSolve('parol-temirchisi', level.id, Math.max(1, edits), 3200, {
+      unassisted: !usedHints,
+      skillId: 'parol-temirchisi',
     });
-    setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+    setOutcome({ solved: true, parMet: edits <= 6 });
     setStatusMsg('Mustahkam parol tayyorlandi!');
   };
 
@@ -63,7 +65,7 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
 
   return (
     <GameShell
-      title="Parol temirchisi"
+      title="Parol ustaxonasi"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -75,6 +77,7 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
       onUndo={() => setPwd((p) => p.slice(0, -1))}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -88,7 +91,7 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -106,7 +109,7 @@ export default function ParolTemirchisiGame({ initialLevelId }: { initialLevelId
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

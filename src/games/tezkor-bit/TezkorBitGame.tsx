@@ -3,9 +3,9 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
-import { scoreRapidRound } from './engine';
+import { isRapidGoalMet } from './engine';
 import { getTezkorLevels } from './levels';
 
 export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: string }): JSX.Element {
@@ -19,21 +19,20 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
   const [levelIdx, setLevelIdx] = useState(startIdx);
   const level = levels[levelIdx]!;
 
-  const [timedMode, setTimedMode] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(60);
   const [qIdx, setQIdx] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [answeredCount, setAnsweredCount] = useState(0);
+  const [usedHints, setUsedHints] = useState(false);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     const target = levels[idx]!;
-    setSecondsLeft(60);
     setQIdx(0);
     setCorrectCount(0);
     setAnsweredCount(0);
+    setUsedHints(false);
     setLastFeedback(null);
     setOutcome(null);
     setStatusMsg(`${target.title} tayyor.`);
@@ -42,15 +41,6 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
   useEffect(() => {
     resetForLevel(levelIdx);
   }, [levelIdx, resetForLevel]);
-
-  useEffect(() => {
-    if (!timedMode || outcome?.solved) return;
-    if (secondsLeft <= 0) return;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((s) => Math.max(0, s - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [timedMode, outcome?.solved, secondsLeft]);
 
   const currentQ = level.questions[qIdx]!;
 
@@ -71,14 +61,14 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
     }
 
     if (qIdx + 1 >= level.questions.length) {
-      if (nextCorrect >= level.targetCorrect) {
-        const stars = scoreRapidRound(nextCorrect, level.questions.length);
-        playSound('star');
+      if (isRapidGoalMet(nextCorrect, level.targetCorrect)) {
+        playSound('chime');
         fireGirihConfetti();
-        const rec = recordGameResult('tezkor-bit', level.id, stars, nextAnswered, 3200, {
-          isDailyChallenge: level.id === 'kunlik',
+        recordGameSolve('tezkor-bit', level.id, nextAnswered, 3200, {
+          unassisted: !usedHints,
+          skillId: 'tezkor-bit',
         });
-        setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+        setOutcome({ solved: true, parMet: nextCorrect === level.questions.length });
         setStatusMsg(`${nextCorrect}/${level.questions.length} toʻgʻri javob!`);
       } else {
         setStatusMsg(`${nextCorrect}/${level.questions.length} — kamida ${level.targetCorrect} ta toʻgʻri kerak. Qayta urining.`);
@@ -95,7 +85,7 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
 
   return (
     <GameShell
-      title="Tezkor bit (60 soniyalik arkada)"
+      title="Tezkor mantiq"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -107,6 +97,7 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -120,7 +111,7 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -138,7 +129,7 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}
@@ -152,20 +143,9 @@ export default function TezkorBitGame({ initialLevelId }: { initialLevelId?: str
               Savol {qIdx + 1}/{level.questions.length} · Toʻgʻri: {correctCount} (maqsad {level.targetCorrect})
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            {timedMode && (
-              <span className="px-3 py-1.5 rounded-[var(--r-card)] bg-[var(--c-blueprint-deep)] text-[#EAF2FF] ws-tabular text-sm font-extrabold">
-                {secondsLeft}s
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={() => setTimedMode((v) => !v)}
-              className="min-h-[44px] px-3 rounded-[var(--r-card)] border-2 border-[var(--line-strong)] bg-[var(--surface)] text-xs font-bold text-[var(--on-surface)] cursor-pointer"
-            >
-              {timedMode ? 'Vaqt hisobi: Yoqilgan (60s)' : 'Mashq rejimi (vaqtsiz)'}
-            </button>
-          </div>
+          <span className="px-3 py-1.5 rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] text-xs font-bold text-[var(--on-surface)]">
+            Vaqtsiz mashq
+          </span>
         </div>
 
         <div className="rounded-[var(--r-card)] border-2 border-[var(--line)] bg-[var(--surface)] p-4 space-y-3">

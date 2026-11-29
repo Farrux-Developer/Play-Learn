@@ -65,10 +65,8 @@ export function solveByBinarySearch(level: BinarySearchLevel): number[] {
   return picks;
 }
 
-export function gradeBinarySearch(guessesUsed: number, parGuesses: number): 1 | 2 | 3 {
-  if (guessesUsed <= parGuesses) return 3;
-  if (guessesUsed <= parGuesses + 2) return 2;
-  return 1;
+export function isOptimalBinarySearch(guessesUsed: number, parGuesses: number): boolean {
+  return guessesUsed <= parGuesses;
 }
 
 export function generateSeededBinaryLevel(seed: string, order: number, maxRange: number): BinarySearchLevel {

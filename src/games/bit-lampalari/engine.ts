@@ -39,11 +39,9 @@ export function popcount(n: number): number {
   return numberToBits(n).filter(Boolean).length;
 }
 
-export function gradeBitRun(togglesUsed: number, targetByte: number): 1 | 2 | 3 {
+export function isOptimalBitRun(togglesUsed: number, targetByte: number): boolean {
   const optimal = Math.max(1, popcount(targetByte));
-  if (togglesUsed <= optimal) return 3;
-  if (togglesUsed <= optimal + 3) return 2;
-  return 1;
+  return togglesUsed <= optimal;
 }
 
 export function generateSeededBitLevel(seed: string, order: number): BitLevel {

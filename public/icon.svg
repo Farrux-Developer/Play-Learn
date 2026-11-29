@@ -1,7 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#0B3566"/>
-  <rect x="6" y="6" width="116" height="116" rx="22" stroke="#EAF2FF" stroke-opacity="0.24" stroke-width="2"/>
-  <path d="M64 18L74.8 43.2L100 34L90.8 59.2L110 70L85.8 81.2L94 106L68.8 96.8L64 114L59.2 96.8L34 106L42.2 81.2L18 70L37.2 59.2L28 34L53.2 43.2L64 18Z" fill="#F5A800" stroke="#002B5D" stroke-width="3" stroke-linejoin="round"/>
-  <polygon points="64,34 86,64 64,94 42,64" fill="#0B3566" stroke="#EAF2FF" stroke-width="2.5" stroke-linejoin="round"/>
-  <circle cx="64" cy="64" r="11" fill="#19B7A6" stroke="#EAF2FF" stroke-width="2.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg { fill: #1B3A9E; }
+    .ring { stroke: #12A39A; }
+    .code { stroke: #F5F8FC; }
+    .play { fill: #E3A21A; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0F1A33; }
+      .ring { stroke: #12A39A; }
+      .code { stroke: #EAF2FF; }
+      .play { fill: #E3A21A; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="14" />
+  <rect class="ring" x="4" y="4" width="56" height="56" rx="12" fill="none" stroke-width="3" />
+  <path class="code" d="M21 22L12 32L21 42" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="code" d="M43 22L52 32L43 42" fill="none" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <polygon class="play" points="28,22 41,32 28,42" />
 </svg>

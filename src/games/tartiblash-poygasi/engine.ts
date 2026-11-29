@@ -64,10 +64,8 @@ export function computeBubbleSwaps(arr: number[]): number {
   return inv;
 }
 
-export function gradeSortRun(swapsUsed: number, parSwaps: number): 1 | 2 | 3 {
-  if (swapsUsed <= parSwaps) return 3;
-  if (swapsUsed <= parSwaps + 2) return 2;
-  return 1;
+export function isOptimalSortRun(swapsUsed: number, parSwaps: number): boolean {
+  return swapsUsed <= parSwaps;
 }
 
 export function generateSeededSortLevel(seed: string, order: number, size = 7): SortLevel {

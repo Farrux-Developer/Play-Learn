@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://play-learn-fzcxg99i8-farrux2.vercel.app/sitemap.xml

@@ -3,12 +3,12 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
   createEmptyGrid,
   encodeRowRle,
-  gradePixelRun,
+  isOptimalPixelRun,
   isPixelGridMatch,
 } from './engine';
 import { getPixelLevels } from './levels';
@@ -28,7 +28,8 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
   const [history, setHistory] = useState<boolean[][][]>([]);
   const [clicks, setClicks] = useState(0);
   const [cursor, setCursor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -36,6 +37,7 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
     setHistory([]);
     setClicks(0);
     setCursor({ x: 0, y: 0 });
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -54,18 +56,19 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
     setClicks(nextClicks);
 
     if (isPixelGridMatch(next, level.targetRows)) {
-      const stars = gradePixelRun(nextClicks, level.targetRows);
-      playSound('star');
+      const parMet = isOptimalPixelRun(nextClicks, level.targetRows);
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('piksel-rassom', level.id, stars, nextClicks, 4000, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('piksel-rassom', level.id, nextClicks, 4000, {
+        unassisted: !usedHints,
+        skillId: 'piksel-rassom',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet });
       setStatusMsg('Rasm toʻliq tiklandi!');
     } else {
       playSound('tap');
     }
-  }, [grid, clicks, outcome, level]);
+  }, [grid, clicks, outcome, level, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -123,6 +126,7 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -136,7 +140,7 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -154,7 +158,7 @@ export default function PikselRassomGame({ initialLevelId }: { initialLevelId?: 
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

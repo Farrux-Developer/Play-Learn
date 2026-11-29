@@ -47,24 +47,32 @@
   }
 }
 
-/* Ustaxona paper & blueprint grid textures */
+/* Dyslexia-friendly reading mode (WCAG 2.2 AA & Section 10) */
+[data-dyslexia='on'] body {
+  font-family: var(--font-dyslexia, var(--font-body));
+  letter-spacing: 0.035em;
+  word-spacing: 0.14em;
+  line-height: 1.82;
+}
+
+/* Samarkand majolica & workshop surface textures (lightweight pure CSS / inline SVG <= 400B) */
 .ws-surface-paper {
-  background-color: var(--c-paper);
+  background-color: var(--surface);
   background-image:
-    linear-gradient(to right, rgba(15, 30, 58, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 30, 58, 0.04) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(27, 58, 158, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(27, 58, 158, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .ws-surface-blueprint {
-  background-color: var(--c-blueprint);
+  background-color: var(--surface);
   background-image:
     linear-gradient(to right, rgba(234, 242, 255, 0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(234, 242, 255, 0.06) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: 32px 32px;
 }
 
-/* Doppi zigzag border strip */
+/* Subtle majolica geometric header border */
 .ws-doppi-seam {
   background-image: repeating-linear-gradient(
     -45deg,
@@ -74,14 +82,14 @@
   height: 4px;
 }
 
-/* Tactile physical key button (3-4px lip depression + spring) */
+/* Tactile physical key button */
 .ws-key {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 48px;
-  padding: 0.65rem 1.25rem;
+  min-height: 44px;
+  padding: 0.6rem 1.15rem;
   border-radius: var(--r-card);
   border: 2px solid var(--line-strong);
   font-family: var(--font-display);
@@ -89,7 +97,7 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  box-shadow: 0 4px 0 var(--line-strong);
+  box-shadow: 0 3px 0 var(--line-strong);
   transition: transform var(--dur-fast) var(--spring-pop), box-shadow var(--dur-fast) var(--ease-out);
 }
 
@@ -98,7 +106,7 @@
 }
 
 .ws-key:active:not(:disabled) {
-  transform: translateY(3px);
+  transform: translateY(2px);
   box-shadow: 0 1px 0 var(--line-strong);
 }
 
@@ -111,7 +119,7 @@
   background-color: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent-depth);
-  box-shadow: 0 4px 0 var(--accent-depth);
+  box-shadow: 0 3px 0 var(--accent-depth);
 }
 
 .ws-key--primary:active:not(:disabled) {
@@ -122,10 +130,10 @@
   background-color: var(--c-glaze);
   color: #06211d;
   border-color: var(--c-glaze-depth);
-  box-shadow: 0 4px 0 var(--c-glaze-depth);
+  box-shadow: 0 3px 0 var(--c-glaze-depth);
 }
 
-/* Gentle coral sway <= 6px over 280ms */
+/* Gentle error sway <= 6px over 280ms */
 @keyframes ws-sway-err {
   0%,
   100% {
@@ -143,11 +151,11 @@
   animation: ws-sway-err 280ms var(--ease-out);
 }
 
-/* Glaze success pop */
+/* Glaze success pop <= 260ms */
 @keyframes ws-glaze-pop {
   0% {
-    transform: scale(0.95);
-    opacity: 0.7;
+    transform: scale(0.96);
+    opacity: 0.75;
   }
   100% {
     transform: scale(1);
@@ -159,27 +167,13 @@
   animation: ws-glaze-pop var(--dur-base) var(--spring-pop);
 }
 
-/* Scroll-driven SVG Silk Road path drawing (progresses cleanly if unsupported) */
-@supports (animation-timeline: scroll()) {
-  .ws-road-progress {
-    stroke-dasharray: 1200;
-    stroke-dashoffset: 0;
-    animation: ws-draw-road linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 65%;
-  }
-
-  @keyframes ws-draw-road {
-    from {
-      stroke-dashoffset: 480;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
+/* Long list rendering optimization */
+.ws-cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 420px;
 }
 
-/* Reduced motion & manual animation pause: 150ms opacity/color transitions instead of displacement */
+/* Reduced motion & manual animation pause */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -198,4 +192,35 @@
   animation-iteration-count: 1 !important;
   transition-duration: 150ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Teacher print mode & zero-points printable certificates (Section 11) */
+@media print {
+  header,
+  nav,
+  aside,
+  .ws-no-print {
+    display: none !important;
+  }
+
+  body,
+  .ws-surface-paper,
+  .ws-surface-blueprint {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    padding: 0 !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .ws-print-card {
+    border: 2px solid #0f1a33 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
 }

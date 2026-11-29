@@ -3,9 +3,9 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
-import { gradeSortRun, isSortedAsc, swapIndices } from './engine';
+import { isOptimalSortRun, isSortedAsc, swapIndices } from './engine';
 import { getSortLevels } from './levels';
 
 export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevelId?: string }): JSX.Element {
@@ -24,7 +24,8 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
   const [cursor, setCursor] = useState(0);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [swaps, setSwaps] = useState(0);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -34,6 +35,7 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
     setCursor(0);
     setSelectedIdx(null);
     setSwaps(0);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} boshlandi.`);
   }, [levels]);
@@ -64,19 +66,20 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
     setSwaps(nextSwaps);
 
     if (isSortedAsc(next)) {
-      const stars = gradeSortRun(nextSwaps, level.parSwaps);
-      playSound('star');
+      const parMet = isOptimalSortRun(nextSwaps, level.parSwaps);
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('tartiblash-poygasi', level.id, stars, nextSwaps, 3000, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('tartiblash-poygasi', level.id, nextSwaps, 3000, {
+        unassisted: !usedHints,
+        skillId: 'tartiblash-poygasi',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet });
       setStatusMsg(`Tartiblandi! ${nextSwaps} almashtirish.`);
     } else {
       playSound('tap');
       setStatusMsg(`${items[selectedIdx]} va ${items[idx]} almashtirildi.`);
     }
-  }, [items, swaps, selectedIdx, outcome, level]);
+  }, [items, swaps, selectedIdx, outcome, level, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -118,7 +121,7 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
 
   return (
     <GameShell
-      title="Tartiblash poygasi"
+      title="Saralash poygasi"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -130,6 +133,7 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -143,7 +147,7 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -161,7 +165,7 @@ export default function TartiblashPoygasiGame({ initialLevelId }: { initialLevel
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

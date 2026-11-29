@@ -25,7 +25,7 @@ export interface PhishingLevel {
 export interface PhishingEvalResult {
   solved: boolean;
   error?: string;
-  stars: 1 | 2 | 3;
+  parMet: boolean;
 }
 
 export function evaluatePhishingInspection(
@@ -43,7 +43,7 @@ export function evaluatePhishingInspection(
       error: level.isPhishing
         ? 'Bu xabarda shubhali belgilar bor — uni Xavfli deb belgilashingiz kerak.'
         : 'Bu xabar rasmiy va xavfsiz — soxta ogohlantirish bermang.',
-      stars: 1,
+      parMet: false,
     };
   }
 
@@ -52,12 +52,11 @@ export function evaluatePhishingInspection(
     return {
       solved: false,
       error: `Yana ${missingFlags.length} ta xavfli qism belgilanmagan.`,
-      stars: 1,
+      parMet: false,
     };
   }
 
-  const stars: 1 | 2 | 3 = falsePositives === 0 ? 3 : falsePositives <= 1 ? 2 : 1;
-  return { solved: true, stars };
+  return { solved: true, parMet: falsePositives === 0 };
 }
 
 const PROCEDURAL_CASES: Array<{ domain: string; sender: string; badUrl: boolean; urgent: boolean }> = [

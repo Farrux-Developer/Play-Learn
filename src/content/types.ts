@@ -1,6 +1,8 @@
 export type DifficultyTier = 'oson' | 'orta' | 'qiyin';
 
-export type StationStatus = 'done' | 'partial' | 'planned';
+export type StationStatus = 'done' | 'map';
+
+export type CodeExecutionMode = 'python' | 'algo' | 'sql' | 'html' | 'terminal';
 
 export interface GlossaryEntry {
   id: string;
@@ -16,48 +18,107 @@ export interface QuizOption {
   whyWrong?: string;
 }
 
+export interface CodeCheckSpec {
+  inputs?: string[];
+  initialVars?: Record<string, number | string | boolean>;
+  expectedOutputLines?: string[];
+  expectedOutputContains?: string[];
+  requiredVars?: Record<string, string>;
+  requiredFinalVars?: Record<string, number | string | boolean>;
+  minActions?: Array<{ name: string; minCount: number }>;
+  maxActions?: Array<{ name: string; maxCount: number }>;
+  assertCode?: string;
+  expectedColumns?: string[];
+  expectedRowCount?: number;
+  expectedFirstRowMatch?: Record<string, string | number | null>;
+  mustContainRows?: Array<Record<string, string | number | null>>;
+  requiredTags?: string[];
+  requiredSubstrings?: string[];
+  forbiddenSubstrings?: string[];
+  expectedCommands?: string[];
+}
+
+export interface SelfCheckQuestion {
+  question: string;
+  options: QuizOption[];
+  correctIndex: number;
+}
+
 export type LessonStep =
   | {
-      kind: 'hook';
+      kind: 'maqsad';
       title: string;
-      prompt: string;
-      exampleNote: string;
+      goal: string;
+      whyNote: string;
     }
   | {
-      kind: 'predict';
+      kind: 'hikoya';
       title: string;
+      narrative: string;
+      realWorldExample: string;
+    }
+  | {
+      kind: 'namuna';
+      title: string;
+      explanation: string;
+      mode: CodeExecutionMode;
       code: string;
+      takeaway: string;
+    }
+  | {
+      kind: 'taxmin';
+      title: string;
+      code?: string;
       question: string;
       options: QuizOption[];
       correctIndex: number;
       revealNote: string;
     }
   | {
-      kind: 'interact';
+      kind: 'tartibla';
       title: string;
-      instruction: string;
-      mode: 'stepper' | 'game-preview';
-      initialCode?: string;
-      expectedOutput?: string[];
-      gameId?: string;
-      gameLevelId?: string;
+      prompt: string;
+      blocks: string[];
+      fadedLine?: {
+        template: string;
+        blankLabel: string;
+        answer: string;
+        accepted?: string[];
+      };
+      hints: [string, string, string];
     }
   | {
-      kind: 'explain';
+      kind: 'yoz';
       title: string;
-      body: string; // <= 60 words
-      takeaway: string;
+      mode: CodeExecutionMode;
+      prompt: string;
+      starterCode: string;
+      referenceSolution: string;
+      failingFixture: string;
+      sqlTables?: Record<string, Array<Record<string, string | number | null>>>;
+      checks: CodeCheckSpec;
+      hints: [string, string, string];
+      whyNote: string;
     }
   | {
-      kind: 'check';
+      kind: 'xato';
       title: string;
-      question: string;
-      code?: string;
-      options: QuizOption[];
-      correctIndex: number;
-      easyRetryPrompt?: string;
-      easyRetryOptions?: QuizOption[];
-      easyRetryCorrectIndex?: number;
+      mode: CodeExecutionMode;
+      prompt: string;
+      brokenCode: string;
+      referenceSolution: string;
+      failingFixture: string;
+      sqlTables?: Record<string, Array<Record<string, string | number | null>>>;
+      checks: CodeCheckSpec;
+      hints: [string, string, string];
+      whyNote: string;
+    }
+  | {
+      kind: 'xulosa';
+      title: string;
+      questions: [SelfCheckQuestion, SelfCheckQuestion, SelfCheckQuestion];
+      transferPrompt: string;
+      summaryNote: string;
     };
 
 export interface LessonDefinition {
@@ -66,6 +127,7 @@ export interface LessonDefinition {
   order: number;
   title: string;
   difficulty: DifficultyTier;
+  skillId: string;
   objectives: string[];
   minutes: number;
   terms: string[];
@@ -79,6 +141,7 @@ export interface LessonSummary {
   order: number;
   title: string;
   difficulty: DifficultyTier;
+  skillId: string;
   objectives: string[];
   minutes: number;
   terms: string[];
@@ -93,8 +156,10 @@ export interface TrackDefinition {
   title: string;
   subtitle: string;
   status: StationStatus;
+  outcomes: string[];
   gameIds: string[];
-  bossTitle: string;
+  checkpointTitle: string;
   projectTitle: string;
   lessonIds: string[];
+  plannedLessonTitles?: string[];
 }

@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { runConveyorProgram, type ConveyorRunResult, type ParcelBin } from './engine';
 import { getConveyorLevels } from './levels';
@@ -34,7 +34,8 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
   const [runResult, setRunResult] = useState<ConveyorRunResult | null>(null);
   const [shownCount, setShownCount] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback(
@@ -45,8 +46,9 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
       setRunResult(null);
       setShownCount(0);
       setPlaying(false);
+      setUsedHints(false);
       setOutcome(null);
-      setStatusMsg(`${target.title} darajasi ochildi.`);
+      setStatusMsg(`${target.title} topshirigʻi ochildi.`);
     },
     [levels]
   );
@@ -106,12 +108,13 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
           setStatusMsg(`Quti #${last.parcel.id} -> ${last.routedBin}`);
         }
         if (nextCount === res.snapshots.length && res.solved) {
-          playSound('star');
+          playSound('chime');
           fireGirihConfetti();
-          const rec = recordGameResult('sikl-konveyeri', level.id, res.stars, res.lineCount, 4000, {
-            isDailyChallenge: level.id === 'kunlik',
+          recordGameSolve('sikl-konveyeri', level.id, res.lineCount, 4000, {
+            unassisted: !usedHints,
+            skillId: 'sikl-konveyeri',
           });
-          setOutcome({ solved: true, stars: res.stars, xpAwarded: rec.xpAwarded });
+          setOutcome({ solved: true, parMet: res.parMet });
         }
         return;
       }
@@ -119,7 +122,7 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
       setShownCount(0);
       setPlaying(true);
     },
-    [level, code, shownCount]
+    [level, code, shownCount, usedHints]
   );
 
   useEffect(() => {
@@ -127,17 +130,16 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
     if (shownCount >= runResult.snapshots.length) {
       setPlaying(false);
       if (runResult.solved) {
-        playSound('star');
+        playSound('chime');
         fireGirihConfetti();
-        const rec = recordGameResult(
+        recordGameSolve(
           'sikl-konveyeri',
           level.id,
-          runResult.stars,
           runResult.lineCount,
           Math.max(1500, runResult.snapshots.length * 450),
-          { isDailyChallenge: level.id === 'kunlik' }
+          { unassisted: !usedHints, skillId: 'sikl-konveyeri' }
         );
-        setOutcome({ solved: true, stars: runResult.stars, xpAwarded: rec.xpAwarded });
+        setOutcome({ solved: true, parMet: runResult.parMet });
         setStatusMsg(`Barcha ${runResult.totalCount} quti toʻgʻri ajratildi!`);
       } else {
         playSound('softError');
@@ -196,6 +198,7 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
       onUndo={handleUndo}
       onRestart={handleRestart}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -209,8 +212,7 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
       }
       statusMessage={statusMsg}
     >
-      {/* Level selector */}
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -229,7 +231,7 @@ export default function SiklKonveyeriGame({ initialLevelId }: SiklKonveyeriGameP
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

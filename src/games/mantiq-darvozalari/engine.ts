@@ -40,7 +40,7 @@ export interface LogicEvalResult {
   rows: TruthRowResult[];
   passedCount: number;
   totalCount: number;
-  stars: 1 | 2 | 3;
+  parMet: boolean;
 }
 
 export function evalGate(kind: GateKind, a: boolean, b = false): boolean {
@@ -89,15 +89,7 @@ export function verifyLogicLevel(
   }
 
   const solved = passedCount === total;
-  const stars: 1 | 2 | 3 = solved
-    ? movesUsed <= level.parMoves
-      ? 3
-      : movesUsed <= level.parMoves + 3
-        ? 2
-        : 1
-    : 1;
-
-  return { solved, rows, passedCount, totalCount: total, stars };
+  return { solved, rows, passedCount, totalCount: total, parMet: solved && movesUsed <= level.parMoves };
 }
 
 export function generateSeededLogicLevel(seed: string, order: number): LogicLevel {

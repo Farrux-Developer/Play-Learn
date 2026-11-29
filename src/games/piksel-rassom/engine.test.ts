@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encodeRowRle, gradePixelRun, isPixelGridMatch } from './engine';
+import { encodeRowRle, isOptimalPixelRun, isPixelGridMatch } from './engine';
 import { getPixelLevels } from './levels';
 
 test('pixel levels all match targetRows when grid matches and RLE encodes cleanly', () => {
@@ -10,7 +10,7 @@ test('pixel levels all match targetRows when grid matches and RLE encodes cleanl
     assert.equal(lvl.targetRows.length, 8);
     const solvedGrid = lvl.targetRows.map((r) => r.split('').map((c) => c === '1'));
     assert.equal(isPixelGridMatch(solvedGrid, lvl.targetRows), true);
-    assert.equal(gradePixelRun(lvl.parClicks, lvl.targetRows), 3);
+    assert.equal(isOptimalPixelRun(lvl.parClicks, lvl.targetRows), true);
   }
   assert.equal(encodeRowRle('00111100'), '2O 4B 2O');
 });

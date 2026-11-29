@@ -390,6 +390,42 @@ export const GLOSSARY: GlossaryEntry[] = [
     definition: 'Asosiy kodni buzmasdan yangi funksiyani alohida shoxda sinab, keyin main ga qoʻshish.',
     example: 'git checkout -b feat && git merge feat.',
   },
+  // Termiz, Fargʻona, Nukus, Toshkent (Bosqich 5-10)
+  {
+    id: 'rekursiya',
+    term: 'Rekursiya',
+    uzTranslation: 'Oʻzini chaqiruvchi funksiya',
+    definition: 'Katta masalani kichikroq nusxasiga boʻlib, toʻxtash sharti (base case) gacha oʻzini chaqirish usuli.',
+    example: 'faktorial(n) = n * faktorial(n - 1).',
+  },
+  {
+    id: 'murakkablik',
+    term: 'Algoritm tezligi (Big-O)',
+    uzTranslation: 'Kirish oʻsishiga nisbatan qadamlar',
+    definition: 'Maʼlumot hajmi N oshganda algoritm bajaradigan qadamlar sonining oʻsish qonuniyati.',
+    example: 'Ikkilik qidirish O(log N) — 1024 ta sondan 10 qadamda topadi.',
+  },
+  {
+    id: 'api-json',
+    term: 'API va JSON',
+    uzTranslation: 'Dasturlar suhbat formati',
+    definition: 'Server va ilovalar oʻrtasida maʼlumot almashish qoidasi (API) va kalit–qiymat matn formati (JSON).',
+    example: '{"shahar": "Fargʻona", "harorat": 22}.',
+  },
+  {
+    id: 'xeshlash',
+    term: 'Xeshlash (Hashing)',
+    uzTranslation: 'Bir tomonlama raqamli iz',
+    definition: 'Parol yoki matnni qaytarib boʻlmaydigan qisqa belgilar qatoriga aylantiruvchi himoya usuli.',
+    example: 'Parollar bazada ochiq emas, xesh koʻrinishida saqlanadi.',
+  },
+  {
+    id: 'kesh-cdn',
+    term: 'Kesh va CDN',
+    uzTranslation: 'Tezkor nusxa va yaqin tugun',
+    definition: 'Koʻp soʻraladigan fayl yoki javobni vaqtincha yaqin xotirada saqlab, sahifani tez yuklash usuli.',
+    example: 'Service Worker oflaynda keshlangan sahifani darhol ochadi.',
+  },
 ];
 
 export const GLOSSARY_BY_ID = new Map(GLOSSARY.map((g) => [g.id, g]));

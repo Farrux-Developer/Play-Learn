@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { evaluatePhishingInspection } from './engine';
 import { getPhishingLevels } from './levels';
@@ -22,12 +22,13 @@ export default function FishingDetektoriGame({ initialLevelId }: { initialLevelI
   const [flagged, setFlagged] = useState<string[]>([]);
   const [falsePositives, setFalsePositives] = useState(0);
   const [note, setNote] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
 
   const resetForLevel = useCallback((idx: number) => {
     setFlagged([]);
     setFalsePositives(0);
-    setNote('');
+    setUsedHints(false);
     setOutcome(null);
     setNote(`${levels[idx]!.channel} xabarini diqqat bilan tekshiring.`);
   }, [levels]);
@@ -59,19 +60,20 @@ export default function FishingDetektoriGame({ initialLevelId }: { initialLevelI
     if (outcome?.solved) return;
     const res = evaluatePhishingInspection(level, flagged, verdictIsPhish, falsePositives);
     if (res.solved) {
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('fishing-detektori', level.id, res.stars, falsePositives, 3000, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('fishing-detektori', level.id, falsePositives, 3000, {
+        unassisted: !usedHints,
+        skillId: 'fishing-detektori',
       });
-      setOutcome({ solved: true, stars: res.stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: res.parMet });
       setNote('Aniq tahlil! Xabar holati toʻgʻri aniqlandi.');
     } else {
       playSound('softError');
       setFalsePositives((fp) => fp + 1);
       setNote(res.error ?? 'Qayta tekshiring.');
     }
-  }, [outcome, level, flagged, falsePositives]);
+  }, [outcome, level, flagged, falsePositives, usedHints]);
 
   const gameProgress = progress.value.games['fishing-detektori'] ?? {};
 
@@ -89,6 +91,7 @@ export default function FishingDetektoriGame({ initialLevelId }: { initialLevelI
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -102,7 +105,7 @@ export default function FishingDetektoriGame({ initialLevelId }: { initialLevelI
       }
       statusMessage={note}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -120,7 +123,7 @@ export default function FishingDetektoriGame({ initialLevelId }: { initialLevelI
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

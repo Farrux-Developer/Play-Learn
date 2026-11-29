@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
   classifyKnn,
@@ -26,12 +26,14 @@ export default function ModelniOrgatGame({ initialLevelId }: { initialLevelId?: 
 
   const [activeClass, setActiveClass] = useState<ClassLabel>('B');
   const [added, setAdded] = useState<DataPoint[]>([]);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     setAdded([]);
     setActiveClass('B');
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -51,13 +53,13 @@ export default function ModelniOrgatGame({ initialLevelId }: { initialLevelId?: 
 
   const handleTest = () => {
     if (evalRes.solved) {
-      const stars: 1 | 2 | 3 = added.length <= level.parPoints + 1 ? 3 : added.length <= level.parPoints + 3 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('modelni-orgat', level.id, stars, added.length, 3600, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('modelni-orgat', level.id, added.length, 3600, {
+        unassisted: !usedHints,
+        skillId: 'modelni-orgat',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: added.length <= level.parPoints + 1 });
       setStatusMsg(`Model ${evalRes.accuracyPct}% aniqlik bilan oʻqitildi!`);
     } else {
       playSound('softError');
@@ -81,6 +83,7 @@ export default function ModelniOrgatGame({ initialLevelId }: { initialLevelId?: 
       onUndo={() => setAdded((p) => p.slice(0, -1))}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -94,7 +97,7 @@ export default function ModelniOrgatGame({ initialLevelId }: { initialLevelId?: 
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -112,7 +115,7 @@ export default function ModelniOrgatGame({ initialLevelId }: { initialLevelId?: 
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

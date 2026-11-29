@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { runBugHunterTests, type BugTestResult } from './engine';
 import { getBugLevels } from './levels';
@@ -22,7 +22,8 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
   const [chosenPatchId, setChosenPatchId] = useState<string | null>(null);
   const [attempts, setAttempts] = useState(0);
   const [testResults, setTestResults] = useState<BugTestResult[]>(() => runBugHunterTests(level, level.buggyCode).results);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -30,6 +31,7 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
     setChosenPatchId(null);
     setAttempts(0);
     setTestResults(runBugHunterTests(target, target.buggyCode).results);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
   }, [levels]);
@@ -50,13 +52,13 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
     setTestResults(run.results);
 
     if (run.allPassed) {
-      const stars: 1 | 2 | 3 = nextAttempts === 1 ? 3 : nextAttempts === 2 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('bag-ovchisi', level.id, stars, nextAttempts, 2900, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('bag-ovchisi', level.id, nextAttempts, 2900, {
+        unassisted: !usedHints,
+        skillId: 'bag-ovchisi',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: nextAttempts === 1 });
       setStatusMsg('Barcha avtotestlar yashil!');
     } else {
       playSound('softError');
@@ -70,7 +72,7 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
 
   return (
     <GameShell
-      title="Bag ovchisi"
+      title="Xato ovchisi"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -82,6 +84,7 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -95,7 +98,7 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -113,7 +116,7 @@ export default function BagOvchisiGame({ initialLevelId }: { initialLevelId?: st
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

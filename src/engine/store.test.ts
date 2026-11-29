@@ -1,59 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  computeLevel,
+  addDays,
+  applySkillDemonstration,
   createInitialProgress,
   migrateProgress,
-  touchActivityDate,
 } from './store';
 
-test('computeLevel computes level and remainder XP correctly', () => {
-  assert.deepEqual(computeLevel(0), { level: 1, currentXp: 0, nextTarget: 120, pct: 0 });
-  assert.deepEqual(computeLevel(135), { level: 2, currentXp: 15, nextTarget: 120, pct: 13 });
+test('skill mastery requires 2 distinct unassisted tasks AND spaced confirmation >= 2 days later', () => {
+  let skills = createInitialProgress().skills;
+  const day0 = '2026-11-01';
+
+  // 1st unassisted demonstration -> still practicing
+  const r1 = applySkillDemonstration(skills, 'sikl-for', 'lesson:xiva-6', true, day0);
+  skills = r1.nextSkills;
+  assert.equal(skills['sikl-for']?.status, 'mashq');
+  assert.equal(skills['sikl-for']?.firstDemonstratedDate, '');
+
+  // 2nd distinct unassisted demonstration on day 0 -> ready for review confirmation, still mashq
+  const r2 = applySkillDemonstration(skills, 'sikl-for', 'game:robot-labirint:5', true, day0);
+  skills = r2.nextSkills;
+  assert.equal(skills['sikl-for']?.status, 'mashq');
+  assert.equal(skills['sikl-for']?.firstDemonstratedDate, day0);
+  assert.equal(r2.scheduleReviewDays, 2);
+
+  // Confirming only 1 day later does NOT promote to ozlashtirildi
+  const rTooEarly = applySkillDemonstration(skills, 'sikl-for', 'review:1', true, addDays(day0, 1));
+  skills = rTooEarly.nextSkills;
+  assert.equal(skills['sikl-for']?.status, 'mashq');
+
+  // Confirming >= 2 days later promotes to ozlashtirildi
+  const rConfirmed = applySkillDemonstration(skills, 'sikl-for', 'review:2', true, addDays(day0, 2));
+  skills = rConfirmed.nextSkills;
+  assert.equal(skills['sikl-for']?.status, 'ozlashtirildi');
 });
 
-test('touchActivityDate increments consecutive days and preserves weekly freeze once', () => {
-  let state = createInitialProgress('2026-11-20');
-  state = touchActivityDate(state, '2026-11-20');
-  assert.equal(state.streak.count, 1);
-
-  state = touchActivityDate(state, '2026-11-21');
-  assert.equal(state.streak.count, 2);
-
-  // Missed 2026-11-22, returned 2026-11-23 -> freeze preserves streak
-  state = touchActivityDate(state, '2026-11-23');
-  assert.equal(state.streak.count, 3);
-  assert.notEqual(state.streak.freezeUsedWeek, '');
-
-  // Second gap in same week resets gently to 1
-  state = touchActivityDate(state, '2026-11-25');
-  assert.equal(state.streak.count, 1);
+test('assisted solutions do not grant unassisted mastery count', () => {
+  let skills = createInitialProgress().skills;
+  const r1 = applySkillDemonstration(skills, 'shart-if', 'lesson:buxoro-4', false, '2026-11-01');
+  skills = r1.nextSkills;
+  assert.equal(skills['shart-if']?.status, 'mashq');
+  assert.equal(skills['shart-if']?.unassistedTasks.length, 0);
 });
 
-test('migrateProgress cleanly handles legacy payloads and strips unknown fields', () => {
+test('migrateProgress strips legacy xp, streak, stars, and point badges cleanly', () => {
   const migrated = migrateProgress(
     {
-      xp: 150,
-      legacyMood: 'happy',
-      lessons: { 'qarshi-1': { completed: true, masteryScore: 90, attempts: 1, lastPracticedDate: '2026-11-27' } },
+      xp: 350,
+      streak: { count: 9, lastActiveDate: '2026-11-28', freezeUsedWeek: '2026-W48' },
+      badges: ['ilk-dars', 'xp-100', 'seriya-3', 'yulduz-15', 'daraja-3'],
+      lessons: { 'samarqand-1': { completed: true, masteryScore: 95, attempts: 1, lastPracticedDate: '2026-11-27' } },
+      games: { 'robot-labirint': { '1': { stars: 3, bestSteps: 3, bestMs: 1200 } } },
     },
-    '2026-11-28'
+    '2026-11-29'
   );
-  assert.equal(migrated.version, 2);
-  assert.equal(migrated.xp, 150);
+  assert.equal(migrated.version, 3);
+  assert.equal('xp' in migrated, false);
+  assert.equal('streak' in migrated, false);
   assert.equal(migrated.onboarded, true);
-  assert.equal('legacyMood' in migrated, false);
-  assert.ok(migrated.badges.includes('xp-100'));
+  assert.equal(migrated.lessons['samarqand-1']?.completed, true);
+  assert.equal(migrated.games['robot-labirint']?.['1']?.solved, true);
+  assert.equal('stars' in (migrated.games['robot-labirint']?.['1'] ?? {}), false);
+  assert.ok(!migrated.badges.includes('xp-100'));
+  assert.ok(!migrated.badges.includes('daraja-3'));
   assert.ok(migrated.badges.includes('ilk-dars'));
-});
-
-test('evaluateBadges unlocks boss-ustasi and oyin-8 when criteria are met', () => {
-  const state = createInitialProgress('2026-11-28');
-  state.bosses = { samarqand: true };
-  for (let i = 1; i <= 8; i++) {
-    state.games[`game-${i}`] = { '1': { stars: 3, bestSteps: 5, bestMs: 1000 } };
-  }
-  const migrated = migrateProgress(state, '2026-11-28');
-  assert.ok(migrated.badges.includes('boss-ustasi'));
-  assert.ok(migrated.badges.includes('oyin-8'));
 });

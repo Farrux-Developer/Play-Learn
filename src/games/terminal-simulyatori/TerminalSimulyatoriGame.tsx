@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { cloneFs, execTerminalCommand, type FsState } from './engine';
 import { getTerminalLevels } from './levels';
@@ -23,7 +23,8 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
   const [cmdInput, setCmdInput] = useState('');
   const [log, setLog] = useState<Array<{ cmd: string; out: string; err?: string }>>([]);
   const [history, setHistory] = useState<FsState[]>([]);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -32,6 +33,7 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
     setCmdInput('');
     setLog([]);
     setHistory([]);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
   }, [levels]);
@@ -57,13 +59,13 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
 
     const outs = nextLog.map((l) => l.out).filter(Boolean);
     if (level.checkSolved(res.nextFs, outs)) {
-      const stars: 1 | 2 | 3 = nextLog.length <= level.parCommands + 1 ? 3 : nextLog.length <= level.parCommands + 3 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('terminal-simulyatori', level.id, stars, nextLog.length, 3200, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('terminal-simulyatori', level.id, nextLog.length, 3200, {
+        unassisted: !usedHints,
+        skillId: 'terminal-simulyatori',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: nextLog.length <= level.parCommands + 1 });
       setStatusMsg('Topshiriq bajarildi!');
     } else {
       playSound('tap');
@@ -82,7 +84,7 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
 
   return (
     <GameShell
-      title="Terminal simulyatori"
+      title="Terminal sarguzashti"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -94,6 +96,7 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -107,7 +110,7 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -125,7 +128,7 @@ export default function TerminalSimulyatoriGame({ initialLevelId }: { initialLev
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

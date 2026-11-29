@@ -3,10 +3,10 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
-  gradeBinarySearch,
+  isOptimalBinarySearch,
   optimalMid,
   stepBinaryGuess,
   type GuessEntry,
@@ -28,7 +28,8 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
   const [high, setHigh] = useState(level.max);
   const [inputVal, setInputVal] = useState(() => String(optimalMid(level.min, level.max)));
   const [log, setLog] = useState<GuessEntry[]>([]);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -37,6 +38,7 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
     setHigh(target.max);
     setInputVal(String(optimalMid(target.min, target.max)));
     setLog([]);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title}: 1 dan ${target.max} gacha yashirin sonni toping.`);
   }, [levels]);
@@ -57,13 +59,14 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
     setInputVal(String(optimalMid(step.nextLow, step.nextHigh)));
 
     if (step.verdict === 'topildi') {
-      const stars = gradeBinarySearch(nextLog.length, level.parGuesses);
-      playSound('star');
+      const parMet = isOptimalBinarySearch(nextLog.length, level.parGuesses);
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('son-topish', level.id, stars, nextLog.length, 2800, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('son-topish', level.id, nextLog.length, 2800, {
+        unassisted: !usedHints,
+        skillId: 'son-topish',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet });
       setStatusMsg(`Topildi! Yashirin son: ${level.secret}.`);
     } else {
       playSound('tap');
@@ -73,7 +76,7 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
           : `${guess} dan KICHIKROQ. Yangi oraliq: ${step.nextLow}..${step.nextHigh}`
       );
     }
-  }, [outcome, level, low, high, log]);
+  }, [outcome, level, low, high, log, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (log.length === 0) return;
@@ -125,6 +128,7 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -138,7 +142,7 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -156,7 +160,7 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}
@@ -173,7 +177,6 @@ export default function SonTopishGame({ initialLevelId }: { initialLevelId?: str
             </div>
           </div>
 
-          {/* Shrinking interval visualizer */}
           <div className="space-y-1.5">
             <div className="relative h-6 rounded-full bg-[#082447] border border-[rgba(234,242,255,0.3)] overflow-hidden">
               <div

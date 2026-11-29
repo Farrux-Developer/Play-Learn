@@ -1,56 +1,150 @@
-import type { DifficultyTier, LessonDefinition } from '../types';
+import type {
+  CodeCheckSpec,
+  CodeExecutionMode,
+  DifficultyTier,
+  LessonDefinition,
+  QuizOption,
+  SelfCheckQuestion,
+} from '../types';
+import type { SqlRow } from '@/engine/sqlEngine';
 
-export interface PrimmBlueprint {
+export interface EightStepBlueprint {
   id: string;
   track: string;
   order: number;
   title: string;
   difficulty: DifficultyTier;
+  skillId: string;
   minutes: number;
   objectives: string[];
   terms: string[];
   unlocks: string[];
-  hookTitle: string;
-  hookPrompt: string;
-  hookNote: string;
-  predictCode: string;
+
+  // 1. Maqsad
+  goal: string;
+  goalWhy: string;
+
+  // 2. Hikoya / Hayotiy misol
+  storyTitle: string;
+  storyText: string;
+  realWorldExample: string;
+
+  // 3. Namuna
+  exampleTitle: string;
+  exampleExplanation: string;
+  exampleMode: CodeExecutionMode;
+  exampleCode: string;
+  exampleTakeaway: string;
+
+  // 4. Taxmin qil
+  predictCode?: string;
   predictQuestion: string;
   predictOptions: [string, string, string];
   predictWhyWrong: [string, string];
   predictCorrectIdx: 0 | 1 | 2;
   predictReveal: string;
-  interactTitle: string;
-  interactInstr: string;
-  interactMode: 'stepper' | 'game-preview';
-  interactCode?: string;
-  interactGameId?: string;
-  interactGameLevelId?: string;
-  explainTitle: string;
-  explainBody: string;
-  explainTakeaway: string;
-  checkQuestion: string;
-  checkOptions: [string, string, string];
-  checkWhyWrong: [string, string];
-  checkCorrectIdx: 0 | 1 | 2;
-  easyPrompt: string;
-  easyOptions: [string, string];
-  easyCorrectIdx: 0 | 1;
+
+  // 5. Tartibla (Parsons + optional faded blank)
+  orderPrompt: string;
+  orderBlocks: string[];
+  fadedLine?: {
+    template: string;
+    blankLabel: string;
+    answer: string;
+    accepted?: string[];
+  };
+  orderHints: [string, string, string];
+
+  // 6. Yoz
+  writeMode: CodeExecutionMode;
+  writePrompt: string;
+  writeStarter: string;
+  writeSolution: string;
+  writeFailFixture: string;
+  writeSqlTables?: Record<string, SqlRow[]>;
+  writeChecks: CodeCheckSpec;
+  writeHints: [string, string, string];
+  writeWhy: string;
+
+  // 7. Xatoni top
+  debugMode: CodeExecutionMode;
+  debugPrompt: string;
+  debugBroken: string;
+  debugSolution: string;
+  debugFailFixture: string;
+  debugSqlTables?: Record<string, SqlRow[]>;
+  debugChecks: CodeCheckSpec;
+  debugHints: [string, string, string];
+  debugWhy: string;
+
+  // 8. Xulosa (3 self-check + transfer prompt)
+  checkQuestions: [
+    {
+      question: string;
+      options: [string, string, string];
+      whyWrong: [string, string];
+      correctIdx: 0 | 1 | 2;
+    },
+    {
+      question: string;
+      options: [string, string, string];
+      whyWrong: [string, string];
+      correctIdx: 0 | 1 | 2;
+    },
+    {
+      question: string;
+      options: [string, string, string];
+      whyWrong: [string, string];
+      correctIdx: 0 | 1 | 2;
+    },
+  ];
+  transferPrompt: string;
+  summaryNote: string;
 }
 
-export function buildPrimmLesson(b: PrimmBlueprint): LessonDefinition {
-  const predWrongQueue = [...b.predictWhyWrong];
-  const predOpts = b.predictOptions.map((label, idx) =>
-    idx === b.predictCorrectIdx
+function makeOptions(
+  opts: [string, string, string],
+  whyWrong: [string, string],
+  correctIdx: 0 | 1 | 2
+): QuizOption[] {
+  const queue = [...whyWrong];
+  return opts.map((label, idx) =>
+    idx === correctIdx
       ? { label }
-      : { label, whyWrong: predWrongQueue.shift() ?? 'Boshqa variantni sinab koʻring.' }
+      : { label, whyWrong: queue.shift() ?? 'Qoidani yana bir bor tekshirib koʻring.' }
   );
+}
 
-  const chkWrongQueue = [...b.checkWhyWrong];
-  const chkOpts = b.checkOptions.map((label, idx) =>
-    idx === b.checkCorrectIdx
-      ? { label }
-      : { label, whyWrong: chkWrongQueue.shift() ?? 'Matndagi qoidani yana bir oʻqing.' }
-  );
+export function buildEightStepLesson(b: EightStepBlueprint): LessonDefinition {
+  const questions: [SelfCheckQuestion, SelfCheckQuestion, SelfCheckQuestion] = [
+    {
+      question: b.checkQuestions[0].question,
+      options: makeOptions(
+        b.checkQuestions[0].options,
+        b.checkQuestions[0].whyWrong,
+        b.checkQuestions[0].correctIdx
+      ),
+      correctIndex: b.checkQuestions[0].correctIdx,
+    },
+    {
+      question: b.checkQuestions[1].question,
+      options: makeOptions(
+        b.checkQuestions[1].options,
+        b.checkQuestions[1].whyWrong,
+        b.checkQuestions[1].correctIdx
+      ),
+      correctIndex: b.checkQuestions[1].correctIdx,
+    },
+    {
+      question: b.checkQuestions[2].question,
+      options: makeOptions(
+        b.checkQuestions[2].options,
+        b.checkQuestions[2].whyWrong,
+        b.checkQuestions[2].correctIdx
+      ),
+      correctIndex: b.checkQuestions[2].correctIdx,
+    },
+  ];
 
   return {
     id: b.id,
@@ -58,45 +152,81 @@ export function buildPrimmLesson(b: PrimmBlueprint): LessonDefinition {
     order: b.order,
     title: b.title,
     difficulty: b.difficulty,
+    skillId: b.skillId,
     objectives: b.objectives,
     minutes: b.minutes,
     terms: b.terms,
     unlocks: b.unlocks,
     steps: [
-      { kind: 'hook', title: b.hookTitle, prompt: b.hookPrompt, exampleNote: b.hookNote },
       {
-        kind: 'predict',
-        title: 'Avval taxmin qil',
+        kind: 'maqsad',
+        title: 'Maqsad: nimani oʻrganamiz?',
+        goal: b.goal,
+        whyNote: b.goalWhy,
+      },
+      {
+        kind: 'hikoya',
+        title: b.storyTitle,
+        narrative: b.storyText,
+        realWorldExample: b.realWorldExample,
+      },
+      {
+        kind: 'namuna',
+        title: b.exampleTitle,
+        explanation: b.exampleExplanation,
+        mode: b.exampleMode,
+        code: b.exampleCode,
+        takeaway: b.exampleTakeaway,
+      },
+      {
+        kind: 'taxmin',
+        title: 'Taxmin qil: natija nima boʻladi?',
         code: b.predictCode,
         question: b.predictQuestion,
-        options: predOpts,
+        options: makeOptions(b.predictOptions, b.predictWhyWrong, b.predictCorrectIdx),
         correctIndex: b.predictCorrectIdx,
         revealNote: b.predictReveal,
       },
       {
-        kind: 'interact',
-        title: b.interactTitle,
-        instruction: b.interactInstr,
-        mode: b.interactMode,
-        initialCode: b.interactCode,
-        gameId: b.interactGameId,
-        gameLevelId: b.interactGameLevelId,
+        kind: 'tartibla',
+        title: 'Tartibla: qadamlarni terib chiq',
+        prompt: b.orderPrompt,
+        blocks: b.orderBlocks,
+        fadedLine: b.fadedLine,
+        hints: b.orderHints,
       },
       {
-        kind: 'explain',
-        title: b.explainTitle,
-        body: b.explainBody,
-        takeaway: b.explainTakeaway,
+        kind: 'yoz',
+        title: 'Yoz: mustaqil yechim',
+        mode: b.writeMode,
+        prompt: b.writePrompt,
+        starterCode: b.writeStarter,
+        referenceSolution: b.writeSolution,
+        failingFixture: b.writeFailFixture,
+        sqlTables: b.writeSqlTables,
+        checks: b.writeChecks,
+        hints: b.writeHints,
+        whyNote: b.writeWhy,
       },
       {
-        kind: 'check',
-        title: 'Mustahkamla',
-        question: b.checkQuestion,
-        options: chkOpts,
-        correctIndex: b.checkCorrectIdx,
-        easyRetryPrompt: b.easyPrompt,
-        easyRetryOptions: b.easyOptions.map((label) => ({ label })),
-        easyRetryCorrectIndex: b.easyCorrectIdx,
+        kind: 'xato',
+        title: 'Xatoni top va tuzat',
+        mode: b.debugMode,
+        prompt: b.debugPrompt,
+        brokenCode: b.debugBroken,
+        referenceSolution: b.debugSolution,
+        failingFixture: b.debugFailFixture,
+        sqlTables: b.debugSqlTables,
+        checks: b.debugChecks,
+        hints: b.debugHints,
+        whyNote: b.debugWhy,
+      },
+      {
+        kind: 'xulosa',
+        title: 'Xulosa va oʻzini tekshirish',
+        questions,
+        transferPrompt: b.transferPrompt,
+        summaryNote: b.summaryNote,
       },
     ],
   };

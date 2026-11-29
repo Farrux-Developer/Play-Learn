@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { ACADEMY_TABLE, runSqlQuery, verifySqlLevel } from './engine';
 import { getSqlLevels } from './levels';
@@ -21,14 +21,16 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
 
   const [sql, setSql] = useState(level.starterSql);
   const [runs, setRuns] = useState(0);
+  const [usedHints, setUsedHints] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     const target = levels[idx]!;
     setSql(target.starterSql);
     setRuns(0);
+    setUsedHints(false);
     setErrorMsg('');
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
@@ -50,13 +52,13 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
       return;
     }
     if (check.solved) {
-      const stars: 1 | 2 | 3 = nextRuns <= 2 ? 3 : nextRuns <= 4 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('jadval-detektivi', level.id, stars, nextRuns, 3400, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('jadval-detektivi', level.id, nextRuns, 3400, {
+        unassisted: !usedHints,
+        skillId: 'jadval-detektivi',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: nextRuns <= level.parQueries + 1 });
       setErrorMsg('');
       setStatusMsg('Soʻrov aniq natijani qaytardi!');
     } else {
@@ -69,7 +71,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
 
   return (
     <GameShell
-      title="Jadval detektivi va SQL"
+      title="SQL tergovchi"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -81,6 +83,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -94,7 +97,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -112,7 +115,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}
@@ -121,14 +124,13 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
       <section className="rounded-[var(--r-panel)] bg-[var(--c-blueprint-deep)] text-[var(--c-chalk)] border-2 border-[var(--line-strong)] p-5 space-y-4">
         <p className="text-base font-bold text-[#F5A800]">{level.prompt}</p>
 
-        {/* Quick SQL clause helpers */}
         <div className="flex flex-wrap gap-2">
           {[
             "WHERE shahar = 'Samarqand'",
-            'WHERE ball >= 90',
+            'WHERE mashq_soni >= 90',
             "WHERE yonalish = 'Dasturlash'",
-            'AND ball > 90',
-            'ORDER BY ball DESC',
+            'AND mashq_soni > 90',
+            'ORDER BY mashq_soni DESC',
             'ORDER BY yosh ASC',
           ].map((frag) => (
             <button
@@ -182,7 +184,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
               <th className="py-2 pr-3">Ism</th>
               <th className="py-2 pr-3">Shahar</th>
               <th className="py-2 pr-3">Yoʻnalish</th>
-              <th className="py-2 pr-3">Ball</th>
+              <th className="py-2 pr-3">Mashq soni</th>
               <th className="py-2">Yosh</th>
             </tr>
           </thead>
@@ -192,7 +194,7 @@ export default function JadvalDetektiviGame({ initialLevelId }: { initialLevelId
                 <td className="py-2 pr-3 font-bold">{r.ism}</td>
                 <td className="py-2 pr-3">{r.shahar}</td>
                 <td className="py-2 pr-3">{r.yonalish}</td>
-                <td className="py-2 pr-3 font-bold">{r.ball}</td>
+                <td className="py-2 pr-3 font-bold">{r.mashq_soni}</td>
                 <td className="py-2">{r.yosh}</td>
               </tr>
             ))}

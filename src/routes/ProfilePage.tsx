@@ -1,31 +1,35 @@
-import { useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
+import { LESSON_SUMMARIES } from '@/content';
 import { BADGES } from '@/engine/badges';
-import { applyHtmlSurfaceAndMotion } from '@/engine/quality';
 import {
+  completedLessonCount,
   exportProgressJson,
+  getIsoDate,
   importProgressJson,
-  levelInfo,
+  masteredSkillCount,
   progress,
   resetProgress,
-  totalStars,
   updateProfileName,
   updateSettings,
+  type Locale,
+  type ThemePreference,
 } from '@/engine/store';
-import { UZ } from '@/i18n/uz';
-import { CheckIcon, DownloadIcon, GirihBadgeIcon, UploadIcon } from '@/ui/icons';
+import { currentMessages, ensureDyslexiaFont, ensureLocaleAssets } from '@/i18n';
 import { OfflineCacheButton } from '@/ui/PwaControls';
+import { DownloadIcon, GirihBadgeIcon, UploadIcon } from '@/ui/icons';
 
 export function ProfilePage(): JSX.Element {
   const state = progress.value;
-  const lvl = levelInfo.value;
-  const stars = totalStars.value;
-  const earnedSet = new Set(state.badges);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
+  const m = currentMessages.value;
   const [nameInput, setNameInput] = useState(state.profile.name);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
-  const [confirmResetOpen, setConfirmResetOpen] = useState(false);
+
+  const completedCount = completedLessonCount.value;
+  const masteredCount = masteredSkillCount.value;
+  const earnedSet = new Set(state.badges);
+  const skillEntries = Object.entries(state.skills);
 
   const handleSaveName = (e: Event) => {
     e.preventDefault();
@@ -39,179 +43,129 @@ export function ProfilePage(): JSX.Element {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'oyna-va-organ-zaxira.json';
+    a.download = `oyna-va-organ-zaxira-${getIsoDate()}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMsg('Natija JSON faylga saqlandi.');
+    setStatusMsg('JSON zaxira fayli yuklab olindi.');
   };
 
-  const handleImport = async (e: Event) => {
+  const handleImportFile = async (e: Event) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
-    const text = await file.text();
-    const res = importProgressJson(text);
-    setStatusMsg(res.ok ? 'Natijalar muvaffaqiyatli tiklandi.' : (res.error ?? 'Xato yuz berdi.'));
+    const txt = await file.text();
+    const res = importProgressJson(txt);
+    setStatusMsg(res.ok ? 'Taraqqiyot tiklandi.' : (res.error ?? 'Fayl xatoligi.'));
     input.value = '';
   };
 
+  const handleLocaleChange = (nextLocale: Locale) => {
+    updateSettings({ locale: nextLocale });
+    void ensureLocaleAssets(nextLocale);
+  };
+
+  const handleDyslexiaChange = (enabled: boolean) => {
+    updateSettings({ dyslexiaMode: enabled });
+    void ensureDyslexiaFont(enabled);
+  };
+
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
+    <div className="space-y-6 max-w-4xl">
+      <header className="space-y-1.5">
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--on-surface)]">
-          {UZ.profile.title}
+          {m.profile.title}
         </h1>
-        <p className="text-sm font-semibold text-[var(--on-surface-muted)] ws-tabular">
-          {lvl.level}-daraja · {state.xp} XP · {stars} yulduz · {earnedSet.size}/{BADGES.length} nishon
+        <p className="text-sm sm:text-base text-[var(--on-surface-muted)] ws-tabular">
+          {completedCount} / {LESSON_SUMMARIES.length} dars · {masteredCount}{' '}
+          {m.skills.ozlashtirildi.toLowerCase()} · {earnedSet.size}/{BADGES.length} nishon ·{' '}
+          {Object.keys(state.projects).length} loyiha
         </p>
       </header>
 
-      {statusMsg && (
-        <div role="status" className="rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--ok)] px-4 py-3 text-sm font-bold text-[var(--ok-ink)]">
-          {statusMsg}
+      {/* Learner Name */}
+      <form
+        onSubmit={handleSaveName}
+        className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 flex flex-wrap items-end gap-3"
+      >
+        <div className="flex-1 min-w-[200px]">
+          <label
+            htmlFor="profile-name-input"
+            className="block text-sm font-bold text-[var(--on-surface)] mb-1"
+          >
+            {m.firstRun.nameLabel}
+          </label>
+          <input
+            id="profile-name-input"
+            type="text"
+            maxLength={40}
+            value={nameInput}
+            onInput={(e) => setNameInput((e.target as HTMLInputElement).value)}
+            placeholder={m.firstRun.namePlaceholder}
+            className="w-full min-h-[48px] rounded-[var(--r-card)] border-2 border-[var(--line-strong)] bg-[var(--surface)] px-3.5 text-base text-[var(--on-surface)]"
+          />
         </div>
-      )}
+        <button type="submit" className="ws-key ws-key--primary text-sm">
+          Saqlash
+        </button>
+      </form>
 
-      {/* Profile Name + Settings */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <form
-          onSubmit={handleSaveName}
-          className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3"
-        >
-          <label htmlFor="profile-name" className="block text-sm font-bold text-[var(--on-surface)]">
-            Oʻquvchi ismi (sertifikatda chiqadi)
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="profile-name"
-              type="text"
-              value={nameInput}
-              maxLength={40}
-              onInput={(e) => setNameInput((e.target as HTMLInputElement).value)}
-              placeholder="Ismingiz"
-              className="flex-1 min-h-[48px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-base text-[var(--on-surface)]"
-            />
-            <button type="submit" className="ws-key ws-key--primary text-sm">
-              Saqlash
-            </button>
-          </div>
-          <ul className="pt-2 space-y-1.5">
-            {UZ.promises.map((p) => (
-              <li key={p} className="flex items-center gap-2 text-xs font-semibold text-[var(--on-surface-muted)]">
-                <CheckIcon size={14} />
-                <span>{p}</span>
-              </li>
-            ))}
-          </ul>
-        </form>
-
-        <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
-          <h2 className="text-lg font-extrabold text-[var(--on-surface)]">{UZ.profile.settingsTitle}</h2>
-
-          <label className="flex items-center justify-between gap-3 min-h-[48px] cursor-pointer">
-            <span className="text-sm font-semibold text-[var(--on-surface)]">{UZ.profile.soundLabel}</span>
-            <input
-              type="checkbox"
-              checked={state.settings.sound}
-              onChange={(e) => {
-                updateSettings({ sound: (e.target as HTMLInputElement).checked });
-              }}
-              className="w-6 h-6 accent-[var(--accent)]"
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-3 min-h-[48px] cursor-pointer">
-            <span className="text-sm font-semibold text-[var(--on-surface)]">{UZ.profile.motionLabel}</span>
-            <input
-              type="checkbox"
-              checked={state.settings.reduceMotion}
-              onChange={(e) => {
-                updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked });
-                applyHtmlSurfaceAndMotion();
-              }}
-              className="w-6 h-6 accent-[var(--accent)]"
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-3 min-h-[48px] cursor-pointer">
-            <span className="text-sm font-semibold text-[var(--on-surface)]">{UZ.profile.liteLabel}</span>
-            <input
-              type="checkbox"
-              checked={state.settings.liteMode}
-              onChange={(e) => {
-                updateSettings({ liteMode: (e.target as HTMLInputElement).checked });
-                applyHtmlSurfaceAndMotion();
-              }}
-              className="w-6 h-6 accent-[var(--accent)]"
-            />
-          </label>
-        </div>
-      </div>
-
-      {/* Offline & Backup */}
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
-          <h2 className="text-lg font-extrabold text-[var(--on-surface)]">{UZ.profile.offlineTitle}</h2>
+      {/* Skill Mastery Overview */}
+      <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
+        <h2 className="text-xl font-extrabold text-[var(--on-surface)]">Koʻnikmalar xaritasi</h2>
+        <p className="text-xs text-[var(--on-surface-muted)]">{m.skills.ruleHint}</p>
+        {skillEntries.length === 0 ? (
           <p className="text-sm text-[var(--on-surface-muted)]">
-            Barcha darslar, oʻyinlar va lugʻatni brauzer xotirasiga oldindan keshlab qoʻyishingiz mumkin.
+            Hali birorta dars yoki oʻyin topshirigʻi boshlanmagan.
           </p>
-          <OfflineCacheButton />
-        </section>
-
-        <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
-          <h2 className="text-lg font-extrabold text-[var(--on-surface)]">{UZ.profile.backupTitle}</h2>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={handleExport} className="ws-key ws-key--primary text-sm">
-              <DownloadIcon size={16} />
-              <span>{UZ.profile.exportBtn}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
-            >
-              <UploadIcon size={16} />
-              <span>{UZ.profile.importBtn}</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/json"
-              onChange={handleImport}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => setConfirmResetOpen(true)}
-              className="ws-key bg-[var(--surface)] text-[var(--warn-ink)] border-[var(--warn)] text-sm"
-            >
-              {UZ.profile.resetBtn}
-            </button>
+        ) : (
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {skillEntries.map(([skillId, rec]) => (
+              <div
+                key={skillId}
+                className="flex items-center justify-between gap-2 rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] px-3.5 py-2.5"
+              >
+                <div className="min-w-0">
+                  <div className="text-sm font-bold text-[var(--on-surface)] truncate">{skillId}</div>
+                  <div className="text-xs text-[var(--on-surface-muted)] ws-tabular">
+                    Yordamsiz vazifalar: {rec.unassistedTasks.length}/2
+                  </div>
+                </div>
+                <span
+                  className={`text-xs font-bold shrink-0 ${
+                    rec.status === 'ozlashtirildi'
+                      ? 'text-[var(--ok-ink)]'
+                      : 'text-[var(--info-ink)]'
+                  }`}
+                >
+                  {m.skills[rec.status]}
+                </span>
+              </div>
+            ))}
           </div>
-        </section>
-      </div>
+        )}
+      </section>
 
-      {/* 26 Badges Grid */}
-      <section className="space-y-3">
+      {/* Badges */}
+      <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-4">
         <h2 className="text-xl font-extrabold text-[var(--on-surface)]">
-          {UZ.profile.badgesTitle} ({earnedSet.size}/{BADGES.length})
+          {m.profile.badgesTitle} ({earnedSet.size}/{BADGES.length})
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {BADGES.map((badge) => {
-            const earned = earnedSet.has(badge.id);
+          {BADGES.map((b) => {
+            const earned = earnedSet.has(b.id);
             return (
               <div
-                key={badge.id}
-                className={`rounded-[var(--r-card)] border-2 p-3.5 flex items-center gap-3 ${
+                key={b.id}
+                className={`rounded-[var(--r-card)] border p-3.5 flex items-start gap-3 ${
                   earned
-                    ? 'bg-[var(--surface-raised)] border-[var(--line-strong)]'
-                    : 'bg-[var(--surface-inset)] border-[var(--line)] opacity-70'
+                    ? 'border-[var(--line-strong)] bg-[var(--surface)]'
+                    : 'border-[var(--line)] bg-[var(--surface-inset)] opacity-75'
                 }`}
               >
-                <GirihBadgeIcon tier={badge.tier} earned={earned} size={40} />
+                <GirihBadgeIcon tier={b.tier} earned={earned} size={36} />
                 <div>
-                  <div className="font-bold text-sm text-[var(--on-surface)]">{badge.title}</div>
-                  <div className="text-xs text-[var(--on-surface-muted)]">{badge.desc}</div>
+                  <div className="text-sm font-extrabold text-[var(--on-surface)]">{b.title}</div>
+                  <div className="text-xs text-[var(--on-surface-muted)]">{b.desc}</div>
                 </div>
               </div>
             );
@@ -219,43 +173,171 @@ export function ProfilePage(): JSX.Element {
         </div>
       </section>
 
-      {/* Extensions Roadmap Note */}
-      <section className="rounded-[var(--r-panel)] bg-[var(--surface-inset)] border border-[var(--line)] p-5 space-y-1">
-        <h2 className="text-base font-extrabold text-[var(--on-surface)]">{UZ.profile.extensionsTitle}</h2>
-        <p className="text-sm text-[var(--on-surface-muted)]">{UZ.profile.extensionsSoon}</p>
+      {/* Theme, Locale, Accessibility Settings */}
+      <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-4">
+        <h2 className="text-xl font-extrabold text-[var(--on-surface)]">{m.profile.settingsTitle}</h2>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="setting-theme"
+              className="block text-sm font-bold text-[var(--on-surface)] mb-1"
+            >
+              {m.profile.themeLabel}
+            </label>
+            <select
+              id="setting-theme"
+              value={state.settings.theme}
+              onChange={(e) =>
+                updateSettings({ theme: (e.target as HTMLSelectElement).value as ThemePreference })
+              }
+              className="w-full min-h-[48px] rounded-[var(--r-card)] border-2 border-[var(--line-strong)] bg-[var(--surface)] px-3 text-sm font-semibold text-[var(--on-surface)]"
+            >
+              <option value="system">{m.profile.themeSystem}</option>
+              <option value="light">{m.profile.themeLight}</option>
+              <option value="dark">{m.profile.themeDark}</option>
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="setting-locale"
+              className="block text-sm font-bold text-[var(--on-surface)] mb-1"
+            >
+              {m.profile.langLabel}
+            </label>
+            <select
+              id="setting-locale"
+              value={state.settings.locale}
+              onChange={(e) =>
+                handleLocaleChange((e.target as HTMLSelectElement).value as Locale)
+              }
+              className="w-full min-h-[48px] rounded-[var(--r-card)] border-2 border-[var(--line-strong)] bg-[var(--surface)] px-3 text-sm font-semibold text-[var(--on-surface)]"
+            >
+              <option value="uz">Oʻzbekcha (Lotin)</option>
+              <option value="ru">Русский</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="space-y-2.5 pt-1">
+          <label className="flex items-center gap-3 min-h-[44px] text-sm font-semibold text-[var(--on-surface)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={state.settings.dyslexiaMode}
+              onChange={(e) => handleDyslexiaChange((e.target as HTMLInputElement).checked)}
+              className="w-5 h-5 accent-[var(--accent)]"
+            />
+            <span>{m.profile.dyslexiaLabel}</span>
+          </label>
+
+          <label className="flex items-center gap-3 min-h-[44px] text-sm font-semibold text-[var(--on-surface)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={state.settings.sound}
+              onChange={(e) => updateSettings({ sound: (e.target as HTMLInputElement).checked })}
+              className="w-5 h-5 accent-[var(--accent)]"
+            />
+            <span>{m.profile.soundLabel}</span>
+          </label>
+
+          <label className="flex items-center gap-3 min-h-[44px] text-sm font-semibold text-[var(--on-surface)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={state.settings.reduceMotion}
+              onChange={(e) =>
+                updateSettings({ reduceMotion: (e.target as HTMLInputElement).checked })
+              }
+              className="w-5 h-5 accent-[var(--accent)]"
+            />
+            <span>{m.profile.motionLabel}</span>
+          </label>
+
+          <label className="flex items-center gap-3 min-h-[44px] text-sm font-semibold text-[var(--on-surface)] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={state.settings.liteMode}
+              onChange={(e) =>
+                updateSettings({ liteMode: (e.target as HTMLInputElement).checked })
+              }
+              className="w-5 h-5 accent-[var(--accent)]"
+            />
+            <span>{m.profile.liteLabel}</span>
+          </label>
+        </div>
       </section>
 
-      {/* Confirmed Reset Modal */}
-      {confirmResetOpen && (
+      {/* Offline & Backup */}
+      <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-4">
+        <h2 className="text-xl font-extrabold text-[var(--on-surface)]">{m.profile.offlineTitle}</h2>
+        <OfflineCacheButton />
+
+        <div className="pt-3 border-t border-[var(--line)] space-y-3">
+          <h3 className="text-base font-extrabold text-[var(--on-surface)]">{m.profile.backupTitle}</h3>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" onClick={handleExport} className="ws-key ws-key--primary text-sm">
+              <DownloadIcon size={16} />
+              <span>{m.profile.exportBtn}</span>
+            </button>
+
+            <label className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm cursor-pointer">
+              <UploadIcon size={16} />
+              <span>{m.profile.importBtn}</span>
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={handleImportFile}
+                className="sr-only"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="ws-key border-[var(--warn)] text-[var(--warn-ink)] bg-[var(--surface)] text-sm"
+            >
+              {m.profile.resetBtn}
+            </button>
+          </div>
+          {statusMsg && (
+            <p role="status" className="text-sm font-bold text-[var(--ok-ink)]">
+              {statusMsg}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {confirmReset && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="reset-confirm-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
         >
           <div className="max-w-md w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--warn)] p-6 shadow-[var(--sh-3)] space-y-4">
-            <h2 id="reset-confirm-title" className="text-xl font-extrabold text-[var(--on-surface)]">
-              {UZ.profile.resetBtn}
+            <h2 id="reset-confirm-title" className="text-xl font-extrabold text-[var(--warn-ink)]">
+              {m.profile.resetBtn}
             </h2>
-            <p className="text-sm text-[var(--on-surface)]">{UZ.profile.resetConfirm}</p>
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setConfirmResetOpen(false)}
-                className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
-              >
-                {UZ.profile.resetNo}
-              </button>
+            <p className="text-sm text-[var(--on-surface)]">{m.profile.resetConfirm}</p>
+            <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => {
                   resetProgress(true);
-                  setConfirmResetOpen(false);
-                  setStatusMsg('Barcha natijalar tozalandi.');
+                  setConfirmReset(false);
+                  setStatusMsg('Barcha taraqqiyot tozalandi.');
                 }}
-                className="ws-key bg-[var(--warn)] text-white border-[var(--c-coral-depth)] text-sm"
+                className="ws-key flex-1 bg-[var(--warn)] text-white text-sm"
               >
-                {UZ.profile.resetYes}
+                {m.profile.resetYes}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="ws-key flex-1 bg-[var(--surface)] text-[var(--on-surface)] text-sm"
+              >
+                {m.profile.resetNo}
               </button>
             </div>
           </div>

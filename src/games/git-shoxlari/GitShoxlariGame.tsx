@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { cloneGitState, execGitCommand, type GitState } from './engine';
 import { getGitLevels } from './levels';
@@ -23,7 +23,8 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
   const [history, setHistory] = useState<GitState[]>([]);
   const [log, setLog] = useState<Array<{ cmd: string; out: string; err?: string }>>([]);
   const [cmdInput, setCmdInput] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -32,6 +33,7 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
     setHistory([]);
     setLog([]);
     setCmdInput('');
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
   }, [levels]);
@@ -56,13 +58,13 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
     }
 
     if (level.checkSolved(res.nextState)) {
-      const stars: 1 | 2 | 3 = nextLog.length <= level.parCommands + 1 ? 3 : nextLog.length <= level.parCommands + 3 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('git-shoxlari', level.id, stars, nextLog.length, 3200, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('git-shoxlari', level.id, nextLog.length, 3200, {
+        unassisted: !usedHints,
+        skillId: 'git-shoxlari',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: nextLog.length <= level.parCommands + 1 });
       setStatusMsg('Git grafigi toʻgʻri yakunlandi!');
     } else {
       playSound('tap');
@@ -93,6 +95,7 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -106,7 +109,7 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -124,7 +127,7 @@ export default function GitShoxlariGame({ initialLevelId }: { initialLevelId?: s
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

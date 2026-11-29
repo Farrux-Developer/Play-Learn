@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gradeBinarySearch, solveByBinarySearch } from './engine';
+import { isOptimalBinarySearch, solveByBinarySearch } from './engine';
 import { getBinaryLevels } from './levels';
 
-test('optimal binary search solves all 12 levels within parGuesses and gets 3 stars', () => {
+test('optimal binary search solves all 12 levels within parGuesses', () => {
   const levels = getBinaryLevels('2026-11-28');
   assert.equal(levels.length, 12);
   for (const lvl of levels) {
@@ -13,6 +13,6 @@ test('optimal binary search solves all 12 levels within parGuesses and gets 3 st
       guesses.length <= lvl.parGuesses,
       `Level ${lvl.id}: ${guesses.length} > par ${lvl.parGuesses}`
     );
-    assert.equal(gradeBinarySearch(guesses.length, lvl.parGuesses), 3);
+    assert.equal(isOptimalBinarySearch(guesses.length, lvl.parGuesses), true);
   }
 });

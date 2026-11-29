@@ -1,149 +1,160 @@
+import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { getTrackCompletion, TRACKS } from '@/content';
 import { navigate } from '@/engine/router';
 import { progress } from '@/engine/store';
-import { UZ } from '@/i18n/uz';
+import { currentMessages, STAGE_TRANSLATIONS } from '@/i18n';
+import { PlacementModal } from '@/ui/PlacementModal';
+import { CheckIcon, PlayIcon } from '@/ui/icons';
 
 export function YolPage(): JSX.Element {
+  const [placementOpen, setPlacementOpen] = useState(false);
   const state = progress.value;
-
-  const openTrack = (e: Event, id: string) => {
-    e.preventDefault();
-    navigate(`/yol/${id}`);
-  };
+  const m = currentMessages.value;
+  const locale = state.settings.locale;
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--on-surface)]">
-          {UZ.yol.title}
-        </h1>
-        <p className="text-base text-[var(--on-surface-muted)] max-w-2xl">
-          {UZ.yol.subtitle}
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5 max-w-2xl">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--on-surface)]">
+            {m.yol.title}
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--on-surface-muted)]">{m.yol.subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPlacementOpen(true)}
+          className="ws-key bg-[var(--surface-raised)] text-[var(--on-surface)] text-sm"
+        >
+          {m.yol.placementBtn}
+        </button>
       </header>
 
-      {/* Silk Road SVG route ribbon */}
-      <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-4 shadow-[var(--sh-1)] overflow-hidden">
-        <svg viewBox="0 0 960 90" className="w-full h-16" aria-hidden="true">
-          <path
-            d="M 30 45 Q 160 10, 290 45 T 550 45 T 810 45 T 930 45"
-            fill="none"
-            stroke="var(--line)"
-            stroke-width="6"
-            stroke-linecap="round"
-            stroke-dasharray="8 8"
-          />
-          <path
-            d="M 30 45 Q 160 10, 290 45 T 550 45 T 810 45 T 930 45"
-            fill="none"
-            stroke="var(--accent)"
-            stroke-width="6"
-            stroke-linecap="round"
-            className="ws-road-progress"
-          />
-          {TRACKS.map((t, idx) => {
-            const x = 35 + idx * 81;
-            const y = idx % 2 === 0 ? 45 : 34;
+      {/* Silk Road 10-Stage Ribbon */}
+      <div
+        className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-4 shadow-[var(--sh-1)] overflow-x-auto"
+        aria-label="Ipak yoʻli bosqichlari"
+      >
+        <div className="flex items-center gap-2 min-w-max">
+          {TRACKS.map((track, idx) => {
+            const comp = getTrackCompletion(track, state);
+            const passed = Boolean(state.checkpoints[track.id]);
             return (
-              <circle
-                key={t.id}
-                cx={x}
-                cy={y}
-                r={t.status === 'done' ? '9' : '6'}
-                fill={`var(--station-${t.id})`}
-                stroke="var(--surface-raised)"
-                stroke-width="2.5"
-              />
+              <div key={track.id} className="flex items-center gap-2">
+                <a
+                  href={`/yol/${track.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate(`/yol/${track.id}`);
+                  }}
+                  style={{ borderColor: `var(--stage-${track.id})` }}
+                  className="inline-flex items-center gap-2 px-3 py-2 rounded-[var(--r-card)] border-2 bg-[var(--surface)] no-underline text-xs font-extrabold text-[var(--on-surface)] hover:bg-[var(--surface-inset)]"
+                >
+                  <span
+                    style={{ backgroundColor: `var(--stage-${track.id})` }}
+                    className="w-5 h-5 rounded-full text-white inline-flex items-center justify-center text-[11px]"
+                  >
+                    {track.order}
+                  </span>
+                  <span>{track.city}</span>
+                  {(passed || (comp.total > 0 && comp.done === comp.total)) && (
+                    <CheckIcon size={14} className="text-[var(--ok-ink)]" />
+                  )}
+                </a>
+                {idx < TRACKS.length - 1 && (
+                  <span aria-hidden="true" className="text-[var(--line-strong)] font-bold">
+                    →
+                  </span>
+                )}
+              </div>
             );
           })}
-        </svg>
+        </div>
       </div>
 
-      {/* 12 Silk Road Stations */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* 10 Stage Cards */}
+      <div className="grid gap-4 md:grid-cols-2">
         {TRACKS.map((track) => {
-          const stats = getTrackCompletion(track, state);
-          const isOpen = track.status === 'done';
+          const comp = getTrackCompletion(track, state);
+          const tMeta = STAGE_TRANSLATIONS[locale]?.[track.id];
+          const isFull = track.status === 'done';
+          const checkpointPassed = Boolean(state.checkpoints[track.id]);
+
           return (
             <article
               key={track.id}
-              className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 shadow-[var(--sh-2)] flex flex-col justify-between gap-4"
+              style={{ borderLeftColor: `var(--stage-${track.id})`, borderLeftWidth: '6px' }}
+              className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 shadow-[var(--sh-1)] flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="inline-flex items-center gap-2 font-extrabold text-sm"
-                    style={{ color: `var(--station-${track.id})` }}
-                  >
-                    <span
-                      className="w-3 h-3 rounded-full inline-block"
-                      style={{ backgroundColor: `var(--station-${track.id})` }}
-                    />
-                    {track.order}. {track.city}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--on-surface-muted)]">
+                    {track.order}-bosqich · {track.city}
                   </span>
                   <span
-                    className={`text-xs font-bold ${
-                      isOpen ? 'text-[var(--ok-ink)]' : 'text-[var(--on-surface-muted)]'
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${
+                      isFull
+                        ? 'border-[var(--ok)] text-[var(--ok-ink)] bg-[var(--surface-inset)]'
+                        : 'border-[var(--info)] text-[var(--info-ink)] bg-[var(--surface-inset)]'
                     }`}
                   >
-                    {isOpen ? UZ.yol.openStatus : UZ.yol.soonStatus}
+                    {isFull ? m.yol.openStatus : m.yol.mapReadyStatus}
                   </span>
                 </div>
 
-                <h2 className="text-xl font-extrabold text-[var(--on-surface)]">{track.title}</h2>
-                <p className="text-sm text-[var(--on-surface-muted)]">{track.subtitle}</p>
+                <h2 className="text-xl font-extrabold text-[var(--on-surface)]">
+                  {tMeta?.title ?? track.title}
+                </h2>
+                <p className="text-sm text-[var(--on-surface-muted)]">
+                  {tMeta?.subtitle ?? track.subtitle}
+                </p>
               </div>
 
-              <div className="space-y-3 pt-1">
-                {isOpen ? (
-                  <>
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs font-bold text-[var(--on-surface-muted)] ws-tabular">
-                        <span>
-                          {stats.done}/{stats.total} {UZ.yol.lessonsUnit}
-                        </span>
-                        <span>{stats.pct}%</span>
-                      </div>
-                      <div
-                        role="progressbar"
-                        aria-valuenow={stats.pct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`${track.city} jarayoni`}
-                        className="h-2.5 rounded-full bg-[var(--surface-inset)] overflow-hidden"
-                      >
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${stats.pct}%`,
-                            backgroundColor: `var(--station-${track.id})`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                    <a
-                      href={`/yol/${track.id}`}
-                      onClick={(e) => openTrack(e, track.id)}
-                      className="ws-key ws-key--primary w-full text-sm no-underline"
-                    >
-                      Bekatni ochish
-                    </a>
-                  </>
-                ) : (
-                  <a
-                    href={`/yol/${track.id}`}
-                    onClick={(e) => openTrack(e, track.id)}
-                    className="ws-key w-full text-sm bg-[var(--surface)] text-[var(--on-surface-muted)] no-underline"
+              <div className="space-y-3">
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-[var(--on-surface)] ws-tabular">
+                    <span>
+                      {comp.done}/{comp.total} {m.yol.lessonsUnit} · {track.gameIds.length}{' '}
+                      {m.yol.gamesUnit}
+                    </span>
+                    <span>{checkpointPassed ? 'Tekshiruv ✓' : `${comp.pct}%`}</span>
+                  </div>
+                  <div
+                    role="progressbar"
+                    aria-valuenow={comp.pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${track.city} bosqichi progressi`}
+                    className="h-2.5 rounded-full bg-[var(--surface-inset)] overflow-hidden border border-[var(--line)]"
                   >
-                    Rejani koʻrish · {UZ.yol.soonStatus}
-                  </a>
-                )}
+                    <div
+                      className="h-full rounded-full"
+                      style={{
+                        width: `${comp.pct}%`,
+                        backgroundColor: `var(--stage-${track.id})`,
+                      }}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate(`/yol/${track.id}`)}
+                  className="ws-key ws-key--primary w-full text-sm"
+                >
+                  <PlayIcon size={16} />
+                  <span>
+                    {track.city}: {comp.done > 0 ? m.home.continueEyebrow : m.home.continueBtn}
+                  </span>
+                </button>
               </div>
             </article>
           );
         })}
       </div>
+
+      <PlacementModal open={placementOpen} onClose={() => setPlacementOpen(false)} />
     </div>
   );
 }

@@ -38,10 +38,10 @@ export const HANDCRAFTED_PARSONS_LEVELS: ParsonsLevel[] = [
     'Avval x = 5 va y = 7 ni qoʻying.',
     'Oxirgi qatorda chopEt(x + y) turadi.',
   ]),
-  makeLevel('3', 3, 'Qiymatni yangilash', 'oson', ['ball = 10', 'ball = ball + 5', 'chopEt(ball)'], ['15'], [
-    'ball avval 10 boʻlishi kerak.',
-    'Keyin ball + 5 bilan 15 ga aylanadi.',
-    'Oxirida chopEt(ball) natijani chiqaradi.',
+  makeLevel('3', 3, 'Qiymatni yangilash', 'oson', ['masofa = 10', 'masofa = masofa + 5', 'chopEt(masofa)'], ['15'], [
+    'masofa avval 10 boʻlishi kerak.',
+    'Keyin masofa + 5 bilan 15 ga aylanadi.',
+    'Oxirida chopEt(masofa) natijani chiqaradi.',
   ]),
   makeLevel('4', 4, 'Ketma-ket hisob', 'oson', ['narx = 4', 'soni = 3', 'jami = narx * soni', 'chopEt(jami)'], ['12'], [
     'narx va soni qiymatlarini birinchi qoʻying.',

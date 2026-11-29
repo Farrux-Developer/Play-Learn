@@ -61,6 +61,7 @@ export function GlossaryText({ text, termIds = [] }: GlossaryTextProps): JSX.Ele
             <button
               key={`${part.entry.id}-${idx}`}
               type="button"
+              aria-expanded={activeEntry?.id === part.entry.id}
               onClick={() => setActiveEntry((cur) => (cur?.id === part.entry.id ? null : part.entry))}
               className="inline border-b-2 border-dotted border-[var(--accent)] font-semibold text-[var(--accent)] hover:bg-[var(--surface-inset)] rounded px-1 py-0.5 cursor-pointer"
             >

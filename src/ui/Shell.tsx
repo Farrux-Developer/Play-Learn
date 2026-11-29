@@ -1,28 +1,30 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren, JSX } from 'preact';
-import { searchAcademy } from '@/content';
+import { Moon, Sun } from 'lucide-react';
+import { LESSON_SUMMARIES, searchAcademy } from '@/content';
+import { applyHtmlSurfaceAndMotion } from '@/engine/quality';
 import { currentPath, navigate, type MatchedRoute } from '@/engine/router';
 import {
   addDays,
+  completedLessonCount,
   devMutate,
   getIsoDate,
-  levelInfo,
   progress,
   resetProgress,
-  totalStars,
+  updateSettings,
+  type Locale,
 } from '@/engine/store';
-import { UZ } from '@/i18n/uz';
+import { currentMessages } from '@/i18n';
 import {
   BookNavIcon,
   BrandLogo,
-  EmberStreakIcon,
   GameNavIcon,
   HomeNavIcon,
   MapNavIcon,
   ProfileNavIcon,
+  ProjectsNavIcon,
   SearchIcon,
-  StarIcon,
-  XpFlaskIcon,
+  TeacherNavIcon,
 } from './icons';
 import { PwaInstallButton, useOnlineStatus } from './PwaControls';
 
@@ -33,6 +35,7 @@ interface ShellProps {
 
 export function Shell({ route, children }: ShellProps): JSX.Element {
   const isOnline = useOnlineStatus();
+  const m = currentMessages.value;
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [isDesktop, setIsDesktop] = useState<boolean>(() =>
@@ -45,10 +48,8 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
   const hideChrome = isLesson;
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.dataset.surface = isGame ? 'blueprint' : 'paper';
-    }
-  }, [isGame]);
+    applyHtmlSurfaceAndMotion(isGame);
+  }, [isGame, progress.value.settings.theme, progress.value.settings.dyslexiaMode, progress.value.settings.locale]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -72,21 +73,33 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
     return () => window.removeEventListener('keydown', onKey);
   }, [searchOpen]);
 
-  const lvl = levelInfo.value;
-  const stars = totalStars.value;
-  const streak = progress.value.streak.count;
   const path = currentPath.value;
+  const doneCount = completedLessonCount.value;
+  const totalLessons = LESSON_SUMMARIES.length;
+  const activeLocale = progress.value.settings.locale;
+  const activeTheme = progress.value.settings.theme;
 
   const navItems = [
-    { href: '/', label: UZ.nav.home, icon: HomeNavIcon, active: path === '/' },
-    { href: '/yol', label: UZ.nav.yol, icon: MapNavIcon, active: path.startsWith('/yol') },
+    { href: '/', label: m.nav.home, icon: HomeNavIcon, active: path === '/' },
+    { href: '/yol', label: m.nav.yol, icon: MapNavIcon, active: path.startsWith('/yol') },
     {
       href: '/oyinlar',
-      label: UZ.nav.games,
+      label: m.nav.games,
       icon: GameNavIcon,
       active: path.startsWith('/oyin'),
     },
-    { href: '/men', label: UZ.nav.profile, icon: ProfileNavIcon, active: path === '/men' },
+    {
+      href: '/loyihalar',
+      label: m.nav.projects,
+      icon: ProjectsNavIcon,
+      active: path === '/loyihalar',
+    },
+    {
+      href: '/men',
+      label: m.nav.profile,
+      icon: ProfileNavIcon,
+      active: path === '/men',
+    },
   ];
 
   const hits = searchAcademy(query);
@@ -95,6 +108,17 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
     e.preventDefault();
     setSearchOpen(false);
     navigate(href);
+  };
+
+  const toggleTheme = () => {
+    const next = activeTheme === 'dark' ? 'light' : 'dark';
+    updateSettings({ theme: next });
+  };
+
+  const cycleLocale = () => {
+    const order: Locale[] = ['uz', 'ru', 'en'];
+    const next = order[(order.indexOf(activeLocale) + 1) % order.length]!;
+    updateSettings({ locale: next });
   };
 
   if (hideChrome) {
@@ -126,23 +150,22 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
         Asosiy mazmunga oʻtish
       </a>
 
-      {/* Single adaptive navigation bar: Desktop Left Rail OR Mobile Bottom Bar (never both rendered at once) */}
       {isDesktop ? (
         <aside
           aria-label="Asosiy navigatsiya"
-          className="fixed inset-y-0 left-0 w-60 bg-[var(--surface-raised)] border-r-2 border-[var(--line)] flex flex-col justify-between p-4 z-30"
+          className="fixed inset-y-0 left-0 w-60 bg-[var(--surface-raised)] border-r-2 border-[var(--line)] flex flex-col justify-between p-4 z-30 no-print"
         >
-          <div className="space-y-6">
+          <div className="space-y-5">
             <a
               href="/"
               onClick={(e) => handleLink(e, '/')}
               className="flex items-center gap-2.5 font-extrabold text-lg text-[var(--on-surface)] no-underline"
             >
               <BrandLogo size={34} />
-              <span>{UZ.brand}</span>
+              <span>{m.brand}</span>
             </a>
 
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -151,30 +174,44 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
                     href={item.href}
                     onClick={(e) => handleLink(e, item.href)}
                     aria-current={item.active ? 'page' : undefined}
-                    className={`flex items-center gap-3 min-h-[48px] px-3.5 rounded-[var(--r-card)] font-bold no-underline transition-colors ${
+                    className={`flex items-center gap-3 min-h-[44px] px-3.5 rounded-[var(--r-card)] font-bold no-underline transition-colors ${
                       item.active
                         ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-[var(--sh-1)]'
                         : 'text-[var(--on-surface)] hover:bg-[var(--surface-inset)]'
                     }`}
                   >
-                    <Icon size={22} />
+                    <Icon size={20} />
                     <span>{item.label}</span>
                   </a>
                 );
               })}
 
               <a
+                href="/oqituvchi"
+                onClick={(e) => handleLink(e, '/oqituvchi')}
+                aria-current={path === '/oqituvchi' ? 'page' : undefined}
+                className={`flex items-center gap-3 min-h-[44px] px-3.5 rounded-[var(--r-card)] font-bold no-underline transition-colors ${
+                  path === '/oqituvchi'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-[var(--sh-1)]'
+                    : 'text-[var(--on-surface)] hover:bg-[var(--surface-inset)]'
+                }`}
+              >
+                <TeacherNavIcon size={20} />
+                <span>{m.nav.teacher}</span>
+              </a>
+
+              <a
                 href="/lugat"
                 onClick={(e) => handleLink(e, '/lugat')}
                 aria-current={path === '/lugat' ? 'page' : undefined}
-                className={`flex items-center gap-3 min-h-[48px] px-3.5 rounded-[var(--r-card)] font-bold no-underline transition-colors ${
+                className={`flex items-center gap-3 min-h-[44px] px-3.5 rounded-[var(--r-card)] font-bold no-underline transition-colors ${
                   path === '/lugat'
                     ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-[var(--sh-1)]'
                     : 'text-[var(--on-surface)] hover:bg-[var(--surface-inset)]'
                 }`}
               >
                 <BookNavIcon size={20} />
-                <span>{UZ.nav.glossary}</span>
+                <span>{m.nav.glossary}</span>
               </a>
             </nav>
           </div>
@@ -189,7 +226,7 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
       ) : (
         <nav
           aria-label="Pastki navigatsiya"
-          className="fixed bottom-0 inset-x-0 z-30 bg-[var(--surface-raised)] border-t-2 border-[var(--line-strong)] px-2 py-1 grid grid-cols-4 gap-1"
+          className="fixed bottom-0 inset-x-0 z-30 bg-[var(--surface-raised)] border-t-2 border-[var(--line-strong)] px-1.5 py-1 grid grid-cols-5 gap-1 no-print"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -199,23 +236,23 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
                 href={item.href}
                 onClick={(e) => handleLink(e, item.href)}
                 aria-current={item.active ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center min-h-[52px] rounded-[var(--r-card)] text-xs font-bold no-underline ${
+                className={`flex flex-col items-center justify-center min-h-[48px] rounded-[var(--r-card)] text-[11px] font-bold no-underline ${
                   item.active
                     ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                     : 'text-[var(--on-surface)]'
                 }`}
               >
-                <Icon size={20} />
-                <span className="mt-0.5 truncate max-w-full px-1">{item.label}</span>
+                <Icon size={18} />
+                <span className="mt-0.5 truncate max-w-full px-0.5">{item.label}</span>
               </a>
             );
           })}
         </nav>
       )}
 
-      {/* Top workshop utility bar */}
-      <header className="sticky top-0 z-20 bg-[var(--surface)]/95 backdrop-blur-sm border-b border-[var(--line)]">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      {/* Calm zero-points workshop utility header */}
+      <header className="sticky top-0 z-20 bg-[var(--surface)]/95 backdrop-blur-sm border-b border-[var(--line)] no-print">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             {!isDesktop && (
               <a
@@ -224,64 +261,71 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
                 className="flex items-center gap-2 font-extrabold text-base text-[var(--on-surface)] no-underline shrink-0"
               >
                 <BrandLogo size={28} />
-                <span className="hidden sm:inline">{UZ.brand}</span>
+                <span className="hidden sm:inline">{m.brand}</span>
               </a>
             )}
             {!isOnline && (
               <span className="text-xs font-bold text-[var(--ok-ink)] px-2 py-1 rounded bg-[var(--surface-raised)] border border-[var(--line)]">
-                Oflayn
+                Oflayn rejim
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {/* Compact workshop HUD */}
-            <div className="flex items-center gap-3 text-sm font-bold ws-tabular text-[var(--on-surface)]">
-              <span className="inline-flex items-center gap-1" title="Daraja va XP">
-                <XpFlaskIcon size={18} />
-                <span>{lvl.level}-d</span>
-                <span className="text-[var(--on-surface-muted)]">{progress.value.xp} XP</span>
-              </span>
-              <span className="inline-flex items-center gap-1" title="Seriya">
-                <EmberStreakIcon active={streak > 0} size={18} />
-                <span>{streak}</span>
-              </span>
-              <span className="hidden sm:inline-flex items-center gap-1" title="Yulduzlar">
-                <StarIcon filled={stars > 0} size={16} />
-                <span>{stars}</span>
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <span
+              className="px-2.5 py-1.5 rounded-[var(--r-card)] bg-[var(--surface-raised)] border border-[var(--line-strong)] text-xs sm:text-sm font-bold ws-tabular text-[var(--on-surface)]"
+              title="Bajarilgan darslar"
+            >
+              {doneCount} / {totalLessons} dars
+            </span>
+
+            <button
+              type="button"
+              onClick={cycleLocale}
+              aria-label="Tilni almashtirish"
+              className="min-w-[44px] min-h-[44px] px-2.5 rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-xs font-extrabold uppercase text-[var(--on-surface)] cursor-pointer"
+            >
+              {activeLocale}
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Mavzuni almashtirish"
+              className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-[var(--on-surface)] cursor-pointer"
+            >
+              {activeTheme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            </button>
 
             {!isDesktop && (
               <a
                 href="/lugat"
                 onClick={(e) => handleLink(e, '/lugat')}
-                aria-label={UZ.nav.glossary}
-                className="inline-flex items-center justify-center min-w-[48px] min-h-[48px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-[var(--on-surface)]"
+                aria-label={m.nav.glossary}
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-[var(--on-surface)]"
               >
-                <BookNavIcon size={20} />
+                <BookNavIcon size={18} />
               </a>
             )}
 
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label={`${UZ.nav.search} (Ctrl+K)`}
-              className="inline-flex items-center gap-2 min-w-[48px] min-h-[48px] px-3 rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-sm font-semibold text-[var(--on-surface)] cursor-pointer"
+              aria-label={`${m.nav.search} (Ctrl+K)`}
+              className="inline-flex items-center gap-2 min-w-[44px] min-h-[44px] px-2.5 rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface-raised)] text-sm font-semibold text-[var(--on-surface)] cursor-pointer"
             >
               <SearchIcon size={18} />
-              <span className="hidden md:inline">{UZ.nav.search}</span>
+              <span className="hidden md:inline">{m.nav.search}</span>
             </button>
           </div>
         </div>
-        <div className="ws-doppi-seam" aria-hidden="true" />
+        <div className="ws-girih-seam" aria-hidden="true" />
       </header>
 
-      <main id="main-content" className="max-w-6xl mx-auto px-4 py-6">
+      <main id="main-content" className="max-w-6xl mx-auto px-3 sm:px-4 py-5">
         {children}
       </main>
 
-      {/* Ctrl/Cmd+K Search Modal */}
       {searchOpen && (
         <div
           role="dialog"
@@ -300,14 +344,14 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
                 autoFocus
                 value={query}
                 onInput={(e) => setQuery((e.target as HTMLInputElement).value)}
-                placeholder="Dars, oʻyin, bekat yoki atama izlang..."
+                placeholder="Dars, oʻyin, bosqich yoki atama izlang..."
                 className="w-full min-h-[48px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface)] px-3 text-base text-[var(--on-surface)]"
               />
               <button
                 type="button"
                 onClick={() => setSearchOpen(false)}
                 aria-label="Yopish"
-                className="min-w-[48px] min-h-[48px] rounded-[var(--r-card)] border border-[var(--line)] bg-[var(--surface)] font-bold text-[var(--on-surface)]"
+                className="min-w-[44px] min-h-[44px] rounded-[var(--r-card)] border border-[var(--line)] bg-[var(--surface)] font-bold text-[var(--on-surface)] cursor-pointer"
               >
                 ×
               </button>
@@ -315,7 +359,7 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
 
             {query.trim() === '' ? (
               <p className="text-sm text-[var(--on-surface-muted)] px-1 py-2">
-                Masalan: &quot;Qarshi&quot;, &quot;sikl&quot;, &quot;Robot labirint&quot; yoki &quot;oʻzgaruvchi&quot; (apostrof farqsiz ishlaydi).
+                Masalan: &quot;Buxoro&quot;, &quot;sikl&quot;, &quot;Robot labirint&quot; yoki &quot;oʻzgaruvchi&quot; (apostrof farqsiz ishlaydi).
               </p>
             ) : hits.length === 0 ? (
               <p className="text-sm text-[var(--on-surface-muted)] px-1 py-2">
@@ -344,70 +388,43 @@ export function Shell({ route, children }: ShellProps): JSX.Element {
         </div>
       )}
 
-      {/* Dev-only testing panel (never shipped in production bundle thanks to import.meta.env.DEV) */}
       {import.meta.env.DEV && (
-        <div className="fixed bottom-20 lg:bottom-3 right-3 z-40">
+        <div className="fixed bottom-20 lg:bottom-3 right-3 z-40 no-print">
           {!devOpen ? (
             <button
               type="button"
               onClick={() => setDevOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-[var(--c-blueprint-deep)] text-[var(--c-chalk)] border border-[var(--c-saffron)] text-xs font-mono font-bold shadow"
+              className="px-3 py-1.5 rounded-lg bg-[var(--c-blueprint-deep)] text-[var(--c-chalk)] border border-[var(--c-saffron)] text-xs font-mono font-bold shadow cursor-pointer"
             >
               DEV
             </button>
           ) : (
-            <div className="w-64 rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--c-saffron)] p-3 shadow-[var(--sh-3)] text-xs space-y-2">
+            <div className="w-60 rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--c-saffron)] p-3 shadow-[var(--sh-3)] text-xs space-y-2">
               <div className="flex items-center justify-between font-bold text-[var(--on-surface)]">
-                <span>Dev panel</span>
-                <button type="button" onClick={() => setDevOpen(false)} className="px-2 py-0.5 border rounded">
+                <span>Tekshiruv vositasi</span>
+                <button type="button" onClick={() => setDevOpen(false)} className="px-2 py-0.5 border rounded cursor-pointer">
                   ×
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => devMutate((p) => ({ ...p, xp: p.xp + 25 }))}
-                  className="p-2 rounded border border-[var(--line-strong)] bg-[var(--surface)] font-bold"
-                >
-                  +25 XP
-                </button>
-                <button
-                  type="button"
-                  onClick={() => devMutate((p) => ({ ...p, xp: p.xp + 120 }))}
-                  className="p-2 rounded border border-[var(--line-strong)] bg-[var(--surface)] font-bold"
-                >
-                  Level up
-                </button>
+              <div className="grid grid-cols-1 gap-1.5">
                 <button
                   type="button"
                   onClick={() =>
                     devMutate((p) => ({
                       ...p,
-                      streak: { ...p.streak, count: p.streak.count + 1, lastActiveDate: getIsoDate() },
+                      reviewQueue: p.reviewQueue.map((r) => ({ ...r, dueDate: addDays(getIsoDate(), -2) })),
                     }))
                   }
-                  className="p-2 rounded border border-[var(--line-strong)] bg-[var(--surface)] font-bold"
+                  className="p-2 rounded border border-[var(--line-strong)] bg-[var(--surface)] font-bold cursor-pointer"
                 >
-                  Seriya +1
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    devMutate((p) => ({
-                      ...p,
-                      reviewQueue: p.reviewQueue.map((r) => ({ ...r, dueDate: addDays(getIsoDate(), -1) })),
-                    }))
-                  }
-                  className="p-2 rounded border border-[var(--line-strong)] bg-[var(--surface)] font-bold"
-                >
-                  Sana +1k
+                  Takrorlash sanasini +2 kun oldinga surish
                 </button>
                 <button
                   type="button"
                   onClick={() => resetProgress(true)}
-                  className="col-span-2 p-2 rounded border border-[var(--warn)] text-[var(--warn-ink)] font-bold"
+                  className="p-2 rounded border border-[var(--warn)] text-[var(--warn-ink)] font-bold cursor-pointer"
                 >
-                  Reset Progress
+                  Taraqqiyotni oʻchirish
                 </button>
               </div>
             </div>

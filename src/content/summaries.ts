@@ -5,1665 +5,1106 @@ export const LESSON_SUMMARIES: LessonSummary[] = [
     "id": "samarqand-1",
     "track": "samarqand",
     "order": 1,
-    "title": "Kompyuter nimalardan tashkil topgan?",
+    "title": "Kompyuter va dastur: apparat va dasturiy taʼminot",
     "difficulty": "oson",
+    "skillId": "hardware-basics",
     "objectives": [
-      "Kiritish, qayta ishlash, xotira va chiqarish qismlarini ajratish"
+      "Apparat (qoʻl bilan ushlash mumkin boʻlgan qism) va dasturni farqlash",
+      "Kiritish, qayta ishlash va chiqarish qurilmalarini ajratish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
       "protsessor",
-      "kiritish-chiqarish"
+      "operatsion-tizim"
     ],
-    "stepCount": 5,
-    "previewCode": "narx = 4000\nsoni = 3\njami = narx * soni\nchopEt(jami)"
+    "stepCount": 8,
+    "previewCode": "kiritish = \"klaviatura\"\nprotsessor = \"hisoblaydi\"\nchiqarish = \"monitor\"\nchopEt(kiritish + \" -> \" + chiqarish)"
   },
   {
     "id": "samarqand-2",
     "track": "samarqand",
     "order": 2,
-    "title": "Protsessor (CPU): sekundiga milliard amal",
+    "title": "Protsessor (CPU), tezkor xotira (RAM) va SSD",
     "difficulty": "oson",
+    "skillId": "cpu-ram-ssd",
     "objectives": [
-      "CPU sikli va takt chastotasining maʼnosini tushunish"
+      "CPU, RAM va SSD ning vazifasini ajratish",
+      "Tok oʻchganda RAM va SSD da nima sodir boʻlishini tushunish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
       "protsessor",
-      "soket"
+      "tezkor-xotira",
+      "doimiy-xotira"
     ],
-    "stepCount": 5,
-    "previewCode": "qadam = 1\nqadam = qadam + 1\nqadam = qadam * 5\nchopEt(qadam)"
+    "stepCount": 8,
+    "previewCode": "ramGb = 16\nssdGb = 512\nchopEt(\"RAM: \" + ramGb)\nchopEt(\"SSD: \" + ssdGb)"
   },
   {
     "id": "samarqand-3",
     "track": "samarqand",
     "order": 3,
-    "title": "RAM va SSD: ish stoli hamda ombor farqi",
+    "title": "Operatsion tizim, fayllar va papka yoʻllari",
     "difficulty": "oson",
+    "skillId": "files-paths",
     "objectives": [
-      "Vaqtinchalik (RAM) va doimiy (SSD/HDD) xotirani ajratish"
+      "Fayl kengaytmasi (.txt, .py, .html, .png) ni tanish",
+      "Mutlaq (/uy/kod) va nisbiy (../rasmlar) yoʻllarni yozish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "tezkor-xotira",
-      "doimiy-xotira"
+      "operatsion-tizim",
+      "katalog",
+      "mutlaq-yol",
+      "nisbiy-yol"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "pwd\nls\ncd loyihalar\ncat reja.txt"
   },
   {
     "id": "samarqand-4",
     "track": "samarqand",
     "order": 4,
-    "title": "Ona plata, soket va qismlar mosligi",
-    "difficulty": "orta",
+    "title": "Klaviatura va tezkor tugmalar",
+    "difficulty": "oson",
+    "skillId": "keyboard-shortcuts",
     "objectives": [
-      "Soket va DDR avlodlari mosligini tekshirish"
+      "Nusxalash, joylash, bekor qilish va saqlash tugmalarini qoʻllash",
+      "Oʻzbekcha harflar (oʻ, gʻ) va kod belgilarini ({}, [], =) tez yozish"
     ],
-    "minutes": 5,
+    "minutes": 7,
     "terms": [
-      "soket",
-      "tezkor-xotira"
+      "operatsion-tizim"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "nusxa = \"Ctrl+C\"\njoylash = \"Ctrl+V\"\nbekor = \"Ctrl+Z\"\nsaqlash = \"Ctrl+S\"\nchopEt(bekor)"
   },
   {
     "id": "samarqand-5",
     "track": "samarqand",
     "order": 5,
-    "title": "Quvvat bloki (PSU) va elektr zaxirasi",
-    "difficulty": "orta",
+    "title": "Internet qanday ishlaydi: URL, DNS va HTTPS",
+    "difficulty": "oson",
+    "skillId": "internet-basics",
     "objectives": [
-      "Vatt (W) sarfini hisoblash va zaxira tanlash"
+      "DNS, IP-manzil va klient-server almashinuvini tushunish",
+      "HTTP va shifrlangan HTTPS oʻrtasidagi farqni koʻrish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "soket",
-      "protsessor"
+      "ip-manzil",
+      "dns-tizimi",
+      "paket-tarmoq",
+      "klient-server",
+      "http-protokol"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "protokol = \"https\"\ndomen = \"oyna.uz\"\nyol = \"/yol\"\nchopEt(protokol + \"://\" + domen + yol)"
   },
   {
     "id": "samarqand-6",
     "track": "samarqand",
     "order": 6,
-    "title": "Portlar, kabel va periferiya qurilmalari",
+    "title": "Bit, bayt, Unicode va RGB ranglar",
     "difficulty": "oson",
+    "skillId": "binary-data",
     "objectives": [
-      "USB, HDMI, Ethernet va audio ulagichlarni farqlash"
+      "Bit (0/1) va 1 bayt = 8 bit bogʻlanishini bilish",
+      "Harflar (Unicode) va ranglar (RGB) qanday son bilan saqlanishini tushunish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "kiritish-chiqarish",
-      "soket"
+      "bit-bayt",
+      "rgb-rang"
     ],
-    "stepCount": 5,
-    "previewCode": "ekran = \"HDMI\"\ninternet = \"Ethernet\"\nchopEt(ekran)\nchopEt(internet)"
+    "stepCount": 8,
+    "previewCode": "bayt = 3\nbitlar = bayt * 8\nchopEt(bitlar)"
   },
   {
     "id": "samarqand-7",
     "track": "samarqand",
     "order": 7,
-    "title": "Kompyuter qanday yonadi? (BIOS va yuklanish)",
-    "difficulty": "orta",
+    "title": "Kuchli parol va parol frazalari",
+    "difficulty": "oson",
+    "skillId": "password-safety",
     "objectives": [
-      "Yoqish tugmasidan operatsion tizimgacha boʻlgan zanjirni bilish"
+      "Zaif parolni (123456, tugʻilgan yil) kuchli parol frazasidan ajratish",
+      "Har bir sayt uchun alohida parol ishlatish sababini bilish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "doimiy-xotira",
-      "operatsion-tizim"
+      "parol-fraza"
     ],
-    "stepCount": 5,
-    "previewCode": "bosqich = \"1. Quvvat\"\nbosqich = \"2. BIOS POST\"\nbosqich = \"3. SSD -> RAM\"\nchopEt(bosqich)"
+    "stepCount": 8,
+    "previewCode": "uzunlik = 18\nharXil = rost\nkuchli = (uzunlik >= 12) va harXil\nchopEt(kuchli)"
   },
   {
     "id": "samarqand-8",
     "track": "samarqand",
     "order": 8,
-    "title": "Nosoz kompyuterni tashxislash (Boss tayyorgarligi)",
-    "difficulty": "qiyin",
+    "title": "Fishing va soxta havolalarni ajratish",
+    "difficulty": "oson",
+    "skillId": "phishing-defense",
     "objectives": [
-      "Vazifaga va byudjetga mos apparat tanlash"
+      "Soxta domen va shoshilinch qoʻrqituvchi xabarlarni aniqlash",
+      "Havolani bosishdan oldin manzilni tekshirish odatini shakllantirish"
     ],
-    "minutes": 5,
+    "minutes": 8,
+    "terms": [
+      "fishing",
+      "http-protokol"
+    ],
+    "stepCount": 8,
+    "previewCode": "shoshilinch = rost\nnotanishDomen = rost\nfishing = shoshilinch yoki notanishDomen\nchopEt(fishing)"
+  },
+  {
+    "id": "samarqand-9",
+    "track": "samarqand",
+    "order": 9,
+    "title": "Ikki bosqichli himoya (2FA) va zaxira nusxa",
+    "difficulty": "oson",
+    "skillId": "cyber-hygiene",
+    "objectives": [
+      "2FA qanday qilib parol oʻgʻirlanganda ham himoya qilishini tushunish",
+      "3-2-1 zaxira nusxa qoidasini bilish"
+    ],
+    "minutes": 8,
+    "terms": [
+      "ikki-faktorli"
+    ],
+    "stepCount": 8,
+    "previewCode": "parolTogri = rost\nkodTogri = rost\nkirishRuxsati = parolTogri va kodTogri\nchopEt(kirishRuxsati)"
+  },
+  {
+    "id": "samarqand-10",
+    "track": "samarqand",
+    "order": 10,
+    "title": "Raqamli etika va mualliflik huquqi",
+    "difficulty": "oson",
+    "skillId": "digital-ethics",
+    "objectives": [
+      "Internetdagi ruxsatsiz koʻchirish (plagiat) va ochiq litsenziyalarni farqlash",
+      "Tarmoqda hurmatli muloqot va shaxsiy chegaralarni saqlash"
+    ],
+    "minutes": 7,
+    "terms": [
+      "operatsion-tizim"
+    ],
+    "stepCount": 8,
+    "previewCode": "ochiqLitsenziya = rost\nmanbaKorsatildi = rost\nhalolFoydalanish = ochiqLitsenziya va manbaKorsatildi\nchopEt(halolFoydalanish)"
+  },
+  {
+    "id": "samarqand-11",
+    "track": "samarqand",
+    "order": 11,
+    "title": "Kompyuter qismlari mosligi va tashxis",
+    "difficulty": "orta",
+    "skillId": "hardware-diag",
+    "objectives": [
+      "Ona plata, soket va RAM avlodini (DDR4 vs DDR5) moslashtirish",
+      "Quvvat bloki (PSU) zaxirasini hisoblash"
+    ],
+    "minutes": 9,
+    "terms": [
+      "soket",
+      "protsessor",
+      "tezkor-xotira"
+    ],
+    "stepCount": 8,
+    "previewCode": "cpuVt = 95\ngpuVt = 180\nboshqaVt = 65\njamiVt = cpuVt + gpuVt + boshqaVt\nchopEt(jamiVt)"
+  },
+  {
+    "id": "samarqand-12",
+    "track": "samarqand",
+    "order": 12,
+    "title": "Bosqich loyihasi: Xavfsiz parol va kompyuter tekshiruvi",
+    "difficulty": "orta",
+    "skillId": "samarqand-project",
+    "objectives": [
+      "1-bosqichdagi apparat, tarmoq va kiberxavfsizlik bilimlarini birlashtirish",
+      "Kichik avtomatik xavfsizlik tekshiruv dasturini yozish"
+    ],
+    "minutes": 10,
     "terms": [
       "protsessor",
-      "tezkor-xotira",
-      "doimiy-xotira"
+      "parol-fraza",
+      "ikki-faktorli",
+      "http-protokol"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "parolUzun = rost\nikkiBosqich = rost\nzaxiraBor = rost\ntayyor = parolUzun va ikkiBosqich va zaxiraBor\nchopEt(tayyor)"
   },
   {
     "id": "buxoro-1",
     "track": "buxoro",
     "order": 1,
-    "title": "Operatsion tizim nima qiladi?",
+    "title": "Algoritm nima? Aniq koʻrsatma va retsept",
     "difficulty": "oson",
+    "skillId": "algo-basics",
     "objectives": [
-      "Operatsion tizimning dasturlar va apparat orasidagi rolini bilish"
+      "Aniq va noaniq koʻrsatmalarni farqlash",
+      "Oddiy hayotiy vazifani qadamlar ketma-ketligiga aylantirish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "operatsion-tizim",
-      "protsessor"
+      "algoritm",
+      "ketma-ketlik"
     ],
-    "stepCount": 5,
-    "previewCode": "ramJami = 16\nbrauzer = 4\nmuharrir = 2\nqoldiq = ramJami - brauzer - muharrir\nchopEt(qoldiq)"
+    "stepCount": 8,
+    "previewCode": "yur()\nyur()\nyur()\nchopEt(\"Bayroqqa yetdim!\")"
   },
   {
     "id": "buxoro-2",
     "track": "buxoro",
     "order": 2,
-    "title": "Fayl va papka (katalog) daraxti",
+    "title": "Ketma-ketlik va buyruqlar tartibi",
     "difficulty": "oson",
+    "skillId": "algo-sequence",
     "objectives": [
-      "Ildiz katalog, ichki papkalar va fayl kengaytmalarini tushunish"
+      "Buyruqlar tartibi natijani butunlay oʻzgartirishini koʻrish",
+      "Burilishdan oldin va keyin yurish farqini tushunish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "katalog",
-      "mutlaq-yol"
+      "ketma-ketlik",
+      "blok-sxema"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "x = 2\nx = x + 3\nx = x * 2\nchopEt(x)"
   },
   {
     "id": "buxoro-3",
     "track": "buxoro",
     "order": 3,
-    "title": "Mutlaq yoʻl: ildizdan toʻliq manzil",
+    "title": "Tartib va 1 ta qadam xatosi (Off-by-one)",
     "difficulty": "oson",
+    "skillId": "algo-offbyone",
     "objectives": [
-      "Mutlaq yoʻlni \"/\" dan boshlab xatosiz tuzish"
+      "1 ta ortiqcha yoki 1 ta kam qadam xatosini (off-by-one) aniqlash",
+      "Kataklar sonini va qadamlar sonini toʻgʻri sanash"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "mutlaq-yol",
-      "katalog"
+      "algoritm",
+      "debag-test"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "bosh = 1\nmarra = 5\nqadamlar = marra - bosh\nchopEt(qadamlar)"
   },
   {
     "id": "buxoro-4",
     "track": "buxoro",
     "order": 4,
-    "title": "Nisbiy yoʻl va \"..\" yuqori pogʻona",
-    "difficulty": "orta",
+    "title": "Takrorlanish (takrorla sikli)",
+    "difficulty": "oson",
+    "skillId": "algo-loops",
     "objectives": [
-      "\"..\" yordamida ota-papkaga chiqib, qoʻshni papkaga oʻtish"
+      "Bir xil buyruqlar takrorini `takrorla(N)` blokiga yigʻish",
+      "Kodni qisqartirish va oʻqishga qulay qilish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "nisbiy-yol",
-      "katalog"
+      "sikl"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "jami = 0\ntakrorla(4) {\n  jami = jami + 2\n}\nchopEt(jami)"
   },
   {
     "id": "buxoro-5",
     "track": "buxoro",
     "order": 5,
-    "title": "Fayl nomlash va tartibli loyiha tuzilmasi",
-    "difficulty": "oson",
+    "title": "Ichma-ich sikl: naqsh va panjara",
+    "difficulty": "orta",
+    "skillId": "algo-nested-loops",
     "objectives": [
-      "Boʻsh joy va belgilarsiz toza fayl nomlari qoʻyish"
+      "Tashqi va ichki sikl munosabatini tushunish",
+      "Jami bajarilishlar sonini (M × N) oldindan hisoblash"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "katalog"
+      "ichma-ich-sikl",
+      "sikl"
     ],
-    "stepCount": 5,
-    "previewCode": "papka = \"loyiha-veb\"\nfayl = \"index.html\"\nchopEt(papka + \"/\" + fayl)"
+    "stepCount": 8,
+    "previewCode": "jami = 0\ntakrorla(3) {\n  takrorla(4) {\n    jami = jami + 1\n  }\n}\nchopEt(jami)"
   },
   {
     "id": "buxoro-6",
     "track": "buxoro",
     "order": 6,
-    "title": "Fayllarni siqish (ZIP) va arxivlash",
+    "title": "Shart operatori: agar va aks holda",
     "difficulty": "oson",
+    "skillId": "algo-conditionals",
     "objectives": [
-      "Arxivlash hajmni kamaytirish va joʻnatishni osonlashtirishini bilish"
+      "`agar (shart) { ... } aks holda { ... }` tarmoqlanishini qoʻllash",
+      "Robot sensoriga koʻra qaror qabul qilish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "doimiy-xotira",
-      "katalog"
+      "shart-operatori",
+      "mantiqiy-qiymat"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "harorat = 32\nagar (harorat > 25) {\n  chopEt(\"Issiq\")\n} aks holda {\n  chopEt(\"Salqin\")\n}"
   },
   {
     "id": "buxoro-7",
     "track": "buxoro",
     "order": 7,
-    "title": "Kundalik klaviatura tezkor tugmalari",
-    "difficulty": "oson",
+    "title": "Murakkab shartlar: VA, YOKI, EMAS",
+    "difficulty": "orta",
+    "skillId": "algo-logic-ops",
     "objectives": [
-      "Ctrl+C, Ctrl+V, Ctrl+Z va Ctrl+S amallarini bilish"
+      "`va`, `yoki`, `emas` mantiqiy operatorlari jadvalini qoʻllash",
+      "Ikki shartni bitta `agar` ichida birlashtirish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "operatsion-tizim"
+      "mantiqiy-va",
+      "mantiqiy-yoki",
+      "mantiqiy-emas"
     ],
-    "stepCount": 5,
-    "previewCode": "matn = \"Buxoro\"\nbufer = matn\nyangi = bufer + \" — 2-bekat\"\nchopEt(yangi)"
+    "stepCount": 8,
+    "previewCode": "kalitBor = rost\neshikYopiq = rost\nochish = kalitBor va eshikYopiq\nchopEt(ochish)"
   },
   {
     "id": "buxoro-8",
     "track": "buxoro",
     "order": 8,
-    "title": "Tartibsiz ish stolini tartibga keltirish",
+    "title": "Shartli sikl: toki (while) va cheksiz sikldan qochish",
     "difficulty": "orta",
+    "skillId": "algo-while",
     "objectives": [
-      "Chuqur papka daraxti boʻylab nisbiy va mutlaq yoʻllarni qoʻllash"
+      "Qadam soni oldindan nomaʼlum boʻlganda `toki (shart)` siklidan foydalanish",
+      "Cheksiz sikl sababini tushunish va uni toʻxtatish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "mutlaq-yol",
-      "nisbiy-yol",
-      "katalog"
+      "sikl",
+      "cheksiz-sikl"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "masofa = 3\ntoki (masofa > 0) {\n  chopEt(masofa)\n  masofa = masofa - 1\n}\nchopEt(\"Yetdik!\")"
+  },
+  {
+    "id": "buxoro-9",
+    "track": "buxoro",
+    "order": 9,
+    "title": "Dekompozitsiya: katta vazifani boʻlaklash",
+    "difficulty": "orta",
+    "skillId": "algo-decomposition",
+    "objectives": [
+      "Katta labirintni kichik qaytariladigan boʻlaklarga (naqshlarga) ajratish",
+      "Takrorlanuvchi blokni nomlash (funksiya gʻoyasi, kodsiz)"
+    ],
+    "minutes": 9,
+    "terms": [
+      "algoritm",
+      "funksiya"
+    ],
+    "stepCount": 8,
+    "previewCode": "takrorla(4) {\n  yur()\n  chap()\n  yur()\n  ong()\n}"
+  },
+  {
+    "id": "buxoro-10",
+    "track": "buxoro",
+    "order": 10,
+    "title": "Qadam-baqadam izlash va vizual debag",
+    "difficulty": "orta",
+    "skillId": "algo-debug",
+    "objectives": [
+      "Xatoni taxminan emas, qadamlab kuzatish orqali topish",
+      "Kutilgan natija va haqiqiy natijani solishtirish"
+    ],
+    "minutes": 8,
+    "terms": [
+      "debag-test"
+    ],
+    "stepCount": 8,
+    "previewCode": "jami = 10\nchegirma = 2\nyakun = jami - chegirma\nchopEt(yakun)"
+  },
+  {
+    "id": "buxoro-11",
+    "track": "buxoro",
+    "order": 11,
+    "title": "Robot dunyosi 1–4 umumiy mashq",
+    "difficulty": "orta",
+    "skillId": "algo-robot-review",
+    "objectives": [
+      "Ketma-ketlik, sikl, ichma-ich sikl va `toki` sensorini bitta yoʻlda qoʻllash",
+      "Qadamlar sonini par (optimal chegara) ichida ushlash"
+    ],
+    "minutes": 10,
+    "terms": [
+      "algoritm",
+      "sikl",
+      "shart-operatori"
+    ],
+    "stepCount": 8,
+    "previewCode": "qadam = 0\ntakrorla(3) {\n  yur()\n  qadam = qadam + 1\n}\nchopEt(qadam)"
+  },
+  {
+    "id": "buxoro-12",
+    "track": "buxoro",
+    "order": 12,
+    "title": "Bosqich loyihasi: Avtomatik ombor roboti",
+    "difficulty": "orta",
+    "skillId": "buxoro-project",
+    "objectives": [
+      "Konveyer qutilari va robot harakati mantiqini birlashtirish",
+      "Avtomatik saralash va yakuniy hisobot algoritmini yozish"
+    ],
+    "minutes": 10,
+    "terms": [
+      "algoritm",
+      "sikl",
+      "shart-operatori",
+      "ichma-ich-sikl"
+    ],
+    "stepCount": 8,
+    "previewCode": "quti = 0\nogir = 0\nuchun i = 1 dan 4 gacha {\n  quti = quti + 1\n  agar (i >= 3) {\n    ogir = ogir + 1\n  }\n}\nchopEt(ogir)"
   },
   {
     "id": "xiva-1",
     "track": "xiva",
     "order": 1,
-    "title": "Internet nima? Kabel va toʻlqinlar tarmogʻi",
+    "title": "Salom, Python! print() va birinchi buyruq",
     "difficulty": "oson",
+    "skillId": "py-print",
     "objectives": [
-      "Internetni tarmoqlar tarmogʻi sifatida tasavvur qilish"
+      "Python tilida `print()` funksiyasi bilan ekranga matn chiqarish",
+      "Qoʻshtirnoq (`\"...\"`) va qavslar (`(...)`) qoidasiga rioya qilish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "klient-server",
-      "paket-tarmoq"
+      "kiritish-chiqarish"
     ],
-    "stepCount": 5,
-    "previewCode": "qadam = 1\nsorov = \"Brauzer\"\nchopEt(sorov + \" -> Router -> Server\")"
+    "stepCount": 8,
+    "previewCode": "print(\"Salom, Xiva!\")\nprint(2026)"
   },
   {
     "id": "xiva-2",
     "track": "xiva",
     "order": 2,
-    "title": "IP-manzil: qurilmaning raqamli pasporti",
+    "title": "Matnlar (str) va f-string formatlash",
     "difficulty": "oson",
+    "skillId": "py-strings",
     "objectives": [
-      "IPv4 manzillar tuzilishi va noyobligini tushunish"
+      "Matnlarni `+` bilan birlashtirish",
+      "`f\"Salom, {ism}!\"` koʻrinishidagi f-string bilan ishlash"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "ip-manzil",
-      "klient-server"
+      "malumot-turi",
+      "ozgaruvchi"
     ],
-    "stepCount": 5,
-    "previewCode": "oktet1 = 203\noktet2 = 0\nchopEt(oktet1)\nchopEt(oktet2)"
+    "stepCount": 8,
+    "previewCode": "shahar = \"Xiva\"\nprint(f\"Manzil: {shahar}\")"
   },
   {
     "id": "xiva-3",
     "track": "xiva",
     "order": 3,
-    "title": "DNS: domen nomidan IP-manzilga",
+    "title": "Oʻzgaruvchilar va maʼlumot turlari (int, float, str, bool)",
     "difficulty": "oson",
+    "skillId": "py-vars-types",
     "objectives": [
-      "DNS qanday qilib nomni IP ga aylantirishini amalda bajarish"
+      "Butun son (`int`), kasr (`float`), matn (`str`) va mantiqiy (`bool`) turlarni farqlash",
+      "`int()`, `str()` bilan turlarni aylantirish va TypeError dan qochish"
     ],
-    "minutes": 5,
+    "minutes": 8,
     "terms": [
-      "dns-tizimi",
-      "ip-manzil"
+      "ozgaruvchi",
+      "malumot-turi"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "matn_son = \"25\"\nson = int(matn_son)\nprint(son + 5)"
   },
   {
     "id": "xiva-4",
     "track": "xiva",
     "order": 4,
-    "title": "Paketlar va marshrutlash (Routing)",
-    "difficulty": "orta",
+    "title": "Arifmetika: +, -, *, /, //, % va **",
+    "difficulty": "oson",
+    "skillId": "py-arithmetic",
     "objectives": [
-      "Katta fayl paketlarga boʻlinib aylanma yoʻllardan oʻtishini bilish"
+      "Oddiy boʻlish (`/`) va butun boʻlish (`//`) farqini bilish",
+      "Qoldiq (`%`) va daraja (`**`) amallarini qoʻllash"
     ],
-    "minutes": 5,
+    "minutes": 8,
     "terms": [
-      "paket-tarmoq",
-      "ip-manzil"
+      "ifoda"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "jami = 17\nprint(jami // 5)\nprint(jami % 5)\nprint(2 ** 3)"
   },
   {
     "id": "xiva-5",
     "track": "xiva",
     "order": 5,
-    "title": "Klient va Server suhbati (HTTP/HTTPS)",
+    "title": "Kiritish (input) va oddiy kalkulyator",
     "difficulty": "oson",
+    "skillId": "py-input",
     "objectives": [
-      "Soʻrov (request) va javob (response) siklini tushunish"
+      "`input()` funksiyasidan olingan qiymat har doim matn (`str`) boʻlishini bilish",
+      "Kiritilgan matnni `int()` bilan songa aylantirib hisoblash"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "klient-server",
-      "http-protokol"
+      "kiritish-chiqarish",
+      "malumot-turi"
     ],
-    "stepCount": 5,
-    "previewCode": "kod = 404\nagar (kod == 200) {\n  chopEt(\"OK\")\n} aks holda {\n  chopEt(\"Topilmadi\")\n}"
+    "stepCount": 8,
+    "previewCode": "ism = input()\nprint(f\"Xush kelibsiz, {ism}!\")"
   },
   {
     "id": "xiva-6",
     "track": "xiva",
     "order": 6,
-    "title": "Brauzer sahifani qanday chizadi?",
-    "difficulty": "orta",
+    "title": "Shart operatori: if, elif, else",
+    "difficulty": "oson",
+    "skillId": "py-if",
     "objectives": [
-      "HTML, CSS va JS fayllarining brauzerdagi navbatini bilish"
+      "Python da `:` va 4 ta boʻsh joy (indentation) qoidasini qoʻllash",
+      "Koʻp variantli tekshiruvda `if / elif / else` tuzish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "klient-server",
-      "html-hujjat"
+      "shart-operatori"
     ],
-    "stepCount": 5,
-    "previewCode": "bosqich = \"HTML oʻqildi\"\nbosqich = \"CSS qoʻllandi\"\nchopEt(bosqich)"
+    "stepCount": 8,
+    "previewCode": "harorat = 22\nif harorat < 10:\n    print(\"Sovuq\")\nelif harorat < 25:\n    print(\"Iliq\")\nelse:\n    print(\"Issiq\")"
   },
   {
     "id": "xiva-7",
     "track": "xiva",
     "order": 7,
-    "title": "Ping, kechikish va tarmoq kengligi",
+    "title": "while sikli va break/continue",
     "difficulty": "orta",
+    "skillId": "py-while",
     "objectives": [
-      "Kechikish (ms) va oʻtkazuvchanlik (Mbps) farqini anglash"
+      "Python da `while shart:` siklini yozish",
+      "`break` (darhol chiqish) va `continue` (qadamni tashlab oʻtish) farqini koʻrish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "paket-tarmoq"
+      "sikl",
+      "cheksiz-sikl"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "i = 1\nwhile i <= 3:\n    print(i)\n    i += 1"
   },
   {
     "id": "xiva-8",
     "track": "xiva",
     "order": 8,
-    "title": "Sahifa yuklash poygasi: toʻliq yoʻl",
-    "difficulty": "qiyin",
-    "objectives": [
-      "DNS soʻrovidan tugungacha boʻlgan toʻliq tarmoq yoʻlini yigʻish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "dns-tizimi",
-      "paket-tarmoq",
-      "klient-server"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "nukus-1",
-    "track": "nukus",
-    "order": 1,
-    "title": "Mustahkam parol va soʻzlar frazasi",
+    "title": "for sikli va range()",
     "difficulty": "oson",
+    "skillId": "py-for",
     "objectives": [
-      "Uzunlik va tasodifiylik nima uchun belgilardan muhimroq ekanini tushunish"
+      "`range(n)` 0 dan `n - 1` gacha sonlar berishini bilish",
+      "`range(start, stop, step)` bilan istalgan oraliqda aylanish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "parol-fraza",
-      "ikki-faktorli"
+      "sikl"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "for i in range(1, 4):\n    print(i)"
   },
   {
-    "id": "nukus-2",
-    "track": "nukus",
-    "order": 2,
-    "title": "Ikki bosqichli tasdiqlash (2FA) va parol menejeri",
-    "difficulty": "oson",
-    "objectives": [
-      "2FA nimadan himoya qilishini va parol menejerining foydasini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "ikki-faktorli",
-      "parol-fraza"
-    ],
-    "stepCount": 5,
-    "previewCode": "parol = 1\nkod2FA = 0\nagar (parol == 1 va kod2FA == 1) {\n  chopEt(\"Ruxsat\")\n} aks holda {\n  chopEt(\"Bloklandi\")\n}"
-  },
-  {
-    "id": "nukus-3",
-    "track": "nukus",
-    "order": 3,
-    "title": "Fishing xatlari va soxta havolalarni aniqlash",
-    "difficulty": "oson",
-    "objectives": [
-      "Shoshilinch tahdid, soxta domen va shubhali ilovalarni topish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "fishing",
-      "dns-tizimi"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "nukus-4",
-    "track": "nukus",
-    "order": 4,
-    "title": "Yolgʻon ijobiy (False Positive) xatosidan saqlanish",
-    "difficulty": "orta",
-    "objectives": [
-      "Haqiqiy rasmiy bildirishnomani fishingdan ajrata olish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "fishing",
-      "klient-server"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "nukus-5",
-    "track": "nukus",
-    "order": 5,
-    "title": "Shaxsiy maʼlumotlar va raqamli iz",
-    "difficulty": "oson",
-    "objectives": [
-      "Ommaviy internetga nimalarni joylamaslik kerakligini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "fishing",
-      "ikki-faktorli"
-    ],
-    "stepCount": 5,
-    "previewCode": "ochiq = \"Taxallus\"\nmaxfiy = \"Parol\"\nagar (maxfiy == \"Parol\") {\n  chopEt(\"Sir saqla\")\n}"
-  },
-  {
-    "id": "nukus-6",
-    "track": "nukus",
-    "order": 6,
-    "title": "Ochiq Wi-Fi va yangilanishlar gigiyenasi",
-    "difficulty": "orta",
-    "objectives": [
-      "Ommaviy Wi-Fi da xavfsiz xulq va tizim yangilanishlarining ahamiyati"
-    ],
-    "minutes": 4,
-    "terms": [
-      "http-protokol",
-      "operatsion-tizim"
-    ],
-    "stepCount": 5,
-    "previewCode": "httpsBor = 1\nyangilangan = 1\nagar (httpsBor == 1 va yangilangan == 1) {\n  chopEt(\"Xavfsiz\")\n}"
-  },
-  {
-    "id": "nukus-7",
-    "track": "nukus",
-    "order": 7,
-    "title": "Zaxira nusxa (Backup) — 3-2-1 qoidasi",
-    "difficulty": "oson",
-    "objectives": [
-      "Muhim loyihalarning zaxira nusxasini saqlash qoidasini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "doimiy-xotira",
-      "katalog"
-    ],
-    "stepCount": 5,
-    "previewCode": "asosiy = 1\nfleshka = 1\nbulut = 1\nchopEt(asosiy + fleshka + bulut)"
-  },
-  {
-    "id": "nukus-8",
-    "track": "nukus",
-    "order": 8,
-    "title": "Hujumni toʻxtat: Nukus xavfsizlik sinovi",
-    "difficulty": "qiyin",
-    "objectives": [
-      "Parol kuchi va fishing belgilarini birgalikda amalda tekshirish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "parol-fraza",
-      "fishing",
-      "ikki-faktorli"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-1",
-    "track": "navoiy",
-    "order": 1,
-    "title": "Bit va Bayt: 0 va 1 tili",
-    "difficulty": "oson",
-    "objectives": [
-      "Kompyuter nega faqat ikkita holat (0/1) bilan ishlashini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "bit-bayt"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-2",
-    "track": "navoiy",
-    "order": 2,
-    "title": "Oʻnlikdan ikkilikka oʻtkazish",
-    "difficulty": "orta",
-    "objectives": [
-      "Istalgan 0..255 sonini 8-bit lampalar bilan hosil qilish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "bit-bayt"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-3",
-    "track": "navoiy",
-    "order": 3,
-    "title": "Matn qanday saqlanadi? ASCII va Unicode",
-    "difficulty": "oson",
-    "objectives": [
-      "Harflar raqamli kodlar orqali baytlarda saqlanishini tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "bit-bayt"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-4",
-    "track": "navoiy",
-    "order": 4,
-    "title": "Oʻn oltilik sanoq (HEX) va qisqa kodlash",
-    "difficulty": "orta",
-    "objectives": [
-      "0..9 va A..F belgilarining 4-bitli guruhlar bilan bogʻliqligini bilish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "bit-bayt",
-      "rgb-rang"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-5",
-    "track": "navoiy",
-    "order": 5,
-    "title": "Piksellar va raqamli tasvir",
-    "difficulty": "oson",
-    "objectives": [
-      "Rasmlar katakli piksellar panjarasidan tuzilishini tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "rgb-rang",
-      "bit-bayt"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-6",
-    "track": "navoiy",
-    "order": 6,
-    "title": "RGB va HEX rang modellari",
-    "difficulty": "orta",
-    "objectives": [
-      "Qizil, Yashil, Koʻk nurlari orqali millionlab rang olishni tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "rgb-rang",
-      "bit-bayt"
-    ],
-    "stepCount": 5,
-    "previewCode": "r = 11\ng = 110\nb = 79\nchopEt(\"Zumrad RGB tayyor\")"
-  },
-  {
-    "id": "navoiy-7",
-    "track": "navoiy",
-    "order": 7,
-    "title": "RLE: rasmlarni qisqa kodlab siqish",
-    "difficulty": "orta",
-    "objectives": [
-      "Run-Length Encoding bilan bir xil piksellarni qisqartirish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "rle-siqish",
-      "rgb-rang"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-8",
-    "track": "navoiy",
-    "order": 8,
-    "title": "Sezar shifri va maxfiy xabarlar",
-    "difficulty": "orta",
-    "objectives": [
-      "Kalit bilan harflarni siljitish va ochish tamoyilini egallash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "sezar-shifri",
-      "algoritm"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "navoiy-9",
-    "track": "navoiy",
+    "id": "xiva-9",
+    "track": "xiva",
     "order": 9,
-    "title": "Harf chastotasi bilan shifr ochish",
-    "difficulty": "qiyin",
+    "title": "Matn metodlari: .lower(), .strip(), .split(), .replace()",
+    "difficulty": "orta",
+    "skillId": "py-string-methods",
     "objectives": [
-      "Kalit nomaʼlum boʻlganda chastota tahlili orqali xabarni ochish"
+      "Kiruvchi matndagi ortiqcha boʻsh joy va katta harflarni tozalash",
+      "`.split()` bilan gapni soʻzlarga boʻlish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "sezar-shifri",
-      "bit-bayt"
+      "malumot-turi",
+      "ifoda"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "xom = \"  Salom Xiva  \"\ntoza = xom.strip().lower()\nprint(toza)\nprint(len(toza.split()))"
   },
   {
-    "id": "qarshi-1",
-    "track": "qarshi",
+    "id": "xiva-10",
+    "track": "xiva",
+    "order": 10,
+    "title": "Robot labirinti: Python rejimi (5–6 dunyolar)",
+    "difficulty": "orta",
+    "skillId": "py-robot-code",
+    "objectives": [
+      "Plitkali buyruqlardan haqiqiy Python sikl va shartlariga oʻtish",
+      "`yur()`, `ong()`, `chap()`, `for` yordamida robot marshrutini yozish"
+    ],
+    "minutes": 10,
+    "terms": [
+      "sikl",
+      "algoritm"
+    ],
+    "stepCount": 8,
+    "previewCode": "qadam = 0\nfor i in range(4):\n    qadam += 1\nprint(f\"Robot {qadam} katak yurdi\")"
+  },
+  {
+    "id": "xiva-11",
+    "track": "xiva",
+    "order": 11,
+    "title": "Python xatolarini oʻqish va tuzatish (9 ta xato)",
+    "difficulty": "orta",
+    "skillId": "py-errors",
+    "objectives": [
+      "SyntaxError, IndentationError, NameError, TypeError, ZeroDivisionError, ValueError, IndexError larni tanish",
+      "Xato qator raqamiga qarab muammoni tez tuzatish"
+    ],
+    "minutes": 9,
+    "terms": [
+      "debag-test"
+    ],
+    "stepCount": 8,
+    "previewCode": "narx = 100\nsoni = 4\nprint(narx // soni)"
+  },
+  {
+    "id": "xiva-12",
+    "track": "xiva",
+    "order": 12,
+    "title": "Bosqich loyihasi: \"Sonni top\" muloqotli oʻyini",
+    "difficulty": "orta",
+    "skillId": "xiva-project",
+    "objectives": [
+      "`while`, `input()`, `int()`, `if/elif/else` va `break` ni bitta Python dasturida birlashtirish",
+      "Foydalanuvchiga \"Kattaroq\", \"Kichikroq\", \"Topding!\" javoblarini berish"
+    ],
+    "minutes": 10,
+    "terms": [
+      "sikl",
+      "shart-operatori",
+      "kiritish-chiqarish"
+    ],
+    "stepCount": 8,
+    "previewCode": "sir = 7\nurunish = 0\nwhile urunish < 3:\n    urunish += 1\nprint(f\"Sirli son tayyor: {sir}\")"
+  },
+  {
+    "id": "shahrisabz-1",
+    "track": "shahrisabz",
     "order": 1,
-    "title": "Algoritm: aniq qadamlar tartibi",
+    "title": "Roʻyxatlar (list), indekslash va kesish (slicing)",
     "difficulty": "oson",
+    "skillId": "py-lists",
     "objectives": [
-      "Algoritmda buyruqlar tartibi natijani oʻzgartirishini tushunish"
+      "Roʻyxat yaratish, `.append()` bilan qoʻshish va `len()` bilan sanash",
+      "0-indeks, manfiy indeks (`[-1]`) va kesish (`[1:3]`) ni ishlatish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "algoritm",
-      "ketma-ketlik"
+      "royxat-massiv"
     ],
-    "stepCount": 5,
-    "previewCode": "holat = \"boʻsh\"\nholat = \"suvli\"\nholat = \"qaynadi\"\nchopEt(holat)"
+    "stepCount": 8,
+    "previewCode": "shaharlar = [\"Samarqand\", \"Buxoro\", \"Xiva\", \"Termiz\"]\nprint(shaharlar[0])\nprint(shaharlar[-1])\nprint(shaharlar[1:3])"
   },
   {
-    "id": "qarshi-2",
-    "track": "qarshi",
+    "id": "shahrisabz-2",
+    "track": "shahrisabz",
     "order": 2,
-    "title": "Blok-sxema: algoritm chizmasi",
+    "title": "Kortej (tuple) va oʻzgarmas maʼlumotlar",
     "difficulty": "oson",
+    "skillId": "py-tuples",
     "objectives": [
-      "Boshlash, amal va shart bloklarini ajratish"
+      "Kortej (`(x, y)`) va roʻyxat (`[x, y]`) farqini tushunish",
+      "Koordinata yoki rang RGB kabi oʻzgarmas juftliklar uchun kortej ishlatish"
     ],
-    "minutes": 4,
+    "minutes": 7,
     "terms": [
-      "blok-sxema",
-      "algoritm"
+      "royxat-massiv",
+      "rgb-rang"
     ],
-    "stepCount": 5,
-    "previewCode": "harorat = 38\nagar (harorat > 37) {\n  chopEt(\"Dam ol\")\n} aks holda {\n  chopEt(\"Ochiq\")\n}"
+    "stepCount": 8,
+    "previewCode": "nuqta = (4, 7)\nprint(nuqta[0])\nprint(nuqta[1])"
   },
   {
-    "id": "qarshi-3",
-    "track": "qarshi",
+    "id": "shahrisabz-3",
+    "track": "shahrisabz",
     "order": 3,
-    "title": "Rost va yolgʻon: ha/yoʻq qiymatlari",
-    "difficulty": "oson",
+    "title": "Lugʻatlar (dict): kalit va qiymat",
+    "difficulty": "orta",
+    "skillId": "py-dicts",
     "objectives": [
-      "Taqqoslash natijasi mantiqiy qiymat berishini aniqlash"
+      "`{ \"kalit\": qiymat }` lugʻatini yaratish va oʻqish",
+      "Xavfsiz `.get()` metodi bilan KeyError dan qochish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "mantiqiy-qiymat"
+      "lugat-obyekt"
     ],
-    "stepCount": 5,
-    "previewCode": "yosh = 12\nkatta = yosh > 12\nteng = yosh >= 12\nchopEt(katta)\nchopEt(teng)"
+    "stepCount": 8,
+    "previewCode": "talaba = {\"ism\": \"Jasur\", \"shahar\": \"Shahrisabz\"}\ntalaba[\"kurs\"] = 4\nprint(talaba.get(\"ism\"))\nprint(talaba.get(\"telefon\", \"kiritilmagan\"))"
   },
   {
-    "id": "qarshi-4",
-    "track": "qarshi",
+    "id": "shahrisabz-4",
+    "track": "shahrisabz",
     "order": 4,
-    "title": "Mantiqiy amallar: VA, YOKI, EMAS",
+    "title": "Toʻplamlar (set) va takrorlarni tozalash",
     "difficulty": "orta",
+    "skillId": "py-sets",
     "objectives": [
-      "Murakkab shartlarni VA, YOKI va EMAS bilan birlashtirish"
+      "`set()` funksiyasi bilan takrorlanuvchi elementlarni olib tashlash",
+      "Noyob qiymatlar sonini `len(set(arr))` orqali aniqlash"
     ],
-    "minutes": 5,
+    "minutes": 8,
     "terms": [
-      "mantiqiy-va",
-      "mantiqiy-yoki",
-      "mantiqiy-emas"
+      "royxat-massiv"
     ],
-    "stepCount": 5,
-    "previewCode": "parol = rost\nkod = yolgon\nkirish = parol va kod\noshkor = emas(kod)\nchopEt(kirish)\nchopEt(oshkor)"
+    "stepCount": 8,
+    "previewCode": "teglar = [\"python\", \"algoritm\", \"python\", \"sql\", \"algoritm\"]\nnoyob = set(teglar)\nprint(len(noyob))"
   },
   {
-    "id": "qarshi-5",
-    "track": "qarshi",
+    "id": "shahrisabz-5",
+    "track": "shahrisabz",
     "order": 5,
-    "title": "Mantiqiy sxemalar: darvozalar birlashganda",
+    "title": "Funksiyalar (def), return va koʻrish doirasi (scope)",
     "difficulty": "orta",
+    "skillId": "py-functions",
     "objectives": [
-      "Bir nechta mantiqiy darvozani ketma-ket ulab natijani topish"
+      "`def nom(param):` funksiyasini yozish va `return` bilan natija qaytarish",
+      "`print` (ekranga chiqarish) va `return` (qiymat qaytarish) farqini tushunish"
     ],
-    "minutes": 5,
+    "minutes": 10,
     "terms": [
-      "mantiqiy-va",
-      "mantiqiy-yoki",
-      "mantiqiy-emas"
+      "funksiya",
+      "ozgaruvchi"
     ],
-    "stepCount": 5,
-    "previewCode": "a = rost\nb = yolgon\noraliq = a yoki b\nyakun = oraliq va (emas(b))\nchopEt(yakun)"
+    "stepCount": 8,
+    "previewCode": "def kvadrat(n):\n    return n * n\n\nnatija = kvadrat(5)\nprint(natija + 1)"
   },
   {
-    "id": "qarshi-6",
-    "track": "qarshi",
+    "id": "shahrisabz-6",
+    "track": "shahrisabz",
     "order": 6,
-    "title": "Chiziqli va ikkilik qidirish",
+    "title": "Xatolarni ushlash (try/except), assert va bosqich loyihasi",
     "difficulty": "orta",
+    "skillId": "shahrisabz-project",
     "objectives": [
-      "Chiziqli va ikkilik qidirish tezligini taqqoslash"
+      "`try / except` bilan dastur qulashining oldini olish",
+      "`assert` testlari bilan \"Oʻquvchi daftari\" loyihasini tekshirish"
     ],
-    "minutes": 5,
+    "minutes": 10,
     "terms": [
-      "chiziqli-qidirish",
-      "ikkilik-qidirish"
+      "debag-test",
+      "funksiya",
+      "lugat-obyekt"
     ],
-    "stepCount": 5,
-    "previewCode": "past = 1\nyuqori = 100\norta = (past + yuqori) / 2\npast = orta + 1\nyangiOrta = (past + yuqori) / 2\nchopEt(yangiOrta)"
-  },
-  {
-    "id": "qarshi-7",
-    "track": "qarshi",
-    "order": 7,
-    "title": "Tartiblash: maʼlumotni safga tizish",
-    "difficulty": "orta",
-    "objectives": [
-      "Qoʻshni elementlarni solishtirib oʻrin almashtirish mantiqini tushunish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "tartiblash",
-      "algoritm"
-    ],
-    "stepCount": 5,
-    "previewCode": "a = 18\nb = 9\nvaqt = a\na = b\nb = vaqt\nchopEt(a)"
-  },
-  {
-    "id": "qarshi-8",
-    "track": "qarshi",
-    "order": 8,
-    "title": "Bekat sinovi: algoritm tezligi va aniqligi",
-    "difficulty": "qiyin",
-    "objectives": [
-      "Turli algoritmlar orasidan kam qadamli yechimni tanlash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "algoritm",
-      "chiziqli-qidirish",
-      "ikkilik-qidirish",
-      "tartiblash"
-    ],
-    "stepCount": 5,
-    "previewCode": "element = 64\nqadam = 0\ntoki (element > 1) {\n  element = element / 2\n  qadam = qadam + 1\n}\nchopEt(qadam)"
+    "stepCount": 8,
+    "previewCode": "def xavfsiz_son(matn):\n    try:\n        return int(matn)\n    except:\n        return 0\n\nassert xavfsiz_son(\"15\") == 15\nassert xavfsiz_son(\"abc\") == 0\nprint(xavfsiz_son(\"20\"))"
   },
   {
     "id": "termiz-1",
     "track": "termiz",
     "order": 1,
-    "title": "Buyruqlar ketma-ketligi: robotga yoʻl koʻrsat",
+    "title": "Chiziqli va ikkilik qidirish (Binary Search)",
     "difficulty": "oson",
+    "skillId": "algo-search",
     "objectives": [
-      "Ketma-ket buyruqlar bilan robot harakatini boshqarish"
+      "Tartiblanmagan roʻyxatda chiziqli qidirish (`for` bilan bittalab)",
+      "Tartiblangan roʻyxatda har qadamda oraliqni yarmiga boʻladigan ikkilik qidirish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "ketma-ketlik",
-      "algoritm"
+      "chiziqli-qidirish",
+      "ikkilik-qidirish"
     ],
-    "stepCount": 5,
-    "previewCode": "qadam = 0\nqadam = qadam + 1\nqadam = qadam + 1\nchopEt(qadam)"
+    "stepCount": 8,
+    "previewCode": "def qidir(arr, maqsad):\n    past = 0\n    yuqori = len(arr) - 1\n    while past <= yuqori:\n        orta = (past + yuqori) // 2\n        if arr[orta] == maqsad:\n            return orta\n        elif arr[orta] < maqsad:\n            past = orta + 1\n        else:\n            yuqori = orta - 1\n    return -1\n\nprint(qidir([10, 20, 30, 40, 50], 40))"
   },
   {
     "id": "termiz-2",
     "track": "termiz",
     "order": 2,
-    "title": "Oʻzgaruvchi: nomli xotira qutisi",
-    "difficulty": "oson",
+    "title": "Tartiblash: pufakchali va tanlab saralash",
+    "difficulty": "orta",
+    "skillId": "algo-sort",
     "objectives": [
-      "Oʻzgaruvchi yaratish va qiymatini yangilashni kuzatish"
+      "Ikki element oʻrnini Python da `a, b = b, a` bilan almashtirish",
+      "Pufakchali saralash (`Bubble Sort`) va tanlab saralashni (`Selection Sort`) yozish"
     ],
-    "minutes": 4,
+    "minutes": 10,
     "terms": [
-      "ozgaruvchi"
+      "tartiblash",
+      "ichma-ich-sikl"
     ],
-    "stepCount": 5,
-    "previewCode": "ball = 5\nball = ball + 3\nchopEt(ball)"
+    "stepCount": 8,
+    "previewCode": "def sarala(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n - 1 - i):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr\n\nprint(sarala([9, 3, 7, 1]))"
   },
   {
     "id": "termiz-3",
     "track": "termiz",
     "order": 3,
-    "title": "Maʼlumot turlari: son, matn va mantiq",
-    "difficulty": "oson",
+    "title": "Rekursiya va toʻxtash sharti (Base case)",
+    "difficulty": "orta",
+    "skillId": "algo-recursion",
     "objectives": [
-      "Son va matn qiymatlari orasidagi farqni ajratish"
+      "Oʻz-oʻzini chaqiradigan funksiyalar (`rekursiya`) qanday ishlashini tushunish",
+      "Cheksiz `RecursionError` dan saqlanish uchun toʻxtash sharti (`base case`) yozish"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "malumot-turi",
-      "ozgaruvchi"
+      "rekursiya",
+      "funksiya"
     ],
-    "stepCount": 5,
-    "previewCode": "sonYigindi = 10 + 5\nmatnYozuv = \"Salom \" + \"Termiz\"\nchopEt(sonYigindi)\nchopEt(matnYozuv)"
+    "stepCount": 8,
+    "previewCode": "def faktorial(n):\n    if n <= 1:\n        return 1\n    return n * faktorial(n - 1)\n\nprint(faktorial(5))"
   },
   {
     "id": "termiz-4",
     "track": "termiz",
     "order": 4,
-    "title": "Hisoblash va arifmetik ifodalar",
-    "difficulty": "oson",
+    "title": "Algoritm tezligi (Big-O sezgisi)",
+    "difficulty": "orta",
+    "skillId": "algo-complexity",
     "objectives": [
-      "Amallar ustuvorligi va chegirma formulalarini yozish"
+      "`O(1)`, `O(log N)`, `O(N)` va `O(N²)` qadamlar oʻsishini farqlash",
+      "Ichma-ich sikldan qochib sekin kodni tezlashtirish"
     ],
-    "minutes": 5,
+    "minutes": 8,
     "terms": [
-      "ifoda",
-      "ozgaruvchi"
+      "murakkablik",
+      "ichma-ich-sikl"
     ],
-    "stepCount": 5,
-    "previewCode": "narx = 12000\nchegirma = 2000\ntolov = (narx - chegirma) * 2\nchopEt(tolov)"
+    "stepCount": 8,
+    "previewCode": "n = 100\nqadam_o_n = n\nqadam_o_n2 = n * n\nprint(qadam_o_n)\nprint(qadam_o_n2)"
   },
   {
     "id": "termiz-5",
     "track": "termiz",
     "order": 5,
-    "title": "Kiritish va chiqarish: foydalanuvchi bilan muloqot",
-    "difficulty": "oson",
+    "title": "Stek (LIFO), navbat (FIFO) va lugʻat tezligi",
+    "difficulty": "orta",
+    "skillId": "algo-structures",
     "objectives": [
-      "Natijani aniq formatlab ekranga chiqarish"
+      "Stek (`LIFO` — oxirgi kirgan birinchi chiqadi) bilan `.append()` / `.pop()`",
+      "Navbat (`FIFO` — birinchi kirgan birinchi chiqadi) bilan `.append()` / `.pop(0)`"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "kiritish-chiqarish",
-      "ozgaruvchi"
+      "royxat-massiv",
+      "lugat-obyekt"
     ],
-    "stepCount": 5,
-    "previewCode": "soni = 4\nbirDona = 2500\njami = soni * birDona\nchopEt(\"Jami: \" + jami + \" soʻm\")"
+    "stepCount": 8,
+    "previewCode": "stek = []\nstek.append(\"A\")\nstek.append(\"B\")\nprint(stek.pop())\n\nnavbat = []\nnavbat.append(\"1-mijoz\")\nnavbat.append(\"2-mijoz\")\nprint(navbat.pop(0))"
   },
   {
     "id": "termiz-6",
     "track": "termiz",
     "order": 6,
-    "title": "Shart operatori: agar va aks holda",
-    "difficulty": "orta",
-    "objectives": [
-      "agar / aks holda bilan dastur oqimini ikki yoʻlga ajratish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "shart-operatori",
-      "mantiqiy-qiymat"
-    ],
-    "stepCount": 5,
-    "previewCode": "balans = 8000\nyolkira = 2000\nagar (balans >= yolkira) {\n  balans = balans - yolkira\n  chopEt(\"Oʻtildi\")\n} aks holda {\n  chopEt(\"Mablagʻ kam\")\n}"
-  },
-  {
-    "id": "termiz-7",
-    "track": "termiz",
-    "order": 7,
-    "title": "Mantiqiy ifodalar: murakkab shartlar",
-    "difficulty": "orta",
-    "objectives": [
-      "va / yoki amallarini agar shartlari ichida qoʻllash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "shart-operatori",
-      "mantiqiy-va",
-      "mantiqiy-yoki"
-    ],
-    "stepCount": 5,
-    "previewCode": "ogirlik = 12\ntezkor = rost\nagar (ogirlik > 10 yoki tezkor) {\n  chopEt(\"Maxsus qator\")\n} aks holda {\n  chopEt(\"Oddiy qator\")\n}"
-  },
-  {
-    "id": "termiz-8",
-    "track": "termiz",
-    "order": 8,
-    "title": "Sikl: takrorlanish va sikl konveyeri",
-    "difficulty": "orta",
-    "objectives": [
-      "Takroriy buyruqlarni qisqa siklga almashtirish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "sikl",
-      "cheksiz-sikl"
-    ],
-    "stepCount": 5,
-    "previewCode": "detal = 0\ntakrorla(4) {\n  detal = detal + 1\n}\nchopEt(detal)"
-  },
-  {
-    "id": "termiz-9",
-    "track": "termiz",
-    "order": 9,
-    "title": "Ichma-ich sikllar va ombor roboti sinovi",
+    "title": "Grafda yoʻl topish (BFS) va bosqich loyihasi",
     "difficulty": "qiyin",
+    "skillId": "termiz-project",
     "objectives": [
-      "Tashqi va ichki sikl qadamlari sonini koʻpaytirib hisoblash"
+      "Xaritani lugʻat (qoʻshnilar roʻyxati) koʻrinishida ifodalash",
+      "Kenglik boʻylab qidirish (`BFS` + navbat) bilan eng qisqa yoʻlni topish"
     ],
-    "minutes": 6,
+    "minutes": 11,
     "terms": [
-      "ichma-ich-sikl",
-      "sikl",
-      "shart-operatori"
-    ],
-    "stepCount": 5,
-    "previewCode": "jami = 0\nuchun qator = 1 dan 2 gacha {\n  uchun ustun = 1 dan 3 gacha {\n    jami = jami + 1\n  }\n}\nchopEt(jami)"
-  },
-  {
-    "id": "jizzax-1",
-    "track": "jizzax",
-    "order": 1,
-    "title": "Funksiya: qayta ishlatiladigan mashina",
-    "difficulty": "oson",
-    "objectives": [
-      "Kirish, qayta ishlash va natija qaytarish gʻoyasini tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "funksiya",
-      "ifoda"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "jizzax-2",
-    "track": "jizzax",
-    "order": 2,
-    "title": "Funksiyalar zanjiri (Kompozitsiya)",
-    "difficulty": "orta",
-    "objectives": [
-      "f(g(x)) tartibi g(f(x)) dan farq qilishini anglash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "funksiya",
-      "ketma-ketlik"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "jizzax-3",
-    "track": "jizzax",
-    "order": 3,
-    "title": "Roʻyxatlar (Massivlar) va 0 dan indekslash",
-    "difficulty": "oson",
-    "objectives": [
-      "Massiv elementlariga 0-indeksdan murojaat qilishni oʻrganish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "royxat-massiv",
-      "ozgaruvchi"
-    ],
-    "stepCount": 5,
-    "previewCode": "sonlar = [10, 20, 30]\nchopEt(sonlar[0])\nchopEt(uzunlik(sonlar))"
-  },
-  {
-    "id": "jizzax-4",
-    "track": "jizzax",
-    "order": 4,
-    "title": "Roʻyxat boʻylab sikl bilan aylanish",
-    "difficulty": "orta",
-    "objectives": [
-      "Indeks oʻzgaruvchisi bilan barcha elementlarni qayta ishlash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "royxat-massiv",
-      "sikl"
-    ],
-    "stepCount": 5,
-    "previewCode": "narx = [10, 25, 15]\njami = 0\nuchun i = 0 dan 2 gacha {\n  jami = jami + narx[i]\n}\nchopEt(jami)"
-  },
-  {
-    "id": "jizzax-5",
-    "track": "jizzax",
-    "order": 5,
-    "title": "Kalit–Qiymat juftliklari (Lugʻat / Obyekt)",
-    "difficulty": "orta",
-    "objectives": [
-      "Raqamli indeks oʻrniga nomlangan kalitdan foydalanish"
-    ],
-    "minutes": 4,
-    "terms": [
+      "algoritm",
       "lugat-obyekt",
-      "ozgaruvchi"
+      "murakkablik"
     ],
-    "stepCount": 5,
-    "previewCode": "kitobNomi = \"Algoritmlar\"\nsahifa = 120\nchopEt(kitobNomi)\nchopEt(sahifa)"
-  },
-  {
-    "id": "jizzax-6",
-    "track": "jizzax",
-    "order": 6,
-    "title": "Matnlar (String) ustida amallar",
-    "difficulty": "oson",
-    "objectives": [
-      "Matn uzunligi, harf indeksi va birlashtirishni qoʻllash"
-    ],
-    "minutes": 4,
-    "terms": [
-      "malumot-turi",
-      "royxat-massiv"
-    ],
-    "stepCount": 5,
-    "previewCode": "parol = \"jizzax-2026\"\nagar (uzunlik(parol) >= 8) {\n  chopEt(\"Uzun\")\n}"
-  },
-  {
-    "id": "jizzax-7",
-    "track": "jizzax",
-    "order": 7,
-    "title": "Bag (xato) turlari: sintaksis vs mantiqiy xato",
-    "difficulty": "orta",
-    "objectives": [
-      "Dastur umuman yurmaydigan va notoʻgʻri natija beradigan xatolarni ajratish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "debag-test",
-      "shart-operatori"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "jizzax-8",
-    "track": "jizzax",
-    "order": 8,
-    "title": "Avtotest yozish va chekka holatlar (Edge cases)",
-    "difficulty": "orta",
-    "objectives": [
-      "Bir nechta test misollari bilan funksiya ishonchliligini tekshirish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "debag-test",
-      "funksiya"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "jizzax-9",
-    "track": "jizzax",
-    "order": 9,
-    "title": "Nosoz kodni tiklash: Jizzax yakuniy sinovi",
-    "difficulty": "qiyin",
-    "objectives": [
-      "Cheksiz sikl va roʻyxat chegarasi xatolarini tuzatish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "debag-test",
-      "royxat-massiv",
-      "funksiya"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-1",
-    "track": "guliston",
-    "order": 1,
-    "title": "HTML nima? Teglar va sahifa skeleti",
-    "difficulty": "oson",
-    "objectives": [
-      "HTML sarlavha, xatboshi va tugma teglarini oʻqish va yozish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "html-hujjat",
-      "klient-server"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-2",
-    "track": "guliston",
-    "order": 2,
-    "title": "Roʻyxatlar, havolalar va rasmlar",
-    "difficulty": "oson",
-    "objectives": [
-      "<ul>, <li>, <a href> va <img alt> atributlarini toʻgʻri qoʻllash"
-    ],
-    "minutes": 4,
-    "terms": [
-      "html-hujjat"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-3",
-    "track": "guliston",
-    "order": 3,
-    "title": "CSS asoslari: rang, shrift va oraliqlar",
-    "difficulty": "oson",
-    "objectives": [
-      "CSS selektorlari va asosiy xususiyatlarini (color, background, padding) qoʻllash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "css-uslub",
-      "rgb-rang"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-4",
-    "track": "guliston",
-    "order": 4,
-    "title": "Flexbox bilan qator va ustun joylashuvi",
-    "difficulty": "orta",
-    "objectives": [
-      "display: flex va gap yordamida zamonaviy tartibli kartalar tuzish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "css-uslub",
-      "html-hujjat"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-5",
-    "track": "guliston",
-    "order": 5,
-    "title": "Kontrast va hammaga qulay veb (Accessibility)",
-    "difficulty": "oson",
-    "objectives": [
-      "Rang kontrasti, katta tugma (48px) va semantik teglar ahamiyatini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "html-hujjat",
-      "css-uslub"
-    ],
-    "stepCount": 5,
-    "previewCode": "tugmaBoyi = 48\nagar (tugmaBoyi >= 44) {\n  chopEt(\"Qulay tugma\")\n}"
-  },
-  {
-    "id": "guliston-6",
-    "track": "guliston",
-    "order": 6,
-    "title": "DOM daraxti va JavaScript hodisalari",
-    "difficulty": "orta",
-    "objectives": [
-      "Brauzer HTML ni DOM daraxtiga aylantirishi va klik hodisalariga javob berishini tushunish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "html-hujjat",
-      "funksiya"
-    ],
-    "stepCount": 5,
-    "previewCode": "bosish = 0\ntakrorla(3) {\n  bosish = bosish + 1\n}\nchopEt(bosish)"
-  },
-  {
-    "id": "guliston-7",
-    "track": "guliston",
-    "order": 7,
-    "title": "Sandbox xavfsizligi: begona kodni izolyatsiya qilish",
-    "difficulty": "orta",
-    "objectives": [
-      "Nomaʼlum HTML ni <iframe sandbox=\"\"> bilan xavfsiz koʻrsatish sababini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "sandbox-izolyatsiya",
-      "fishing"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-8",
-    "track": "guliston",
-    "order": 8,
-    "title": "Class va ID selektorlari bilan tartibli CSS",
-    "difficulty": "orta",
-    "objectives": [
-      ".class va #id selektorlari orasidagi farqni qoʻllash"
-    ],
-    "minutes": 4,
-    "terms": [
-      "css-uslub",
-      "html-hujjat"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "guliston-9",
-    "track": "guliston",
-    "order": 9,
-    "title": "Shaxsiy .html sahifa yaratish va yuklab olish",
-    "difficulty": "qiyin",
-    "objectives": [
-      "Toʻliq mustaqil ishlaydigan shaxsiy veb-sahifa tuzilishini yigʻish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "html-hujjat",
-      "css-uslub",
-      "sandbox-izolyatsiya"
-    ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "xarita = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [], \"D\": []}\nnavbat = [(\"A\", 0)]\nkorilgan = [\"A\"]\nwhile len(navbat) > 0:\n    item = navbat.pop(0)\n    shahar = item[0]\n    masofa = item[1]\n    if shahar == \"D\":\n        print(masofa)\n        break\n    for qoshni in xarita[shahar]:\n        if qoshni not in korilgan:\n            korilgan.append(qoshni)\n            navbat.append((qoshni, masofa + 1))"
   },
   {
     "id": "andijon-1",
     "track": "andijon",
     "order": 1,
-    "title": "Jadval, qator va ustun tuzilishi",
+    "title": "Semantik HTML va hamma uchun qulaylik (A11y)",
     "difficulty": "oson",
+    "skillId": "web-html",
     "objectives": [
-      "Maʼlumotlarni tartibli jadval (qator/ustun) shaklida oʻqish"
+      "`<header>`, `<main>`, `<article>`, `<label>` kabi semantik teglardan foydalanish",
+      "`alt` matni va tugmalar bilan ekranni oʻquvchi dasturlarga qulay sahifa tuzish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "jadval-ustun"
+      "html-hujjat",
+      "sandbox-izolyatsiya"
     ],
-    "stepCount": 5,
-    "previewCode": "qator1 = 120\nqator2 = 80\njami = qator1 + qator2\nchopEt(jami)"
+    "stepCount": 8,
+    "previewCode": "<main>\n  <h1>Andijon ustaxonasi</h1>\n  <p>Semantik sahifa barcha qurilmalarda aniq oʻqiladi.</p>\n  <button type=\"button\">Boshlash</button>\n</main>"
   },
   {
     "id": "andijon-2",
     "track": "andijon",
     "order": 2,
-    "title": "Formulalar: yigʻindi, oʻrtacha va median",
+    "title": "CSS Flexbox, Grid va mobil moslashuvchanlik",
     "difficulty": "orta",
+    "skillId": "web-css",
     "objectives": [
-      "Oʻrtacha qiymat va mediananing katta chetlanishlarga sezgirligini bilish"
+      "`display: flex` va `gap` bilan kartochkalarni tartibli joylashtirish",
+      "Rang kontrasti va kichik ekranlarda (`320px`) siqilmaydigan oʻlchamlar berish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "jadval-ustun",
-      "ifoda"
+      "css-uslub",
+      "rgb-rang"
     ],
-    "stepCount": 5,
-    "previewCode": "a = 12\nb = 18\nc = 30\nortacha = (a + b + c) / 3\nchopEt(ortacha)"
+    "stepCount": 8,
+    "previewCode": "<style>\n  .qator { display: flex; gap: 12px; flex-wrap: wrap; }\n  .karta { padding: 14px; border: 2px solid #0B6E4F; border-radius: 10px; background: #fff; }\n</style>\n<div class=\"qator\">\n  <div class=\"karta\">HTML</div>\n  <div class=\"karta\">CSS</div>\n</div>"
   },
   {
-    "id": "andijon-3",
-    "track": "andijon",
-    "order": 3,
-    "title": "Maʼlumotlarni saralash va filtrlash",
+    "id": "namangan-1",
+    "track": "namangan",
+    "order": 1,
+    "title": "Terminal (CLI): pwd, ls, cd, mkdir va cat",
     "difficulty": "oson",
+    "skillId": "tools-cli",
     "objectives": [
-      "Shart boʻyicha jadval qatorlarini ajratish va tartiblash"
+      "Kompyuter papkalarini sichqonchasiz terminal buyruqlari bilan boshqarish",
+      "`pwd`, `ls`, `mkdir`, `cd` va `cat` buyruqlarini xavfsiz ketma-ketlikda yozish"
     ],
-    "minutes": 4,
+    "minutes": 8,
     "terms": [
-      "jadval-ustun",
-      "tartiblash"
+      "terminal-cli",
+      "katalog"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "pwd\nmkdir loyiha\ncd loyiha\nls"
   },
   {
-    "id": "andijon-4",
-    "track": "andijon",
-    "order": 4,
-    "title": "Diagrammalar va yolgʻon shkalani fosh etish",
+    "id": "namangan-2",
+    "track": "namangan",
+    "order": 2,
+    "title": "Git versiyalar nazorati: branch, commit va merge",
     "difficulty": "orta",
+    "skillId": "tools-git",
     "objectives": [
-      "0 dan boshlanmagan Y-oʻqi maʼlumotni qanday buzib koʻrsatishini aniqlash"
+      "`git commit` yordamida kod tarixini xavfsiz nuqtalarga muhrlash",
+      "`git switch -c` bilan alohida shox ochish va `git merge` bilan birlashtirish"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "diagramma-shkala",
-      "jadval-ustun"
+      "git-commit",
+      "git-shox"
     ],
-    "stepCount": 5,
-    "previewCode": "eski = 98\nyangi = 100\nfarq = yangi - eski\nchopEt(farq)"
-  },
-  {
-    "id": "andijon-5",
-    "track": "andijon",
-    "order": 5,
-    "title": "SQL bilan tanishuv: SELECT va FROM",
-    "difficulty": "oson",
-    "objectives": [
-      "SQL soʻrovida kerakli ustunlar va jadval nomini yozish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "sql-sorov",
-      "jadval-ustun"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "andijon-6",
-    "track": "andijon",
-    "order": 6,
-    "title": "WHERE va AND bilan aniq shart qoʻyish",
-    "difficulty": "orta",
-    "objectives": [
-      "WHERE shartida taqqoslash va AND mantiqiy operatorini qoʻllash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "sql-sorov",
-      "mantiqiy-va"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "andijon-7",
-    "track": "andijon",
-    "order": 7,
-    "title": "ORDER BY: natijani tartiblash",
-    "difficulty": "orta",
-    "objectives": [
-      "ASC va DESC tartiblash yoʻnalishlarini toʻgʻri qoʻllash"
-    ],
-    "minutes": 4,
-    "terms": [
-      "sql-sorov",
-      "tartiblash"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "andijon-8",
-    "track": "andijon",
-    "order": 8,
-    "title": "Andijon maʼlumotlar tergovi (Yakuniy sinov)",
-    "difficulty": "qiyin",
-    "objectives": [
-      "SQL soʻrovlar va halol tahlil asosida hisobot xulosasi chiqarish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "sql-sorov",
-      "diagramma-shkala",
-      "jadval-ustun"
-    ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "git switch -c yangi-tugma\ngit add index.html\ngit commit -m \"Tugma qoʻshildi\"\ngit switch main\ngit merge yangi-tugma"
   },
   {
     "id": "fargona-1",
     "track": "fargona",
     "order": 1,
-    "title": "Oddiy dastur va Machine Learning farqi",
+    "title": "SQL asoslari: SELECT, WHERE va ORDER BY",
     "difficulty": "oson",
+    "skillId": "data-sql",
     "objectives": [
-      "Qatʼiy qoida yozish bilan namunalardan oʻrganish farqini tushunish"
+      "`SELECT` va `FROM` bilan jadvaldan kerakli ustunlarni ajratib olish",
+      "`WHERE` filtri va `ORDER BY ... DESC` bilan maʼlumotlarni saralash"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "knn-usul",
-      "algoritm"
+      "sql-sorov",
+      "jadval-ustun"
     ],
-    "stepCount": 5,
-    "previewCode": "namunaA = 5\nnamunaB = 5\njami = namunaA + namunaB\nchopEt(jami)"
+    "stepCount": 8,
+    "previewCode": "SELECT nom, aholi FROM shaharlar WHERE tuman = \"Vodiy\" ORDER BY aholi DESC"
   },
   {
     "id": "fargona-2",
     "track": "fargona",
     "order": 2,
-    "title": "k-NN tasniflovchisi: qoʻshnilarga qara!",
+    "title": "HTTP, API va JSON formati",
     "difficulty": "orta",
+    "skillId": "net-http-json",
     "objectives": [
-      "k ta eng yaqin nuqta ovoziga qarab sinf aniqlash algoritmini tushunish"
+      "HTTP holat kodlari (`200`, `404`, `500`) maʼnosini farqlash",
+      "API dan kelgan JSON (lugʻat/roʻyxat) javobini Python da oʻqish"
     ],
-    "minutes": 5,
+    "minutes": 8,
     "terms": [
-      "knn-usul",
-      "jadval-ustun"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "fargona-3",
-    "track": "fargona",
-    "order": 3,
-    "title": "Oʻqitish (Train) va Sinash (Test) toʻplami",
-    "difficulty": "orta",
-    "objectives": [
-      "Modelni yodlab olishdan saqlash uchun sinov toʻplamini alohida ajratish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "knn-usul",
-      "debag-test"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "fargona-4",
-    "track": "fargona",
-    "order": 4,
-    "title": "Maʼlumot ogʻishi (Data Bias) va adolat",
-    "difficulty": "orta",
-    "objectives": [
-      "Muvozanatsiz oʻquv toʻplami qanday adolatsiz model yaratishini aniqlash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "malumot-ogishi",
-      "knn-usul"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "fargona-5",
-    "track": "fargona",
-    "order": 5,
-    "title": "Til modellari qanday ishlaydi? Keyingi soʻz bashorati",
-    "difficulty": "oson",
-    "objectives": [
-      "Katta til modellari matnni maʼno bilan emas, keyingi token ehtimoli bilan tuzishini bilish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "fakt-tekshirish",
-      "algoritm"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "fargona-6",
-    "track": "fargona",
-    "order": 6,
-    "title": "Aniq prompt yozish va kontekst berish",
-    "difficulty": "oson",
-    "objectives": [
-      "Vazifa, auditoriya va formatni aniq koʻrsatgan prompt tuzish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "fakt-tekshirish",
+      "api-json",
+      "http-protokol",
       "klient-server"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "javob = {\"status\": 200, \"data\": {\"shahar\": \"Fargʻona\", \"harorat\": 22}}\nif javob[\"status\"] == 200:\n    print(javob[\"data\"][\"shahar\"])"
   },
   {
-    "id": "fargona-7",
-    "track": "fargona",
-    "order": 7,
-    "title": "Faktlarni tekshirish va tanqidiy fikrlash",
+    "id": "nukus-1",
+    "track": "nukus",
+    "order": 1,
+    "title": "Parol xeshlash va kirish maʼlumotlarini tozalash (OWASP)",
     "difficulty": "orta",
+    "skillId": "eng-security",
     "objectives": [
-      "Shablon andoza, jonli dalil va tekshiriladigan manbani farqlash"
+      "Nima uchun parollar ochiq matnda emas, xesh (`hash`) koʻrinishida saqlanishini bilish",
+      "Foydalanuvchi kiritgan xavfli `<` / `>` teglarini zararsizlantirish (`sanitizing`)"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "fakt-tekshirish",
-      "malumot-ogishi"
+      "xeshlash",
+      "sandbox-izolyatsiya"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "def toza_matn(s):\n    return s.replace(\"<\", \"&lt;\").replace(\">\", \"&gt;\")\n\nprint(toza_matn(\"<script>salom</script>\"))"
   },
   {
-    "id": "fargona-8",
-    "track": "fargona",
-    "order": 8,
-    "title": "Adolatli model sinovi (Fargʻona yakuni)",
+    "id": "nukus-2",
+    "track": "nukus",
+    "order": 2,
+    "title": "Modulli arxitektura va birlik testlari (Unit testing)",
     "difficulty": "qiyin",
+    "skillId": "eng-testing",
     "objectives": [
-      "k-NN modeli, bias nazorati va fakt tekshirishni yaxlit qoʻllash"
+      "Sof hisoblash mantiqini UI dan ajratib modullarga boʻlish",
+      "`assert` bilan chekka holatlarni (0, boʻsh roʻyxat, manfiy son) testlash"
     ],
-    "minutes": 5,
+    "minutes": 9,
     "terms": [
-      "knn-usul",
-      "malumot-ogishi",
-      "fakt-tekshirish"
+      "debag-test",
+      "funksiya"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "def ortacha(sonlar):\n    if len(sonlar) == 0:\n        return 0\n    return sum(sonlar) / len(sonlar)\n\nassert ortacha([10, 20]) == 15\nassert ortacha([]) == 0\nprint(\"Testlar otdi\")"
   },
   {
     "id": "toshkent-1",
     "track": "toshkent",
     "order": 1,
-    "title": "Terminal (CLI) bilan tanishuv: pwd, ls, cd",
-    "difficulty": "oson",
+    "title": "Keshlash, tezlik va oflayn PWA arxitekturasi",
+    "difficulty": "orta",
+    "skillId": "arch-cache",
     "objectives": [
-      "Buyruqlar satrida papkalarni koʻrish va koʻchish"
+      "Kesh (`Cache`) qanday qilib takroriy hisob va tarmoq soʻrovlarini tezlatishini tushunish",
+      "Service Worker va PWA yordamida internetsiz ishlash tamoyilini anglash"
     ],
-    "minutes": 4,
+    "minutes": 9,
     "terms": [
-      "terminal-cli",
-      "katalog"
+      "kesh-cdn",
+      "klient-server"
     ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "kesh = {}\ndef kvadrat_kesh(n):\n    if n in kesh:\n        return kesh[n]\n    javob = n * n\n    kesh[n] = javob\n    return javob\n\nprint(kvadrat_kesh(12))\nprint(len(kesh))"
   },
   {
     "id": "toshkent-2",
     "track": "toshkent",
     "order": 2,
-    "title": "Papka va fayl yaratish: mkdir, touch, cat",
-    "difficulty": "oson",
+    "title": "Yakuniy portfel loyihasi va muhandislik relizi",
+    "difficulty": "qiyin",
+    "skillId": "toshkent-project",
     "objectives": [
-      "Terminalda katalog va matn fayllari yaratib oʻqish"
+      "10 ta bosqich bilimlarini yagona mustaqil oflayn HTML portfelda birlashtirish",
+      "Kodni relizdan oldin semantika, xavfsizlik va kontrast boʻyicha tekshirish"
     ],
-    "minutes": 5,
+    "minutes": 10,
     "terms": [
-      "terminal-cli",
-      "nisbiy-yol"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-3",
-    "track": "toshkent",
-    "order": 3,
-    "title": "Nusxalash (cp) va ehtiyotkor oʻchirish (rm)",
-    "difficulty": "orta",
-    "objectives": [
-      "cp bilan zaxira nusxa olish va rm dan ehtiyotkor foydalanish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "terminal-cli",
-      "katalog"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-4",
-    "track": "toshkent",
-    "order": 4,
-    "title": "Versiya nazorati va Git commit nima?",
-    "difficulty": "oson",
-    "objectives": [
-      "\"final_2_oxirgi.zip\" tartibsizligi oʻrniga Git commit tarixini tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
+      "html-hujjat",
       "git-commit",
-      "git-shox"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-5",
-    "track": "toshkent",
-    "order": 5,
-    "title": "Git shoxlari (Branch) va xavfsiz tajriba",
-    "difficulty": "orta",
-    "objectives": [
-      "main shoxini toza saqlagan holda yangi branch da ishlash"
-    ],
-    "minutes": 5,
-    "terms": [
-      "git-shox",
-      "git-commit"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-6",
-    "track": "toshkent",
-    "order": 6,
-    "title": "Shoxlarni birlashtirish (Merge) va Review",
-    "difficulty": "orta",
-    "objectives": [
-      "Xususiyat shoxini main shoxiga birlashtirish va kod koʻrigi madaniyatini bilish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "git-shox",
       "debag-test"
     ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-7",
-    "track": "toshkent",
-    "order": 7,
-    "title": "IT kasblari va yoʻnalishlar xaritasi",
-    "difficulty": "oson",
-    "objectives": [
-      "Frontend, Backend, Maʼlumotlar, Xavfsizlik va AI yoʻnalishlarini solishtirish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "klient-server",
-      "sql-sorov",
-      "html-hujjat"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-8",
-    "track": "toshkent",
-    "order": 8,
-    "title": "Portfolio va ochiq loyiha madaniyati",
-    "difficulty": "oson",
-    "objectives": [
-      "Haqiqiy kichik loyihalar va README hujjatining qiymatini tushunish"
-    ],
-    "minutes": 4,
-    "terms": [
-      "git-commit",
-      "html-hujjat"
-    ],
-    "stepCount": 5
-  },
-  {
-    "id": "toshkent-9",
-    "track": "toshkent",
-    "order": 9,
-    "title": "Katta reliz: Akademiya yakuniy loyihasi",
-    "difficulty": "qiyin",
-    "objectives": [
-      "Terminal, Git va veb-bilimlarni yagona yakuniy relizda birlashtirish"
-    ],
-    "minutes": 5,
-    "terms": [
-      "git-shox",
-      "terminal-cli",
-      "git-commit"
-    ],
-    "stepCount": 5
+    "stepCount": 8,
+    "previewCode": "<main>\n  <h1>Mening IT Portfelim</h1>\n  <p>10 ta Ipak yoʻli bosqichi loyihasi</p>\n  <ul>\n    <li>Python va algoritmlar</li>\n    <li>Semantik HTML va CSS</li>\n  </ul>\n</main>"
   }
 ];

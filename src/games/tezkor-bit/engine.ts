@@ -21,10 +21,8 @@ export interface TezkorBitLevel {
   hints: [string, string, string];
 }
 
-export function scoreRapidRound(correctCount: number, totalCount: number): 1 | 2 | 3 {
-  if (correctCount === totalCount) return 3;
-  if (correctCount >= Math.max(2, totalCount - 1)) return 2;
-  return 1;
+export function isRapidGoalMet(correctCount: number, targetCorrect: number): boolean {
+  return correctCount >= targetCorrect;
 }
 
 export function generateSeededRapidLevel(seed: string, order: number): TezkorBitLevel {
@@ -50,14 +48,14 @@ export function generateSeededRapidLevel(seed: string, order: number): TezkorBit
   return {
     id: order === 12 ? 'kunlik' : `bit-proc-${order}`,
     order,
-    title: order === 12 ? 'Kunlik Tezkor bit' : `Aralash takrorlash #${order}`,
+    title: order === 12 ? 'Kunlik mantiq mashqi' : `Aralash takrorlash #${order}`,
     tier: 'orta',
     topicLabel: 'Ikkilik sonlar va asosiy tushunchalar',
     targetCorrect: 3,
     questions: bank,
     hints: [
       'Ikki darajalari: 16, 8, 4, 2, 1.',
-      'Istasangiz vaqt hisoblagichsiz mashq rejimini yoqing.',
+      'Shoshilmasdan har bir bit ogʻirligini hisoblab chiqing.',
       'Toq sonlarning oxirgi biti har doim 1 boʻladi.',
     ],
   };

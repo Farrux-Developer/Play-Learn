@@ -141,7 +141,7 @@ export function OfflineCacheButton(): JSX.Element {
     setCaching(true);
     setCachedNote('');
     try {
-      const urls = ['/', '/yol', '/oyinlar', '/lugat', '/icon.svg'];
+      const urls = ['/', '/yol', '/oyinlar', '/loyihalar', '/oqituvchi', '/lugat', '/icon.svg'];
       if ('caches' in window) {
         const cache = await caches.open('oyna-manual-precache-v1');
         await Promise.allSettled(urls.map((u) => cache.add(u)));

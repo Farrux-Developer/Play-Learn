@@ -1,70 +1,76 @@
 # Phase 0 Audit (`AUDIT.md`) — Oʻyna va oʻrgan
 
-Date: 2026-11-28
-Status: Verified against local repository and live `http://localhost:3000` render (zero code modifications prior to audit).
+Дата аудита: 2026-11-29  
+Режим: агентный (локальный репозиторий `/app/applet`, терминал, Playwright + `axe-core`).
 
 ---
 
-## 1. Repository & Runtime State (Verified)
+## 1. Стек и структура репозитория (по факту на диске)
 
-- **Git state**: Workspace currently has no `.git` directory (`git status` -> `fatal: not a git repository`). Commands referencing `git grep` are executed with `grep -rni` across workspace directories excluding `node_modules`, `.next`, `.playwright-cli`, and `dist`.
-- **Framework in workspace**: Next.js `15.4.9` + React `19.2.1` + `@base-ui/react` + `motion` + `gsap` + `three` + `roughjs` + `simplex-noise` + `idb` + `canvas-confetti` + Tailwind CSS v4.
-- **App routes currently present (`app/`)**:
-  - `app/page.tsx` (single scrolling landing page)
-  - `app/design-gallery/page.tsx` (internal design gallery)
-  - `app/layout.tsx`, `app/globals.css`, `app/tokens.css`
-  - **Server endpoints check**: `app/route.ts`, `app/[...asset]/route.ts`, `app/static/[...path]/route.ts` do **not** exist in this Next.js workspace (`next.config.ts` uses `output: 'standalone'`, not static export, and has zero PWA/service worker support).
-- **External origin requests (`playwright-cli requests`)**: `0` external origins on `http://localhost:3000`. Console: `0` errors, `5` Next.js unused-preload warnings.
-
----
-
-## 2. Mirzo & Grade-Label Audit (`grep -rniE "mirzo|5–6-sinf|5-6-sinf"`)
-
-Total matches across `app/`, `components/`, `lib/`, `content/`, `public/`, `scripts/`, `docs/`, `metadata.json`: **`286` matches**.
-
-Key locations:
-- `components/MirzoRig.tsx` (full animated mascot SVG)
-- `lib/engine/mirzo.ts` (mascot controller & moods)
-- `components/WorkshopHud.tsx`, `components/WorkshopClientShell.tsx`, `components/HeroSection.tsx`, `components/sections/GamesSection.tsx`
-- `app/globals.css` (`@keyframes ws-mirzo-breathe`, `ws-mirzo-sway`, `.ws-mirzo-shared`)
-- `lib/engine/heroStrings.ts` (`5–6-sinf oʻquvchilari uchun`, `Mirzo mashinasi`, `Salom! Birinchi qadamni bosib koʻramizmi?`)
-- `lib/data/workshop.ts` (`mirzoNote`)
-- `app/layout.tsx` (`5–6-sinf oʻquvchilari uchun...`)
-- `content/levels/algoritm/*.json` (unverified Phase 3 drafts referencing Mirzo)
+- **Активное приложение (`src/`, `index.html`, `vite.config.ts`)**: Vite `8.4.0` + TypeScript `5.9.3` (`strict`, `noUncheckedIndexedAccess`) + Preact `11.2.0` + `@preact/signals` `2.11.4` + Tailwind CSS v4 (`@tailwindcss/vite` `4.3.5`) + `vite-plugin-pwa` `2.0.0` (Workbox `generateSW`) + self-hosted `@fontsource/*` + Lucide/Phosphor icons + Vitest/Node `tsx --test`.
+- **Неиспользуемые остатки исходного Next.js шаблона на диске**: каталоги `app/` (`[locale]`, `manifest.ts`, `robots.ts`, `sitemap.ts`, `offline`, `not-found.tsx`), `components/`, `lib/`, `content/` — не подключены к сборке Vite (`tsconfig.json` и `vite.config.ts` используют только `src/`), но содержат остаточные вхождения `Mirzo` и должны быть очищены в Фазе 2 (R1).
+- **Контент в `src/`**:
+  - `12` остановок маршрута (`src/content/tracks.ts`), `101` PRIMM-урок (`src/content/tracks/*.ts`), `54` термина глоссария (`src/content/glossary.ts`).
+  - `23` игры в `src/games/*/` (чистые движки `engine.ts`, без DOM/Preact, `43/43` unit-теста в `npm run test:node`).
+  - `src/engine/algo.ts` — безопасный детерминированный AST-интерпретатор (без `eval`/`new Function`).
+  - `vercel.json` — уже настроены CSP (`default-src 'self'`), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: immutable` для `/assets/*`.
 
 ---
 
-## 3. Dependency & Asset Weight Baseline
+## 2. Аудит R1 («Mirzo») — измерено `grep -rniE "mirzo|мирзо"`
 
-- `node_modules`: `592 MB` (includes `three`, `gsap`, `motion`, `roughjs`, `canvas-confetti`, `next`, `react`, `react-dom`, `@base-ui/react`, `idb`).
-- `.next`: `121 MB`.
-- `app/page` first-load JS (from `docs/PERF.md`): `119.5 KB gz` (`101.1 KB gz` Next/React shared + `18.4 KB gz` page).
-- Local `@fontsource*` raw bundle size: `425.6 KB` (`onest`, `lexend`, `jetbrains-mono`) — exceeds the new `<= 120 KB` first-screen font budget.
-- **PWA / Offline**: Not configured (zero service worker, zero `manifest.webmanifest`; `"Internet talab qilmaydi"` promise on hero is unbacked offline).
-- **Lighthouse CLI**: `NO_LIGHTHOUSE` (`lighthouse` binary not installed in container -> Lighthouse Mobile Perf/A11y/PWA scores marked `не проверено` via CLI; DOM, contrast, `axe-core`, and chunk budgets measured directly).
-
----
-
-## 4. Visual Captures & UX Heuristic Audit (Nielsen + Craft)
-
-Captured screenshots on `http://localhost:3000`:
-- `.playwright-cli/p0-before-360.png` (`360x640`)
-- `.playwright-cli/p0-before-768.png` (`768x1024`)
-- `.playwright-cli/p0-before-1440.png` (`1440x900`)
-
-### Findings
-
-1. **Critical Visual Defect (`p0-before-1440.png` & `p0-before-768.png`)**: A wide horizontal white clipping/masking band cuts across the middle of the hero headline (`Avval tushun...`) and across the Mirzo SVG stage inside `WorkshopHud`.
-2. **No Clear Next Action / Landing Trap (Nielsen: Match & Visibility)**: Everything sits on one long landing page with two competing hero buttons (`Boshlash` + `Qisqa sinov`) instead of a single obvious `"Boshlash"` CTA dropping into Level 1 or `"Davom etish"`.
-3. **Zero Real Games ("Uchta ustaxona")**: `components/sections/GamesSection.tsx` renders only `4` static 3-button multiple-choice items (`2 + 1 + 1`), despite pure core logic (`lib/game/core/{vm,gates,packets,runner}.ts`) having been started in `lib/` without interactive UI shells.
-4. **Arbitrary XP Locks & Jargon (Nielsen: User Control & Plain Language)**: Buxoro (`60 XP`) and Toshkent (`120 XP`) lock behind XP counts; copy uses `"XP kolbasi"`, `"1 takt bos"`, `"bekat"`, and `"5–6-sinf oʻquvchilari uchun"`.
-5. **Single-Page Anchors Instead of Routes**: Header navigation scrolls inside `#darslar`, `#xarita`, `#oyinlar`, `#tamoyillar` with a separate mobile sheet instead of the 8-route app architecture (`/`, `/yol`, `/yol/:trek`, `/dars/:id`, `/oyinlar`, `/oyin/:id`, `/men`, `/lugat`).
-6. **Desktop Contrast & Surface Check**: Paper `#F6F3EA` / Ink `#0F1E3A` and Blueprint `#0B3566` / Chalk `#EAF2FF` meet WCAG AA contrast cleanly and remain strong foundation anchors for `tokens`.
+- `src/`: **0** совпадений.
+- `scripts/`: **0** совпадений.
+- `docs/`: **0** совпадений.
+- `index.html`, `metadata.json`, `public/icon.svg`: **0** совпадений.
+- **Остаточные совпадения вне `src/` (требуется очистка в Фазе 2)**:
+  - `app/`: **11** совпадений
+  - `components/`: **27** совпадений
+  - `content/`: **4** совпадений
+  - `public/assets/aistudio/`: **58** совпадений (вложенные пользователем файлы брифов — архивные вложения, не попадают в `dist/` благодаря `globIgnores: ['assets/aistudio/**']`)
 
 ---
 
-## 5. Existing Content Inventory
+## 3. Аудит R2 (Очки, XP, серии, звёзды, ранги/«daraja», таймеры) в `src/`
 
-- **Legacy static lessons (`lib/data/workshop.ts`)**: `4` brief predict-only items (`L1`–`L4`), `3` map cities (`Samarqand`, `Buxoro`, `Toshkent`), `4` workshop quiz tasks (`alg-1`, `alg-2`, `man-1`, `sik-1`), `3` machine trace ticks.
-- **Structured JSON drafts (`content/`)**: `10` level JSONs in `content/levels/algoritm/`, `1` in `content/levels/mantiq/`, `content/skills.json` (`10` skills), `content/glossary/uz.json` (`14` glossary entries).
-- **Reusable pure TypeScript domain logic**: `lib/i18n/apostrophe.ts` (strict `U+02BB` / `U+02BC` detector & slugger), `scripts/generate-tokens.mjs` (Culori OKLCH + WCAG contrast checker), plus algorithmic concepts ready for full migration into typed Batch A modules (Stations 6 Qarshi & 7 Termiz) and the safe `"Algo"` interpreter.
+Измерено `grep -rniE` по `src/`, `index.html`, `metadata.json`:
+- `\bxp\b`: **34** совпадения (`src/engine/store.ts`, `src/engine/badges.ts`, `src/ui/Shell.tsx`, `src/routes/HomePage.tsx`, `src/routes/LessonPage.tsx`, `src/routes/TrackPage.tsx`, `src/routes/ProfilePage.tsx`, `src/games/GameShell.tsx`, `src/content/stationExtras.ts`).
+- `daraja`: **112** совпадений (смешаны два смысла: ранг игрока `1-daraja`/`daraja-3` в `store.ts`/`Shell.tsx`/`ProfilePage.tsx` и номера головоломок `1/15 daraja` в UI-компонентах игр — требуется полное удаление ранга игрока и замена слова `daraja` на `topshiriq`/`bosqich` по R2/R9).
+- `\bketma-ket\b` и `streak`: **20** + **69** совпадений (`src/engine/store.ts`, `src/ui/Shell.tsx`, `src/routes/HomePage.tsx`, `src/engine/badges.ts`, `src/ui/icons.tsx` `EmberStreakIcon`).
+- `yulduz`: **21** совпадение (`stars` 1–3 за уровни игр, `totalStars` в шапке/профиле, бейджи `ilk-yulduz`, `uch-yulduz`, `yulduz-15`, `yulduz-30`).
+- `score`: **35** совпадений (`masteryScore` в уроках + `perfScore` совместимости ПК/безопасности).
+- `\bball\b`: **69** совпадений (преимущественно в старых файлах / уроках про оценки в таблицах `andijon.ts` — нужно пересмотреть каждый вручную на гейте G2).
+- `points`: **48** совпадений (технические координаты `points` в SVG `polygon points=` и k-NN `initialPoints`/`testPoints` в `modelni-orgat`; не очки, но подлежат учёту на G2).
+- **Таймер давления**: `src/games/tezkor-bit/TezkorBitGame.tsx` содержит опциональный 60-секундный таймер; по R2 режим таймера-давления должен быть удалён/переведён в спокойную практику без обратного отсчёта.
+
+---
+
+## 4. Замеры производительности и бандла («до» изменений по мега-промпту)
+
+Измерено командой `npm run verify` (`vite build` + `scripts/check-budgets.mjs`):
+- Initial JS (entry + preloads): **64.57 KB gz** (укладывается в лимит ≤ 70 KB gz из раздела 8!).
+- CSS total: **17.82 KB gz** (≤ 25 KB gz).
+- Первоэкранные латинские `.woff2` шрифты (`Bricolage Grotesque`, `Plus Jakarta Sans`, `IBM Plex Mono`): **108.2 KB** raw (`<= 120 KB`).
+- Все 23 игровых чанка: **3.23 – 6.50 KB gz** каждый.
+- Workbox precache: **78 записей (1113.86 KiB)**.
+- **Lighthouse Mobile (Perf/A11y/BP/SEO) и реальный Slow 4G/CPU×4 замер**: **НЕ ПРОВЕРЕНО** (в контейнере отсутствует CLI `lighthouse`, `which lighthouse` → не найден).
+
+---
+
+## 5. Замеры доступности (`axe-core` v4.14.1 через Playwright Chromium, `1440×900`)
+
+| Маршрут | Violations | Passes |
+|---|---|---|
+| `/` | 0 | 29 |
+| `/yol` | 0 | 35 |
+| `/dars/samarqand-1` | 0 | 30 |
+| `/oyin/robot-labirint` | 0 | 34 |
+| `/oyinlar` | 0 | 34 |
+| `/lugat` | 0 | 33 |
+| `/men` | 0 | 35 |
+
+Примечания a11y и UX к доработке в Фазах 1–6:
+- Нет переключателя «режим для дислексии» (шрифт + интервалы) и переключателя языков `uz`/`ru`/`en` в UI.
+- На странице `/men` кнопка сброса называется `Natijani tozalash` (по разделу 10 переименовать в `Taraqqiyotni oʻchirish` с подтверждением).
+- Иконки и бренд-пакет (R8 / раздел 9): отсутствуют `/favicon.ico`, `/manifest.webmanifest` (сейчас имя по умолчанию `vite-plugin-pwa`), `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/og-image.png`, `/sitemap.xml`, `/robots.txt` в корневой раздаче, а также парные `<meta name="theme-color" media="(prefers-color-scheme: light|dark)">`.
+- Оставшиеся пробелы по мега-промпту: модель мастерства без баллов (`Boshlanmagan` → `Mashq qilinmoqda` → `Oʻzlashtirildi` с подтверждением через ≥ 2 дня), ленивый реальный Python-раннер (Pyodide Web Worker) для ступеней с Python и дружелюбные ошибки на узбекском, галерея «Mening loyihalarim», режим «Oʻqituvchi uchun» (`@media print` + печатный сертификат без баллов), локализация `ru`/`en` (минимум оболочка + ступени 1–2), расширение уроков по 8-шаговому формату (`Maqsad → Hikoya → Namuna → Taxmin qil → Tartibla → Yoz → Xatoni top → Xulosa`) и очистка остаточных каталогов `app/`, `components/`, `lib/`, `content/`.

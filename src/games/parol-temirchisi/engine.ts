@@ -87,7 +87,7 @@ export function analyzePassword(level: PasswordLevel, pwd: string): PasswordAnal
 }
 
 export const WORD_DICE_TOKENS = [
-  'togʻ', 'anor', 'bulut', 'qush', 'daraxt', 'qalam', 'yulduz', 'shamol', 'chiroq', 'kumush',
+  'togʻ', 'anor', 'bulut', 'qush', 'daraxt', 'qalam', 'daryo', 'shamol', 'chiroq', 'kumush',
 ];
 
 export function generateSeededPasswordLevel(seed: string, order: number): PasswordLevel {

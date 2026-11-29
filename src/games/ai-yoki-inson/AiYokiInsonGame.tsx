@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { evaluateAiHumanInspection } from './engine';
 import { getAiHumanLevels } from './levels';
@@ -22,12 +22,14 @@ export default function AiYokiInsonGame({ initialLevelId }: { initialLevelId?: s
   const [pickedCues, setPickedCues] = useState<string[]>([]);
   const [mistakes, setMistakes] = useState(0);
   const [feedback, setFeedback] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
 
   const resetForLevel = useCallback((_idx: number) => {
     setPickedCues([]);
     setMistakes(0);
     setFeedback('');
+    setUsedHints(false);
     setOutcome(null);
   }, []);
 
@@ -46,12 +48,13 @@ export default function AiYokiInsonGame({ initialLevelId }: { initialLevelId?: s
     if (outcome?.solved) return;
     const res = evaluateAiHumanInspection(level, pickedCues, verdict, mistakes);
     if (res.solved) {
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('ai-yoki-inson', level.id, res.stars, mistakes, 2800, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('ai-yoki-inson', level.id, mistakes, 2800, {
+        unassisted: !usedHints,
+        skillId: 'ai-yoki-inson',
       });
-      setOutcome({ solved: true, stars: res.stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: res.parMet });
       setFeedback(level.explanation);
     } else {
       playSound('softError');
@@ -76,6 +79,7 @@ export default function AiYokiInsonGame({ initialLevelId }: { initialLevelId?: s
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -89,7 +93,7 @@ export default function AiYokiInsonGame({ initialLevelId }: { initialLevelId?: s
       }
       statusMessage={feedback}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -107,7 +111,7 @@ export default function AiYokiInsonGame({ initialLevelId }: { initialLevelId?: s
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

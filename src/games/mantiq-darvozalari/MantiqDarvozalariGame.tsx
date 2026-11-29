@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import {
   evaluateCircuitSignals,
@@ -46,7 +46,8 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
   const [moves, setMoves] = useState(0);
   const [testInputs, setTestInputs] = useState<Record<string, boolean>>({ A: true, B: false, C: false });
   const [evalRes, setEvalRes] = useState<LogicEvalResult | null>(null);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -55,8 +56,9 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
     setMoves(0);
     setTestInputs({ A: true, B: false, C: false });
     setEvalRes(null);
+    setUsedHints(false);
     setOutcome(null);
-    setStatusMsg(`${levels[idx]!.title} darajasi tayyor.`);
+    setStatusMsg(`${levels[idx]!.title} topshirigʻi tayyor.`);
   }, [levels, makeInitialKinds]);
 
   useEffect(() => {
@@ -85,18 +87,19 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
     const res = verifyLogicLevel(level, kinds, Math.max(1, moves));
     setEvalRes(res);
     if (res.solved) {
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('mantiq-darvozalari', level.id, res.stars, Math.max(1, moves), 3500, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('mantiq-darvozalari', level.id, Math.max(1, moves), 3500, {
+        unassisted: !usedHints,
+        skillId: 'mantiq-darvozalari',
       });
-      setOutcome({ solved: true, stars: res.stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: res.parMet });
       setStatusMsg(`Barcha ${res.totalCount} ta holat toʻgʻri!`);
     } else {
       playSound('softError');
       setStatusMsg(`${res.totalCount} holatdan ${res.passedCount} tasi toʻgʻri chiqdi.`);
     }
-  }, [level, kinds, moves]);
+  }, [level, kinds, moves, usedHints]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -140,6 +143,7 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -153,8 +157,7 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
       }
       statusMessage={statusMsg}
     >
-      {/* Level strip */}
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -172,7 +175,7 @@ export default function MantiqDarvozalariGame({ initialLevelId }: { initialLevel
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

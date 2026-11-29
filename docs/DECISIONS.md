@@ -1,17 +1,80 @@
-# Arxitektura qarorlari (DECISIONS.md)
+# Архитектурные решения и исследования (`DECISIONS.md`)
 
-## 1. Stek tanlovi (Gate G1)
-- **Tanlov**: Vite + TypeScript (strict) + Preact (`@preact/signals`) + `vite-plugin-pwa` + Tailwind CSS v4.
-- **Sabab**: Server kerak emas, toza statik PWA va `<= 120 KB gz` boshlangʻich JS byudjetiga bemalol sigʻadi (Next.js olib tashlandi).
+Дата: 2026-11-29  
+Статус: Фаза 0 завершена; решения зафиксированы до начала модификаций Фазы 1–6.
 
-## 2. Shriftlar tanlovi va oʻzbekcha gliflar tekshiruvi
-- **Tanlov**: Self-hosted `Bricolage Grotesque` (sarlavha 700/800), `Plus Jakarta Sans` (matn 400/600/700) va `IBM Plex Mono` (kod 400/600).
-- **Sabab (2 qator)**: Ushbu uchta shriftning base `latin` `.woff2` toʻplami ichida `U+02BB` (`ʻ`) va `U+02BC` (`ʼ`) belgilari bevosita mavjud boʻlib, jami hajmi `~85 KB` (`<= 120 KB`) boʻldi. `360px` va `1440px` brauzer skrinshotlarida `Oʻzbekiston Gʻoya oʻyna gʻalaba ʼ` aniq va sakrashsiz chizildi.
+---
 
-## 3. Saqlash va oflayn modeli
-- **Tanlov**: `localStorage` (`ol.v2` kaliti, `try/catch` himoyasi, migratsiyalar va JSON eksport/import).
-- **Sabab**: Roʻyxatdan oʻtishsiz darhol ishga tushadi, brauzer yopilsa ham natija saqlanadi va istalgan qurilmaga JSON fayl orqali koʻchirish mumkin.
+## 1. Выбор стека (раздел 7.1)
+- **Решение**: Сохранить текущий стек `src/`: **Vite 8 + TypeScript (strict) + Preact 11 (`@preact/signals`) + Tailwind CSS v4 + `vite-plugin-pwa`**, а не переписывать на Astro с нуля.
+- **Обоснование по измерениям**:
+  - Уже укладывается в жёсткие бюджеты раздела 8: Initial JS **64.57 KB gz** (`<= 70 KB gz`), CSS **17.82 KB gz** (`<= 25 KB gz`), все игровые чанки **<= 6.5 KB gz**, сборка за **~770 мс**, полная работа офлайн (`generateSW`).
+  - Неиспользуемые каталоги `app/`, `components/`, `lib/`, `content/` от прежнего Next.js-шаблона будут удалены в Фазе 2 для нулевого вхождения прежнего маскота во всём репозитории.
+- **10 библиотек дизайна/UI и функциональные зависимости (раздел 7.2)**:
+  - Стили и токены: **Tailwind CSS v4** (`@theme`, OKLCH, светлая и тёмная темы).
+  - Примитивы/UI/Иконки/Тосты/Анимация/Шрифты: привести состав к правилам раздела 7.2 (`lucide-react` для иконок, `@fontsource/*` self-hosted с U+02BB/U+02BC, легкие CSS/WAAPI + `LazyMotion` только там, где оправдано, без runtime CSS-in-JS и с контролем бюджета ≤ 70 КБ gz).
+  - Функциональные: `idb-keyval` (IndexedDB `ol.v3` с миграцией из `ol.v2`), детерминированный `Algo`/Robot движок (≤ 30 КБ gz), ленивый **Web Worker Python-интерпретатор** (AST-исполнитель реального подмножества Python 3 с лимитом времени/стека, 9 дружелюбными ошибками на узбекском и нулём внешних CDN-запросов — выбран вместо `pyodide` 138 MB из-за строгого CSP `script-src 'self'` и запрета CDN из раздела 14), ленивый реляционный **SQL-исполнитель** (`SELECT/JOIN/WHERE/GROUP BY/ORDER BY`) и ленивый `CodeMirror 6`.
 
-## 4. Notional machine va xavfsiz kod ijrosi
-- **Tanlov**: `"Qadamlab bajar"` vidjeti va deterministic `"Algo"` AST interpretatori (`src/engine/algo.ts`, `eval` va `new Function` siz, `maxSteps` cheklovi bilan).
-- **Sabab**: Har bir qadamda xotira qutilari va chiqish oynasini jonli koʻrsatadi hamda cheksiz sikllarni xavfsiz toʻxtatadi.
+---
+
+## 2. Матрица выбора игр (≥ 12 кандидатов, шкала 0–5, оценка из базы знаний — без внешнего веб-поиска)
+
+| Игра-референс | Педагогика | Офлайн/без бэкенда | Лицензия/чистота | Диапазон 10+ → про | Локализация uz | Вес/скорость | Уровни как данные | Измеримость навыка | Тач/узкий экран | Итог (/45) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Robot labirinti** (собств. реал. Karel/Lightbot/Blockly Maze) | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | **45** |
+| **Terminal sarguzashti** (эмулятор VFS в стиле OverTheWire Bandit) | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | **44** |
+| **Git shoxlari** (DAG-симулятор в стиле Learn Git Branching) | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | **44** |
+| **Xato ovchisi** (отладка кода с прицельными тестами) | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 4 | **44** |
+| **Mantiq darvozalari** (Nandgame-стиль: AND/OR/NOT → сумматор) | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 5 | 4 | **43** |
+| **Bit chiroqlari** (двоичная система и кодирование) | 5 | 5 | 5 | 3 | 5 | 5 | 5 | 5 | 5 | **43** |
+| **CSS bogʻi** (Flexbox Froggy / Grid + живой `<iframe sandbox="">`) | 5 | 5 | 5 | 4 | 5 | 5 | 5 | 5 | 4 | **43** |
+| **SQL tergovchi** (SQL Murder Mystery — фильтр/сорт/JOIN) | 5 | 5 | 5 | 5 | 5 | 4 | 5 | 5 | 4 | **43** |
+| **Paket sayohati** (маршрутизация DNS/TCP/HTTP) | 4 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | 4 | **41** |
+| **Saralash poygasi** (визуализация сортировок с предсказанием шага) | 4 | 5 | 5 | 4 | 5 | 5 | 5 | 4 | 4 | **41** |
+| **Human Resource Machine** (референс регистров/циклов) | 5 | 5 | 2 (проприет.) | 4 | 3 | 4 | 4 | 4 | 4 | **35** |
+| **CodeCombat** (RPG с кодом) | 4 | 1 (тяжёлый бэкенд) | 3 | 4 | 2 | 1 | 3 | 3 | 2 | **23** |
+| **Scratch** (открытая песочница) | 4 | 3 | 4 | 4 | 3 | 1 (тяжёлый VM) | 2 | 2 | 2 | **25** |
+
+*Примечание*: оценка составлена аналитически (без внешнего веб-поиска); чужой код, уровни и графика не заимствуются.
+
+- **Выбор главной игры**: **«Robot labirinti»** — программируемый робот на сетке самаркандской майолики (режим плиток/«тап-тап» на первых шагах + переход в текстовый код, совместимый с Python-подмножеством, 6+ миров от последовательности и циклов до условий, функций, переменных и поиска пути).
+- **Спутники по ступеням**: `Bit chiroqlari`, `Mantiq darvozalari`, `Xato ovchisi`, `Saralash poygasi`, `CSS bogʻi` (включая HTML/CSS-песочницу), `Terminal sarguzashti`, `Git shoxlari`, `SQL tergovchi`, `Paket sayohati` (с сохранением и приведением к единому безбалльному контракту остальных уже написанных мини-мастерских).
+
+---
+
+## 3. Учебная программа (10 ступеней «bosqich» по маршруту Шёлкового пути)
+Приведение к структуре раздела 6:
+1. **Samarqand** · Kompyuter olami va raqamli xavfsizlik (`Bit chiroqlari`, проект «Xavfsiz parol»)
+2. **Buxoro** · Algoritmik fikrlash (`Robot labirinti` миры 1–4, безбалльный чекпоинт)
+3. **Xiva** · Python asoslari I (`Robot labirinti` миры 5–6 текстом, `Xato ovchisi`, проект «Sonni top»)
+4. **Shahrisabz** · Python asoslari II (списки, словари, функции, assert-тесты, проект «Oʻquvchi daftari»)
+5. **Termiz** · Algoritmlar va murakkablik (`Saralash poygasi`, поиск пути в лабиринте)
+6. **Andijon** · Veb asoslari (`CSS bogʻi` / HTML+CSS+DOM, личный мини-сайт)
+7. **Namangan** · Professional asboblar (`Terminal sarguzashti`, `Git shoxlari`, репозиторий с историей коммитов)
+8. **Fargʻona** · Maʼlumotlar, tarmoq va API (`SQL tergovchi`, `Paket sayohati`, REST + схема БД)
+9. **Nukus** · Muhandislik va xavfsizlik (ОС, OWASP Top 10, хеши, ООП, тесты, безопасное приложение)
+10. **Toshkent** · Ustalik va ixtisoslik (треки, системный дизайн, производительность, наблюдаемость, open source, капстоун-проект)
+
+---
+
+## 4. Модель мастерства и хранения без баллов (R2)
+- **Состояния навыка**: `Boshlanmagan` → `Mashq qilinmoqda` → `Oʻzlashtirildi`.
+- **Правило `Oʻzlashtirildi`**: навык продемонстрирован без подсказки в **2 разных задачах** и подтверждён при интервальном повторении (`Takrorlash`) через **≥ 2 дня** (с инъекцией часов для детерминированных тестов).
+- **Хранилище**: переход с `ol.v2` (содержащего `xp`, `streak`, `stars`) на чистую схему **`ol.v3`** (без единого поля баллов/очков/рангов) с одноразовой молчаливой миграцией только завершённых уроков/настроек/имени и полной очисткой устаревших полей; поддержка IndexedDB (`idb-keyval`) + зеркало/совместимость с экспортом JSON.
+- **Лестница подсказок (R5)**: 3 уровня без штрафа (`1. Ishora` → `2. Asosiy gʻoya` → `3. Deyarli yechim`), затем `Yechimni koʻrish` и обязательный разбор `Nima uchun?`.
+
+---
+
+## 5. Дизайн-система и бренд-пакет (R6, R8)
+- **Палитра (раздел 7.3 + проверка AA)**:
+  - Светлая тема (Learn): фон `#F5F8FC` (*Sirli oq*), карточки `#FFFFFF`, текст `#0F1A33` (*Siyoh*), акцент `#1B3A9E` (*Kobalt*), графика `#12A39A` (*Feruza* — не для мелкого текста на светлом, для текста `#0B6E4F`), подсветка `#E3A21A` (*Zarhal*), ошибка `#C2412D` (*Anor* + иконка и текст).
+  - Тёмная тема (Play / `prefers-color-scheme: dark` + ручной переключатель): `#0F1A33` фон, `#EAF2FF` текст.
+- **Типографика**: self-hosted `Bricolage Grotesque` + `Plus Jakarta Sans` + `IBM Plex Mono` (`U+02BB`, `U+02BC` проверены), опциональный режим для дислексии (`letter-spacing`, `line-height`, без сужения межсловных интервалов), кириллица для `ru` подключается лениво/раздельно, чтобы не утяжелять `uz` первый экран.
+- **Бренд-знак**: нейтральные скобки `</>` + треугольник Play (без персонажа), полный пакет `/favicon.ico`, `/icon.svg`, `/apple-touch-icon.png`, `/icon-192.png`, `/icon-512.png`, `/icon-maskable-512.png`, `/manifest.webmanifest`, `/og-image.png`, `/sitemap.xml`, `/robots.txt`.
+
+---
+
+## 6. Риски и митигация
+1. **Тяжёлые движки (Pyodide / SQLite-WASM / CodeMirror 6)**: грузить строго лениво (`import()`) при первом запуске Python- или SQL-практики, в Web Worker с таймаутом против бесконечных циклов, сохраняя Initial JS `<= 70 KB gz`.
+2. **Объём контента (раздел 6)**: строго придерживаться приоритета — полностью (≥ 12 уроков в 8-шаговом формате) ступени 1–3 (`Samarqand`, `Buxoro`, `Xiva`), ≥ 6 полных уроков на ступенях 4–5 (`Shahrisabz`, `Termiz`), полная карта + по 2 полных урока (включая веб-превью, SQL, терминал) на ступенях 6–10 + промпты на следующие порции в конце.
+3. **Lighthouse CLI отсутствует в контейнере**: фиксируем честно «НЕ ПРОВЕРЕНО» для Lighthouse CLI, при этом жёстко измеряем `vite build` gzip-бюджеты, `axe-core` (0 violations), `playwright-cli` мобильную (`320px`/`360px`) и офлайн-проверку.

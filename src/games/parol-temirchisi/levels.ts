@@ -5,8 +5,8 @@ export const HANDCRAFTED_PASSWORD_LEVELS: PasswordLevel[] = [
   {
     id: '1', order: 1, title: 'Uzunlik kuchi (10+ belgi)', tier: 'oson',
     minLength: 10, forbiddenWords: ['parol', '123'], minEntropyBits: 40,
-    hints: ['Kamida 10 ta belgili soʻz birikmasi yozing.', 'Ikki oddiy soʻzni ulang.', 'Masalan: "qalam-yulduz"'],
-    referencePassword: 'qalam-yulduz',
+    hints: ['Kamida 10 ta belgili soʻz birikmasi yozing.', 'Ikki oddiy soʻzni ulang.', 'Masalan: "qalam-daryo"'],
+    referencePassword: 'qalam-daryo',
   },
   {
     id: '2', order: 2, title: 'Shaxsiy maʼlumotni chiqarib tashla', tier: 'oson',
@@ -39,7 +39,7 @@ export const HANDCRAFTED_PASSWORD_LEVELS: PasswordLevel[] = [
     referencePassword: 'daraxt-bulut-73',
   },
   {
-    id: '7', order: 7, title: 'Bank hisobi darajasi', tier: 'orta',
+    id: '7', order: 7, title: 'Bank hisobi himoyasi', tier: 'orta',
     minLength: 14, requireUpper: true, requireDigit: true, requireSymbol: true, forbiddenWords: ['karta', 'bank'], minEntropyBits: 66,
     hints: ['Katta harf, raqam, tire va 14+ uzunlik.', '"karta" va "bank" soʻzlaridan qoching.', 'Masalan: "Kumush-Anor-82"'],
     referencePassword: 'Kumush-Anor-82',
@@ -47,8 +47,8 @@ export const HANDCRAFTED_PASSWORD_LEVELS: PasswordLevel[] = [
   {
     id: '8', order: 8, title: 'Eski parolni takrorlama', tier: 'orta',
     minLength: 14, requireDigit: true, requireSymbol: true, forbiddenWords: ['bulut-anor', '2025', '2026'], minEntropyBits: 64,
-    hints: ['Saytlar uchun bir xil parol ishlatmang.', 'Yangi soʻzlar va raqamlar tanlang.', 'Masalan: "yulduz-chiroq-59"'],
-    referencePassword: 'yulduz-chiroq-59',
+    hints: ['Saytlar uchun bir xil parol ishlatmang.', 'Yangi soʻzlar va raqamlar tanlang.', 'Masalan: "daryo-chiroq-59"'],
+    referencePassword: 'daryo-chiroq-59',
   },
   {
     id: '9', order: 9, title: '64-bit chegarasi', tier: 'qiyin',

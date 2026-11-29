@@ -10,7 +10,7 @@ test('all 15 Sikl konveyeri levels solve cleanly with reference solutions', () =
     const res = runConveyorProgram(level, level.referenceCode);
     assert.equal(res.solved, true, `Level ${level.id} failed: ${res.error ?? 'unknown'}`);
     assert.equal(res.correctCount, res.totalCount);
-    assert.equal(res.stars, 3, `Expected 3 stars on par for level ${level.id}`);
+    assert.equal(res.parMet, true, `Expected parMet on par for level ${level.id}`);
   }
 });
 

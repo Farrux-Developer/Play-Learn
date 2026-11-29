@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { checkFunctionLevel, PIPE_FNS, type PipeFnId } from './engine';
 import { getFunctionLevels } from './levels';
@@ -21,12 +21,14 @@ export default function FunksiyaZavodiGame({ initialLevelId }: { initialLevelId?
 
   const [pipeline, setPipeline] = useState<PipeFnId[]>([]);
   const [history, setHistory] = useState<PipeFnId[][]>([]);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     setPipeline([]);
     setHistory([]);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -44,12 +46,13 @@ export default function FunksiyaZavodiGame({ initialLevelId }: { initialLevelId?
 
     const check = checkFunctionLevel(level, next);
     if (check.solved) {
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('funksiya-zavodi', level.id, check.stars, next.length, 3200, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('funksiya-zavodi', level.id, next.length, 3200, {
+        unassisted: !usedHints,
+        skillId: 'funksiya-zavodi',
       });
-      setOutcome({ solved: true, stars: check.stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: check.parMet });
       setStatusMsg('Funksiya konveyeri barcha testlardan oʻtdi!');
     }
   };
@@ -85,6 +88,7 @@ export default function FunksiyaZavodiGame({ initialLevelId }: { initialLevelId?
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -98,7 +102,7 @@ export default function FunksiyaZavodiGame({ initialLevelId }: { initialLevelId?
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -116,7 +120,7 @@ export default function FunksiyaZavodiGame({ initialLevelId }: { initialLevelId?
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

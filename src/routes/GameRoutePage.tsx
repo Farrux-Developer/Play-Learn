@@ -83,7 +83,7 @@ export function GameRoutePage({ id }: GameRoutePageProps): JSX.Element {
       <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 space-y-4 max-w-xl">
         <h1 className="text-2xl font-extrabold text-[var(--on-surface)]">{meta.title}</h1>
         <p className="text-base text-[var(--on-surface-muted)]">{meta.shortDesc}</p>
-        <p className="text-sm font-bold text-[var(--reward)]">{UZ.game.soonBtn}</p>
+        <p className="text-sm font-bold text-[var(--reward)]">Tez kunda</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={() => navigate('/oyin/robot-labirint')} className="ws-key ws-key--glaze text-sm">
             Robot labirintni oʻynash

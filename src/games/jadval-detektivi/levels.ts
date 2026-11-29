@@ -33,10 +33,10 @@ export const HANDCRAFTED_SQL_LEVELS: SqlLevel[] = [
     'Matn qiymatlari qoʻshtirnoq ichiga olinadi.',
     "SELECT * FROM jadval WHERE shahar = 'Samarqand'",
   ]),
-  makeLevel('2', 2, '90+ ball olganlar', 'oson', 'Balli 90 dan katta (>= 90) oʻquvchilarni ajrating.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE ball >= 90', false, [
-    'WHERE ball >= 90 yozing.',
+  makeLevel('2', 2, '90+ mashq bajarganlar', 'oson', 'Mashqlar soni 90 dan katta (>= 90) oʻquvchilarni ajrating.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE mashq_soni >= 90', false, [
+    'WHERE mashq_soni >= 90 yozing.',
     'Sonlar qoʻshtirnoqsiz yoziladi.',
-    'SELECT * FROM jadval WHERE ball >= 90',
+    'SELECT * FROM jadval WHERE mashq_soni >= 90',
   ]),
   makeLevel('3', 3, 'Dasturlash yoʻnalishi', 'oson', 'Yoʻnalishi Dasturlash boʻlgan qatorlarni chiqaring.', 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE yonalish = 'Dasturlash'", false, [
     "yonalish = 'Dasturlash' shartini yozing.",
@@ -48,35 +48,35 @@ export const HANDCRAFTED_SQL_LEVELS: SqlLevel[] = [
     'WHERE yosh <= 13.',
     'SELECT * FROM jadval WHERE yosh <= 13',
   ]),
-  makeLevel('5', 5, 'Ikki shart (AND)', 'orta', 'Samarqandlik VA balli 90 dan yuqori oʻquvchini toping.', 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE shahar = 'Samarqand' AND ball > 90", false, [
+  makeLevel('5', 5, 'Ikki shart (AND)', 'orta', 'Samarqandlik VA mashq_soni 90 dan yuqori oʻquvchini toping.', 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE shahar = 'Samarqand' AND mashq_soni > 90", false, [
     'Ikki shartni AND soʻzi bilan bogʻlang.',
-    "shahar = 'Samarqand' AND ball > 90.",
-    "SELECT * FROM jadval WHERE shahar = 'Samarqand' AND ball > 90",
+    "shahar = 'Samarqand' AND mashq_soni > 90.",
+    "SELECT * FROM jadval WHERE shahar = 'Samarqand' AND mashq_soni > 90",
   ]),
-  makeLevel('6', 6, 'Eng yuqori ball boʻyicha tartib', 'orta', 'Barchani balli boʻyicha kamayish tartibida (DESC) tizing.', 'SELECT * FROM jadval', 'SELECT * FROM jadval ORDER BY ball DESC', true, [
-    'ORDER BY ball DESC qoʻshing.',
+  makeLevel('6', 6, 'Eng koʻp mashq boʻyicha tartib', 'orta', 'Barchani mashq_soni boʻyicha kamayish tartibida (DESC) tizing.', 'SELECT * FROM jadval', 'SELECT * FROM jadval ORDER BY mashq_soni DESC', true, [
+    'ORDER BY mashq_soni DESC qoʻshing.',
     'DESC — kattadan kichikka saralaydi.',
-    'SELECT * FROM jadval ORDER BY ball DESC',
+    'SELECT * FROM jadval ORDER BY mashq_soni DESC',
   ]),
-  makeLevel('7', 7, 'Maʼlumotlar tahlilchilari', 'orta', "Yoʻnalishi Maʼlumot boʻlganlarni balli boʻyicha kamayishda koʻrsating.", 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE yonalish = 'Maʼlumot' ORDER BY ball DESC", true, [
-    "WHERE yonalish = 'Maʼlumot' va ORDER BY ball DESC.",
+  makeLevel('7', 7, 'Maʼlumotlar tahlilchilari', 'orta', "Yoʻnalishi Maʼlumot boʻlganlarni mashq_soni boʻyicha kamayishda koʻrsating.", 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE yonalish = 'Maʼlumot' ORDER BY mashq_soni DESC", true, [
+    "WHERE yonalish = 'Maʼlumot' va ORDER BY mashq_soni DESC.",
     'WHERE har doim ORDER BY dan oldin keladi.',
-    "SELECT * FROM jadval WHERE yonalish = 'Maʼlumot' ORDER BY ball DESC",
+    "SELECT * FROM jadval WHERE yonalish = 'Maʼlumot' ORDER BY mashq_soni DESC",
   ]),
-  makeLevel('8', 8, '14 yosh va katta yuqori ballilar', 'orta', 'Yoshi >= 14 AND ball >= 90 boʻlganlarni ball DESC boʻyicha toping.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE yosh >= 14 AND ball >= 90 ORDER BY ball DESC', true, [
-    'yosh >= 14 AND ball >= 90.',
-    'Oxirida ORDER BY ball DESC qoʻshing.',
-    'SELECT * FROM jadval WHERE yosh >= 14 AND ball >= 90 ORDER BY ball DESC',
+  makeLevel('8', 8, '14+ yosh va 90+ mashq', 'orta', 'Yoshi >= 14 AND mashq_soni >= 90 boʻlganlarni mashq_soni DESC boʻyicha toping.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE yosh >= 14 AND mashq_soni >= 90 ORDER BY mashq_soni DESC', true, [
+    'yosh >= 14 AND mashq_soni >= 90.',
+    'Oxirida ORDER BY mashq_soni DESC qoʻshing.',
+    'SELECT * FROM jadval WHERE yosh >= 14 AND mashq_soni >= 90 ORDER BY mashq_soni DESC',
   ]),
-  makeLevel('9', 9, 'Algoritm ustasi (ball > 95)', 'qiyin', "Yoʻnalishi Algoritm VA ball > 95 boʻlgan detektiv topilmasini chiqaring.", 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE yonalish = 'Algoritm' AND ball > 95", false, [
-    "yonalish = 'Algoritm' AND ball > 95.",
+  makeLevel('9', 9, 'Algoritm ustasi (mashq > 95)', 'qiyin', "Yoʻnalishi Algoritm VA mashq_soni > 95 boʻlgan qatorni chiqaring.", 'SELECT * FROM jadval', "SELECT * FROM jadval WHERE yonalish = 'Algoritm' AND mashq_soni > 95", false, [
+    "yonalish = 'Algoritm' AND mashq_soni > 95.",
     'Faqat bitta qator mos keladi (Dilnoza).',
-    "SELECT * FROM jadval WHERE yonalish = 'Algoritm' AND ball > 95",
+    "SELECT * FROM jadval WHERE yonalish = 'Algoritm' AND mashq_soni > 95",
   ]),
-  makeLevel('10', 10, 'Eng kichik yoshdan boshlab (ASC)', 'qiyin', 'Balli >= 85 boʻlganlarni yoshi boʻyicha oʻsish tartibida (ASC) chiqaring.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE ball >= 85 ORDER BY yosh ASC', true, [
-    'WHERE ball >= 85 va ORDER BY yosh ASC.',
+  makeLevel('10', 10, 'Eng kichik yoshdan boshlab (ASC)', 'qiyin', 'Mashqlar soni >= 85 boʻlganlarni yoshi boʻyicha oʻsish tartibida (ASC) chiqaring.', 'SELECT * FROM jadval', 'SELECT * FROM jadval WHERE mashq_soni >= 85 ORDER BY yosh ASC', true, [
+    'WHERE mashq_soni >= 85 va ORDER BY yosh ASC.',
     'ASC kichikdan kattaga saralaydi.',
-    'SELECT * FROM jadval WHERE ball >= 85 ORDER BY yosh ASC',
+    'SELECT * FROM jadval WHERE mashq_soni >= 85 ORDER BY yosh ASC',
   ]),
 ];
 

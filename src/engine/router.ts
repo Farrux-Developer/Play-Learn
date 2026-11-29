@@ -7,6 +7,8 @@ export type MatchedRoute =
   | { name: 'lesson'; id: string }
   | { name: 'games' }
   | { name: 'game'; id: string }
+  | { name: 'projects' }
+  | { name: 'teacher' }
   | { name: 'profile' }
   | { name: 'glossary' }
   | { name: 'notfound'; path: string };
@@ -23,6 +25,8 @@ export function matchRoute(pathname: string): MatchedRoute {
   if (clean === '/') return { name: 'home' };
   if (clean === '/yol') return { name: 'yol' };
   if (clean === '/oyinlar') return { name: 'games' };
+  if (clean === '/loyihalar') return { name: 'projects' };
+  if (clean === '/oqituvchi') return { name: 'teacher' };
   if (clean === '/men') return { name: 'profile' };
   if (clean === '/lugat') return { name: 'glossary' };
 

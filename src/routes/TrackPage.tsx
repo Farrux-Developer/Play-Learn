@@ -7,23 +7,23 @@ import {
   TRACK_BY_ID,
 } from '@/content';
 import {
-  buildStationProjectContent,
-  STATION_BOSS_BY_TRACK,
+  buildStageProjectContent,
+  STAGE_CHECKPOINT_BY_TRACK,
   triggerArtifactDownload,
 } from '@/content/stationExtras';
 import { downloadStationCertificatePng } from '@/engine/certificate';
-import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
 import {
   getIsoDate,
   progress,
-  recordLessonResult,
-  recordStationBossPass,
-  totalStars,
+  recordStageCheckpointPass,
+  saveUserProject,
 } from '@/engine/store';
 import { GAME_BY_ID } from '@/games/catalog';
-import { UZ } from '@/i18n/uz';
+import { currentMessages, STAGE_TRANSLATIONS } from '@/i18n';
+import { HtmlSandboxPreview } from '@/ui/HtmlSandboxPreview';
+import { PlacementModal } from '@/ui/PlacementModal';
 import { CheckIcon, DownloadIcon, LockIcon, PlayIcon } from '@/ui/icons';
 
 interface TrackPageProps {
@@ -33,417 +33,434 @@ interface TrackPageProps {
 export function TrackPage({ trek }: TrackPageProps): JSX.Element {
   const track = TRACK_BY_ID.get(trek);
   const state = progress.value;
-  const stars = totalStars.value;
-  const [previewAll, setPreviewAll] = useState(false);
-  const [skipModalOpen, setSkipModalOpen] = useState(false);
-  const [skipChoice, setSkipChoice] = useState<number | null>(null);
-  const [skipMsg, setSkipMsg] = useState('');
-  const [bossModalOpen, setBossModalOpen] = useState(false);
-  const [bossChoice, setBossChoice] = useState<number | null>(null);
-  const [bossMsg, setBossMsg] = useState('');
-  const [projectStatus, setProjectStatus] = useState('');
+  const m = currentMessages.value;
+  const locale = state.settings.locale;
+
+  const [checkpointOpen, setCheckpointOpen] = useState(false);
+  const [checkpointOpt, setCheckpointOpt] = useState<number | null>(null);
+  const [checkpointFeedback, setCheckpointFeedback] = useState<string>('');
+  const [projectPreviewOpen, setProjectPreviewOpen] = useState(false);
+  const [placementOpen, setPlacementOpen] = useState(false);
 
   if (!track) {
     return (
       <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 space-y-4">
-        <h1 className="text-2xl font-extrabold text-[var(--on-surface)]">Bekat topilmadi</h1>
+        <h1 className="text-2xl font-extrabold text-[var(--on-surface)]">Bosqich topilmadi</h1>
         <button type="button" onClick={() => navigate('/yol')} className="ws-key ws-key--primary">
-          {UZ.yol.backToMap}
+          {m.yol.backToMap}
         </button>
       </div>
     );
   }
 
+  const tMeta = STAGE_TRANSLATIONS[locale]?.[track.id];
   const lessons = getLessonsForTrack(track.id);
-  const stats = getTrackCompletion(track, state);
-  const trackGames = track.gameIds
-    .map((id) => GAME_BY_ID.get(id))
-    .filter((g): g is NonNullable<typeof g> => Boolean(g));
-  const bossSpec = STATION_BOSS_BY_TRACK[track.id];
-  const bossPassed = Boolean(state.bosses?.[track.id]);
-  const allCompleted = stats.total > 0 && stats.done === stats.total;
+  const comp = getTrackCompletion(track, state);
+  const checkpointSpec = STAGE_CHECKPOINT_BY_TRACK[track.id];
+  const checkpointPassed = Boolean(state.checkpoints[track.id]);
+  const allLessonsDone = comp.total > 0 && comp.done === comp.total;
+  const canDownloadCert = allLessonsDone && checkpointPassed;
 
-  const handleOpenLesson = (e: Event, id: string) => {
-    e.preventDefault();
-    navigate(`/dars/${id}`);
+  const solvedGamesCount = Object.values(state.games).reduce(
+    (sum, g) => sum + Object.keys(g).length,
+    0
+  );
+  const masteredSkillsCount = Object.values(state.skills).filter(
+    (s) => s.status === 'ozlashtirildi'
+  ).length;
+  const completedLessonsCount = Object.values(state.lessons).filter((l) => l.completed).length;
+
+  const generatedProjectCode = buildStageProjectContent(
+    track.id,
+    state.profile.name,
+    {
+      masteredSkills: masteredSkillsCount,
+      completedLessons: completedLessonsCount,
+      solvedGames: solvedGamesCount,
+    }
+  );
+
+  const handleCheckCheckpoint = () => {
+    if (!checkpointSpec || checkpointOpt === null) return;
+    if (checkpointOpt === checkpointSpec.correctIdx) {
+      playSound('milestone');
+      recordStageCheckpointPass(track.id);
+      setCheckpointFeedback(checkpointSpec.winNote);
+    } else {
+      playSound('softError');
+      setCheckpointFeedback(checkpointSpec.retryHint);
+    }
   };
 
-  const handleDownloadCert = async () => {
-    playSound('levelUp');
-    await downloadStationCertificatePng({
+  const handleSaveAndDownloadProject = () => {
+    if (!checkpointSpec) return;
+    playSound('success');
+    saveUserProject({
+      id: `stage-${track.id}`,
+      stageId: track.id,
+      title: track.projectTitle,
+      fileName: checkpointSpec.projectFileName,
+      mime: checkpointSpec.projectMime,
+      code: generatedProjectCode,
+    });
+    triggerArtifactDownload(
+      checkpointSpec.projectFileName,
+      generatedProjectCode,
+      checkpointSpec.projectMime
+    );
+    setProjectPreviewOpen(true);
+  };
+
+  const handleDownloadCert = () => {
+    void downloadStationCertificatePng({
       learnerName: state.profile.name || 'Oʻquvchi',
-      stationTitle: track.title,
+      stationTitle: tMeta?.title ?? track.title,
       stationCity: track.city,
       dateStr: getIsoDate(),
       slug: track.id,
     });
   };
 
-  const handleDownloadProject = () => {
-    if (!bossSpec) return;
-    playSound('success');
-    const completedTotal = Object.values(state.lessons).filter((l) => l.completed).length;
-    const content = buildStationProjectContent(track.id, state.profile.name, {
-      xp: state.xp,
-      badgesCount: state.badges.length,
-      starsCount: stars,
-      completedLessons: completedTotal,
-    });
-    triggerArtifactDownload(bossSpec.projectFileName, content, bossSpec.projectMime);
-    setProjectStatus(`${bossSpec.projectFileName} yuklab olindi.`);
-  };
-
-  const handleSkipSubmit = () => {
-    if (!bossSpec || skipChoice === null) return;
-    if (skipChoice === bossSpec.correctIdx) {
-      playSound('success');
-      for (const l of lessons.slice(0, Math.min(3, lessons.length))) {
-        recordLessonResult(l.id, 90);
-      }
-      setSkipModalOpen(false);
-      setSkipMsg('Dastlabki 3 ta dars tezkor sinov orqali ochildi.');
-    } else {
-      playSound('softError');
-      setSkipMsg(bossSpec.retryHint);
-    }
-  };
-
-  const handleBossSubmit = () => {
-    if (!bossSpec || bossChoice === null) return;
-    if (bossChoice === bossSpec.correctIdx) {
-      const res = recordStationBossPass(track.id);
-      playSound('levelUp');
-      fireGirihConfetti();
-      setBossMsg(
-        res.xpAwarded > 0
-          ? `${bossSpec.winNote} (+${res.xpAwarded} XP)`
-          : bossSpec.winNote
-      );
-    } else {
-      playSound('softError');
-      setBossMsg(bossSpec.retryHint);
-    }
-  };
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => navigate('/yol')}
           className="ws-key bg-[var(--surface-raised)] text-[var(--on-surface)] text-sm"
         >
-          ← {UZ.yol.backToMap}
+          ← {m.yol.backToMap}
         </button>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPreviewAll((p) => !p)}
-            className="ws-key bg-[var(--surface-raised)] text-[var(--on-surface)] text-sm"
-          >
-            {previewAll ? 'Tartib rejimiga qaytish' : 'Barchasini koʻrib chiqish'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSkipChoice(null);
-              setSkipMsg('');
-              setSkipModalOpen(true);
-            }}
-            className="ws-key ws-key--primary text-sm"
-          >
-            {UZ.yol.skipTestBtn}
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setPlacementOpen(true)}
+          className="ws-key bg-[var(--surface-raised)] text-[var(--on-surface)] text-sm"
+        >
+          {m.yol.placementBtn}
+        </button>
       </div>
 
-      {/* Station Header */}
-      <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 shadow-[var(--sh-2)] space-y-3">
+      {/* Stage Header & Learning Outcomes */}
+      <header
+        style={{ borderTopColor: `var(--stage-${track.id})`, borderTopWidth: '6px' }}
+        className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 sm:p-7 shadow-[var(--sh-2)] space-y-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p
-            className="text-sm font-extrabold uppercase tracking-wider"
-            style={{ color: `var(--station-${track.id})` }}
-          >
-            {track.order}-bekat · {track.city}
-          </p>
-          {bossPassed && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[var(--ok-ink)]">
-              <CheckIcon size={14} /> Boss sinovi topshirildi
-            </span>
-          )}
+          <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--info-ink)]">
+            {track.order}-bosqich · {track.city}
+          </span>
+          <span className="text-xs font-bold text-[var(--on-surface-muted)] ws-tabular">
+            {comp.done}/{comp.total} {m.yol.lessonsUnit}
+          </span>
         </div>
+
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--on-surface)]">
-          {track.title}
+          {tMeta?.title ?? track.title}
         </h1>
-        <p className="text-base text-[var(--on-surface-muted)]">{track.subtitle}</p>
-        {skipMsg && <p className="text-sm font-bold text-[var(--ok-ink)]">{skipMsg}</p>}
-      </section>
+        <p className="text-sm sm:text-base text-[var(--on-surface-muted)]">
+          {tMeta?.subtitle ?? track.subtitle}
+        </p>
+
+        <div className="rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] p-4 space-y-2">
+          <h2 className="text-sm font-extrabold text-[var(--on-surface)]">{m.yol.outcomesHeading}:</h2>
+          <ul className="space-y-1.5">
+            {(tMeta?.outcomes ?? track.outcomes).map((out) => (
+              <li key={out} className="flex items-start gap-2 text-sm text-[var(--on-surface)]">
+                <CheckIcon size={16} className="text-[var(--ok-ink)] shrink-0 mt-0.5" />
+                <span>{out}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="text-xs text-[var(--on-surface-muted)]">{m.skills.ruleHint}</p>
+      </header>
 
       {/* Ordered Lessons */}
       <section className="space-y-3">
-        <h2 className="text-xl font-extrabold text-[var(--on-surface)]">
-          Darslar ({stats.done}/{stats.total})
-        </h2>
-        <div className="space-y-3">
+        <h2 className="text-xl font-extrabold text-[var(--on-surface)]">Darslar ({lessons.length})</h2>
+        <div className="grid gap-3 md:grid-cols-2">
           {lessons.map((lesson) => {
+            const unlocked = isLessonUnlocked(lesson, state);
             const lp = state.lessons[lesson.id];
-            const unlocked = previewAll || isLessonUnlocked(lesson, state);
+            const skillRec = state.skills[lesson.skillId];
+            const skillStatus = skillRec?.status ?? 'boshlanmagan';
+            const skillLabel = m.skills[skillStatus];
+
             return (
               <article
                 key={lesson.id}
-                className={`rounded-[var(--r-panel)] border-2 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${
-                  lp?.completed
-                    ? 'bg-[var(--surface-raised)] border-[var(--ok)]'
-                    : unlocked
-                      ? 'bg-[var(--surface-raised)] border-[var(--line-strong)] shadow-[var(--sh-1)]'
-                      : 'bg-[var(--surface-inset)] border-[var(--line)] opacity-85'
-                }`}
+                className="rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-4 shadow-[var(--sh-1)] flex flex-col justify-between gap-3"
               >
-                <div className="space-y-1 max-w-2xl">
-                  <div className="flex items-center gap-2 text-xs font-bold text-[var(--on-surface-muted)]">
-                    <span>{lesson.order}-dars</span>
-                    <span>·</span>
-                    <span>{lesson.minutes} daqiqa</span>
-                    <span>·</span>
-                    <span>{UZ.game.tierLabels[lesson.difficulty]}</span>
-                    {lp?.completed && (
-                      <span className="inline-flex items-center gap-1 text-[var(--ok-ink)]">
-                        <CheckIcon size={14} /> {lp.masteryScore}%
-                      </span>
-                    )}
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                    <span className="text-[var(--on-surface-muted)] ws-tabular">
+                      {lesson.order}-dars · ~{lesson.minutes} daqiqa
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded border ${
+                        skillStatus === 'ozlashtirildi'
+                          ? 'border-[var(--ok)] text-[var(--ok-ink)] bg-[var(--surface-inset)]'
+                          : skillStatus === 'mashq'
+                            ? 'border-[var(--info)] text-[var(--info-ink)] bg-[var(--surface-inset)]'
+                            : 'border-[var(--line)] text-[var(--on-surface-muted)]'
+                      }`}
+                    >
+                      {skillLabel}
+                    </span>
                   </div>
-                  <h3 className="text-lg font-extrabold text-[var(--on-surface)]">
-                    {lesson.title}
-                  </h3>
-                  <p className="text-sm text-[var(--on-surface-muted)]">
-                    {lesson.objectives[0]}
-                  </p>
+
+                  <h3 className="text-base font-extrabold text-[var(--on-surface)]">{lesson.title}</h3>
+                  <p className="text-sm text-[var(--on-surface-muted)]">{lesson.objectives[0]}</p>
                 </div>
 
-                {unlocked ? (
-                  <a
-                    href={`/dars/${lesson.id}`}
-                    onClick={(e) => handleOpenLesson(e, lesson.id)}
-                    className="ws-key ws-key--primary no-underline text-sm"
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--line)]">
+                  {lp?.completed ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--ok-ink)]">
+                      <CheckIcon size={15} />
+                      <span>{lp.unassistedCompleted ? 'Yordamsiz bajarildi' : m.yol.doneLabel}</span>
+                    </span>
+                  ) : !unlocked ? (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--on-surface-muted)]">
+                      <LockIcon size={14} />
+                      <span>{m.yol.lockReason}</span>
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold text-[var(--info-ink)]">Ochiq</span>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => navigate(`/dars/${lesson.id}`)}
+                    className={`ws-key text-xs px-3 py-1.5 ${
+                      unlocked ? 'ws-key--primary' : 'bg-[var(--surface-inset)] text-[var(--on-surface-muted)]'
+                    }`}
                   >
-                    <PlayIcon size={16} />
-                    <span>{lp?.completed ? 'Qayta koʻrish' : 'Boshlash'}</span>
-                  </a>
-                ) : (
-                  <div className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--on-surface-muted)]">
-                    <LockIcon size={16} />
-                    <span>{UZ.yol.lockReason}</span>
-                  </div>
-                )}
+                    <PlayIcon size={14} />
+                    <span>{lp?.completed ? m.game.replay : m.home.continueBtn}</span>
+                  </button>
+                </div>
               </article>
             );
           })}
         </div>
+
+        {track.plannedLessonTitles && track.plannedLessonTitles.length > 0 && (
+          <div className="rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line-strong)] p-4 space-y-2">
+            <h3 className="text-sm font-extrabold text-[var(--on-surface)]">
+              Keyingi kengaytiriladigan mavzular xaritasi ({track.plannedLessonTitles.length})
+            </h3>
+            <ul className="grid gap-1.5 sm:grid-cols-2 text-xs text-[var(--on-surface-muted)]">
+              {track.plannedLessonTitles.map((title) => (
+                <li key={title}>• {title}</li>
+              ))}
+            </ul>
+          </div>
+        )}
       </section>
 
-      {/* Station Games + Boss + Project + Certificate */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
-          <h2 className="text-lg font-extrabold text-[var(--on-surface)]">Bekat oʻyinlari</h2>
-          <div className="space-y-2.5">
-            {trackGames.map((g) => (
-              <div
-                key={g.id}
-                className="flex items-center justify-between gap-3 rounded-[var(--r-card)] bg-[var(--surface-inset)] p-3"
-              >
-                <div>
-                  <div className="font-bold text-sm text-[var(--on-surface)]">{g.title}</div>
-                  <div className="text-xs text-[var(--on-surface-muted)]">{g.shortDesc}</div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/oyin/${g.id}`)}
-                  className="ws-key ws-key--glaze text-xs min-h-[44px] px-3 py-1 shrink-0"
+      {/* Companion Games */}
+      {track.gameIds.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="text-xl font-extrabold text-[var(--on-surface)]">Amaliy oʻyinlar</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {track.gameIds.map((gId) => {
+              const g = GAME_BY_ID.get(gId);
+              if (!g) return null;
+              const solved = Object.keys(state.games[g.id] ?? {}).length;
+              return (
+                <article
+                  key={g.id}
+                  className="rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-4 flex flex-col justify-between gap-3"
                 >
-                  {UZ.game.playBtn}
-                </button>
-              </div>
-            ))}
+                  <div>
+                    <h3 className="text-base font-extrabold text-[var(--on-surface)]">{g.title}</h3>
+                    <p className="text-xs text-[var(--on-surface-muted)] mt-1">{g.shortDesc}</p>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[var(--ok-ink)] ws-tabular">
+                      {solved}/{g.levelCount} {m.yol.doneLabel.toLowerCase()}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/oyin/${g.id}`)}
+                      className="ws-key ws-key--glaze text-xs px-3 py-1.5"
+                    >
+                      <PlayIcon size={14} />
+                      <span>{m.game.playBtn}</span>
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        </div>
+        </section>
+      )}
 
-        <div className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
-          <h2 className="text-lg font-extrabold text-[var(--on-surface)]">
-            {UZ.yol.bossLabel} &amp; {UZ.yol.projectLabel}
-          </h2>
-          <p className="text-sm text-[var(--on-surface)]">
-            <strong>Boss:</strong> {track.bossTitle}
-          </p>
-          <p className="text-sm text-[var(--on-surface)]">
-            <strong>Loyiha:</strong> {track.projectTitle}
-          </p>
-          {bossSpec && (
-            <p className="text-xs text-[var(--on-surface-muted)]">{bossSpec.projectDesc}</p>
-          )}
-
-          <div className="flex flex-wrap gap-2 pt-1">
-            {bossSpec && (
+      {/* Stage Checkpoint, Project Artifact & Certificate */}
+      {checkpointSpec && (
+        <section className="grid gap-4 md:grid-cols-2">
+          <article className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-[var(--on-surface)]">
+                {m.yol.checkpointLabel}
+              </h2>
+              {checkpointPassed && <CheckIcon size={18} className="text-[var(--ok-ink)]" />}
+            </div>
+            <p className="text-sm text-[var(--on-surface-muted)]">{track.checkpointTitle}</p>
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => {
-                  setBossChoice(null);
-                  setBossMsg('');
-                  setBossModalOpen(true);
+                  setCheckpointFeedback('');
+                  setCheckpointOpt(null);
+                  setCheckpointOpen(true);
                 }}
                 className="ws-key ws-key--primary text-sm"
               >
-                {bossPassed ? 'Boss sinovini qayta ochish' : 'Boss sinovini topshirish'}
+                {checkpointPassed ? 'Qayta tekshirish' : 'Tekshiruvni ochish'}
               </button>
-            )}
-
-            {bossSpec && (
               <button
                 type="button"
-                onClick={handleDownloadProject}
-                className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
+                disabled={!canDownloadCert}
+                onClick={handleDownloadCert}
+                className={`ws-key text-sm ${
+                  canDownloadCert
+                    ? 'ws-key--glaze'
+                    : 'bg-[var(--surface-inset)] text-[var(--on-surface-muted)]'
+                }`}
               >
                 <DownloadIcon size={16} />
-                <span>{bossSpec.projectFileName}</span>
+                <span>{m.yol.certLabel}</span>
               </button>
+            </div>
+            {!canDownloadCert && (
+              <p className="text-xs text-[var(--on-surface-muted)]">{m.yol.certLocked}</p>
             )}
-          </div>
+          </article>
 
-          {projectStatus && (
-            <p role="status" className="text-xs font-bold text-[var(--ok-ink)]">
-              {projectStatus}
-            </p>
+          <article className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
+            <h2 className="text-lg font-extrabold text-[var(--on-surface)]">{m.yol.projectLabel}</h2>
+            <p className="text-sm font-bold text-[var(--on-surface)]">{track.projectTitle}</p>
+            <p className="text-sm text-[var(--on-surface-muted)]">{checkpointSpec.projectDesc}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleSaveAndDownloadProject}
+                className="ws-key ws-key--glaze text-sm"
+              >
+                <DownloadIcon size={16} />
+                <span>Saqlash va yuklab olish</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setProjectPreviewOpen((v) => !v)}
+                className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
+              >
+                {projectPreviewOpen ? 'Yashirish' : 'Namuna kodini koʻrish'}
+              </button>
+            </div>
+          </article>
+        </section>
+      )}
+
+      {projectPreviewOpen && checkpointSpec && (
+        <section className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-base font-extrabold text-[var(--on-surface)]">
+              {checkpointSpec.projectFileName}
+            </h3>
+            <button
+              type="button"
+              onClick={() => navigate('/loyihalar')}
+              className="text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer bg-transparent border-0"
+            >
+              {m.nav.projects} →
+            </button>
+          </div>
+          {checkpointSpec.projectFileName.endsWith('.html') ? (
+            <HtmlSandboxPreview html={generatedProjectCode} title={track.projectTitle} height={260} />
+          ) : (
+            <pre className="rounded-[var(--r-card)] bg-[var(--c-blueprint-deep)] text-[#EAF2FF] p-4 ws-mono text-xs overflow-x-auto">
+              {generatedProjectCode}
+            </pre>
           )}
+        </section>
+      )}
 
-          <div className="pt-2 border-t border-[var(--line)] space-y-2">
-            {allCompleted ? (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleDownloadCert}
-                  className="ws-key ws-key--glaze text-sm"
-                >
-                  <DownloadIcon size={16} />
-                  <span>{UZ.yol.certLabel}</span>
-                </button>
-              </div>
-            ) : (
-              <p className="text-sm text-[var(--on-surface-muted)]">{UZ.yol.certLocked}</p>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Station Boss Modal */}
-      {bossModalOpen && bossSpec && (
+      {/* Stage Checkpoint Modal */}
+      {checkpointOpen && checkpointSpec && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="boss-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+          aria-labelledby="stage-checkpoint-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCheckpointOpen(false);
+          }}
         >
-          <div className="max-w-lg w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 shadow-[var(--sh-3)] space-y-4">
-            <h2 id="boss-modal-title" className="text-xl font-extrabold text-[var(--on-surface)]">
-              {track.city} Boss sinovi — {track.bossTitle}
-            </h2>
-            <p className="text-sm text-[var(--on-surface)]">{bossSpec.question}</p>
-            <div className="space-y-2">
-              {bossSpec.options.map((opt, idx) => (
+          <div className="max-w-lg w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-5 sm:p-6 shadow-[var(--sh-3)] space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <h2 id="stage-checkpoint-title" className="text-lg font-extrabold text-[var(--on-surface)]">
+                {track.checkpointTitle}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setCheckpointOpen(false)}
+                aria-label="Yopish"
+                className="min-w-[44px] min-h-[44px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface)] font-bold cursor-pointer"
+              >
+                ×
+              </button>
+            </div>
+            <p className="text-sm sm:text-base font-semibold text-[var(--on-surface)]">
+              {checkpointSpec.question}
+            </p>
+            <div className="space-y-2" role="radiogroup" aria-label={track.checkpointTitle}>
+              {checkpointSpec.options.map((opt, idx) => (
                 <button
                   key={opt}
                   type="button"
-                  onClick={() => setBossChoice(idx)}
-                  className={`w-full text-left p-3 rounded-[var(--r-card)] border-2 text-sm font-semibold cursor-pointer ${
-                    bossChoice === idx
-                      ? 'border-[var(--accent)] bg-[var(--surface-inset)]'
-                      : 'border-[var(--line-strong)] bg-[var(--surface)]'
+                  role="radio"
+                  aria-checked={checkpointOpt === idx}
+                  onClick={() => {
+                    setCheckpointOpt(idx);
+                    setCheckpointFeedback('');
+                  }}
+                  className={`w-full min-h-[48px] text-left px-4 py-3 rounded-[var(--r-card)] border-2 text-sm font-semibold cursor-pointer ${
+                    checkpointOpt === idx
+                      ? 'border-[var(--accent)] bg-[var(--surface-inset)] text-[var(--on-surface)]'
+                      : 'border-[var(--line-strong)] bg-[var(--surface)] text-[var(--on-surface)]'
                   }`}
                 >
                   {opt}
                 </button>
               ))}
             </div>
-            {bossMsg && (
+            {checkpointFeedback && (
               <p
                 role="status"
                 className={`text-sm font-bold ${
-                  bossChoice === bossSpec.correctIdx ? 'text-[var(--ok-ink)]' : 'text-[var(--warn-ink)]'
+                  checkpointPassed ? 'text-[var(--ok-ink)]' : 'text-[var(--warn-ink)]'
                 }`}
               >
-                {bossMsg}
+                {checkpointFeedback}
               </p>
             )}
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setBossModalOpen(false)}
-                className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
-              >
-                Yopish
-              </button>
-              <button
-                type="button"
-                onClick={handleBossSubmit}
-                disabled={bossChoice === null}
-                className="ws-key ws-key--primary text-sm"
-              >
-                Tekshirish
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={checkpointOpt === null}
+              onClick={handleCheckCheckpoint}
+              className="ws-key ws-key--primary w-full text-sm"
+            >
+              {m.lesson.checkBtn}
+            </button>
           </div>
         </div>
       )}
 
-      {/* Station Diagnostic Skip-Test Modal */}
-      {skipModalOpen && bossSpec && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="skip-test-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
-        >
-          <div className="max-w-lg w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 shadow-[var(--sh-3)] space-y-4">
-            <h2 id="skip-test-title" className="text-xl font-extrabold text-[var(--on-surface)]">
-              Tezkor tekshiruv — {track.city}
-            </h2>
-            <p className="text-sm text-[var(--on-surface)]">{bossSpec.question}</p>
-            <div className="space-y-2">
-              {bossSpec.options.map((opt, idx) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setSkipChoice(idx)}
-                  className={`w-full text-left p-3 rounded-[var(--r-card)] border-2 text-sm font-semibold cursor-pointer ${
-                    skipChoice === idx
-                      ? 'border-[var(--accent)] bg-[var(--surface-inset)]'
-                      : 'border-[var(--line-strong)] bg-[var(--surface)]'
-                  }`}
-                >
-                  {opt}
-                </button>
-              ))}
-            </div>
-            {skipMsg && <p className="text-sm font-bold text-[var(--warn-ink)]">{skipMsg}</p>}
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setSkipModalOpen(false)}
-                className="ws-key bg-[var(--surface)] text-[var(--on-surface)] text-sm"
-              >
-                Bekor qilish
-              </button>
-              <button
-                type="button"
-                onClick={handleSkipSubmit}
-                disabled={skipChoice === null}
-                className="ws-key ws-key--primary text-sm"
-              >
-                Tasdiqlash
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <PlacementModal open={placementOpen} onClose={() => setPlacementOpen(false)} />
     </div>
   );
 }

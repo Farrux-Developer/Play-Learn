@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { buildSafeSrcDoc, evaluateWebPageLevel } from './engine';
 import { getWebLevels } from './levels';
@@ -22,7 +22,8 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
   const [html, setHtml] = useState(level.starterHtml);
   const [css, setCss] = useState(level.starterCss);
   const [edits, setEdits] = useState(0);
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -30,6 +31,7 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
     setHtml(target.starterHtml);
     setCss(target.starterCss);
     setEdits(0);
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${target.title} ochildi.`);
   }, [levels]);
@@ -42,13 +44,13 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
 
   const handleCheck = () => {
     if (evalRes.passed) {
-      const stars: 1 | 2 | 3 = edits <= 3 ? 3 : edits <= 8 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('sahifa-nusxasi', level.id, stars, Math.max(1, edits), 3600, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('sahifa-nusxasi', level.id, Math.max(1, edits), 3600, {
+        unassisted: !usedHints,
+        skillId: 'sahifa-nusxasi',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: edits <= level.parEdits });
       setStatusMsg('Sahifa barcha talablarga mos!');
     } else {
       playSound('softError');
@@ -60,7 +62,7 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
 
   return (
     <GameShell
-      title="Sahifa nusxasi"
+      title="CSS bogʻi va sahifa"
       levelTitle={level.title}
       levelOrder={level.order}
       totalLevels={levels.length}
@@ -72,6 +74,7 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
       onUndo={() => {}}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -85,7 +88,7 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -103,7 +106,7 @@ export default function SahifaNusxasiGame({ initialLevelId }: { initialLevelId?:
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

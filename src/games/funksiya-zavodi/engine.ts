@@ -50,20 +50,13 @@ export function evaluatePipeline(
 export function checkFunctionLevel(
   level: FunctionLevel,
   pipeline: readonly PipeFnId[]
-): { solved: boolean; actual: number[]; stars: 1 | 2 | 3 } {
+): { solved: boolean; actual: number[]; parMet: boolean } {
   const actual = evaluatePipeline(pipeline, level.inputs);
   const solved =
     pipeline.length > 0 &&
     actual.length === level.expectedOutputs.length &&
     actual.every((v, i) => v === level.expectedOutputs[i]);
-  const stars: 1 | 2 | 3 = solved
-    ? pipeline.length <= level.parSlots
-      ? 3
-      : pipeline.length <= level.parSlots + 1
-        ? 2
-        : 1
-    : 1;
-  return { solved, actual, stars };
+  return { solved, actual, parMet: solved && pipeline.length <= level.parSlots };
 }
 
 export function generateSeededFunctionLevel(seed: string, order: number): FunctionLevel {

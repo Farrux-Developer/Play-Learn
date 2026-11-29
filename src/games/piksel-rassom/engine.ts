@@ -54,11 +54,9 @@ export function createEmptyGrid(): boolean[][] {
   return Array.from({ length: 8 }, () => Array(8).fill(false));
 }
 
-export function gradePixelRun(clicks: number, targetRows: readonly string[]): 1 | 2 | 3 {
+export function isOptimalPixelRun(clicks: number, targetRows: readonly string[]): boolean {
   const min = Math.max(1, countTargetOnes(targetRows));
-  if (clicks <= min + 2) return 3;
-  if (clicks <= min + 8) return 2;
-  return 1;
+  return clicks <= min + 2;
 }
 
 export function generateSeededPixelLevel(seed: string, order: number): PixelLevel {

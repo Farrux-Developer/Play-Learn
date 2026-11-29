@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { TREE_FOLDERS, verifyFolderDelivery } from './engine';
 import { getFolderLevels } from './levels';
@@ -23,7 +23,8 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
   const [history, setHistory] = useState<string[]>([]);
   const [attempts, setAttempts] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
@@ -31,6 +32,7 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
     setHistory([]);
     setAttempts(0);
     setErrorMsg('');
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -63,20 +65,20 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
     setAttempts(nextAttempts);
     const res = verifyFolderDelivery(level, pathInput, TREE_FOLDERS);
     if (res.ok) {
-      const stars: 1 | 2 | 3 = nextAttempts === 1 ? 3 : nextAttempts <= 3 ? 2 : 1;
-      playSound('star');
+      playSound('chime');
       fireGirihConfetti();
-      const rec = recordGameResult('papkalar-labirinti', level.id, stars, nextAttempts, 3000, {
-        isDailyChallenge: level.id === 'kunlik',
+      recordGameSolve('papkalar-labirinti', level.id, nextAttempts, 3000, {
+        unassisted: !usedHints,
+        skillId: 'papkalar-labirinti',
       });
-      setOutcome({ solved: true, stars, xpAwarded: rec.xpAwarded });
+      setOutcome({ solved: true, parMet: nextAttempts === 1 });
       setStatusMsg(`Fayl ${level.targetDir} papkasiga yetkazildi!`);
     } else {
       playSound('softError');
       setErrorMsg(res.error ?? 'Yoʻl notoʻgʻri.');
       setStatusMsg(res.error ?? 'Yoʻl notoʻgʻri.');
     }
-  }, [outcome, attempts, level, pathInput]);
+  }, [outcome, attempts, level, pathInput, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (history.length === 0) return;
@@ -103,6 +105,7 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -116,7 +119,7 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -134,7 +137,7 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}
@@ -227,7 +230,7 @@ export default function PapkalarLabirintiGame({ initialLevelId }: { initialLevel
                         : ''
                   }`}
                 >
-                  {folder} {isStart ? '← Siz' : ''} {isTarget ? '★ Maqsad' : ''}
+                  {folder} {isStart ? '← Siz' : ''} {isTarget ? '· Maqsad' : ''}
                 </li>
               );
             })}

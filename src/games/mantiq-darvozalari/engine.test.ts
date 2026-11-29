@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { verifyLogicLevel } from './engine';
 import { getLogicLevels } from './levels';
 
-test('all 15 logic gate levels pass 100% truth-table verification with 3 stars', () => {
+test('all 15 logic gate levels pass 100% truth-table verification at parMoves', () => {
   const levels = getLogicLevels('2026-11-28');
   assert.equal(levels.length, 15);
   for (const lvl of levels) {
     const res = verifyLogicLevel(lvl, lvl.referenceKinds, lvl.parMoves);
     assert.equal(res.solved, true, `Level ${lvl.id} should solve`);
-    assert.equal(res.stars, 3, `Level ${lvl.id} should earn 3 stars at parMoves`);
+    assert.equal(res.parMet, true, `Level ${lvl.id} should meet parMoves`);
   }
 });
 

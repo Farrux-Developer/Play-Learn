@@ -1,73 +1,84 @@
 import { computed, signal } from '@preact/signals';
+import { get as idbGet, set as idbSet } from 'idb-keyval';
 
-export const STORAGE_KEY_V2 = 'ol.v2';
-export const XP_PER_LEVEL = 120;
+export const STORAGE_KEY_V3 = 'ol.v3';
+const LEGACY_KEYS = ['ol.v2', 'oyna_progress_v1'];
+
+export type Locale = 'uz' | 'ru' | 'en';
+export type ThemePreference = 'system' | 'light' | 'dark';
+export type SkillStatus = 'boshlanmagan' | 'mashq' | 'ozlashtirildi';
 
 export interface LessonProgress {
   completed: boolean;
-  masteryScore: number;
+  unassistedCompleted: boolean;
   attempts: number;
   lastPracticedDate: string;
+  savedCode?: string;
 }
 
 export interface GameLevelRecord {
-  stars: 1 | 2 | 3;
+  solved: boolean;
+  unassisted: boolean;
   bestSteps: number;
   bestMs: number;
 }
 
+export interface SkillRecord {
+  status: SkillStatus;
+  unassistedTasks: string[];
+  firstDemonstratedDate: string;
+  confirmedAtReviewDate?: string;
+}
+
 export interface ReviewItem {
-  lessonId: string;
+  id: string;
+  kind: 'lesson' | 'skill';
+  skillId: string;
   dueDate: string;
   intervalDays: number;
 }
 
-export interface ProgressV2 {
-  version: 2;
+export interface SavedProject {
+  id: string;
+  stageId: string;
+  title: string;
+  fileName: string;
+  mime: string;
+  code: string;
+  updatedDate: string;
+}
+
+export interface ProgressV3 {
+  version: 3;
   onboarded: boolean;
   profile: {
     name: string;
   };
-  xp: number;
-  streak: {
-    count: number;
-    lastActiveDate: string;
-    freezeUsedWeek: string;
-  };
-  daily: {
-    date: string;
-    lessonsDone: number;
-    dailyChallengeDate: string;
-    dailyChallengesSolved: number;
-  };
+  placementStageOrder: number; // 1 = beginner default, higher unlocked via "Boshlash nuqtasi"
   stats: {
     stepperSteps: number;
     correctPredicts: number;
     reviewsDone: number;
   };
+  skills: Record<string, SkillRecord>;
   lessons: Record<string, LessonProgress>;
   games: Record<string, Record<string, GameLevelRecord>>;
-  bosses?: Record<string, boolean>;
+  checkpoints: Record<string, boolean>;
+  projects: Record<string, SavedProject>;
   badges: string[];
   reviewQueue: ReviewItem[];
   settings: {
     sound: boolean;
     reduceMotion: boolean;
     liteMode: boolean;
+    dyslexiaMode: boolean;
+    theme: ThemePreference;
+    locale: Locale;
   };
 }
 
 export function getIsoDate(d = new Date()): string {
   return d.toISOString().slice(0, 10);
-}
-
-export function getIsoWeek(d = new Date()): string {
-  const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const dayNum = date.getUTCDay() || 7;
-  date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-  const weekNo = Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
 export function addDays(isoDate: string, days: number): string {
@@ -79,169 +90,226 @@ export function addDays(isoDate: string, days: number): string {
 export function daysBetween(fromIso: string, toIso: string): number {
   const a = Date.parse(`${fromIso}T00:00:00Z`);
   const b = Date.parse(`${toIso}T00:00:00Z`);
-  if (!Number.isFinite(a) || !Number.isFinite(b)) return 999;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 0;
   return Math.round((b - a) / 86400000);
 }
 
-export function createInitialProgress(today = getIsoDate()): ProgressV2 {
+export function createInitialProgress(): ProgressV3 {
   return {
-    version: 2,
+    version: 3,
     onboarded: false,
     profile: { name: '' },
-    xp: 0,
-    streak: {
-      count: 0,
-      lastActiveDate: '',
-      freezeUsedWeek: '',
-    },
-    daily: {
-      date: today,
-      lessonsDone: 0,
-      dailyChallengeDate: '',
-      dailyChallengesSolved: 0,
-    },
+    placementStageOrder: 1,
     stats: {
       stepperSteps: 0,
       correctPredicts: 0,
       reviewsDone: 0,
     },
+    skills: {},
     lessons: {},
     games: {},
-    bosses: {},
+    checkpoints: {},
+    projects: {},
     badges: [],
     reviewQueue: [],
     settings: {
       sound: false,
       reduceMotion: false,
       liteMode: false,
+      dyslexiaMode: false,
+      theme: 'system',
+      locale: 'uz',
     },
   };
 }
 
-export function computeLevel(xp: number): { level: number; currentXp: number; nextTarget: number; pct: number } {
-  const safeXp = Math.max(0, Math.floor(xp));
-  const level = Math.floor(safeXp / XP_PER_LEVEL) + 1;
-  const currentXp = safeXp % XP_PER_LEVEL;
-  const pct = Math.min(100, Math.round((currentXp / XP_PER_LEVEL) * 100));
-  return { level, currentXp, nextTarget: XP_PER_LEVEL, pct };
-}
-
-export function evaluateBadges(state: ProgressV2): string[] {
+export function evaluateBadges(state: ProgressV3): string[] {
   const earned = new Set(state.badges);
-  const completedLessons = Object.entries(state.lessons).filter(([, l]) => l.completed).map(([id]) => id);
+  const completedLessons = Object.entries(state.lessons)
+    .filter(([, l]) => l.completed)
+    .map(([id]) => id);
+  const hasUnassisted =
+    Object.values(state.lessons).some((l) => l.unassistedCompleted) ||
+    Object.values(state.games).some((g) => Object.values(g).some((r) => r.unassisted));
   const robotSolved = Object.keys(state.games['robot-labirint'] ?? {}).length;
-  const siklSolved = Object.keys(state.games['sikl-konveyeri'] ?? {}).length;
-  let totalStars = 0;
-  let hasThreeStars = false;
-  for (const g of Object.values(state.games)) {
-    for (const lvl of Object.values(g)) {
-      totalStars += lvl.stars;
-      if (lvl.stars === 3) hasThreeStars = true;
-    }
-  }
-  const { level } = computeLevel(state.xp);
 
   if (state.onboarded) earned.add('birinchi-qadam');
-  if (totalStars >= 1) earned.add('ilk-yulduz');
-  if (hasThreeStars) earned.add('uch-yulduz');
   if (completedLessons.length >= 1) earned.add('ilk-dars');
+  if (hasUnassisted) earned.add('mustaqil-yechim');
   if (state.stats.correctPredicts >= 3) earned.add('taxmin-ustasi');
   if (state.stats.stepperSteps >= 20) earned.add('qadam-izlovchi');
-  if (state.streak.count >= 3) earned.add('seriya-3');
-  if (state.streak.count >= 7) earned.add('seriya-7');
-  if (state.daily.dailyChallengesSolved >= 1) earned.add('kunlik-sinov-1');
-  if (state.daily.dailyChallengesSolved >= 5) earned.add('kunlik-sinov-5');
-  if (completedLessons.some((id) => id.startsWith('qarshi-'))) earned.add('qarshi-start');
-  if (completedLessons.filter((id) => id.startsWith('qarshi-')).length >= 8) earned.add('qarshi-usta');
-  if (completedLessons.some((id) => id.startsWith('termiz-'))) earned.add('termiz-start');
-  if (completedLessons.filter((id) => id.startsWith('termiz-')).length >= 9) earned.add('termiz-usta');
-  if (robotSolved >= 5) earned.add('robot-5');
-  if (robotSolved >= 12) earned.add('robot-12');
-  if (siklSolved >= 5) earned.add('sikl-5');
-  if (siklSolved >= 12) earned.add('sikl-12');
-  if (state.xp >= 100) earned.add('xp-100');
-  if (state.xp >= 300) earned.add('xp-300');
-  if (state.xp >= 600) earned.add('xp-600');
-  if (level >= 3) earned.add('daraja-3');
-  if (totalStars >= 15) earned.add('yulduz-15');
-  if (totalStars >= 30) earned.add('yulduz-30');
-  if (state.stats.reviewsDone >= 1) earned.add('takrorlash-1');
+  if (Object.values(state.skills).some((s) => s.status === 'ozlashtirildi')) {
+    earned.add('takrorlash-tasdiq');
+  }
+  if (Object.keys(state.projects).length >= 1) earned.add('loyiha-muallifi');
+  if (robotSolved >= 5) earned.add('robot-dunyo-1');
+  if (robotSolved >= 18) earned.add('robot-usta');
 
   const playedGameCount = Object.values(state.games).filter((g) => Object.keys(g).length > 0).length;
-  if (playedGameCount >= 8) earned.add('oyin-8');
-  if (playedGameCount >= 16) earned.add('oyin-16');
+  if (playedGameCount >= 5) earned.add('oyin-5');
+  if (Object.values(state.checkpoints).some(Boolean)) earned.add('tekshiruv-ustasi');
 
-  if (Object.values(state.bosses ?? {}).some(Boolean)) earned.add('boss-ustasi');
-
-  const stationTargets: Array<[string, number]> = [
-    ['samarqand', 8],
-    ['buxoro', 8],
-    ['xiva', 8],
-    ['nukus', 8],
-    ['navoiy', 9],
-    ['qarshi', 8],
-    ['termiz', 9],
-    ['jizzax', 9],
-    ['guliston', 9],
-    ['andijon', 8],
-    ['fargona', 8],
-    ['toshkent', 9],
+  const stageCounts: Array<[string, number, string]> = [
+    ['samarqand', 12, 'bosqich-1'],
+    ['buxoro', 12, 'bosqich-2'],
+    ['xiva', 12, 'bosqich-3'],
   ];
-  const completedStations = stationTargets.filter(
-    ([tid, target]) => completedLessons.filter((id) => id.startsWith(`${tid}-`)).length >= target
-  ).length;
-  if (completedStations >= 4) earned.add('bekat-4');
-  if (completedStations >= 8) earned.add('bekat-8');
-  if (completedStations >= 12) earned.add('barcha-bekatlar');
+  for (const [prefix, target, badgeId] of stageCounts) {
+    if (completedLessons.filter((id) => id.startsWith(`${prefix}-`)).length >= target) {
+      earned.add(badgeId);
+    }
+  }
+
+  const stageDonePrefixes = [
+    'samarqand',
+    'buxoro',
+    'xiva',
+    'shahrisabz',
+    'termiz',
+    'andijon',
+    'namangan',
+    'fargona',
+    'nukus',
+    'toshkent',
+  ].filter((p) => completedLessons.some((id) => id.startsWith(`${p}-`)));
+  if (stageDonePrefixes.length >= 5) earned.add('bosqich-5');
+  if (stageDonePrefixes.length >= 10) earned.add('barcha-bosqichlar');
 
   return Array.from(earned);
 }
 
-export function migrateProgress(raw: unknown, today = getIsoDate()): ProgressV2 {
-  const base = createInitialProgress(today);
-  if (!raw || typeof raw !== 'object') return base;
+/**
+ * Pure skill mastery progression rule (R2):
+ * - Unassisted demonstration in >= 2 distinct tasks qualifies for spaced review confirmation.
+ * - Spaced confirmation >= 2 days after firstDemonstratedDate promotes skill to 'ozlashtirildi'.
+ */
+export function applySkillDemonstration(
+  skills: Record<string, SkillRecord>,
+  skillId: string,
+  taskId: string,
+  unassisted: boolean,
+  today: string
+): { nextSkills: Record<string, SkillRecord>; scheduleReviewDays: number } {
+  const prev: SkillRecord = skills[skillId] ?? {
+    status: 'boshlanmagan',
+    unassistedTasks: [],
+    firstDemonstratedDate: '',
+  };
+
+  if (prev.status === 'ozlashtirildi') {
+    return { nextSkills: skills, scheduleReviewDays: 7 };
+  }
+
+  const tasks = new Set(prev.unassistedTasks);
+  if (unassisted) tasks.add(taskId);
+  const taskArr = Array.from(tasks);
+  let firstDemo = prev.firstDemonstratedDate;
+  if (!firstDemo && taskArr.length >= 2) {
+    firstDemo = today;
+  }
+
+  let status: SkillStatus = prev.status === 'boshlanmagan' ? 'mashq' : prev.status;
+  let confirmedDate = prev.confirmedAtReviewDate;
+
+  if (firstDemo && unassisted && taskArr.length >= 2 && daysBetween(firstDemo, today) >= 2) {
+    status = 'ozlashtirildi';
+    confirmedDate = today;
+  }
+
+  const nextRecord: SkillRecord = {
+    status,
+    unassistedTasks: taskArr,
+    firstDemonstratedDate: firstDemo,
+    ...(confirmedDate ? { confirmedAtReviewDate: confirmedDate } : {}),
+  };
+
+  return {
+    nextSkills: { ...skills, [skillId]: nextRecord },
+    scheduleReviewDays: status === 'ozlashtirildi' ? 7 : firstDemo ? 2 : 1,
+  };
+}
+
+export function migrateProgress(raw: unknown, today = getIsoDate()): ProgressV3 {
+  const base = createInitialProgress();
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
   const obj = raw as Record<string, unknown>;
 
-  // Migrate legacy v1 or malformed payloads cleanly without keeping obsolete fields
-  const merged: ProgressV2 = {
-    version: 2,
-    onboarded: typeof obj.onboarded === 'boolean' ? obj.onboarded : Number(obj.xp ?? 0) > 0,
+  const rawLessons =
+    obj.lessons && typeof obj.lessons === 'object' && !Array.isArray(obj.lessons)
+      ? (obj.lessons as Record<string, Record<string, unknown>>)
+      : {};
+  const lessons: Record<string, LessonProgress> = {};
+  for (const [id, val] of Object.entries(rawLessons)) {
+    if (!val || typeof val !== 'object') continue;
+    lessons[id] = {
+      completed: Boolean(val.completed),
+      unassistedCompleted: Boolean(val.unassistedCompleted),
+      attempts: typeof val.attempts === 'number' && val.attempts > 0 ? Math.floor(val.attempts) : 1,
+      lastPracticedDate: typeof val.lastPracticedDate === 'string' ? val.lastPracticedDate : today,
+      ...(typeof val.savedCode === 'string' ? { savedCode: val.savedCode } : {}),
+    };
+  }
+
+  const rawGames =
+    obj.games && typeof obj.games === 'object' && !Array.isArray(obj.games)
+      ? (obj.games as Record<string, Record<string, Record<string, unknown>>>)
+      : {};
+  const games: Record<string, Record<string, GameLevelRecord>> = {};
+  for (const [gId, lvls] of Object.entries(rawGames)) {
+    if (!lvls || typeof lvls !== 'object') continue;
+    const cleanLvls: Record<string, GameLevelRecord> = {};
+    for (const [lvlId, rec] of Object.entries(lvls)) {
+      if (!rec || typeof rec !== 'object') continue;
+      cleanLvls[lvlId] = {
+        solved: true,
+        unassisted: typeof rec.unassisted === 'boolean' ? rec.unassisted : true,
+        bestSteps: typeof rec.bestSteps === 'number' ? rec.bestSteps : 1,
+        bestMs: typeof rec.bestMs === 'number' ? rec.bestMs : 1000,
+      };
+    }
+    games[gId] = cleanLvls;
+  }
+
+  const rawSettings =
+    obj.settings && typeof obj.settings === 'object' ? (obj.settings as Record<string, unknown>) : {};
+  const localeRaw = rawSettings.locale;
+  const locale: Locale = localeRaw === 'ru' || localeRaw === 'en' ? localeRaw : 'uz';
+  const themeRaw = rawSettings.theme;
+  const theme: ThemePreference =
+    themeRaw === 'light' || themeRaw === 'dark' ? themeRaw : 'system';
+
+  const rawSkills =
+    obj.skills && typeof obj.skills === 'object' && !Array.isArray(obj.skills)
+      ? (obj.skills as Record<string, SkillRecord>)
+      : {};
+
+  const rawCheckpoints =
+    (obj.checkpoints && typeof obj.checkpoints === 'object' && !Array.isArray(obj.checkpoints)
+      ? obj.checkpoints
+      : obj.bosses && typeof obj.bosses === 'object' && !Array.isArray(obj.bosses)
+        ? obj.bosses
+        : {}) as Record<string, boolean>;
+
+  const rawProjects =
+    obj.projects && typeof obj.projects === 'object' && !Array.isArray(obj.projects)
+      ? (obj.projects as Record<string, SavedProject>)
+      : {};
+
+  const merged: ProgressV3 = {
+    version: 3,
+    onboarded: typeof obj.onboarded === 'boolean' ? obj.onboarded : Object.keys(lessons).length > 0,
     profile: {
       name:
-        obj.profile && typeof obj.profile === 'object' && typeof (obj.profile as Record<string, unknown>).name === 'string'
+        obj.profile &&
+        typeof obj.profile === 'object' &&
+        typeof (obj.profile as Record<string, unknown>).name === 'string'
           ? String((obj.profile as Record<string, unknown>).name).slice(0, 40)
           : '',
     },
-    xp: typeof obj.xp === 'number' && Number.isFinite(obj.xp) && obj.xp >= 0 ? Math.floor(obj.xp) : 0,
-    streak: {
-      count:
-        obj.streak && typeof obj.streak === 'object' && typeof (obj.streak as Record<string, unknown>).count === 'number'
-          ? Math.max(0, Math.floor(Number((obj.streak as Record<string, unknown>).count)))
-          : 0,
-      lastActiveDate:
-        obj.streak && typeof obj.streak === 'object' && typeof (obj.streak as Record<string, unknown>).lastActiveDate === 'string'
-          ? String((obj.streak as Record<string, unknown>).lastActiveDate)
-          : '',
-      freezeUsedWeek:
-        obj.streak && typeof obj.streak === 'object' && typeof (obj.streak as Record<string, unknown>).freezeUsedWeek === 'string'
-          ? String((obj.streak as Record<string, unknown>).freezeUsedWeek)
-          : '',
-    },
-    daily:
-      obj.daily && typeof obj.daily === 'object'
-        ? {
-            date:
-              typeof (obj.daily as Record<string, unknown>).date === 'string'
-                ? String((obj.daily as Record<string, unknown>).date)
-                : today,
-            lessonsDone: Number((obj.daily as Record<string, unknown>).lessonsDone ?? 0) || 0,
-            dailyChallengeDate:
-              typeof (obj.daily as Record<string, unknown>).dailyChallengeDate === 'string'
-                ? String((obj.daily as Record<string, unknown>).dailyChallengeDate)
-                : '',
-            dailyChallengesSolved: Number((obj.daily as Record<string, unknown>).dailyChallengesSolved ?? 0) || 0,
-          }
-        : base.daily,
+    placementStageOrder:
+      typeof obj.placementStageOrder === 'number' && obj.placementStageOrder >= 1
+        ? Math.min(10, Math.floor(obj.placementStageOrder))
+        : 1,
     stats:
       obj.stats && typeof obj.stats === 'object'
         ? {
@@ -250,114 +318,103 @@ export function migrateProgress(raw: unknown, today = getIsoDate()): ProgressV2 
             reviewsDone: Number((obj.stats as Record<string, unknown>).reviewsDone ?? 0) || 0,
           }
         : base.stats,
-    lessons:
-      obj.lessons && typeof obj.lessons === 'object' && !Array.isArray(obj.lessons)
-        ? (obj.lessons as Record<string, LessonProgress>)
-        : {},
-    games:
-      obj.games && typeof obj.games === 'object' && !Array.isArray(obj.games)
-        ? (obj.games as Record<string, Record<string, GameLevelRecord>>)
-        : {},
-    bosses:
-      obj.bosses && typeof obj.bosses === 'object' && !Array.isArray(obj.bosses)
-        ? (obj.bosses as Record<string, boolean>)
-        : {},
-    badges: Array.isArray(obj.badges) ? obj.badges.filter((b): b is string => typeof b === 'string') : [],
+    skills: rawSkills,
+    lessons,
+    games,
+    checkpoints: rawCheckpoints,
+    projects: rawProjects,
+    badges: Array.isArray(obj.badges)
+      ? obj.badges.filter(
+          (b): b is string =>
+            typeof b === 'string' &&
+            !b.startsWith('xp-') &&
+            !b.startsWith('seriya-') &&
+            !b.startsWith('yulduz-') &&
+            !b.startsWith('daraja-')
+        )
+      : [],
     reviewQueue: Array.isArray(obj.reviewQueue) ? (obj.reviewQueue as ReviewItem[]) : [],
-    settings:
-      obj.settings && typeof obj.settings === 'object'
-        ? {
-            sound: Boolean((obj.settings as Record<string, unknown>).sound),
-            reduceMotion: Boolean((obj.settings as Record<string, unknown>).reduceMotion),
-            liteMode: Boolean((obj.settings as Record<string, unknown>).liteMode),
-          }
-        : base.settings,
+    settings: {
+      sound: Boolean(rawSettings.sound),
+      reduceMotion: Boolean(rawSettings.reduceMotion),
+      liteMode: Boolean(rawSettings.liteMode),
+      dyslexiaMode: Boolean(rawSettings.dyslexiaMode),
+      theme,
+      locale,
+    },
   };
-
-  if (merged.daily.date !== today) {
-    merged.daily.date = today;
-    merged.daily.lessonsDone = 0;
-  }
 
   merged.badges = evaluateBadges(merged);
   return merged;
 }
 
-export function touchActivityDate(state: ProgressV2, today = getIsoDate()): ProgressV2 {
-  const next = {
-    ...state,
-    streak: { ...state.streak },
-    daily: state.daily.date === today ? { ...state.daily } : { ...state.daily, date: today, lessonsDone: 0 },
-  };
-  const last = next.streak.lastActiveDate;
-  if (!last) {
-    next.streak.count = 1;
-    next.streak.lastActiveDate = today;
-    return next;
-  }
-  const diff = daysBetween(last, today);
-  if (diff <= 0) return next;
-  if (diff === 1) {
-    next.streak.count += 1;
-    next.streak.lastActiveDate = today;
-    return next;
-  }
-  // Gentle weekly freeze: if gap is exactly 2 days and freeze wasn't used this week, keep streak!
-  const currentWeek = getIsoWeek(new Date(`${today}T00:00:00Z`));
-  if (diff === 2 && next.streak.freezeUsedWeek !== currentWeek) {
-    next.streak.freezeUsedWeek = currentWeek;
-    next.streak.count += 1;
-    next.streak.lastActiveDate = today;
-    return next;
-  }
-  next.streak.count = 1;
-  next.streak.lastActiveDate = today;
-  return next;
-}
-
-export function loadProgressFromStorage(): ProgressV2 {
+export function loadProgressFromStorage(): ProgressV3 {
   const today = getIsoDate();
-  if (typeof window === 'undefined') return createInitialProgress(today);
+  if (typeof window === 'undefined') return createInitialProgress();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY_V2);
-    if (raw) {
-      return migrateProgress(JSON.parse(raw), today);
+    const rawV3 = window.localStorage.getItem(STORAGE_KEY_V3);
+    if (rawV3) {
+      return migrateProgress(JSON.parse(rawV3), today);
     }
-    const legacy = window.localStorage.getItem('oyna_progress_v1');
-    if (legacy) {
-      return migrateProgress(JSON.parse(legacy), today);
+    for (const legacyKey of LEGACY_KEYS) {
+      const legacy = window.localStorage.getItem(legacyKey);
+      if (legacy) {
+        const migrated = migrateProgress(JSON.parse(legacy), today);
+        window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(migrated));
+        window.localStorage.removeItem(legacyKey);
+        return migrated;
+      }
     }
   } catch {
-    // Ignore storage read errors in private browsing or full quota
+    // Ignore storage read errors in private browsing
   }
-  return createInitialProgress(today);
+  return createInitialProgress();
 }
 
-export function saveProgressToStorage(state: ProgressV2): void {
+export function saveProgressToStorage(state: ProgressV3): void {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state));
+    window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state));
   } catch {
-    // Ignore quota or privacy mode errors cleanly
+    // Ignore quota errors
   }
+  void idbSet(STORAGE_KEY_V3, state).catch(() => {
+    // IndexedDB optional fallback
+  });
 }
 
 // --- Reactive Preact Signal Store ---
 
-export const progress = signal<ProgressV2>(loadProgressFromStorage());
+export const progress = signal<ProgressV3>(loadProgressFromStorage());
 
-export const levelInfo = computed(() => computeLevel(progress.value.xp));
-export const totalStars = computed(() => {
-  let sum = 0;
-  for (const g of Object.values(progress.value.games)) {
-    for (const r of Object.values(g)) sum += r.stars;
+export const completedLessonCount = computed(
+  () => Object.values(progress.value.lessons).filter((l) => l.completed).length
+);
+
+export const masteredSkillCount = computed(
+  () => Object.values(progress.value.skills).filter((s) => s.status === 'ozlashtirildi').length
+);
+
+export async function hydrateProgressFromIdb(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    const fromIdb = await idbGet<ProgressV3>(STORAGE_KEY_V3);
+    if (fromIdb && fromIdb.version === 3) {
+      const idbLessons = Object.keys(fromIdb.lessons ?? {}).length;
+      const localLessons = Object.keys(progress.value.lessons ?? {}).length;
+      if (idbLessons > localLessons) {
+        progress.value = migrateProgress(fromIdb);
+        window.localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(progress.value));
+      }
+    }
+  } catch {
+    // Ignore IDB unavailable
   }
-  return sum;
-});
+}
 
-function commit(updater: (prev: ProgressV2) => ProgressV2): void {
+function commit(updater: (prev: ProgressV3) => ProgressV3): void {
   const nextRaw = updater(progress.value);
-  const next: ProgressV2 = { ...nextRaw, badges: evaluateBadges(nextRaw) };
+  const next: ProgressV3 = { ...nextRaw, badges: evaluateBadges(nextRaw) };
   progress.value = next;
   saveProgressToStorage(next);
 }
@@ -367,6 +424,15 @@ export function completeOnboarding(name = ''): void {
     ...prev,
     onboarded: true,
     profile: { name: name.trim().slice(0, 40) },
+  }));
+}
+
+export function applyPlacementStage(stageOrder: number): void {
+  const clamped = Math.max(1, Math.min(10, Math.floor(stageOrder)));
+  commit((prev) => ({
+    ...prev,
+    onboarded: true,
+    placementStageOrder: Math.max(prev.placementStageOrder, clamped),
   }));
 }
 
@@ -384,95 +450,129 @@ export function recordPredictCorrect(): void {
   }));
 }
 
-export function recordLessonResult(lessonId: string, scorePct: number, today = getIsoDate()): { mastered: boolean; xpAwarded: number } {
-  const mastered = scorePct >= 80;
-  let xpAwarded = 0;
+export function recordLessonResult(
+  lessonId: string,
+  options?: { unassisted?: boolean; skillId?: string; savedCode?: string; today?: string }
+): { skillStatus: SkillStatus } {
+  const today = options?.today ?? getIsoDate();
+  const unassisted = options?.unassisted ?? true;
+  const skillId = options?.skillId ?? lessonId;
+  let resultStatus: SkillStatus = 'mashq';
+
   commit((prev) => {
     const existing = prev.lessons[lessonId];
-    const firstTimeMaster = mastered && !existing?.completed;
-    xpAwarded = firstTimeMaster ? 25 : mastered ? 10 : 5;
-    const withStreak = touchActivityDate(prev, today);
-    const updatedDaily = mastered
-      ? { ...withStreak.daily, lessonsDone: withStreak.daily.lessonsDone + 1 }
-      : withStreak.daily;
+    const { nextSkills, scheduleReviewDays } = applySkillDemonstration(
+      prev.skills,
+      skillId,
+      `lesson:${lessonId}`,
+      unassisted,
+      today
+    );
+    resultStatus = nextSkills[skillId]?.status ?? 'mashq';
 
-    const existingReview = prev.reviewQueue.find((r) => r.lessonId === lessonId);
-    let nextQueue = prev.reviewQueue.filter((r) => r.lessonId !== lessonId);
-    if (mastered) {
-      const nextInterval = existingReview ? Math.min(14, existingReview.intervalDays * 2) : 1;
-      nextQueue = [...nextQueue, { lessonId, dueDate: addDays(today, nextInterval), intervalDays: nextInterval }];
-    }
-
-    const wasReviewDue = Boolean(existingReview && existingReview.dueDate <= today && mastered);
+    const existingReview = prev.reviewQueue.find((r) => r.id === lessonId);
+    const wasReviewDue = Boolean(existingReview && existingReview.dueDate <= today);
+    const nextQueue = [
+      ...prev.reviewQueue.filter((r) => r.id !== lessonId),
+      {
+        id: lessonId,
+        kind: 'lesson' as const,
+        skillId,
+        dueDate: addDays(today, scheduleReviewDays),
+        intervalDays: scheduleReviewDays,
+      },
+    ];
 
     return {
-      ...withStreak,
-      xp: withStreak.xp + xpAwarded,
-      daily: updatedDaily,
+      ...prev,
       stats: {
-        ...withStreak.stats,
-        reviewsDone: withStreak.stats.reviewsDone + (wasReviewDue ? 1 : 0),
+        ...prev.stats,
+        reviewsDone: prev.stats.reviewsDone + (wasReviewDue ? 1 : 0),
       },
+      skills: nextSkills,
       lessons: {
-        ...withStreak.lessons,
+        ...prev.lessons,
         [lessonId]: {
-          completed: Boolean(existing?.completed) || mastered,
-          masteryScore: Math.max(existing?.masteryScore ?? 0, scorePct),
+          completed: true,
+          unassistedCompleted: Boolean(existing?.unassistedCompleted) || unassisted,
           attempts: (existing?.attempts ?? 0) + 1,
           lastPracticedDate: today,
+          ...(options?.savedCode !== undefined
+            ? { savedCode: options.savedCode }
+            : existing?.savedCode !== undefined
+              ? { savedCode: existing.savedCode }
+              : {}),
         },
       },
       reviewQueue: nextQueue,
     };
   });
-  return { mastered, xpAwarded };
+
+  return { skillStatus: resultStatus };
 }
 
-export function recordGameResult(
+export function recordGameSolve(
   gameId: string,
-  levelId: string,
-  stars: 1 | 2 | 3,
+  puzzleId: string,
   steps: number,
   elapsedMs: number,
-  options?: { isDailyChallenge?: boolean; today?: string }
-): { xpAwarded: number } {
+  options?: { unassisted?: boolean; skillId?: string; today?: string }
+): void {
   const today = options?.today ?? getIsoDate();
-  let xpAwarded = 0;
+  const unassisted = options?.unassisted ?? true;
   commit((prev) => {
     const prevGame = prev.games[gameId] ?? {};
-    const prevLevel = prevGame[levelId];
-    const extraStars = prevLevel ? Math.max(0, stars - prevLevel.stars) : stars;
-    xpAwarded = prevLevel ? extraStars * 10 + 5 : stars * 15 + 10;
-    const withStreak = touchActivityDate(prev, today);
-    const dailyChallengeDoneToday = options?.isDailyChallenge && withStreak.daily.dailyChallengeDate !== today;
+    const prevPuzzle = prevGame[puzzleId];
+    const nextSkills = options?.skillId
+      ? applySkillDemonstration(
+          prev.skills,
+          options.skillId,
+          `game:${gameId}:${puzzleId}`,
+          unassisted,
+          today
+        ).nextSkills
+      : prev.skills;
 
     return {
-      ...withStreak,
-      xp: withStreak.xp + xpAwarded + (dailyChallengeDoneToday ? 20 : 0),
-      daily: dailyChallengeDoneToday
-        ? {
-            ...withStreak.daily,
-            dailyChallengeDate: today,
-            dailyChallengesSolved: withStreak.daily.dailyChallengesSolved + 1,
-          }
-        : withStreak.daily,
+      ...prev,
+      skills: nextSkills,
       games: {
-        ...withStreak.games,
+        ...prev.games,
         [gameId]: {
           ...prevGame,
-          [levelId]: {
-            stars: prevLevel ? (Math.max(prevLevel.stars, stars) as 1 | 2 | 3) : stars,
-            bestSteps: prevLevel ? Math.min(prevLevel.bestSteps, steps) : steps,
-            bestMs: prevLevel ? Math.min(prevLevel.bestMs, elapsedMs) : elapsedMs,
+          [puzzleId]: {
+            solved: true,
+            unassisted: Boolean(prevPuzzle?.unassisted) || unassisted,
+            bestSteps: prevPuzzle ? Math.min(prevPuzzle.bestSteps, steps) : steps,
+            bestMs: prevPuzzle ? Math.min(prevPuzzle.bestMs, elapsedMs) : elapsedMs,
           },
         },
       },
     };
   });
-  return { xpAwarded };
 }
 
-export function updateSettings(patch: Partial<ProgressV2['settings']>): void {
+export function saveUserProject(project: Omit<SavedProject, 'updatedDate'>, today = getIsoDate()): void {
+  commit((prev) => ({
+    ...prev,
+    projects: {
+      ...prev.projects,
+      [project.id]: { ...project, updatedDate: today },
+    },
+  }));
+}
+
+export function recordStageCheckpointPass(stageId: string): void {
+  commit((prev) => ({
+    ...prev,
+    checkpoints: {
+      ...prev.checkpoints,
+      [stageId]: true,
+    },
+  }));
+}
+
+export function updateSettings(patch: Partial<ProgressV3['settings']>): void {
   commit((prev) => ({
     ...prev,
     settings: { ...prev.settings, ...patch },
@@ -516,24 +616,6 @@ export function resetProgress(keepOnboarded = true): void {
   saveProgressToStorage(fresh);
 }
 
-export function recordStationBossPass(trackId: string, today = getIsoDate()): { xpAwarded: number } {
-  let xpAwarded = 0;
-  commit((prev) => {
-    const already = Boolean(prev.bosses?.[trackId]);
-    xpAwarded = already ? 0 : 30;
-    const withStreak = touchActivityDate(prev, today);
-    return {
-      ...withStreak,
-      xp: withStreak.xp + xpAwarded,
-      bosses: {
-        ...(withStreak.bosses ?? {}),
-        [trackId]: true,
-      },
-    };
-  });
-  return { xpAwarded };
-}
-
-export function devMutate(mutator: (prev: ProgressV2) => ProgressV2): void {
+export function devMutate(mutator: (prev: ProgressV3) => ProgressV3): void {
   commit(mutator);
 }

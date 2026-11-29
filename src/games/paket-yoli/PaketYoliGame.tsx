@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { fireGirihConfetti } from '@/engine/confetti';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { getIsoDate, progress, recordGameResult } from '@/engine/store';
+import { getIsoDate, progress, recordGameSolve } from '@/engine/store';
 import { GameShell } from '../GameShell';
 import { isEdgeActive, verifyPacketMission } from './engine';
 import { getPacketLevels } from './levels';
@@ -22,13 +22,15 @@ export default function PaketYoliGame({ initialLevelId }: { initialLevelId?: str
   const [chosenIp, setChosenIp] = useState('');
   const [route, setRoute] = useState<string[]>(['C']);
   const [errorMsg, setErrorMsg] = useState('');
-  const [outcome, setOutcome] = useState<{ solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null>(null);
+  const [usedHints, setUsedHints] = useState(false);
+  const [outcome, setOutcome] = useState<{ solved: boolean; parMet?: boolean } | null>(null);
   const [statusMsg, setStatusMsg] = useState('');
 
   const resetForLevel = useCallback((idx: number) => {
     setChosenIp('');
     setRoute(['C']);
     setErrorMsg('');
+    setUsedHints(false);
     setOutcome(null);
     setStatusMsg(`${levels[idx]!.title} ochildi.`);
   }, [levels]);
@@ -54,19 +56,20 @@ export default function PaketYoliGame({ initialLevelId }: { initialLevelId?: str
     if (nodeId === level.goalNode) {
       const check = verifyPacketMission(level, chosenIp, nextRoute);
       if (check.ok) {
-        playSound('star');
+        playSound('chime');
         fireGirihConfetti();
-        const rec = recordGameResult('paket-yoli', level.id, check.stars, nextRoute.length - 1, 3400, {
-          isDailyChallenge: level.id === 'kunlik',
+        recordGameSolve('paket-yoli', level.id, nextRoute.length - 1, 3400, {
+          unassisted: !usedHints,
+          skillId: 'paket-yoli',
         });
-        setOutcome({ solved: true, stars: check.stars, xpAwarded: rec.xpAwarded });
+        setOutcome({ solved: true, parMet: check.parMet });
         setStatusMsg('Paket serverga yetib bordi!');
       } else {
         playSound('softError');
         setErrorMsg(check.error ?? 'DNS manzilini tekshiring.');
       }
     }
-  }, [outcome, route, level, chosenIp]);
+  }, [outcome, route, level, chosenIp, usedHints]);
 
   const handleUndo = useCallback(() => {
     if (route.length <= 1) return;
@@ -91,6 +94,7 @@ export default function PaketYoliGame({ initialLevelId }: { initialLevelId?: str
       onUndo={handleUndo}
       onRestart={() => resetForLevel(levelIdx)}
       hints={level.hints}
+      onHintUsed={() => setUsedHints(true)}
       outcome={outcome}
       onReplay={() => resetForLevel(levelIdx)}
       onNextLevel={
@@ -104,7 +108,7 @@ export default function PaketYoliGame({ initialLevelId }: { initialLevelId?: str
       }
       statusMessage={statusMsg}
     >
-      <div className="flex flex-wrap gap-2" aria-label="Darajalar roʻyxati">
+      <div className="flex flex-wrap gap-2" aria-label="Topshiriqlar roʻyxati">
         {levels.map((lvl, idx) => {
           const rec = gameProgress[lvl.id];
           const active = idx === levelIdx;
@@ -122,7 +126,7 @@ export default function PaketYoliGame({ initialLevelId }: { initialLevelId?: str
               }`}
             >
               {lvl.id === 'kunlik' ? 'Kunlik' : lvl.order}
-              {rec ? ` ★${rec.stars}` : ''}
+              {rec ? ' ✓' : ''}
             </button>
           );
         })}

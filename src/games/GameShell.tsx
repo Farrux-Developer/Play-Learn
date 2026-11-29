@@ -3,14 +3,15 @@ import type { ComponentChildren, JSX } from 'preact';
 import type { DifficultyTier } from '@/content/types';
 import { navigate } from '@/engine/router';
 import { playSound } from '@/engine/sound';
-import { UZ } from '@/i18n/uz';
-import { LightbulbIcon, ResetIcon, StarIcon, UndoIcon } from '@/ui/icons';
+import { currentMessages } from '@/i18n';
+import { CheckIcon, LightbulbIcon, ResetIcon, UndoIcon } from '@/ui/icons';
 
 interface GameShellProps {
   title: string;
   levelTitle: string;
   levelOrder: number;
   totalLevels: number;
+  worldTitle?: string;
   tier: DifficultyTier;
   stepsUsed: number;
   parSteps: number;
@@ -19,7 +20,8 @@ interface GameShellProps {
   onUndo: () => void;
   onRestart: () => void;
   hints: [string, string, string];
-  outcome: { solved: boolean; stars: 1 | 2 | 3; xpAwarded: number } | null;
+  onHintUsed?: (tier: number) => void;
+  outcome: { solved: boolean; parMet?: boolean } | null;
   onNextLevel: (() => void) | null;
   onReplay: () => void;
   statusMessage?: string;
@@ -31,6 +33,7 @@ export function GameShell({
   levelTitle,
   levelOrder,
   totalLevels,
+  worldTitle,
   tier,
   stepsUsed,
   parSteps,
@@ -39,13 +42,15 @@ export function GameShell({
   onUndo,
   onRestart,
   hints,
+  onHintUsed,
   outcome,
   onNextLevel,
   onReplay,
   statusMessage = '',
   children,
 }: GameShellProps): JSX.Element {
-  const [hintStep, setHintStep] = useState(0); // 0 = closed, 1..3 revealed
+  const m = currentMessages.value;
+  const [hintStep, setHintStep] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -56,7 +61,9 @@ export function GameShell({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT')) return;
+      if (target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.closest('.cm-editor'))) {
+        return;
+      }
       if (e.key.toLowerCase() === 'p' || (e.key === 'Escape' && !outcome)) {
         setPaused((prev) => !prev);
       } else if (e.key === 'Escape' && hintStep > 0) {
@@ -69,29 +76,29 @@ export function GameShell({
 
   return (
     <div className="space-y-4">
-      {/* Compact game bar (keeps <= 15% of viewport height) */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] px-4 py-3 shadow-[var(--sh-2)]">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <button
             type="button"
             onClick={() => navigate('/oyinlar')}
-            className="ws-key min-h-[48px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            className="ws-key min-h-[44px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
-            ← {UZ.nav.games}
+            ← {m.nav.games}
           </button>
           <div className="min-w-0">
             <h1 className="text-lg sm:text-xl font-extrabold text-[var(--on-surface)] truncate">
               {title} · {levelOrder}/{totalLevels}
             </h1>
             <p className="text-xs sm:text-sm text-[var(--on-surface-muted)] truncate">
-              {levelTitle} · {UZ.game.tierLabels[tier]}
+              {worldTitle ? `${worldTitle} · ` : ''}
+              {levelTitle} · {m.game.tierLabels[tier]}
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
-            aria-label="Qadamlar hisobi"
+            aria-label="Buyruqlar cheklovi"
             className="px-3 py-2 rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] text-sm font-bold ws-tabular text-[var(--on-surface)]"
           >
             {stepsUsed} / {parSteps} {stepsUnit}
@@ -104,11 +111,11 @@ export function GameShell({
               onUndo();
             }}
             disabled={!canUndo}
-            title={`${UZ.game.undo} (Z)`}
-            className="ws-key min-h-[48px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            title={`${m.game.undo} (Z)`}
+            className="ws-key min-h-[44px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
             <UndoIcon size={16} />
-            <span className="hidden sm:inline">{UZ.game.undo}</span>
+            <span className="hidden sm:inline">{m.game.undo}</span>
           </button>
 
           <button
@@ -117,52 +124,52 @@ export function GameShell({
               playSound('tap');
               onRestart();
             }}
-            title={`${UZ.game.restart} (R)`}
-            className="ws-key min-h-[48px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            title={`${m.game.restart} (R)`}
+            className="ws-key min-h-[44px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
             <ResetIcon size={16} />
-            <span className="hidden sm:inline">{UZ.game.restart}</span>
+            <span className="hidden sm:inline">{m.game.restart}</span>
           </button>
 
           <button
             type="button"
             onClick={() => {
               playSound('tap');
-              setHintStep((prev) => (prev === 0 ? 1 : Math.min(3, prev + 1)));
+              const next = hintStep === 0 ? 1 : Math.min(3, hintStep + 1);
+              setHintStep(next);
+              onHintUsed?.(next);
             }}
-            className="ws-key min-h-[48px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--reward)] border-[var(--reward)]"
+            className="ws-key min-h-[44px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--reward-ink)] border-[var(--reward)]"
           >
             <LightbulbIcon size={16} />
-            <span>{UZ.game.hint}</span>
+            <span>{m.game.hint}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setPaused(true)}
-            title={`${UZ.game.pause} (P)`}
-            className="ws-key min-h-[48px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            title={`${m.game.pause} (P)`}
+            className="ws-key min-h-[44px] px-3 py-1.5 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
-            {UZ.game.pause}
+            {m.game.pause}
           </button>
         </div>
       </div>
 
-      {/* Aria live region for screen readers */}
       <div className="sr-only" aria-live="polite">
         {statusMessage}
       </div>
 
-      {/* 3-level progressive hint panel */}
       {hintStep > 0 && (
         <aside
           role="region"
-          aria-label="Bosqichma-bosqich yordam"
+          aria-label="Bosqichma-bosqich ishora"
           className="rounded-[var(--r-card)] bg-[var(--surface-raised)] border-2 border-[var(--reward)] p-4 text-sm text-[var(--on-surface)] shadow-[var(--sh-2)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1.5">
-              <p className="font-bold text-[var(--reward)]">
-                Yordam ({hintStep}/3):
+              <p className="font-bold text-[var(--reward-ink)]">
+                Ishora ({hintStep}/3 · jarimasiz):
               </p>
               <pre className="whitespace-pre-wrap ws-mono text-sm text-[var(--on-surface)] m-0">
                 {hints[hintStep - 1]}
@@ -172,17 +179,21 @@ export function GameShell({
               {hintStep < 3 && (
                 <button
                   type="button"
-                  onClick={() => setHintStep((s) => Math.min(3, s + 1))}
-                  className="ws-key min-h-[48px] px-3 py-1.5 text-xs bg-[var(--surface)] text-[var(--on-surface)]"
+                  onClick={() => {
+                    const next = Math.min(3, hintStep + 1);
+                    setHintStep(next);
+                    onHintUsed?.(next);
+                  }}
+                  className="ws-key min-h-[44px] px-3 py-1.5 text-xs bg-[var(--surface)] text-[var(--on-surface)]"
                 >
-                  Yana yordam
+                  Keyingi ishora
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setHintStep(0)}
-                aria-label="Yordamni yopish"
-                className="min-w-[48px] min-h-[48px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface)] font-bold text-[var(--on-surface)]"
+                aria-label="Ishorani yopish"
+                className="min-w-[44px] min-h-[44px] rounded-[var(--r-card)] border border-[var(--line-strong)] bg-[var(--surface)] font-bold text-[var(--on-surface)] cursor-pointer"
               >
                 ×
               </button>
@@ -191,10 +202,8 @@ export function GameShell({
         </aside>
       )}
 
-      {/* Main interactive stage */}
       {children}
 
-      {/* Pause modal */}
       {paused && (
         <div
           role="dialog"
@@ -204,10 +213,10 @@ export function GameShell({
         >
           <div className="max-w-sm w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-6 shadow-[var(--sh-3)] space-y-4">
             <h2 id="game-pause-title" className="text-2xl font-extrabold text-[var(--on-surface)]">
-              {UZ.game.pause}
+              {m.game.pause}
             </h2>
             <p className="text-sm text-[var(--on-surface-muted)]">
-              {title} — {levelOrder}-daraja ({levelTitle})
+              {title} — {levelOrder}-{m.game.puzzleUnit} ({levelTitle})
             </p>
             <div className="space-y-2.5">
               <button
@@ -215,7 +224,7 @@ export function GameShell({
                 onClick={() => setPaused(false)}
                 className="ws-key ws-key--primary w-full"
               >
-                {UZ.game.resume}
+                {m.game.resume}
               </button>
               <button
                 type="button"
@@ -225,21 +234,20 @@ export function GameShell({
                 }}
                 className="ws-key w-full bg-[var(--surface)] text-[var(--on-surface)]"
               >
-                {UZ.game.restart}
+                {m.game.restart}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/oyinlar')}
                 className="ws-key w-full bg-[var(--surface)] text-[var(--on-surface)]"
               >
-                {UZ.game.backToCatalog}
+                {m.game.backToCatalog}
               </button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Victory modal */}
       {outcome && outcome.solved && (
         <div
           role="dialog"
@@ -248,27 +256,27 @@ export function GameShell({
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
         >
           <div className="max-w-md w-full rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--ok)] p-6 shadow-[var(--sh-3)] space-y-4 text-center ws-ok-pop">
-            <div className="flex justify-center gap-2" aria-label={`${outcome.stars} ta yulduz`}>
-              {[1, 2, 3].map((n) => (
-                <StarIcon key={n} filled={n <= outcome.stars} size={36} />
-              ))}
+            <div className="mx-auto inline-flex items-center justify-center w-14 h-14 rounded-full bg-[var(--c-glaze)] text-[#042320]">
+              <CheckIcon size={30} />
             </div>
             <h2 id="game-win-title" className="text-2xl font-extrabold text-[var(--on-surface)]">
-              {UZ.game.winTitle}
+              {m.game.winTitle}
             </h2>
-            <p className="text-base font-bold text-[var(--reward)] ws-tabular">
-              +{outcome.xpAwarded} XP qoʻshildi
+            <p className="text-sm font-semibold text-[var(--on-surface)]">
+              {stepsUsed} {stepsUnit} ishlatildi (shart: ≤ {parSteps} {stepsUnit}).
             </p>
-            <p className="text-sm text-[var(--on-surface-muted)]">
-              {stepsUsed} {stepsUnit} bilan yechildi (eng maqbul: {parSteps} {stepsUnit}).
-            </p>
+            {outcome.parMet === false && (
+              <p className="text-xs text-[var(--info-ink)]">
+                Topshiriq yechildi! Xohlasangiz, {parSteps} {stepsUnit} ichida qisqaroq yechib koʻring.
+              </p>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={onReplay}
                 className="ws-key w-full bg-[var(--surface)] text-[var(--on-surface)]"
               >
-                {UZ.game.replay}
+                {m.game.replay}
               </button>
               {onNextLevel ? (
                 <button
@@ -276,7 +284,7 @@ export function GameShell({
                   onClick={onNextLevel}
                   className="ws-key ws-key--glaze w-full"
                 >
-                  {UZ.game.nextLevel} →
+                  {m.game.nextLevel}
                 </button>
               ) : (
                 <button
@@ -284,7 +292,7 @@ export function GameShell({
                   onClick={() => navigate('/oyinlar')}
                   className="ws-key ws-key--primary w-full"
                 >
-                  {UZ.game.backToCatalog}
+                  {m.game.backToCatalog}
                 </button>
               )}
             </div>

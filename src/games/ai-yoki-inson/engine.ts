@@ -27,14 +27,14 @@ export function evaluateAiHumanInspection(
   selectedCueIds: readonly string[],
   verdict: 'ai' | 'human',
   mistakes: number
-): { solved: boolean; error?: string; stars: 1 | 2 | 3 } {
+): { solved: boolean; error?: string; parMet: boolean } {
   if (verdict !== level.source) {
     return {
       solved: false,
       error: level.source === 'ai'
         ? 'Bu matnda qolip (andoza) iboralar va umumiy gaplar koʻp — model andozasi!'
         : 'Bu matnda jonli kuzatuv va aniq shaxsiy tafsilotlar bor — inson yozuvi!',
-      stars: 1,
+      parMet: false,
     };
   }
   const required = level.cues.filter((c) => c.matches).map((c) => c.id);
@@ -43,11 +43,10 @@ export function evaluateAiHumanInspection(
     return {
       solved: false,
       error: 'Avval matn uslubini tushuntiradigan belgi(lar)ni tanlang.',
-      stars: 1,
+      parMet: false,
     };
   }
-  const stars: 1 | 2 | 3 = mistakes === 0 ? 3 : mistakes === 1 ? 2 : 1;
-  return { solved: true, stars };
+  return { solved: true, parMet: mistakes === 0 };
 }
 
 export function generateSeededAiHumanLevel(seed: string, order: number): AiHumanLevel {

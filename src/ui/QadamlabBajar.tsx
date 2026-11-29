@@ -3,7 +3,7 @@ import type { JSX } from 'preact';
 import { formatAlgoValue, traceAlgo } from '@/engine/algo';
 import { playSound } from '@/engine/sound';
 import { recordStepperStep } from '@/engine/store';
-import { UZ } from '@/i18n/uz';
+import { currentMessages } from '@/i18n';
 import { PlayIcon, ResetIcon, StepBackIcon, StepForwardIcon } from './icons';
 
 interface QadamlabBajarProps {
@@ -19,8 +19,9 @@ export function QadamlabBajar({
   compact = false,
   onTraceRun,
 }: QadamlabBajarProps): JSX.Element {
+  const m = currentMessages.value;
   const [code, setCode] = useState(initialCode);
-  const [stepIdx, setStepIdx] = useState(0); // 0 = before step 1
+  const [stepIdx, setStepIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -93,12 +94,12 @@ export function QadamlabBajar({
 
   return (
     <section
-      aria-label={UZ.stepper.title}
+      aria-label={m.stepper.title}
       className="rounded-[var(--r-panel)] bg-[var(--surface-raised)] border-2 border-[var(--line-strong)] p-4 shadow-[var(--sh-2)]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-base font-bold text-[var(--on-surface)]">{UZ.stepper.title}</h3>
+          <h3 className="text-base font-bold text-[var(--on-surface)]">{m.stepper.title}</h3>
           <span className="text-xs font-semibold text-[var(--on-surface-muted)] ws-tabular">
             {stepIdx}/{trace.frames.length}
           </span>
@@ -109,42 +110,41 @@ export function QadamlabBajar({
             type="button"
             onClick={handleBack}
             disabled={stepIdx === 0}
-            className="ws-key min-h-[48px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            className="ws-key min-h-[44px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
             <StepBackIcon size={16} />
-            <span>{UZ.stepper.backBtn}</span>
+            <span>{m.stepper.backBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleStep}
             disabled={stepIdx >= trace.frames.length || !trace.ok}
-            className="ws-key min-h-[48px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            className="ws-key min-h-[44px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
             <StepForwardIcon size={16} />
-            <span>{UZ.stepper.stepBtn}</span>
+            <span>{m.stepper.stepBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleRunToggle}
             disabled={!trace.ok || trace.frames.length === 0}
-            className="ws-key ws-key--primary min-h-[48px] px-3 py-2 text-sm"
+            className="ws-key ws-key--primary min-h-[44px] px-3 py-2 text-sm"
           >
             <PlayIcon size={16} />
-            <span>{playing ? UZ.stepper.pauseBtn : UZ.stepper.runBtn}</span>
+            <span>{playing ? m.stepper.pauseBtn : m.stepper.runBtn}</span>
           </button>
           <button
             type="button"
             onClick={handleReset}
-            className="ws-key min-h-[48px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
+            className="ws-key min-h-[44px] px-3 py-2 text-sm bg-[var(--surface)] text-[var(--on-surface)]"
           >
             <ResetIcon size={16} />
-            <span>{UZ.stepper.resetBtn}</span>
+            <span>{m.stepper.resetBtn}</span>
           </button>
         </div>
       </div>
 
       <div className={`grid gap-3 ${compact ? 'md:grid-cols-2' : 'lg:grid-cols-[1.2fr_1fr]'}`}>
-        {/* Code lines with active highlight + optional editor */}
         <div className="rounded-[var(--r-card)] bg-[var(--c-blueprint)] text-[var(--c-chalk)] border border-[var(--c-blueprint-deep)] overflow-hidden">
           <div className="p-3 space-y-1 ws-mono text-sm">
             {lines.map((lineText, idx) => {
@@ -187,7 +187,6 @@ export function QadamlabBajar({
           )}
         </div>
 
-        {/* Memory boxes + output */}
         <div className="space-y-3">
           {!trace.ok && trace.error && (
             <div
@@ -199,11 +198,11 @@ export function QadamlabBajar({
           )}
 
           <div className="rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] p-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--on-surface-muted)] mb-2">
-              {UZ.stepper.varsTitle}
+            <p className="text-xs font-bold tracking-wider text-[var(--on-surface-muted)] mb-2">
+              {m.stepper.varsTitle}
             </p>
             {varsEntries.length === 0 ? (
-              <p className="text-sm text-[var(--on-surface-muted)]">{UZ.stepper.emptyVars}</p>
+              <p className="text-sm text-[var(--on-surface-muted)]">{m.stepper.emptyVars}</p>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 {varsEntries.map(([k, v]) => (
@@ -222,11 +221,11 @@ export function QadamlabBajar({
           </div>
 
           <div className="rounded-[var(--r-card)] bg-[var(--surface-inset)] border border-[var(--line)] p-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--on-surface-muted)] mb-1.5">
-              {UZ.stepper.outTitle}
+            <p className="text-xs font-bold tracking-wider text-[var(--on-surface-muted)] mb-1.5">
+              {m.stepper.outTitle}
             </p>
             {outLines.length === 0 ? (
-              <p className="text-sm text-[var(--on-surface-muted)]">{UZ.stepper.emptyOut}</p>
+              <p className="text-sm text-[var(--on-surface-muted)]">{m.stepper.emptyOut}</p>
             ) : (
               <ul className="space-y-1 ws-mono text-sm font-semibold text-[var(--ok-ink)]">
                 {outLines.map((line, i) => (
@@ -235,7 +234,7 @@ export function QadamlabBajar({
               </ul>
             )}
             {stepIdx > 0 && stepIdx >= trace.frames.length && (
-              <p className="text-xs font-semibold text-[var(--info-ink)] mt-2">{UZ.stepper.halted}</p>
+              <p className="text-xs font-semibold text-[var(--info-ink)] mt-2">{m.stepper.halted}</p>
             )}
           </div>
         </div>
