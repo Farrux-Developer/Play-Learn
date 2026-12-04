@@ -119,6 +119,48 @@ jobs:
       - name: Summarise
         if: ${{ !cancelled() }}
         run: node scripts/lighthouse/summary.ts lighthouse-results lighthouse-urls.txt
+      # Temporary, for the audit: the reports' details in the log, where they can be read without
+      # downloading the artifacts.
+      - name: Print the reports' details
+        if: ${{ !cancelled() }}
+        run: |
+          cat > /tmp/details.cjs <<'EOF'
+          const fs = require("fs");
+          const runs = JSON.parse(fs.readFileSync("lighthouse-results/manifest.json", "utf8"));
+          for (const run of runs.filter((entry) => entry.isRepresentativeRun)) {
+            const lhr = JSON.parse(fs.readFileSync(run.jsonPath, "utf8"));
+            const audits = lhr.audits;
+            const value = (id) => Math.round(audits[id]?.numericValue ?? NaN);
+            const items = (id) => audits[id]?.details?.items ?? [];
+            const file = (url) => String(url).split("/").pop().slice(0, 40);
+            const [elementTable, phaseTable] = items("largest-contentful-paint-element");
+            const node = elementTable?.items?.[0]?.node;
+            const metrics = items("metrics")[0] ?? {};
+            const diagnostics = items("diagnostics")[0] ?? {};
+            console.log(JSON.stringify({
+              page: new URL(run.url).pathname,
+              fcp: value("first-contentful-paint"),
+              lcp: value("largest-contentful-paint"),
+              si: value("speed-index"),
+              tbt: value("total-blocking-time"),
+              observed: [metrics.observedFirstContentfulPaint, metrics.observedLargestContentfulPaint, metrics.observedDomContentLoaded, metrics.observedLoad].map(Math.round),
+              lcpElement: node ? `${node.selector} | ${String(node.snippet).slice(0, 90)}` : null,
+              lcpPhases: (phaseTable?.items ?? []).map((phase) => `${phase.phase} ${Math.round(phase.timing)}`),
+              renderBlocking: items("render-blocking-resources").map((item) => `${file(item.url)} ${item.totalBytes}B ${Math.round(item.wastedMs)}ms`),
+              bootup: items("bootup-time").slice(0, 6).map((item) => `${file(item.url)} ${Math.round(item.total)}ms`),
+              mainThread: items("mainthread-work-breakdown").map((item) => `${item.group} ${Math.round(item.duration)}`),
+              longTasks: items("long-tasks").slice(0, 8).map((item) => `${file(item.url)} @${Math.round(item.startTime)} +${Math.round(item.duration)}`),
+              fonts: items("network-requests").filter((item) => item.resourceType === "Font").map((item) => `${file(item.url)} ${item.transferSize}B`),
+              requests: diagnostics.numRequests,
+              bytes: diagnostics.totalByteWeight,
+              documentBytes: diagnostics.mainDocumentTransferSize,
+              rtt: diagnostics.rtt,
+              domSize: value("dom-size"),
+              lighthouse: lhr.lighthouseVersion,
+            }));
+          }
+          EOF
+          node /tmp/details.cjs
       - name: Assert the thresholds
         if: ${{ !cancelled() }}
         run: npx --yes @lhci/cli@${{ env.LHCI_VERSION }} assert
