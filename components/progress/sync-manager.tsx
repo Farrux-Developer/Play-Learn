@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { shouldStartSync } from "@/lib/sync/start-policy";
 import { useProgressStore } from "@/store/progress-store";
 import { useSyncStore } from "@/store/sync-store";
 
@@ -58,15 +59,28 @@ async function startSync(): Promise<() => void> {
   };
 }
 
+// Starts synchronisation only for a browser that has signed in before, or that comes back from a
+// magic link. Anyone else gets the sign-in form at once, without downloading supabase-js.
+async function startIfNeeded(): Promise<(() => void) | undefined> {
+  await useProgressStore.persist.rehydrate();
+  const { ownerId } = useProgressStore.getState();
+  if (!shouldStartSync({ ownerId, url: window.location.href })) {
+    useSyncStore.setState({ status: { state: "signed-out" } });
+    return undefined;
+  }
+
+  return startSync();
+}
+
 export function SyncManager() {
   useEffect(() => {
     // Without a Supabase project, none of its code is even downloaded.
     if (!isSupabaseConfigured()) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    startSync().then(
+    startIfNeeded().then(
       (cleanup) => {
-        if (cancelled) cleanup();
+        if (cancelled) cleanup?.();
         else stop = cleanup;
       },
       (error: unknown) => {

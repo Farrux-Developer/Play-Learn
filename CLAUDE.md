@@ -113,6 +113,10 @@ Sync and sign-in:
   merges what the account already has (`lib/sync/sync.ts`; `supabase-remote.ts` talks to
   Supabase). Without the variables of `.env.example` (copied to `.env.local`) nothing syncs and
   the app still works.
+- It starts only for a browser that has signed in before (the saved progress has an `ownerId`)
+  or that comes back from a magic link (`lib/sync/start-policy.ts`). Anyone else sees the sign-in
+  form at once, and the form loads supabase-js when it is used, so an anonymous visit downloads
+  none of it.
 - The tables, Row Level Security policies and the `progress_stats` view are in
   `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
   fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
