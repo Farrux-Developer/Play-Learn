@@ -1,6 +1,6 @@
 # Performance and accessibility audit with a CI gate: design
 
-Draft for the user's approval, 2026-12-05.
+Approved by the user on 2026-12-05.
 
 ## Intent
 
