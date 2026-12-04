@@ -40,6 +40,19 @@ export function findLesson(track: Track, lessonSlug: string): FoundLesson | unde
   };
 }
 
+// Every page of the site, in the catalog's order: the home page, the catalog, then each track
+// followed by its lessons. The sitemap lists them, and the Lighthouse gate in CI measures them.
+export function sitePaths(tracks: readonly Track[]): string[] {
+  return [
+    "/",
+    "/tracks",
+    ...tracks.flatMap((track) => [
+      `/tracks/${track.slug}`,
+      ...trackLessons(track).map((lesson) => `/tracks/${track.slug}/${lesson.slug}`),
+    ]),
+  ];
+}
+
 export function lessonRef(lesson: Lesson): LessonRef {
   return { id: lesson.id, taskIds: lesson.tasks.map((task) => task.id) };
 }
