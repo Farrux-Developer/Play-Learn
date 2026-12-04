@@ -1,0 +1,282 @@
+// Runs the learner's compiled code and the tests of a task. In the app this happens inside a
+// disposable Web Worker (runner.worker.ts); the tests run it directly in Node.
+//
+// Every test starts from a fresh run of the code. A test snippet can use:
+//   expect, logs, wait(ms), activeTimers()                  always
+//   document, window, $, $$, click, type, press, submit, text   with a page
+//   React, render, findElements                             with React
+//   THREE                                                   when the code imports "three"
+
+import type * as React from "react";
+import type * as ReactDom from "react-dom";
+import type * as ReactDomClient from "react-dom/client";
+import type { TestCase } from "@/content/schema";
+import type { CodeLanguage } from "@/lib/sandbox/compile";
+import type { Page } from "@/lib/sandbox/dom";
+import { describeError } from "@/lib/sandbox/errors";
+import { createExpect } from "@/lib/sandbox/expect";
+import { formatLog } from "@/lib/sandbox/format";
+import type { ModuleLoaders } from "@/lib/sandbox/modules";
+import {
+  type CheckOutcome,
+  type CheckResult,
+  failedOutcome,
+  outcomeOf,
+} from "@/lib/sandbox/outcome";
+
+export type CodeRequest = {
+  compiled: string;
+  language: CodeLanguage;
+  tests: readonly TestCase[];
+  // The page the code works with, when the task has one.
+  html?: string;
+};
+
+const MAX_LINES = 200;
+
+type TestScope = {
+  // Evaluates a test snippet where the learner's declarations are visible.
+  __run: (source: string, names: string) => (...values: unknown[]) => Promise<unknown>;
+};
+
+type AsyncFunctionConstructor = new (
+  ...args: string[]
+) => (...values: unknown[]) => Promise<unknown>;
+
+const asyncPrototype = Object.getPrototypeOf(async () => {
+  // Only the prototype of this function is needed.
+}) as { constructor: AsyncFunctionConstructor };
+const AsyncFunction = asyncPrototype.constructor;
+
+function createConsole(lines: string[]) {
+  const write = (...args: unknown[]) => {
+    if (lines.length < MAX_LINES) lines.push(formatLog(args));
+    else if (lines.length === MAX_LINES) lines.push("… вывод обрезан");
+  };
+  const ignore = () => {
+    // Console features that only change how the browser's console looks.
+  };
+
+  return {
+    write,
+    console: {
+      log: write,
+      info: write,
+      warn: write,
+      error: write,
+      debug: write,
+      table: write,
+      dir: write,
+      trace: ignore,
+      group: ignore,
+      groupEnd: ignore,
+      clear: ignore,
+    },
+  };
+}
+
+// Timers that die with the test they were started in, and whose errors are reported.
+function createTimers() {
+  const handles = new Set<ReturnType<typeof setTimeout>>();
+  const errors: unknown[] = [];
+  const fail = (error: unknown) => {
+    errors.push(error);
+  };
+  const guard = (callback: unknown, args: unknown[]) => () => {
+    if (typeof callback !== "function") return;
+    try {
+      const result: unknown = Reflect.apply(callback, undefined, args);
+      if (result instanceof Promise) result.catch(fail);
+    } catch (error) {
+      fail(error);
+    }
+  };
+  const clear = (handle: ReturnType<typeof setTimeout>) => {
+    clearTimeout(handle);
+    handles.delete(handle);
+  };
+
+  return {
+    errors,
+    // Intervals that were not cleared, and timeouts that have not fired yet.
+    count: () => handles.size,
+    globals: {
+      setTimeout: (callback: unknown, delay?: number, ...args: unknown[]) => {
+        const fire = guard(callback, args);
+        const handle = setTimeout(() => {
+          handles.delete(handle);
+          fire();
+        }, delay);
+        handles.add(handle);
+        return handle;
+      },
+      setInterval: (callback: unknown, delay?: number, ...args: unknown[]) => {
+        const handle = setInterval(guard(callback, args), delay);
+        handles.add(handle);
+        return handle;
+      },
+      clearTimeout: clear,
+      clearInterval: clear,
+    },
+    dispose: () => {
+      for (const handle of [...handles]) clear(handle);
+    },
+  };
+}
+
+type Loaded = Map<string, unknown>;
+
+// React reports errors from event handlers to `reportError`, which it looks up once, when it
+// loads. So the function stays the same for every run, and only its target changes.
+let reportToPage: (error: unknown) => void = () => undefined;
+
+function forwardError(error: unknown) {
+  reportToPage(error);
+}
+
+async function execute(
+  compiled: string,
+  loaded: Loaded,
+  available: string[],
+  globals: Record<string, unknown>,
+): Promise<TestScope> {
+  // What `module` and `exports` mean in the compiled code.
+  const commonJs = { exports: {} };
+  const params: Record<string, unknown> = {
+    ...globals,
+    require: (name: string) => {
+      if (loaded.has(name)) return loaded.get(name);
+      throw new Error(
+        `Модуль «${name}» недоступен в песочнице. Доступны: ${available.join(", ")}.`,
+      );
+    },
+    module: commonJs,
+    exports: commonJs.exports,
+  };
+  // The braces let the code declare names that the parameters also use.
+  const run = new AsyncFunction(
+    ...Object.keys(params),
+    `"use strict";\n{\n${compiled}\n;return { __run: (__source, __names) => ` +
+      `eval("(async function (" + __names + ") {\\n" + __source + "\\n})") };\n}`,
+  );
+  const scope = (await run(...Object.values(params))) as Partial<TestScope> | undefined;
+  if (typeof scope?.__run !== "function") {
+    throw new Error("Уберите return вне функции: код должен выполняться до конца.");
+  }
+
+  return scope as TestScope;
+}
+
+export async function runCodeTask(
+  { compiled, language, tests, html }: CodeRequest,
+  loaders: ModuleLoaders,
+  // Called when everything is loaded and the learner's code is about to run.
+  onStart?: () => void,
+): Promise<CheckOutcome> {
+  const imported = [...compiled.matchAll(/\brequire\("([^"]+)"\)/g)].map(([, name]) => name);
+  const usesReact =
+    language === "jsx" || language === "tsx" || imported.some((name) => name.startsWith("react"));
+  const wanted = new Set(
+    usesReact ? [...imported, "react", "react-dom", "react-dom/client"] : imported,
+  );
+
+  if (usesReact) Reflect.set(globalThis, "reportError", forwardError);
+  const dom = html !== undefined || usesReact ? await import("@/lib/sandbox/dom") : undefined;
+  const openPage = (output: (line: string) => void) => {
+    const page = dom?.createPage(html ?? "", output);
+    if (!page) return undefined;
+    // React finds the page through these globals.
+    const previous = { window: globalThis.window, document: globalThis.document };
+    Reflect.set(globalThis, "window", page.window);
+    Reflect.set(globalThis, "document", page.document);
+    reportToPage = page.report;
+
+    return {
+      page,
+      close: () => {
+        Reflect.set(globalThis, "window", previous.window);
+        Reflect.set(globalThis, "document", previous.document);
+      },
+    };
+  };
+
+  // React checks for a page while it loads, so one must be open.
+  const first = openPage(() => undefined);
+  const loaded: Loaded = new Map();
+  for (const [name, load] of Object.entries(loaders)) {
+    if (wanted.has(name)) loaded.set(name, await load());
+  }
+  const reactKit = usesReact ? await import("@/lib/sandbox/react") : undefined;
+  first?.close();
+  const available = Object.keys(loaders);
+  onStart?.();
+
+  const results: CheckResult[] = [];
+  let ownLogs: string[] = [];
+  // A task without tests still runs the code once, to show its output and errors.
+  const cases: readonly (TestCase | undefined)[] = tests.length > 0 ? tests : [undefined];
+
+  for (const [index, test] of cases.entries()) {
+    const lines: string[] = [];
+    const { console, write } = createConsole(lines);
+    const timers = createTimers();
+    const opened = openPage(write);
+    const page: Page | undefined = opened?.page;
+    const react =
+      reactKit && page
+        ? reactKit.createReactKit(
+            {
+              react: loaded.get("react") as typeof React,
+              reactDom: loaded.get("react-dom") as typeof ReactDom,
+              client: loaded.get("react-dom/client") as typeof ReactDomClient,
+            },
+            page,
+          )
+        : undefined;
+    try {
+      let scope: TestScope;
+      try {
+        scope = await execute(compiled, loaded, available, {
+          ...page?.globals,
+          ...timers.globals,
+          console,
+        });
+        page?.takeError();
+      } catch (error) {
+        return failedOutcome(describeError(error), lines);
+      }
+      const before = lines.length;
+      if (index === 0) ownLogs = lines.slice(0, before);
+      if (!test) continue;
+
+      try {
+        const helpers: Record<string, unknown> = {
+          ...page?.helpers,
+          ...react?.helpers,
+          ...(loaded.has("three") ? { THREE: loaded.get("three") } : {}),
+          expect: createExpect(),
+          logs: lines,
+          activeTimers: timers.count,
+          wait: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
+        };
+        await scope.__run(test.code, Object.keys(helpers).join(","))(...Object.values(helpers));
+        page?.takeError();
+        if (timers.errors.length > 0) throw timers.errors[0];
+        results.push({ name: test.name, passed: true, logs: lines.slice(before) });
+      } catch (error) {
+        results.push({
+          name: test.name,
+          passed: false,
+          message: describeError(timers.errors[0] ?? error),
+          logs: lines.slice(before),
+        });
+      }
+    } finally {
+      timers.dispose();
+      await react?.dispose();
+      opened?.close();
+    }
+  }
+
+  return tests.length > 0 ? outcomeOf(results, ownLogs) : outcomeOf([], ownLogs);
+}

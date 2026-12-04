@@ -1,0 +1,295 @@
+import { expect, type Page, test } from "@playwright/test";
+
+const hero = (page: Page) => page.getByTestId("hero");
+const heroCanvas = (page: Page) => hero(page).locator("canvas");
+const illustration = (page: Page) => page.getByTestId("hero-illustration");
+
+// Pushes the automatic start (4 seconds after loading) far away, so that only interaction counts.
+async function startOnlyOnInteraction(page: Page) {
+  await page.addInitScript(() => {
+    const schedule = window.setTimeout.bind(window);
+    Object.assign(window, {
+      setTimeout: (handler: TimerHandler, delay?: number, ...rest: unknown[]) =>
+        schedule(handler, delay === 4000 ? 600_000 : delay, ...rest),
+    });
+  });
+}
+
+// Moves the pointer, as a visitor would, until the scene has taken over from the illustration.
+async function startScene(page: Page) {
+  let step = 0;
+  await expect(async () => {
+    step += 1;
+    await page.mouse.move(200 + (step % 2) * 10, 200);
+    await expect(hero(page)).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
+  }).toPass({ timeout: 60_000 });
+}
+
+// Counts the WebGL draw calls on the hero's canvas, to tell whether it is still rendering.
+async function countDrawCalls(page: Page) {
+  await page.addInitScript(() => {
+    const counts = new WeakMap<object, number>();
+    const names = [
+      "drawArrays",
+      "drawElements",
+      "drawArraysInstanced",
+      "drawElementsInstanced",
+    ] as const;
+    const prototype = WebGL2RenderingContext.prototype;
+    for (const name of names) {
+      const draw: unknown = Reflect.get(prototype, name);
+      if (typeof draw !== "function") continue;
+
+      Reflect.set(prototype, name, function (this: WebGL2RenderingContext, ...args: unknown[]) {
+        counts.set(this.canvas, (counts.get(this.canvas) ?? 0) + 1);
+        Reflect.apply(draw, this, args);
+      });
+    }
+    Object.assign(window, {
+      heroDrawCalls: () => {
+        const canvas = document.querySelector('[data-testid="hero"] canvas');
+
+        return canvas ? (counts.get(canvas) ?? 0) : 0;
+      },
+    });
+  });
+}
+
+async function drawCallsDuring(page: Page, milliseconds: number) {
+  const read = () =>
+    page.evaluate(
+      () => (window as Window & { heroDrawCalls?: () => number }).heroDrawCalls?.() ?? 0,
+    );
+  const before = await read();
+  await page.waitForTimeout(milliseconds);
+
+  return (await read()) - before;
+}
+
+async function setTabVisibility(page: Page, state: "visible" | "hidden") {
+  await page.evaluate((value) => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => value });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+}
+
+async function expectStaticHero(page: Page) {
+  await expect(heroCanvas(page)).toHaveCount(0);
+  await expect(hero(page)).toHaveAttribute("data-scene", "static");
+  await expect(illustration(page)).toHaveCSS("opacity", "1");
+}
+
+// The rest of the app still works: a track can be opened. Next.js keeps the page a visitor leaves
+// mounted but hidden, so a test that still needs the hero afterwards must do this step last.
+async function expectTrackCanBeOpened(page: Page) {
+  await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
+  await expect(page).toHaveURL(/\/tracks\/web$/);
+}
+
+async function expectStaticHeroAndWorkingTracks(page: Page) {
+  await expectStaticHero(page);
+  await expectTrackCanBeOpened(page);
+}
+
+// The test browser draws WebGL on the processor, which is slow. These tests therefore run one at a
+// time, in a small window, and get more time.
+test.describe.configure({ mode: "default", timeout: 120_000 });
+test.use({ viewport: { width: 1024, height: 640 } });
+
+test.describe("hero 3D scene", () => {
+  test("waits for a sign of interest, then takes over from the illustration", async ({ page }) => {
+    await startOnlyOnInteraction(page);
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+
+    await expect(heroCanvas(page)).toHaveCount(0);
+    await expect(illustration(page)).toHaveCSS("opacity", "1");
+
+    await startScene(page);
+
+    await expect(heroCanvas(page)).toHaveCount(1);
+    await expect(illustration(page)).toHaveCSS("opacity", "0");
+  });
+
+  test("starts by itself once the page has settled", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(hero(page)).toHaveAttribute("data-scene", "ready", { timeout: 30_000 });
+  });
+
+  test("pulses a skeleton while the scene is on its way", async ({ page }) => {
+    await startOnlyOnInteraction(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.route("**/*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+
+    await page.mouse.move(200, 200);
+
+    await expect(page.getByTestId("scene-skeleton")).toBeVisible();
+    await startScene(page);
+    await expect(page.getByTestId("scene-skeleton")).toHaveCount(0);
+  });
+
+  test("stays still for visitors who prefer less motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.mouse.move(200, 200);
+    await page.waitForTimeout(1500);
+
+    await expectStaticHero(page);
+
+    // The preference is followed live: lifting it lets the scene start.
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await startScene(page);
+
+    await expectTrackCanBeOpened(page);
+  });
+
+  test("brings the illustration back when the WebGL context is lost", async ({ page }) => {
+    await page.goto("/");
+    await startScene(page);
+
+    await heroCanvas(page).evaluate((canvas: HTMLCanvasElement) => {
+      canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+
+    await expectStaticHeroAndWorkingTracks(page);
+  });
+
+  test("keeps the illustration when the scene's scripts cannot load", async ({ page }) => {
+    await startOnlyOnInteraction(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    let blocked = 0;
+    await page.route("**/*.js", (route) => {
+      blocked += 1;
+
+      return route.abort();
+    });
+
+    await page.mouse.move(200, 200);
+    await page.waitForTimeout(2000);
+
+    expect(blocked).toBeGreaterThan(0);
+    await expect(page.getByTestId("scene-skeleton")).toHaveCount(0);
+    await expectStaticHeroAndWorkingTracks(page);
+  });
+
+  test("stops rendering while it is scrolled out of view", async ({ page }) => {
+    await countDrawCalls(page);
+    await page.goto("/");
+    await startScene(page);
+    expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
+
+    await page.evaluate(() => {
+      document.body.style.paddingBottom = "3000px";
+      window.scrollTo({ top: 2500, behavior: "instant" });
+    });
+    await page.waitForTimeout(700);
+    expect(await drawCallsDuring(page, 700)).toBe(0);
+
+    await page.evaluate(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    });
+    await page.waitForTimeout(300);
+    expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
+  });
+
+  test("stops rendering while the tab is hidden", async ({ page }) => {
+    await countDrawCalls(page);
+    await page.goto("/");
+    await startScene(page);
+
+    await setTabVisibility(page, "hidden");
+    await page.waitForTimeout(700);
+    expect(await drawCallsDuring(page, 700)).toBe(0);
+
+    await setTabVisibility(page, "visible");
+    await page.waitForTimeout(300);
+    expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
+  });
+
+  test("turns the camera with the cursor", async ({ page }) => {
+    await page.goto("/");
+    await startScene(page);
+    // A near island and a far one: as the camera turns, they slide in opposite directions.
+    const gap = async () => {
+      const near = await hero(page).getByText("Backend", { exact: true }).boundingBox();
+      const far = await hero(page).getByText("AI", { exact: true }).boundingBox();
+
+      return near && far ? near.x - far.x : Number.NaN;
+    };
+
+    await page.mouse.move(10, 320);
+    await page.waitForTimeout(3000);
+    const fromTheLeft = await gap();
+
+    await page.mouse.move(1010, 320);
+
+    await expect.poll(gap, { timeout: 30_000 }).toBeLessThan(fromTheLeft - 20);
+  });
+
+  test("follows the layout when the window is resized", async ({ page }) => {
+    await page.goto("/");
+    await startScene(page);
+
+    await page.setViewportSize({ width: 600, height: 800 });
+
+    await expect(async () => {
+      const box = await hero(page).boundingBox();
+      const canvas = await heroCanvas(page).boundingBox();
+      const stage = await hero(page).getByRole("img").boundingBox();
+      if (!box || !canvas || !stage) throw new Error("the hero is not laid out");
+
+      expect(Math.abs(canvas.width - box.width)).toBeLessThanOrEqual(1);
+      expect(Math.abs(canvas.height - box.height)).toBeLessThanOrEqual(1);
+      for (const title of ["Web", "AI", "Backend", "Game Dev"]) {
+        const label = await hero(page).getByText(title, { exact: true }).boundingBox();
+        if (!label) throw new Error(`no label for ${title}`);
+        expect(label.x).toBeGreaterThanOrEqual(stage.x);
+        expect(label.x + label.width).toBeLessThanOrEqual(stage.x + stage.width);
+        expect(label.y).toBeGreaterThanOrEqual(stage.y);
+        expect(label.y + label.height).toBeLessThanOrEqual(stage.y + stage.height);
+      }
+    }).toPass({ timeout: 15_000 });
+  });
+
+  test("downloads less than 1.5 MB of scripts for the scene", async ({ page }) => {
+    await startOnlyOnInteraction(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    const sizes: Promise<number>[] = [];
+    page.on("response", (response) => {
+      if (response.request().resourceType() === "script") {
+        sizes.push(response.body().then((body) => body.length));
+      }
+    });
+
+    await startScene(page);
+    await page.waitForLoadState("networkidle");
+    const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
+
+    // The lower bound shows that Three.js really was held back until now.
+    expect(total).toBeGreaterThan(500_000);
+    expect(total).toBeLessThan(1_500_000);
+  });
+
+  test("runs without console errors or warnings", async ({ page }) => {
+    const problems: string[] = [];
+    page.on("console", (message) => {
+      // React Three Fiber itself still creates the deprecated THREE.Clock, and the graphics driver
+      // of the test browser comments on its own speed.
+      const known = ["THREE.Clock", "GL Driver Message"].some((part) =>
+        message.text().includes(part),
+      );
+      if (!known && ["error", "warning"].includes(message.type())) problems.push(message.text());
+    });
+    page.on("pageerror", (error) => problems.push(error.message));
+
+    await page.goto("/");
+    await startScene(page);
+    await page.waitForTimeout(1500);
+
+    expect(problems).toEqual([]);
+  });
+});

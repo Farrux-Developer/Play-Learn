@@ -1,0 +1,78 @@
+import type { MDXComponents } from "mdx/types";
+import type { ComponentProps } from "react";
+import { Callout } from "@/components/lesson/callout";
+import { cn } from "@/lib/utils";
+
+// How the elements of lesson theory look. Next.js requires this file for MDX.
+const components: MDXComponents = {
+  h2: ({ className, ...props }: ComponentProps<"h2">) => (
+    <h2 className={cn("mt-10 mb-4 text-2xl first:mt-0", className)} {...props} />
+  ),
+  h3: ({ className, ...props }: ComponentProps<"h3">) => (
+    <h3 className={cn("mt-8 mb-3 text-xl", className)} {...props} />
+  ),
+  p: ({ className, ...props }: ComponentProps<"p">) => (
+    <p className={cn("my-4 leading-7", className)} {...props} />
+  ),
+  ul: ({ className, ...props }: ComponentProps<"ul">) => (
+    <ul className={cn("my-4 list-disc space-y-2 pl-6", className)} {...props} />
+  ),
+  ol: ({ className, ...props }: ComponentProps<"ol">) => (
+    <ol className={cn("my-4 list-decimal space-y-2 pl-6", className)} {...props} />
+  ),
+  li: ({ className, ...props }: ComponentProps<"li">) => (
+    <li className={cn("leading-7", className)} {...props} />
+  ),
+  strong: ({ className, ...props }: ComponentProps<"strong">) => (
+    <strong className={cn("font-semibold text-foreground", className)} {...props} />
+  ),
+  a: ({ className, ...props }: ComponentProps<"a">) => (
+    <a
+      className={cn("text-ring underline underline-offset-4 hover:no-underline", className)}
+      {...props}
+    />
+  ),
+  blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
+    <blockquote
+      className={cn("my-4 border-l-4 border-primary pl-4 text-muted-foreground", className)}
+      {...props}
+    />
+  ),
+  code: ({ className, ...props }: ComponentProps<"code">) => (
+    <code
+      className={cn("rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em]", className)}
+      {...props}
+    />
+  ),
+  // A code block: its own <code> loses the look of inline code. It can be scrolled with the
+  // keyboard, since long lines do not wrap.
+  pre: ({ className, ...props }: ComponentProps<"pre">) => (
+    <pre
+      tabIndex={0}
+      className={cn(
+        "my-4 overflow-x-auto rounded-xl border bg-card p-4 text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
+        className,
+      )}
+      {...props}
+    />
+  ),
+  table: ({ className, ...props }: ComponentProps<"table">) => (
+    <div className="my-4 overflow-x-auto" tabIndex={0} role="group" aria-label="Таблица">
+      <table className={cn("w-full border-collapse text-sm", className)} {...props} />
+    </div>
+  ),
+  th: ({ className, ...props }: ComponentProps<"th">) => (
+    <th className={cn("border bg-muted px-3 py-2 text-left font-semibold", className)} {...props} />
+  ),
+  td: ({ className, ...props }: ComponentProps<"td">) => (
+    <td className={cn("border px-3 py-2 align-top", className)} {...props} />
+  ),
+  hr: ({ className, ...props }: ComponentProps<"hr">) => (
+    <hr className={cn("my-8", className)} {...props} />
+  ),
+  Callout,
+};
+
+export function useMDXComponents(): MDXComponents {
+  return components;
+}

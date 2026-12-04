@@ -1,513 +1,142 @@
 @import "tailwindcss";
-@import "./tokens.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-/* ==========================================================================
-   Oʻyna va oʻrgan — Surface = Mode ("Paper" <-> "Blueprint")
-   Typography: Onest Variable (Display) + Lexend Variable (Body) + JetBrains Mono
-   (Verified in Chromium: native U+02BB ʻ, U+02BC ʼ, ‘ ’ and Cyrillic ў қ ғ ҳ)
-   ========================================================================== */
+/* shadcn/ui components style their dark look with `dark:` utilities;
+   the root layout puts the `dark` class on <html>. */
+@custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: "Onest Fallback";
-  src: local("Arial"), local("Segoe UI"), local("DejaVu Sans");
-  size-adjust: 100%;
-  ascent-override: 94%;
-  descent-override: 24%;
+/* Design tokens. The app has one theme, and it is dark. */
+:root {
+  color-scheme: dark;
+
+  /* Palette: five colors, kept as hex. lib/design-tokens.ts mirrors them for
+     the 3D scenes, and a test fails when the two drift apart. */
+  --primary: #2563eb; /* electric blue: the main accent, actions */
+  --secondary: #7c3aed; /* violet: the game layer (XP crystal, levels) */
+  --success: #10b981; /* emerald: completed, correct */
+  --warning: #f59e0b; /* amber: streaks, hints */
+  --destructive: #f43f5e; /* rose: errors, destructive actions */
+
+  /* Text that sits on a palette color. */
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #ffffff;
+  --success-foreground: var(--background);
+  --warning-foreground: var(--background);
+
+  /* Neutrals: blue-tinted grays that sit well next to the accent. */
+  --background: #0b1120;
+  --foreground: #f1f5f9;
+  --card: #111a2e;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  /* A light tint of the primary, so focus rings stand out on dark surfaces. */
+  --ring: color-mix(in oklab, var(--primary) 45%, white);
+
+  --radius: 0.625rem;
+
+  /* Tokens that shadcn/ui charts and sidebars expect. */
+  --chart-1: var(--primary);
+  --chart-2: var(--secondary);
+  --chart-3: var(--success);
+  --chart-4: var(--warning);
+  --chart-5: var(--destructive);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
-@font-face {
-  font-family: "Lexend Fallback";
-  src: local("Arial"), local("Segoe UI"), local("DejaVu Sans");
-  size-adjust: 105%;
-  ascent-override: 96%;
-  descent-override: 24%;
-}
+/* Expose the tokens as Tailwind utilities: bg-primary, text-success, font-heading... */
+@theme inline {
+  /* next/font sets --font-inter and --font-space-grotesk in the root layout.
+     Space Grotesk has no Cyrillic glyphs, so headings fall back to Inter for them. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-@theme {
-  --font-display: "Onest Variable", "Onest Fallback", sans-serif;
-  --font-sans: "Lexend Variable", "Lexend Fallback", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   html {
-    background-color: var(--surface);
-    color: var(--on-surface);
-    font-family: var(--font-sans);
-    scroll-behavior: smooth;
+    @apply font-sans;
   }
 
   body {
-    margin: 0;
-    min-height: 100vh;
-    background-color: var(--surface);
-    color: var(--on-surface);
-    font-family: var(--font-sans);
-    font-size: var(--text-body);
-    line-height: 1.6;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
-    color: var(--on-surface);
-    text-wrap: balance;
-  }
-
-  p, li {
-    max-width: 68ch;
-    text-wrap: pretty;
-  }
-
-  code, pre {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-
-  *:focus-visible {
-    outline: 3px solid var(--c-saffron);
-    outline-offset: 3px;
-    transition: outline-offset 180ms var(--spring-pop);
-  }
-}
-
-@layer components {
-  .ws-surface {
-    background-color: var(--surface);
-    color: var(--on-surface);
-    position: relative;
-  }
-
-  /* Warm paper surface with static 3.5% tiled SVG grain (zero filter stalls) */
-  .ws-paper-grain::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230F1E3A'%3E%3Crect x='7' y='11' width='1.5' height='1.5'/%3E%3Crect x='23' y='5' width='1' height='1'/%3E%3Crect x='41' y='19' width='1.5' height='1.5'/%3E%3Crect x='63' y='9' width='1' height='1'/%3E%3Crect x='83' y='17' width='1.5' height='1.5'/%3E%3Crect x='14' y='33' width='1' height='1'/%3E%3Crect x='35' y='41' width='1.5' height='1.5'/%3E%3Crect x='54' y='29' width='1' height='1'/%3E%3Crect x='75' y='39' width='1.5' height='1.5'/%3E%3Crect x='91' y='31' width='1' height='1'/%3E%3Crect x='5' y='59' width='1.5' height='1.5'/%3E%3Crect x='27' y='67' width='1' height='1'/%3E%3Crect x='47' y='55' width='1.5' height='1.5'/%3E%3Crect x='69' y='63' width='1' height='1'/%3E%3Crect x='87' y='57' width='1.5' height='1.5'/%3E%3Crect x='17' y='83' width='1' height='1'/%3E%3Crect x='39' y='89' width='1.5' height='1.5'/%3E%3Crect x='59' y='79' width='1' height='1'/%3E%3Crect x='79' y='87' width='1.5' height='1.5'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 96px 96px;
-  }
-
-  /* Blueprint chalk grid (24px / 120px) */
-  .ws-blueprint-grid {
-    background-color: var(--c-blueprint);
-    background-image:
-      linear-gradient(to right, oklch(95.5% 0.018 254 / 0.14) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(95.5% 0.018 254 / 0.14) 1px, transparent 1px),
-      linear-gradient(to right, oklch(95.5% 0.018 254 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(95.5% 0.018 254 / 0.06) 1px, transparent 1px);
-    background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  }
-
-  /* Subtle 8-point girih pattern (6-8% opacity) */
-  .ws-girih-bg {
-    background-image: url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23EAF2FF' stroke-opacity='0.075' stroke-width='1'%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Crect x='17' y='17' width='30' height='30' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 64px 64px;
-  }
-
-  /* Layer both chalk grid and subtle girih pattern when combined */
-  .ws-blueprint-grid.ws-girih-bg {
-    background-image:
-      url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23EAF2FF' stroke-opacity='0.065' stroke-width='1'%3E%3Cpolygon points='32,6 39,25 58,32 39,39 32,58 25,39 6,32 25,25'/%3E%3Crect x='17' y='17' width='30' height='30' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E"),
-      linear-gradient(to right, oklch(95.5% 0.018 254 / 0.14) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(95.5% 0.018 254 / 0.14) 1px, transparent 1px),
-      linear-gradient(to right, oklch(95.5% 0.018 254 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, oklch(95.5% 0.018 254 / 0.06) 1px, transparent 1px);
-    background-size: 64px 64px, 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  }
-
-  /* Blueprint panel with surface-tinted shadow & layout containment */
-  .ws-blueprint-panel {
-    border-radius: var(--r-panel);
-    border: 2px solid var(--line-strong);
-    box-shadow: var(--sh-4);
-    contain: layout;
-  }
-
-  /* Physical key button (A11): single sheen pass on hover + crisp 3.5px press */
-  .ws-key-btn {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.625rem;
-    min-height: 48px;
-    padding: 0.75rem 1.35rem;
-    border-radius: var(--r-card);
-    border: 2px solid var(--on-surface);
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    user-select: none;
-    box-shadow: 0 4px 0 var(--accent-depth);
-    transform: translateY(0);
-    transition:
-      transform var(--dur-fast) var(--spring-pop),
-      box-shadow var(--dur-instant) var(--ease-out),
-      background-color var(--dur-fast) var(--ease-out),
-      filter var(--dur-fast) var(--ease-out);
-  }
-
-  .ws-key-btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 20%,
-      rgba(255, 255, 255, 0.28) 48%,
-      transparent 76%
+    @apply bg-background text-foreground;
+    /* A soft glow of the accent behind the top of the page. */
+    background-image: radial-gradient(
+      60rem 30rem at 50% -10rem,
+      color-mix(in oklab, var(--primary) 15%, transparent),
+      transparent
     );
-    transform: translateX(-125%);
+    background-repeat: no-repeat;
   }
 
-  .ws-key-btn:not(:disabled):hover::after {
-    transform: translateX(125%);
-    transition: transform 420ms var(--ease-out);
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-semibold tracking-tight;
   }
-
-  .ws-key-btn--primary {
-    background-color: var(--accent);
-    border-color: var(--accent-depth);
-    color: var(--on-accent);
-  }
-
-  .ws-key-btn--secondary {
-    background-color: var(--surface-raised);
-    border-color: var(--line-strong);
-    color: var(--on-surface);
-    box-shadow: 0 4px 0 var(--line-strong);
-  }
-
-  .ws-key-btn:not(:disabled):hover {
-    transform: translateY(-1px);
-    filter: brightness(1.04);
-  }
-
-  .ws-key-btn:not(:disabled):hover .ws-key-icon {
-    transform: translateX(2px);
-  }
-
-  .ws-key-icon {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .ws-key-btn:not(:disabled):active {
-    transform: translateY(3.5px);
-    box-shadow: 0 0.5px 0 var(--accent-depth);
-    transition-duration: 60ms;
-  }
-
-  .ws-key-btn--secondary:not(:disabled):active {
-    box-shadow: 0 0.5px 0 var(--line-strong);
-  }
-
-  .ws-key-btn:disabled {
-    opacity: 0.5;
-    filter: saturate(0.25);
-    cursor: not-allowed;
-  }
-
-  .ws-tabular {
-    font-variant-numeric: tabular-nums;
-  }
-
-  .ws-hero-title {
-    font-size: var(--text-hero);
-  }
-
-  .ws-h2 {
-    font-size: var(--text-h2);
-  }
-
-  .ws-body {
-    font-size: var(--text-body);
-  }
-
-  .ws-micro {
-    font-size: var(--text-micro);
-  }
-
-  /* A20: The only permitted infinite linear spin — interlocked mechanical gear loader */
-  .ws-gear-spin {
-    animation: ws-spin-linear 1.2s linear infinite;
-  }
-
-  .ws-gear-spin--reverse {
-    animation: ws-spin-linear-rev 0.9s linear infinite;
-  }
-
-  /* A20: Chalk contour skeleton shimmer every 2s */
-  .ws-chalk-skeleton {
-    position: relative;
-    overflow: hidden;
-    border: 2px dashed var(--line-strong);
-    border-radius: var(--r-card);
-    background-color: var(--surface-inset);
-  }
-
-  .ws-chalk-skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(234, 242, 255, 0.14), transparent);
-    animation: ws-skeleton-glint 2s var(--ease-in-out) infinite;
-  }
-
-  /* A12: CSS scroll-driven header compression & shadow (zero scroll JS) */
-  @supports (animation-timeline: scroll()) {
-    .ws-scroll-header {
-      animation: ws-header-compact linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 80px;
-    }
-  }
-
-  /* A17: CSS Scroll-Driven Interlocked Gears in Tamoyillar (24 / 16 / 12 teeth) */
-  @supports (animation-timeline: view()) {
-    .ws-scroll-gear-a {
-      animation: ws-gear-view-24 linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    .ws-scroll-gear-b {
-      animation: ws-gear-view-16 linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    .ws-scroll-gear-c {
-      animation: ws-gear-view-12 linear both;
-      animation-timeline: view();
-      animation-range: entry 0% exit 100%;
-    }
-    .ws-scroll-trail {
-      stroke-dasharray: 720;
-      animation: ws-trail-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 15% cover 65%;
-    }
-  }
-
-  /* A19: Staggered enamel pin pop & single CTA pulse */
-  .ws-pin-pop {
-    animation: ws-pin-pop-in 920ms var(--spring-jelly) both;
-  }
-
-  .ws-cta-pulse-once {
-    animation: ws-cta-pulse 560ms var(--spring-pop) 1;
-  }
-}
-
-@keyframes ws-header-compact {
-  from {
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-    box-shadow: none;
-  }
-  to {
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
-    box-shadow: var(--sh-2);
-  }
-}
-
-@keyframes ws-spin-linear {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes ws-spin-linear-rev {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
-
-@keyframes ws-mirzo-breathe {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.015); }
-}
-
-@keyframes ws-mirzo-sway {
-  0%, 100% { transform: rotate(-1deg); }
-  50% { transform: rotate(1deg); }
-}
-
-@keyframes ws-skeleton-glint {
-  0% { transform: translateX(-100%); }
-  60%, 100% { transform: translateX(100%); }
-}
-
-@keyframes ws-gear-view-24 {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(180deg); }
-}
-
-@keyframes ws-gear-view-16 {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(-270deg); }
-}
-
-@keyframes ws-gear-view-12 {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@keyframes ws-trail-draw {
-  from { stroke-dashoffset: 720; }
-  to { stroke-dashoffset: 0; }
-}
-
-@keyframes ws-pin-pop-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.35) rotate(-18deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes ws-cta-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.035); }
-}
-
-@keyframes ws-soft-nudge {
-  0%, 100% { transform: translateX(0); }
-  22% { transform: translateX(-6px); }
-  48% { transform: translateX(5px); }
-  74% { transform: translateX(-3px); }
-}
-
-.ws-soft-nudge {
-  animation: ws-soft-nudge 280ms sine 1;
-}
-
-@keyframes ws-panel-jolt {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-1.5px, 1.5px); }
-  50% { transform: translate(1.5px, -1.5px); }
-  75% { transform: translate(-1px, -1px); }
-}
-
-.ws-panel-jolt {
-  animation: ws-panel-jolt 160ms ease-out 1;
-}
-
-/* ==========================================================================
-   A15: View Transitions ("Sheet flips" Paper <-> Blueprint clip-path iris)
-   ========================================================================== */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 640ms;
-  animation-timing-function: var(--ease-in-out);
-}
-
-::view-transition-old(root) {
-  animation-name: ws-iris-old;
-}
-
-::view-transition-new(root) {
-  animation-name: ws-iris-in;
-}
-
-@keyframes ws-iris-old {
-  from {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-  to {
-    transform: scale(0.985);
-    filter: brightness(0.92);
-  }
-}
-
-@keyframes ws-iris-in {
-  from {
-    clip-path: circle(0% at var(--vt-x, 50vw) var(--vt-y, 50vh));
-  }
-  to {
-    clip-path: circle(150vmax at var(--vt-x, 50vw) var(--vt-y, 50vh));
-  }
-}
-
-.ws-mirzo-shared {
-  view-transition-name: mirzo-stage;
-}
-
-/* ==========================================================================
-   Reduced Motion, WCAG 2.2.2 Pause & Lite Mode
-   ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 150ms !important;
-    transition-property: opacity, background-color, color, border-color !important;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 150ms !important;
-    animation-name: none !important;
-  }
-}
-
-html[data-motion-paused="true"] *,
-html[data-motion-paused="true"] *::before,
-html[data-motion-paused="true"] *::after {
-  animation-play-state: paused !important;
-  transition-duration: 150ms !important;
-}
-
-html[data-lite="true"] .ws-paper-grain::before {
-  display: none;
-}
-
-/* Signature chamfered panel clip utility */
-.ws-chamfer {
-  clip-path: polygon(
-    var(--chamfer-md) 0%,
-    calc(100% - var(--chamfer-md)) 0%,
-    100% var(--chamfer-md),
-    100% calc(100% - var(--chamfer-md)),
-    calc(100% - var(--chamfer-md)) 100%,
-    var(--chamfer-md) 100%,
-    0% calc(100% - var(--chamfer-md)),
-    0% var(--chamfer-md)
-  );
-}
-
-.ws-chamfer-sm {
-  clip-path: polygon(
-    var(--chamfer-sm) 0%,
-    calc(100% - var(--chamfer-sm)) 0%,
-    100% var(--chamfer-sm),
-    100% calc(100% - var(--chamfer-sm)),
-    calc(100% - var(--chamfer-sm)) 100%,
-    var(--chamfer-sm) 100%,
-    0% calc(100% - var(--chamfer-sm)),
-    0% var(--chamfer-sm)
-  );
-}
-
-/* Dyslexia-friendly reading mode: wider tracking, line height, and uncrowded spacing */
-html[data-dyslexia="true"] body {
-  letter-spacing: 0.035em;
-  word-spacing: 0.12em;
-  line-height: 1.85;
-}
-
-/* Below-fold rendering optimization */
-#darslar, #xarita, #oyinlar, #tamoyillar {
-  content-visibility: auto;
-  contain-intrinsic-size: 640px;
 }

@@ -1,0 +1,16 @@
+# Prettier also skips everything listed in .gitignore.
+
+# `next dev` rewrites its marked block in this file.
+AGENTS.md
+
+# Written by npm.
+package-lock.json
+
+# Replaced wholesale by the Supabase CLI once tables exist.
+lib/supabase/database.types.ts
+
+# Written by Claude Code.
+.claude/
+
+# Scratch scripts and logs of the superpowers plan executor; git skips them on its own.
+.superpowers/

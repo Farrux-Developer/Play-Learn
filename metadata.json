@@ -1,8 +1,0 @@
-{
-  "name": "Oʻyna va oʻrgan — Algoritm Ustaxonasi",
-  "description": "10 yoshdan boshlab oʻquvchilar va yangi boshlovchilar uchun oʻzbek tilidagi oflayn IT-akademiya va oʻyinli dasturlash ustaxonasi.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}
