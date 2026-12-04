@@ -45,6 +45,9 @@ const eslintConfig = defineConfig([
     // Playwright output:
     "playwright-report/**",
     "test-results/**",
+    // Lighthouse CI output:
+    ".lighthouseci/**",
+    "lighthouse-results/**",
     // Replaced wholesale by the Supabase CLI once tables exist:
     "lib/supabase/database.types.ts",
     // Scratch scripts and logs of the superpowers plan executor (git skips them on its own):

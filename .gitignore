@@ -44,3 +44,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Lighthouse CI (written in CI, or when it runs by hand)
+/.lighthouseci/
+/lighthouse-results/
+/lighthouse-urls.txt
