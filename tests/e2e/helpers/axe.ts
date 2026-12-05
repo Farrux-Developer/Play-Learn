@@ -7,11 +7,10 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-declare global {
-  interface Window {
-    axe?: { run: (context: Document, options: RunOptions) => Promise<AxeResults> };
-  }
-}
+// The page's window once axe-core's script has run in it.
+type AxeWindow = Window & {
+  axe?: { run: (context: Document, options: RunOptions) => Promise<AxeResults> };
+};
 
 function describe(rule: string, node: NodeResult): string {
   const summary = (node.failureSummary ?? "").split("\n").slice(1).join(" ").trim();
@@ -36,12 +35,12 @@ function isLargeText(node: NodeResult): boolean {
 // Every problem axe finds on the page as it is now, one line per element: the rules of WCAG A and
 // AA, and 4.5:1 contrast for large text as well, which the WCAG AA rule holds only to 3:1.
 export async function findAccessibilityProblems(page: Page): Promise<string[]> {
-  if (!(await page.evaluate(() => window.axe !== undefined))) {
+  if (!(await page.evaluate(() => (window as AxeWindow).axe !== undefined))) {
     await page.addScriptTag({ path: axeSource });
   }
 
   const [standard, enhanced] = await page.evaluate(async (tags) => {
-    const axe = window.axe;
+    const axe = (window as AxeWindow).axe;
     if (!axe) throw new Error("axe-core did not load.");
     // One run at a time: axe refuses to start while another run is going.
     const wcag = await axe.run(document, {
