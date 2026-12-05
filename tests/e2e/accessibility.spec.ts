@@ -3,6 +3,7 @@ import { tracks } from "@/content";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { sitePaths, trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const firstPage = tracks
   .flatMap((track) => trackLessons(track))
@@ -79,7 +80,7 @@ test.describe("after an action", () => {
   test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = page.locator(`section[aria-labelledby="${task.id}-title"]`);
+    const card = taskCard(page, task);
     await page.goto("/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 
@@ -96,7 +97,7 @@ test.describe("after an action", () => {
   test("a task's help, opened, has no accessibility problems", async ({ page }) => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = page.locator(`section[aria-labelledby="${task.id}-title"]`);
+    const card = taskCard(page, task);
     await page.goto("/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 

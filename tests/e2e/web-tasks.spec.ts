@@ -5,6 +5,7 @@
 import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
 import { trackLessons } from "@/lib/tracks";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const webTasks = tracks.flatMap((track) =>
   trackLessons(track).flatMap((lesson) =>
@@ -19,7 +20,7 @@ test("there are HTML and CSS tasks to check", () => {
 for (const { track, lesson, task } of webTasks) {
   test(`${task.id}: the solution passes and the starting page does not`, async ({ page }) => {
     await page.goto(`/tracks/${track.slug}/${lesson.slug}`);
-    const card = page.locator(`section[aria-labelledby="${task.id}-title"]`);
+    const card = taskCard(page, task);
     const check = card.getByRole("button", { name: "Проверить" });
 
     await check.click();
