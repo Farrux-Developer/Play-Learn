@@ -98,7 +98,10 @@ function isBalanced(text) {
 }
 `,
       tests: [
-        { name: "Toʻgʻri ichma-ich joylashuv", code: 'expect(isBalanced("(a[b]{c})")).toBe(true);' },
+        {
+          name: "Toʻgʻri ichma-ich joylashuv",
+          code: 'expect(isBalanced("(a[b]{c})")).toBe(true);',
+        },
         {
           name: "Qavslar chalkashgan",
           code: 'expect(isBalanced("(]")).toBe(false); expect(isBalanced("{[}]")).toBe(false);',
@@ -176,7 +179,8 @@ massivini qaytaradi. Sanash uchun \`Map\` dan foydalaning: kalit — soʻz, qiym
         "Hisoblagich: `counts.set(word, (counts.get(word) ?? 0) + 1);`.",
         "`Map` dagi juftliklar: `[...counts]` yoki `Array.from(counts)`. Saralash: `(a, b) => b[1] - a[1] || a[0].localeCompare(b[0])`.",
       ],
-      starter: "function wordFrequency(text) {\n  // [soʻz, soni] juftliklari massivini qaytaring\n}\n",
+      starter:
+        "function wordFrequency(text) {\n  // [soʻz, soni] juftliklari massivini qaytaring\n}\n",
       solution: `function wordFrequency(text) {
   const words = text.toLowerCase().split(/[^\\p{L}\\p{N}]+/u).filter(Boolean);
   const counts = new Map();

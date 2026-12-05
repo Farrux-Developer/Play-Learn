@@ -104,10 +104,10 @@ A **stable** sort keeps the relative order of elements with equal keys. In moder
 
 ## How to choose
 
-| Way | Speed | When |
-| ----------------- | ---------- | -------------------------------------------------------- |
-| The bubble | O(n²) | only for learning and for tiny arrays |
-| Merging | O(n log n) | fast and stable; a good example of “divide and conquer” |
+| Way                 | Speed      | When                                                     |
+| ------------------- | ---------- | -------------------------------------------------------- |
+| The bubble          | O(n²)      | only for learning and for tiny arrays                    |
+| Merging             | O(n log n) | fast and stable; a good example of “divide and conquer”  |
 | The built-in `sort` | O(n log n) | almost always, but do not forget the comparison function |
 
 One more thought: if you need only the 10 largest elements out of a million, a full sort is too much. It is enough to go through the list once, keeping the best ten: that is O(n), not O(n log n).

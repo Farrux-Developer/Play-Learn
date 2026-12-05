@@ -1,0 +1,138 @@
+## There is a lot of data, so you have to be able to choose
+
+In the last lesson you learnt to show a whole table. But a real database has millions of rows, and a person needs the ten latest orders or the revenue for a week. This lesson has three skills: **picking** the rows that fit, **ordering** them and **counting up** totals.
+
+We will work with a small table of the sales of a tea and coffee shop:
+
+| id  | product        | category | city   | price | quantity | sold_on    |
+| --- | -------------- | -------- | ------ | ----- | -------- | ---------- |
+| 1 | Green tea | tea | Leeds | 250 | 4 | 2026-03-02 |
+| 2 | Black tea | tea | York | 180 | 10 | 2026-03-02 |
+| 3 | Espresso blend | coffee | Leeds | 620 | 2 | 2026-03-03 |
+| …   | …              | …        | …      | …     | …        | …          |
+
+## Picking rows: WHERE
+
+A condition is written after `WHERE`. Only the rows for which it is true get into the result.
+
+```sql
+SELECT product, price
+FROM sales
+WHERE category = 'tea';
+```
+
+Conditions can be combined:
+
+| Word | Meaning | Example |
+| ----------------- | --------------------------- | --------------------------------- |
+| `AND` | both the one and the other | `price > 200 AND city = 'York'` |
+| `OR` | at least one | `city = 'York' OR city = 'Bath'` |
+| `NOT` | negation | `NOT category = 'tea'` |
+| `IN (…)` | a value from a list | `city IN ('York', 'Bath')` |
+| `BETWEEN a AND b` | from `a` to `b` inclusive | `price BETWEEN 200 AND 400` |
+| `LIKE` | a pattern: `%` is any characters | `product LIKE 'Green%'` |
+| `IS NULL` | the value is missing | `price IS NULL` |
+
+If you mix `AND` and `OR`, use brackets: `AND` binds more tightly, and without brackets the result may surprise you.
+
+<Callout type="warning">
+
+The special value **NULL** means “unknown”. A comparison with it (`price = NULL`) is never true, not even for NULL itself. To find empty values you write `IS NULL`, and to find the ones that are not empty, `IS NOT NULL`.
+
+</Callout>
+
+## The order of rows: ORDER BY
+
+Unless told otherwise, a database returns rows in no particular order. To put them in order, `ORDER BY` is added:
+
+```sql
+SELECT product, price
+FROM sales
+ORDER BY price DESC, product;
+```
+
+`ASC` is ascending (the default), and `DESC` is descending. Several columns can be listed: the order goes by the first, and when that is equal, by the second.
+
+To take only the first rows, there is `LIMIT`:
+
+```sql
+SELECT product, price FROM sales ORDER BY price DESC LIMIT 3;   -- the three most expensive
+```
+
+Another useful word is `DISTINCT`, which removes repeats: `SELECT DISTINCT city FROM sales;` returns every city once.
+
+## Totals: aggregate functions
+
+Often it is not a list that is needed but a number: how many, how much, which is the largest. That is what **aggregate functions** are for: they “fold” many rows into one value.
+
+| Function | What it counts |
+| ------------------ | ----------------------- |
+| `COUNT(*)` | how many rows there are |
+| `SUM(x)` | the sum of the values of `x` |
+| `AVG(x)` | the average value |
+| `MIN(x)`, `MAX(x)` | the smallest and the largest |
+
+```sql
+SELECT COUNT(*) AS sales_count,
+       SUM(quantity) AS total_qty,
+       SUM(price * quantity) AS revenue
+FROM sales;
+```
+
+Expressions can be calculated inside an aggregate: `price * quantity` is the revenue from one sale. The results are given clear names with `AS`.
+
+## Groups: GROUP BY
+
+An aggregate without grouping counts over the whole table. And what if a total is needed **for every city** or category? The rows are gathered into groups with `GROUP BY`, and the aggregate is worked out in every group separately:
+
+```sql
+SELECT city, SUM(price * quantity) AS revenue
+FROM sales
+GROUP BY city
+ORDER BY revenue DESC;
+```
+
+There is one row for every city. The rule: `SELECT` may hold either columns from `GROUP BY` or aggregate functions. The column `product` cannot be put here: a city has many of them, and the database would not know which to choose.
+
+### HAVING: a condition on a total
+
+And what if only the groups with a large total are needed, say the categories in which no fewer than 10 items were sold? The condition cannot go into `WHERE`: the total appears **after** grouping, and `WHERE` works **before** it. For conditions on totals there is `HAVING`:
+
+```sql
+SELECT category, SUM(quantity) AS total_qty
+FROM sales
+GROUP BY category
+HAVING SUM(quantity) >= 10
+ORDER BY total_qty DESC;
+```
+
+Remember the difference: `WHERE` picks **rows**, and `HAVING` picks **groups**.
+
+## In what order a database runs a query
+
+We write `SELECT` first, but the database runs the parts in another order:
+
+1. `FROM`: take the table;
+2. `WHERE`: pick the rows;
+3. `GROUP BY`: gather them into groups;
+4. `HAVING`: pick the groups;
+5. `SELECT`: work out the columns;
+6. `ORDER BY`: sort;
+7. `LIMIT`: keep the first rows.
+
+This order explains many a “why does it not work”: for example, the alias `revenue` given in `SELECT` cannot be used in `WHERE`, because `WHERE` runs earlier, but it can be used in `ORDER BY`.
+
+<Callout type="tip">
+
+To build a complex query, start with a simple one and add one part at a time: first `SELECT * FROM sales`, then `WHERE`, then the grouping. Look at the result after every step: that makes it easy to find where something went wrong.
+
+</Callout>
+
+## Key points
+
+- `WHERE` picks rows: `AND`, `OR`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`.
+- `ORDER BY` sorts (`DESC` is descending), `LIMIT` limits the number of rows, and `DISTINCT` removes repeats.
+- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` fold rows into one value.
+- `GROUP BY` works out totals by group; `SELECT` holds only the grouping columns and aggregates.
+- `WHERE` filters rows before grouping, and `HAVING` filters groups after it.
+- NULL is compared only with `IS NULL`.

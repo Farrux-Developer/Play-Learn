@@ -4,7 +4,8 @@ export const complexity: Lesson = {
   id: "backend-complexity",
   slug: "complexity",
   title: "Algoritmlar va ularning tezligi",
-  summary: "Algoritm nima va uni sekundomer bilan ishga tushirmasdan qanchalik tez ekanini qanday baholash mumkin.",
+  summary:
+    "Algoritm nima va uni sekundomer bilan ishga tushirmasdan qanchalik tez ekanini qanday baholash mumkin.",
   minutes: 50,
   tasks: [
     {
@@ -133,7 +134,8 @@ for (let i = 0; i < 100; i++) {
         "Osh retsepti ham algoritm: natijaga olib keladigan bir maʼnoli qadamlar. Bir xil natijaga turli algoritmlar bilan erishish mumkin va ular tezligi bilan farq qiladi.",
     },
     {
-      prompt: "Nega algoritm tezligini soniyalar bilan emas, qadamlar sonining oʻsishi bilan tasvirlash qabul qilingan?",
+      prompt:
+        "Nega algoritm tezligini soniyalar bilan emas, qadamlar sonining oʻsishi bilan tasvirlash qabul qilingan?",
       options: [
         "Soniyalar kompyuterga bogʻliq, maʼlumotlar koʻpayganda qadamlar sonining oʻsishi esa — algoritmning oʻz xususiyati",
         "Soniyalarni oʻlchab boʻlmaydi",

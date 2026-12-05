@@ -13,14 +13,14 @@ export const firstPage: Lesson = {
       title: "Dunyo bilan salomlashing",
       prompt: `Ikki ishni bajaring:
 - “Salom, dunyo!” matnli birinchi darajali \`h1\` sarlavhasini yozing;
-- uning ostiga “oʻrganyapman” soʻzi qatnashgan \`p\` xatboshisini qoʻshing.`,
+- uning ostiga “mashq” soʻzi qatnashgan \`p\` xatboshisini qoʻshing.`,
       hints: [
         "Sarlavha shunday yoziladi: `<h1>Matn</h1>`. Xatboshi ham xuddi shunday, faqat `p` tegi bilan.",
         "Har bir elementni yopish kerak: yopuvchi tegda qiya chiziq boʻladi, masalan `</p>`.",
       ],
       starter: { html: "<!-- Sarlavha va xatboshini shu yerga yozing -->\n", css: "" },
       solution: {
-        html: "<h1>Salom, dunyo!</h1>\n<p>Bugun men veb-sahifa yasashni oʻrganyapman.</p>\n",
+        html: "<h1>Salom, dunyo!</h1>\n<p>Bugun men veb-sahifa yasashni mashq qilyapman.</p>\n",
         css: "",
       },
       checks: [
@@ -34,9 +34,9 @@ export const firstPage: Lesson = {
         { type: "element", label: "Xatboshi bor", selector: "p" },
         {
           type: "text",
-          label: "Xatboshida “oʻrganyapman” soʻzi bor",
+          label: "Xatboshida “mashq” soʻzi bor",
           selector: "p",
-          includes: "oʻrganyapman",
+          includes: "mashq",
         },
       ],
     },

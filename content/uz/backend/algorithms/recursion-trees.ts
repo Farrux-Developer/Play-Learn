@@ -135,7 +135,8 @@ hamda tashrif buyurilgan tugunlar toʻplami.`,
         "`queue = [[from, 0]]` va `visited = new Set([from])` dan boshlang.",
         "Hali tashrif buyurilmagan har bir qoʻshnini `visited` ga va masofasi 1 ga katta qilib navbatga qoʻshing.",
       ],
-      starter: "function shortestPath(graph, from, to) {\n  // Qirralar sonini yoki -1 ni qaytaring\n}\n",
+      starter:
+        "function shortestPath(graph, from, to) {\n  // Qirralar sonini yoki -1 ni qaytaring\n}\n",
       solution: `function shortestPath(graph, from, to) {
   const queue = [[from, 0]];
   const visited = new Set([from]);

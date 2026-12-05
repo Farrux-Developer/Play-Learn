@@ -1,0 +1,138 @@
+## Maʼlumot koʻp — tanlay bilish kerak
+
+Oldingi darsda jadvalni toʻliq chiqarishni oʻrgandingiz. Lekin haqiqiy bazada millionlab satr bor, odamga esa eng yangi oʻnta buyurtma yoki haftalik tushum kerak. Bu darsda — uchta koʻnikma: mos satrlarni **saralab olish**, ularni **tartiblash** va yakunlarni **hisoblash**.
+
+Choy va qahva doʻkonining kichik savdolar jadvali bilan ishlaymiz:
+
+| id  | product        | category | city   | price | quantity | sold_on    |
+| --- | -------------- | -------- | ------ | ----- | -------- | ---------- |
+| 1 | Koʻk choy | choy | Toshkent | 250 | 4 | 2026-03-02 |
+| 2 | Qora choy | choy | Buxoro | 180 | 10 | 2026-03-02 |
+| 3 | Espresso aralashmasi | qahva | Toshkent | 620 | 2 | 2026-03-03 |
+| …   | …              | …        | …      | …     | …        | …          |
+
+## Satrlarni saralab olish: WHERE
+
+`WHERE` dan keyin shart yoziladi. Natijaga faqat shart toʻgʻri boʻlgan satrlar tushadi.
+
+```sql
+SELECT product, price
+FROM sales
+WHERE category = 'choy';
+```
+
+Shartlarni birlashtirish mumkin:
+
+| Soʻz | Maʼnosi | Misol |
+| ----------------- | --------------------------- | --------------------------------- |
+| `AND` | unisi ham, bunisi ham | `price > 200 AND city = 'Buxoro'` |
+| `OR` | kamida bittasi | `city = 'Buxoro' OR city = 'Xiva'` |
+| `NOT` | inkor | `NOT category = 'choy'` |
+| `IN (…)` | roʻyxatdagi qiymat | `city IN ('Buxoro', 'Xiva')` |
+| `BETWEEN a AND b` | `a` dan `b` gacha, ikkalasi ham kiradi | `price BETWEEN 200 AND 400` |
+| `LIKE` | qolip: `%` — istalgan belgilar | `product LIKE 'Koʻk%'` |
+| `IS NULL` | qiymat yoʻq | `price IS NULL` |
+
+`AND` bilan `OR` ni aralashtirsangiz, qavs qoʻying: `AND` ning ustuvorligi yuqoriroq va qavssiz natija hayron qoldirishi mumkin.
+
+<Callout type="warning">
+
+Maxsus **NULL** qiymati “nomaʼlum” degani. U bilan taqqoslash (`price = NULL`) hech qachon toʻgʻri boʻlmaydi, hatto NULL ning oʻzi uchun ham. Boʻsh qiymatlarni topish uchun `IS NULL`, boʻsh boʻlmaganlarini topish uchun `IS NOT NULL` yoziladi.
+
+</Callout>
+
+## Satrlar tartibi: ORDER BY
+
+Koʻrsatma boʻlmasa, baza satrlarni ixtiyoriy tartibda qaytaradi. Tartiblash uchun `ORDER BY` qoʻshiladi:
+
+```sql
+SELECT product, price
+FROM sales
+ORDER BY price DESC, product;
+```
+
+`ASC` — oʻsish tartibida (standart holat), `DESC` — kamayish tartibida. Bir nechta ustunni sanab oʻtish mumkin: avval birinchisi boʻyicha tartib, teng boʻlsa — ikkinchisi boʻyicha.
+
+Faqat dastlabki satrlarni olish uchun `LIMIT` bor:
+
+```sql
+SELECT product, price FROM sales ORDER BY price DESC LIMIT 3;   -- eng qimmat uchtasi
+```
+
+Yana bir foydali soʻz — `DISTINCT`, u takrorlarni olib tashlaydi: `SELECT DISTINCT city FROM sales;` har bir shaharni bir martadan qaytaradi.
+
+## Yakunlar: agregat funksiyalar
+
+Koʻpincha roʻyxat emas, son kerak boʻladi: nechta, qanchaga, eng kattasi qaysi. Buning uchun **agregat funksiyalar** xizmat qiladi: ular koʻp satrni bitta qiymatga “yigʻadi”.
+
+| Funksiya | Nimani hisoblaydi |
+| ------------------ | ----------------------- |
+| `COUNT(*)` | nechta satr borligini |
+| `SUM(x)` | `x` qiymatlarining yigʻindisini |
+| `AVG(x)` | oʻrtacha qiymatni |
+| `MIN(x)`, `MAX(x)` | eng kichik va eng kattasini |
+
+```sql
+SELECT COUNT(*) AS sales_count,
+       SUM(quantity) AS total_qty,
+       SUM(price * quantity) AS revenue
+FROM sales;
+```
+
+Agregat ichida ifodalarni hisoblash mumkin: `price * quantity` — bitta savdodan tushgan tushum. `AS` orqali natijalarga tushunarli nomlar beriladi.
+
+## Guruhlar: GROUP BY
+
+Guruhlashsiz agregat butun jadval boʻyicha hisoblaydi. **Har bir shahar** yoki toifa uchun yakun kerak boʻlsa-chi? Satrlar `GROUP BY` buyrugʻi bilan guruhlarga yigʻiladi va agregat har bir guruhda alohida hisoblanadi:
+
+```sql
+SELECT city, SUM(price * quantity) AS revenue
+FROM sales
+GROUP BY city
+ORDER BY revenue DESC;
+```
+
+Har bir shaharga bittadan satr chiqadi. Qoida: `SELECT` da yo `GROUP BY` dagi ustunlar, yo agregat funksiyalar boʻlishi mumkin. Bu yerga `product` ustunini qoʻyib boʻlmaydi: bitta shahar uchun ular koʻp va baza qaysi birini tanlashni bilmas edi.
+
+### HAVING: yakunga qoʻyiladigan shart
+
+Faqat yakuni katta guruhlar, aytaylik, kamida 10 dona sotilgan toifalar kerak boʻlsa-chi? Shartni `WHERE` ga qoʻyib boʻlmaydi: yakun guruhlashdan **keyin** paydo boʻladi, `WHERE` esa undan **oldin** ishlaydi. Yakunlarga qoʻyiladigan shartlar uchun `HAVING` bor:
+
+```sql
+SELECT category, SUM(quantity) AS total_qty
+FROM sales
+GROUP BY category
+HAVING SUM(quantity) >= 10
+ORDER BY total_qty DESC;
+```
+
+Farqni eslab qoling: `WHERE` **satrlarni**, `HAVING` esa **guruhlarni** saralab oladi.
+
+## Baza soʻrovni qaysi tartibda bajaradi
+
+Biz `SELECT` ni birinchi yozamiz, baza esa qismlarni boshqa tartibda bajaradi:
+
+1. `FROM` — jadvalni olish;
+2. `WHERE` — satrlarni saralab olish;
+3. `GROUP BY` — guruhlarga yigʻish;
+4. `HAVING` — guruhlarni saralab olish;
+5. `SELECT` — ustunlarni hisoblash;
+6. `ORDER BY` — saralash;
+7. `LIMIT` — dastlabki satrlarni qoldirish.
+
+Bu tartib koʻplab “nega ishlamayapti” degan savollarni tushuntiradi: masalan, `SELECT` da berilgan `revenue` taxallusini `WHERE` da ishlatib boʻlmaydi, chunki `WHERE` oldinroq bajariladi, `ORDER BY` da esa mumkin.
+
+<Callout type="tip">
+
+Murakkab soʻrov tuzish uchun oddiysidan boshlang va bittadan qism qoʻshib boring: avval `SELECT * FROM sales`, keyin `WHERE`, keyin guruhlash. Har bir qadamdan soʻng natijaga qarang: nimadir qayerda notoʻgʻri ketganini shunday topish oson.
+
+</Callout>
+
+## Eng muhimi
+
+- `WHERE` satrlarni saralab oladi: `AND`, `OR`, `IN`, `BETWEEN`, `LIKE`, `IS NULL`.
+- `ORDER BY` saralaydi (`DESC` — kamayish tartibida), `LIMIT` satrlar sonini cheklaydi, `DISTINCT` takrorlarni olib tashlaydi.
+- `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` satrlarni bitta qiymatga yigʻadi.
+- `GROUP BY` guruhlar boʻyicha yakunlarni hisoblaydi; `SELECT` da — faqat guruhlovchi ustunlar va agregatlar.
+- `WHERE` satrlarni guruhlashdan oldin, `HAVING` esa guruhlarni undan keyin filtrlaydi.
+- NULL faqat `IS NULL` orqali taqqoslanadi.

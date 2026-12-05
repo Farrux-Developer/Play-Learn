@@ -8,11 +8,11 @@ A **stack** is a “pile of plates”. You can put one only on top, and take one
 
 The operations:
 
-| Operation | What it does |
-| --------- | ----------------------------- |
-| `push(x)` | puts `x` on top |
-| `pop()` | takes the top one off and returns it |
-| `peek()` | looks at the top one without taking it off |
+| Operation | What it does                               |
+| --------- | ------------------------------------------ |
+| `push(x)` | puts `x` on top                            |
+| `pop()`   | takes the top one off and returns it       |
+| `peek()`  | looks at the top one without taking it off |
 
 ```javascript
 class Stack {
@@ -66,11 +66,11 @@ If at a closing bracket the stack is empty or the bracket on top is not its part
 
 A **queue** is like a queue in a shop: come last, and you join the end, and people are served from the front. The principle is called **FIFO**, _first in, first out_.
 
-| Operation | What it does |
-| ------------ | ------------------------------ |
-| `enqueue(x)` | joins the end of the queue |
-| `dequeue()` | takes the first one |
-| `peek()` | looks at the first one without taking it |
+| Operation    | What it does                             |
+| ------------ | ---------------------------------------- |
+| `enqueue(x)` | joins the end of the queue               |
+| `dequeue()`  | takes the first one                      |
+| `peek()`     | looks at the first one without taking it |
 
 ```javascript
 class Queue {
@@ -142,13 +142,13 @@ If the word is not there yet, `counts.get(word)` returns `undefined`, and the op
 
 ## How to choose a structure
 
-| Task | Structure |
-| ---------------------------------------- | --------- |
-| Reading by number, keeping a list | an array |
-| Finding a value by key, counting frequencies | `Map` |
-| Checking “was it there already”, removing repeats | `Set` |
-| Undoing the last action, nesting | a stack |
-| Processing in the order of arrival | a queue |
+| Task                                              | Structure |
+| ------------------------------------------------- | --------- |
+| Reading by number, keeping a list                 | an array  |
+| Finding a value by key, counting frequencies      | `Map`     |
+| Checking “was it there already”, removing repeats | `Set`     |
+| Undoing the last action, nesting                  | a stack   |
+| Processing in the order of arrival                | a queue   |
 
 The choice of a structure often matters more than the algorithm itself: good storage makes the rest of the program simple.
 

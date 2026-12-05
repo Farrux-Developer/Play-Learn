@@ -34,7 +34,10 @@ birinchi elementning **indeksini** qaytaring. Bunday element boʻlmasa, \`-1\` q
           code: 'expect(linearSearch(["mushuk", "it", "baliq"], "it")).toBe(1);',
         },
         { name: "Birinchi uchrashi", code: "expect(linearSearch([5, 7, 7, 9], 7)).toBe(1);" },
-        { name: "Bunday element yoʻq — minus bir", code: "expect(linearSearch([1, 2, 3], 10)).toBe(-1);" },
+        {
+          name: "Bunday element yoʻq — minus bir",
+          code: "expect(linearSearch([1, 2, 3], 10)).toBe(-1);",
+        },
         { name: "Boʻsh massiv", code: "expect(linearSearch([], 1)).toBe(-1);" },
       ],
     },
@@ -119,8 +122,14 @@ qoʻyish kerakligini bilish kerak boʻladi. \`lowerBound(sorted, target)\` funks
           name: "Qiymat yoʻq: qoʻyish uchun joy",
           code: "expect(lowerBound([1, 2, 2, 2, 5], 3)).toBe(4);",
         },
-        { name: "Hammasidan kichik — boshiga", code: "expect(lowerBound([10, 20, 30], 5)).toBe(0);" },
-        { name: "Hammasidan katta — oxiriga", code: "expect(lowerBound([10, 20, 30], 99)).toBe(3);" },
+        {
+          name: "Hammasidan kichik — boshiga",
+          code: "expect(lowerBound([10, 20, 30], 5)).toBe(0);",
+        },
+        {
+          name: "Hammasidan katta — oxiriga",
+          code: "expect(lowerBound([10, 20, 30], 99)).toBe(3);",
+        },
         { name: "Boʻsh massiv", code: "expect(lowerBound([], 1)).toBe(0);" },
       ],
     },
@@ -155,7 +164,12 @@ qoʻyish kerakligini bilish kerak boʻladi. \`lowerBound(sorted, target)\` funks
     },
     {
       prompt: "Izlanayotgan qiymat massivda boʻlmasa, ikkilik qidiruv nimani qaytaradi?",
-      options: ["`-1` ni, bunday funksiyalarda qabul qilinganidek", "Tasodifiy indeksni", "`0`", "U cheksiz siklga tushib qoladi"],
+      options: [
+        "`-1` ni, bunday funksiyalarda qabul qilinganidek",
+        "Tasodifiy indeksni",
+        "`0`",
+        "U cheksiz siklga tushib qoladi",
+      ],
       correct: 0,
       explanation:
         "`-1` qiymati — “topilmadi” degan umumqabul qilingan belgi: haqiqiy indekslar manfiy boʻlmaydi.",

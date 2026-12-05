@@ -54,9 +54,9 @@ The variables `low` and `high` are the bounds of the range where the value can s
 
 Let us go through an example: we look for `7` in `[1, 3, 5, 7, 9, 11, 13]`.
 
-| Step | Range (low…high) | Middle | Conclusion |
-| --- | ------------------- | --------------- | ------ |
-| 1 | 0…6 | `sorted[3] = 7` | found! |
+| Step | Range (low…high) | Middle          | Conclusion |
+| ---- | ---------------- | --------------- | ---------- |
+| 1    | 0…6              | `sorted[3] = 7` | found!     |
 
 We look for `11`: first the middle `7 < 11`, so we go right (the range 4…6); the middle `sorted[5] = 11`, found in two steps and not in six.
 
@@ -64,11 +64,11 @@ We look for `11`: first the middle `7 < 11`, so we go right (the range 4…6); t
 
 Every step halves the range. How many times can `n` be halved until one element is left? As many as it takes for `2` to the power of the number of steps to reach `n`: that is the logarithm to base 2.
 
-| Elements | Linear (worst case) | Binary |
-| ------------- | ------------------------ | -------- |
-| 1 000         | 1 000                    | 10       |
-| 1 000 000     | 1 000 000                | 20       |
-| 1 000 000 000 | 1 000 000 000            | 30       |
+| Elements      | Linear (worst case) | Binary |
+| ------------- | ------------------- | ------ |
+| 1 000         | 1 000               | 10     |
+| 1 000 000     | 1 000 000           | 20     |
+| 1 000 000 000 | 1 000 000 000       | 30     |
 
 A billion elements, and only thirty steps! This complexity is called **O(log n)**, and in practical terms it hardly grows at all. That is why databases and search engines are built so as to search the binary way wherever they can.
 

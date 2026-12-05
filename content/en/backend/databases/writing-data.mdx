@@ -1,0 +1,115 @@
+## Data is not only read
+
+So far you have only read data with the command `SELECT`. But in an application data keeps appearing, changing and disappearing: a person signs up, changes an address, cancels an order. There are three commands for that: `INSERT`, `UPDATE` and `DELETE`. Together with `SELECT` they are often called CRUD: _Create, Read, Update, Delete_. The vast majority of applications are exactly that, CRUD over a database.
+
+We will work with a table of books:
+
+```sql
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year INTEGER,
+  copies INTEGER NOT NULL DEFAULT 1
+);
+```
+
+## INSERT: adding
+
+```sql
+INSERT INTO books (id, title, author, year, copies)
+VALUES (4, 'Star Map', 'Pavel Orlov', 2024, 3);
+```
+
+First the columns are listed in brackets, and then, after `VALUES`, the values **in the same order**. A column that is not listed gets its default value (`DEFAULT`) or `NULL`:
+
+```sql
+INSERT INTO books (id, title, author, year)
+VALUES (5, 'A Garden on the Roof', 'Irina Lipina', 2020);   -- copies becomes 1
+```
+
+Several rows can be added with one command, with the values separated by commas:
+
+```sql
+INSERT INTO books (id, title, author) VALUES
+  (6, 'Quiet Harbour', 'Nina Grossu'),
+  (7, 'The Road Home', 'Pavel Orlov');
+```
+
+In an `INTEGER PRIMARY KEY` column the numbers are set automatically, so `id` is often not given at all.
+
+## UPDATE: changing
+
+```sql
+UPDATE books
+SET copies = copies + 2
+WHERE year < 2020;
+```
+
+After `SET` you list what to change (`column = new value`), and the new value may depend on the old one. And `WHERE` decides **which rows** to change.
+
+<Callout type="warning">
+
+**A forgotten `WHERE` is the beginner's greatest disaster.** The command `UPDATE books SET copies = 0;` without a condition sets the copies of **all** the books to zero. It is the same with `DELETE`. So first write `SELECT … WHERE …` with the same condition and make sure it picks exactly what is needed, and then replace `SELECT` with `UPDATE` or `DELETE`.
+
+</Callout>
+
+## DELETE: deleting
+
+```sql
+DELETE FROM books WHERE copies = 0;
+```
+
+It deletes the rows that fit the condition. Without `WHERE`, all the rows of the table (the table itself stays, empty). The action cannot be undone unless you have a backup. In real applications a record is often marked instead of deleted (“archived”): that way it can be restored.
+
+## Constraints: the rules that guard the data
+
+A good table does not trust programs. It checks the data itself and refuses to write it if it breaks the rules. The rules are called **constraints**.
+
+| Constraint | What it forbids |
+| --------------------------- | ------------------------------------------------------------ |
+| `PRIMARY KEY` | repeats and emptiness: every row is named without any doubt |
+| `NOT NULL` | an empty value |
+| `UNIQUE` | repeated values (the email of two users, for example) |
+| `DEFAULT x` | not a ban but a default value |
+| `CHECK (condition)` | values for which the condition is false: `CHECK (copies >= 0)` |
+| `REFERENCES` (a foreign key) | a reference to a row of another table that does not exist |
+
+An example of a table with rules:
+
+```sql
+CREATE TABLE loans (
+  id INTEGER PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books (id),
+  reader TEXT NOT NULL,
+  borrowed_on TEXT NOT NULL
+);
+```
+
+Now a loan cannot be written without a reader, or for a book that is not there. You can make as many mistakes as you like in the code of the application: the database stays honest. This is the principle of **defence in depth**: there is a check both in the application (for the user's convenience) and in the database (for reliability).
+
+On an attempt to break a rule the database gives an error, and the application has to handle it: show a clear message, and not crash.
+
+## Normalisation: how to design tables
+
+Imagine that in the table of loans you write the reader's name, their address, the title of the book and its author. Then a reader with ten loans has the address written ten times. It will have to be corrected in ten places, and one day you will forget one: the data will drift apart.
+
+The principles of **normalisation**:
+
+1. **One value, one cell.** Do not write a comma-separated list in one cell (“Leo, Mira”): make separate rows.
+2. **One fact, one place.** The reader's address is kept in the table of readers, and a loan refers to it by number.
+3. **Everything in a row describes exactly this object.** The table of loans should hold no data about the book that depends on the book alone.
+
+These rules are called the first, second and third normal forms. The outcome: a change is made in one place, and contradictions are impossible.
+
+## How to change the structure: migrations
+
+Tables have to be changed after launch too: a column is added, an index is created. There are commands for that: `ALTER TABLE`, `CREATE INDEX` and the like. In development teams, changes to the structure are written as numbered files, **migrations**: they are run in order on any copy of the database and guarantee that everyone has the same structure. You have seen such a file of commands in the Play-Learn project: the folder `supabase/migrations`.
+
+## Key points
+
+- `INSERT` adds rows, `UPDATE` changes them, `DELETE` deletes them; together with `SELECT` this is CRUD.
+- In `UPDATE` and `DELETE` always check `WHERE`: without it all the rows change.
+- Constraints (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, foreign keys) protect the data at the level of the database.
+- Normalisation: one fact is kept in one place, and the other tables refer to it.
+- Changes to the structure are written as migrations.

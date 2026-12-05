@@ -36,7 +36,8 @@ export const clustering: Lesson = {
   id: "ai-clustering",
   slug: "clustering",
   title: "Loyiha: klasterlash",
-  summary: "Toʻgʻri javoblarni hech kim aytib turmaganda oʻxshash obyektlar guruhlarini qanday topish mumkin.",
+  summary:
+    "Toʻgʻri javoblarni hech kim aytib turmaganda oʻxshash obyektlar guruhlarini qanday topish mumkin.",
   minutes: 55,
   tasks: [
     {

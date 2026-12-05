@@ -4,7 +4,8 @@ export const complexity: Lesson = {
   id: "backend-complexity",
   slug: "complexity",
   title: "Algorithms and their speed",
-  summary: "What an algorithm is, and how to judge how fast it is without running it against a stopwatch.",
+  summary:
+    "What an algorithm is, and how to judge how fast it is without running it against a stopwatch.",
   minutes: 50,
   tasks: [
     {
@@ -133,7 +134,8 @@ for (let i = 0; i < 100; i++) {
         "A soup recipe is an algorithm too: unambiguous steps that lead to a result. The same result can be reached by different algorithms, and they differ in speed.",
     },
     {
-      prompt: "Why is the speed of an algorithm described not in seconds but by the growth of the number of steps?",
+      prompt:
+        "Why is the speed of an algorithm described not in seconds but by the growth of the number of steps?",
       options: [
         "Seconds depend on the computer, while the growth of the number of steps as the data grows is a property of the algorithm itself",
         "Seconds cannot be measured",

@@ -1,0 +1,115 @@
+## Maʼlumotlar faqat oʻqilmaydi
+
+Avval siz maʼlumotlarni faqat `SELECT` buyrugʻi bilan oʻqir edingiz. Lekin ilovada maʼlumotlar doim paydo boʻladi, oʻzgaradi va yoʻqoladi: odam roʻyxatdan oʻtadi, manzilini oʻzgartiradi, buyurtmani bekor qiladi. Buning uchun uchta buyruq bor: `INSERT`, `UPDATE` va `DELETE`. `SELECT` bilan birga ular koʻpincha CRUD deb ataladi: _Create, Read, Update, Delete_ (“yaratish, oʻqish, oʻzgartirish, oʻchirish”). Ilovalarning mutlaq koʻpchiligi — aynan maʼlumotlar bazasi ustidagi CRUD.
+
+Kitoblar jadvali bilan ishlaymiz:
+
+```sql
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year INTEGER,
+  copies INTEGER NOT NULL DEFAULT 1
+);
+```
+
+## INSERT: qoʻshish
+
+```sql
+INSERT INTO books (id, title, author, year, copies)
+VALUES (4, 'Yulduzlar xaritasi', 'Parviz Orolov', 2024, 3);
+```
+
+Avval qavs ichida ustunlar, soʻng `VALUES` orqali qiymatlar **xuddi shu tartibda** sanab oʻtiladi. Sanab oʻtilmagan ustun standart qiymatni (`DEFAULT`) yoki `NULL` ni oladi:
+
+```sql
+INSERT INTO books (id, title, author, year)
+VALUES (5, 'Tomdagi gulzor', 'Iroda Latipova', 2020);   -- copies 1 boʻladi
+```
+
+Qiymatlarni vergul bilan sanab, bir nechta satrni bitta buyruq bilan qoʻshish mumkin:
+
+```sql
+INSERT INTO books (id, title, author) VALUES
+  (6, 'Sokin bandargoh', 'Nigora Gafurova'),
+  (7, 'Uyga yoʻl', 'Parviz Orolov');
+```
+
+`INTEGER PRIMARY KEY` ustunida raqamlar avtomatik qoʻyiladi, shuning uchun `id` koʻpincha umuman koʻrsatilmaydi.
+
+## UPDATE: oʻzgartirish
+
+```sql
+UPDATE books
+SET copies = copies + 2
+WHERE year < 2020;
+```
+
+`SET` dan keyin nimani oʻzgartirish kerakligi sanab oʻtiladi (`ustun = yangi qiymat`), yangi qiymat eskisiga bogʻliq boʻlishi mumkin. `WHERE` esa **qaysi satrlar** oʻzgarishini belgilaydi.
+
+<Callout type="warning">
+
+**Unutilgan `WHERE` — yangi boshlovchining eng katta falokati.** Shartsiz `UPDATE books SET copies = 0;` buyrugʻi **barcha** kitoblarning nusxalarini nolga aylantiradi. `DELETE` bilan ham shunday. Shuning uchun avval xuddi shu shart bilan `SELECT … WHERE …` yozing va u aynan kerakli narsani tanlayotganiga ishonch hosil qiling, soʻng `SELECT` ni `UPDATE` yoki `DELETE` ga almashtiring.
+
+</Callout>
+
+## DELETE: oʻchirish
+
+```sql
+DELETE FROM books WHERE copies = 0;
+```
+
+Shartga mos satrlarni oʻchiradi. `WHERE` siz — jadvalning barcha satrlarini (jadvalning oʻzi boʻsh holda qoladi). Zaxira nusxangiz boʻlmasa, bu amalni ortga qaytarib boʻlmaydi. Haqiqiy ilovalarda koʻpincha oʻchirish oʻrniga yozuv belgilab qoʻyiladi (“arxivda”): shunda uni tiklash mumkin.
+
+## Cheklovlar: maʼlumotlarni qoʻriqlaydigan qoidalar
+
+Yaxshi jadval dasturlarga ishonmaydi. U maʼlumotlarni oʻzi tekshiradi va ular qoidalarni buzsa, yozishdan bosh tortadi. Bu qoidalar **cheklovlar** (_constraints_) deb ataladi.
+
+| Cheklov | Nimani taqiqlaydi |
+| --------------------------- | ------------------------------------------------------------ |
+| `PRIMARY KEY` | takrorlar va boʻshliqni: har bir satr bir maʼnoli nomlangan |
+| `NOT NULL` | boʻsh qiymatni |
+| `UNIQUE` | takrorlanuvchi qiymatlarni (masalan, ikki foydalanuvchining bir xil pochtasini) |
+| `DEFAULT x` | taqiq emas, standart qiymat |
+| `CHECK (shart)` | shart notoʻgʻri boʻladigan qiymatlarni: `CHECK (copies >= 0)` |
+| `REFERENCES` (tashqi kalit) | boshqa jadvalning mavjud boʻlmagan satriga havolani |
+
+Qoidali jadval misoli:
+
+```sql
+CREATE TABLE loans (
+  id INTEGER PRIMARY KEY,
+  book_id INTEGER NOT NULL REFERENCES books (id),
+  reader TEXT NOT NULL,
+  borrowed_on TEXT NOT NULL
+);
+```
+
+Endi oʻquvchisiz yoki mavjud boʻlmagan kitob bilan yozuv kiritib boʻlmaydi. Ilova kodida xohlagancha xato qilishingiz mumkin: baza halolligicha qoladi. Bu **chuqur himoya** tamoyili: tekshiruv ilovada ham (foydalanuvchiga qulay boʻlishi uchun), bazada ham (ishonchlilik uchun) bor.
+
+Qoidani buzishga urinilganda baza xato chiqaradi va ilova uni qayta ishlashi kerak: ishdan chiqmasdan, tushunarli xabar koʻrsatishi lozim.
+
+## Normallashtirish: jadvallar qanday loyihalanadi
+
+Tasavvur qiling, berilgan kitoblar jadvaliga oʻquvchining ismini ham, manzilini ham, kitob nomini ham, uning muallifini ham yozasiz. Shunda oʻn marta kitob olgan oʻquvchining manzili oʻn marta yozilgan boʻladi. Uni oʻnta joyda tuzatishga toʻgʻri keladi va bir kuni bittasini unutasiz: maʼlumotlar bir-biriga zid boʻlib qoladi.
+
+**Normallashtirish** tamoyillari:
+
+1. **Bitta qiymat — bitta katak.** Bitta katakka vergul bilan roʻyxat yozmang (“Aziz, Malika”): alohida satrlar qiling.
+2. **Bitta fakt — bitta joy.** Oʻquvchining manzili oʻquvchilar jadvalida saqlanadi, kitob berilgani haqidagi yozuv esa unga raqami boʻyicha havola qiladi.
+3. **Satrdagi hamma narsa aynan shu obyektni tasvirlaydi.** Berilgan kitoblar jadvalida faqat kitobning oʻziga bogʻliq maʼlumotlar boʻlmasligi kerak.
+
+Bu qoidalar birinchi, ikkinchi va uchinchi normal shakllar deb ataladi. Natija: oʻzgarish bitta joyda qilinadi, ziddiyatlar esa boʻlishi mumkin emas.
+
+## Tuzilmani qanday oʻzgartirish kerak: migratsiyalar
+
+Jadvallarni ishga tushirilgandan keyin ham oʻzgartirishga toʻgʻri keladi: ustun qoʻshish, indeks yaratish. Buning uchun `ALTER TABLE`, `CREATE INDEX` va shunga oʻxshash buyruqlar bor. Dasturchilar jamoalarida tuzilma oʻzgarishlari raqamlangan fayllar — **migratsiyalar** sifatida yoziladi: ular bazaning istalgan nusxasida tartib bilan bajariladi va hammada tuzilma bir xil boʻlishini kafolatlaydi. Buyruqlar yozilgan shunday faylni Play-Learn loyihasida koʻrgansiz: `supabase/migrations` papkasi.
+
+## Eng muhimi
+
+- `INSERT` satr qoʻshadi, `UPDATE` oʻzgartiradi, `DELETE` oʻchiradi; `SELECT` bilan birga bu — CRUD.
+- `UPDATE` va `DELETE` da `WHERE` ni doim tekshiring: usiz barcha satrlar oʻzgaradi.
+- Cheklovlar (`PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK`, tashqi kalitlar) maʼlumotlarni baza darajasida himoya qiladi.
+- Normallashtirish: bitta fakt bitta joyda saqlanadi, qolgan jadvallar esa unga havola qiladi.
+- Tuzilma oʻzgarishlari migratsiyalar bilan rasmiylashtiriladi.

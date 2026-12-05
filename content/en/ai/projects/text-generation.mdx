@@ -8,13 +8,13 @@ To get a feel for this idea with our own hands, we will write a tiny text genera
 
 Take a short text: “we love tea we love coffee we love mountains”. Let us see what comes **after every word**:
 
-| Word      | What came next        |
-| --------- | --------------------- |
-| we        | love, love, love      |
+| Word      | What came next         |
+| --------- | ---------------------- |
+| we        | love, love, love       |
 | love      | tea, coffee, mountains |
-| tea       | we                    |
-| coffee    | we                    |
-| mountains | — (the text ended)    |
+| tea       | we                     |
+| coffee    | we                     |
+| mountains | — (the text ended)     |
 
 A table like this is the simplest **language model**. It is called a **model of pairs of words** (bigrams): every word is linked to the words that followed it. To build it, it is enough to go through the text and remember the pairs:
 

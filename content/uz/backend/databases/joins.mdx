@@ -1,0 +1,123 @@
+## Nega hammasini bitta jadvalda saqlamaslik kerak
+
+Aytaylik, internet-doʻkon bitta buyurtmalar jadvalini yuritadi:
+
+| buyurtma | xaridor | shahar | mahsulot | summa |
+| ----- | ---------- | ------ | ------ | ----- |
+| 1 | Aziza | Toshkent | Choynak | 1500 |
+| 2 | Aziza | Toshkent | Piyola | 300 |
+| 3 | Vali | Toshkent | Choy | 250 |
+
+Azizaning ikkita buyurtmasi bor va uning ismi bilan shahri har bir satrda takrorlanadi. Endi Aziza Buxoroga koʻchib oʻtdi. Uning **barcha** satrlarini topib, tuzatishga toʻgʻri keladi; bittasini oʻtkazib yuborsangiz — bazada bitta Azizaning ikkita shahri boʻlib qoladi. Bunday ziddiyatlar **anomaliyalar** deb ataladi.
+
+Yechim — har bir faktni **bir marta** saqlash va maʼlumotlarni jadvallarga taqsimlash. Odamlar haqidagi maʼlumot — bittasida, buyurtmalar haqidagisi — boshqasida, ular orasidagi aloqa esa — **havola**.
+
+## Kalitlar
+
+Aloqa uchun ikki turdagi kalit kerak.
+
+- **Birlamchi kalit** (_primary key_) — satrni bir maʼnoli koʻrsatadigan ustun. `customers` da bu `id`.
+- **Tashqi kalit** (_foreign key_) — **boshqa** jadvalning birlamchi kaliti yozilgan ustun. `orders.customer_id` da `customers` dagi xaridorning raqami yotadi.
+
+```sql
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT NOT NULL
+);
+
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers (id),
+  item TEXT NOT NULL,
+  amount INTEGER NOT NULL
+);
+```
+
+`REFERENCES` soʻzi tashqi kalitni eʼlon qiladi. Baza mavjud boʻlmagan xaridorga buyurtma yozib boʻlmasligini kuzatib turadi va buyurtmalari bor xaridorni oʻchirishga yoʻl qoʻymaydi (boshqacha kelishilmagan boʻlsa).
+
+Endi Aziza bitta joyda saqlanadi. Koʻchib oʻtdimi? `customers` dagi bitta satrni oʻzgartiramiz, buyurtmalar esa oʻzgarishsiz qoladi: ular `id` ga havola qiladi.
+
+## Aloqa turlari
+
+- **Birga koʻp**: bitta xaridorning buyurtmalari koʻp. Tashqi kalit “koʻp” tomonga (`orders` ga) qoʻyiladi.
+- **Birga bir**: odamning bitta pasporti bor. Kam uchraydi, koʻpincha bunday maʼlumotlar bitta jadvalga birlashtiriladi.
+- **Koʻpga koʻp**: talabaning kurslari koʻp, kursning esa talabalari koʻp. Buni toʻgʻridan toʻgʻri ifodalab boʻlmaydi, shuning uchun juftliklardan iborat **bogʻlovchi jadval** ochiladi:
+
+```sql
+CREATE TABLE enrollments (
+  student_id INTEGER NOT NULL REFERENCES students (id),
+  course_id INTEGER NOT NULL REFERENCES courses (id),
+  PRIMARY KEY (student_id, course_id)
+);
+```
+
+## JOIN: jadvallarni qayta birlashtiramiz
+
+Qismlarga boʻlib saqlash qulay, lekin butunligicha koʻrsatish kerak: “Aziza — Choynak”. Buning uchun soʻrovlar jadvallarni `JOIN` buyrugʻi bilan birlashtiradi:
+
+```sql
+SELECT c.name, o.item
+FROM orders o
+JOIN customers c ON c.id = o.customer_id;
+```
+
+Qismlarga ajratib koʻramiz:
+
+- `orders o` va `customers c` — **taxalluslar**: `customers.name` emas, `c.name` deb yozish uchun jadvallarning qisqa nomlari;
+- `JOIN customers c ON c.id = o.customer_id` — “xaridorlarni ularning `id` sini buyurtmaning `customer_id` si bilan moslashtirib qoʻsh”;
+- ustun qayerdan olingani tushunarli boʻlishi uchun uning nomi oldiga jadval taxallusi yoziladi: `c.name`, `o.item`.
+
+`orders` ning har bir satri uchun baza `customers` ning mos satrini topadi va ularni bitta satrga yopishtiradi.
+
+### Ichki birlashtirish (JOIN)
+
+Oddiy `JOIN` **ichki** (`INNER JOIN`) deb ataladi: natijaga faqat jufti topilgan satrlar tushadi. Hali hech narsa buyurtma qilmagan xaridor Gulnoza bu natijaga **tushmaydi**: u havola qiladigan buyurtmalar yoʻq.
+
+### Chap birlashtirish (LEFT JOIN)
+
+Baʼzan chap jadvalning barcha satrlarini, hatto jufti boʻlmasa ham, saqlab qolish kerak boʻladi. Buning uchun — `LEFT JOIN`:
+
+```sql
+SELECT c.name, o.item
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id;
+```
+
+Endi Gulnoza ham natijada bor, faqat mahsulot oʻrnida unda `NULL` turadi: bu ustun uchun maʼlumot yoʻq. Qulay usul — “yetimlarni” topish: buyurtmasiz xaridorlar, sotilmagan mahsulotlar:
+
+```sql
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+```
+
+## JOIN yakunlar bilan birga
+
+Birlashtirish va guruhlash juda yaxshi chiqishadi. Har kim qancha sarflagan?
+
+```sql
+SELECT c.name, COALESCE(SUM(o.amount), 0) AS total
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id
+ORDER BY total DESC;
+```
+
+Gulnoza uchun boʻsh guruh boʻyicha `SUM` `NULL` qaytaradi va `COALESCE` uni 0 ga almashtiradi: u roʻyxatdagi `NULL` boʻlmagan birinchi qiymatni qaytaradi. Oddiy `JOIN` olganimizda, Gulnoza natijada umuman boʻlmas edi.
+
+<Callout type="warning">
+
+`ON` da shart unutilsa yoki notoʻgʻri yozilsa, chap jadvalning har bir satri oʻng jadvalning har bir satri bilan birlashadi: 1000 ta xaridor va 10 000 ta buyurtmadan oʻn million satr hosil boʻladi. Bu **dekart koʻpaytmasi** deb ataladi va odatda soʻrovdagi xatoni bildiradi. Birlashtirish sharti kalitlarni bogʻlayotganini doim tekshiring.
+
+</Callout>
+
+## Eng muhimi
+
+- Har bir fakt bir marta saqlanadi; jadvallar orasidagi aloqalar kalitlar orqali quriladi.
+- Birlamchi kalit satrni koʻrsatadi, tashqi kalit boshqa jadvalning satriga havola qiladi.
+- “Koʻpga koʻp” aloqasi bogʻlovchi jadval orqali ajratiladi.
+- `JOIN … ON …` jadvallarni kalitlarning mos kelishi boʻyicha birlashtiradi; taxalluslar soʻrovni qisqartiradi.
+- `JOIN` faqat juftliklarni, `LEFT JOIN` esa chap jadvalning barcha satrlarini qoldiradi (yetishmayotgan maʼlumotlar oʻrnida `NULL` bilan).
+- `COALESCE` `NULL` ni standart qiymatga almashtiradi.

@@ -135,7 +135,8 @@ and a set of the nodes already visited.`,
         "Start with `queue = [[from, 0]]` and `visited = new Set([from])`.",
         "For every neighbour not yet visited, add it to `visited` and to the queue with a distance greater by 1.",
       ],
-      starter: "function shortestPath(graph, from, to) {\n  // Return the number of edges or -1\n}\n",
+      starter:
+        "function shortestPath(graph, from, to) {\n  // Return the number of edges or -1\n}\n",
       solution: `function shortestPath(graph, from, to) {
   const queue = [[from, 0]];
   const visited = new Set([from]);

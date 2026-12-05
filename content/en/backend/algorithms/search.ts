@@ -34,7 +34,10 @@ that is strictly equal to \`target\`. If there is none, return \`-1\`.`,
           code: 'expect(linearSearch(["cat", "dog", "fish"], "dog")).toBe(1);',
         },
         { name: "The first occurrence", code: "expect(linearSearch([5, 7, 7, 9], 7)).toBe(1);" },
-        { name: "Not there gives minus one", code: "expect(linearSearch([1, 2, 3], 10)).toBe(-1);" },
+        {
+          name: "Not there gives minus one",
+          code: "expect(linearSearch([1, 2, 3], 10)).toBe(-1);",
+        },
         { name: "An empty array", code: "expect(linearSearch([], 1)).toBe(-1);" },
       ],
     },
@@ -68,7 +71,10 @@ For a thousand elements the test allows no more than 50 reads of the array.`,
 }
 `,
       tests: [
-        { name: "It finds a value in the middle", code: "expect(binarySearch([1, 3, 5, 7, 9], 5)).toBe(2);" },
+        {
+          name: "It finds a value in the middle",
+          code: "expect(binarySearch([1, 3, 5, 7, 9], 5)).toBe(2);",
+        },
         {
           name: "It finds the first and the last",
           code: "expect(binarySearch([1, 3, 5, 7, 9], 1)).toBe(0); expect(binarySearch([1, 3, 5, 7, 9], 9)).toBe(4);",
@@ -119,8 +125,14 @@ stays sorted. Write \`lowerBound(sorted, target)\`: the index of the **first** e
           name: "The value is not there: the place to insert it",
           code: "expect(lowerBound([1, 2, 2, 2, 5], 3)).toBe(4);",
         },
-        { name: "Less than all of them: at the start", code: "expect(lowerBound([10, 20, 30], 5)).toBe(0);" },
-        { name: "Greater than all of them: at the end", code: "expect(lowerBound([10, 20, 30], 99)).toBe(3);" },
+        {
+          name: "Less than all of them: at the start",
+          code: "expect(lowerBound([10, 20, 30], 5)).toBe(0);",
+        },
+        {
+          name: "Greater than all of them: at the end",
+          code: "expect(lowerBound([10, 20, 30], 99)).toBe(3);",
+        },
         { name: "An empty array", code: "expect(lowerBound([], 1)).toBe(0);" },
       ],
     },
@@ -155,7 +167,12 @@ stays sorted. Write \`lowerBound(sorted, target)\`: the index of the **first** e
     },
     {
       prompt: "What does binary search return if the value is not in the array?",
-      options: ["`-1`, as is the custom in such functions", "A random index", "`0`", "It loops for ever"],
+      options: [
+        "`-1`, as is the custom in such functions",
+        "A random index",
+        "`0`",
+        "It loops for ever",
+      ],
       correct: 0,
       explanation:
         "The value `-1` is the accepted sign for “not found”: real indexes are never negative.",

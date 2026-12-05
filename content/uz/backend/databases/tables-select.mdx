@@ -1,0 +1,114 @@
+## Maʼlumotlar qayerda yashaydi
+
+Internet-doʻkon mahsulot va buyurtmalarni, messenjer — xabarlarni, oʻyin — rekordlarni eslab qoladi. Bularning hammasi dastur oʻzgaruvchilarida saqlansa, birinchi qayta ishga tushirishdayoq maʼlumotlar yoʻqoladi. Oddiy fayllarda saqlansa — ularni izlash va oʻzgartirish azobga aylanadi, ayniqsa minglab odam bir vaqtda yozayotgan boʻlsa.
+
+Buning uchun **maʼlumotlar bazalari** bor — axborotni ishonchli saqlaydigan, keraklisini tez topadigan va maʼlumotlar toʻgʻri boʻlib qolishini kuzatadigan dasturlar. Eng keng tarqalgan turi — **relyatsion bazalar**: PostgreSQL, MySQL, SQLite. Ular bilan **SQL** (Structured Query Language, “tuzilmali soʻrovlar tili”) tilida gaplashiladi.
+
+<Callout type="analogy">
+
+Maʼlumotlar bazasi — benuqson arxivchisi bor kartoteka. Siz tortmalarni oʻzingiz titkilamaysiz, balki: “2020-yildan keyin nashr etilgan barcha kitoblarning nomlarini olib kel”, — deysiz va tayyor roʻyxatni olasiz.
+
+</Callout>
+
+## Jadvallar, satrlar va ustunlar
+
+Relyatsion baza **jadvallardan** iborat. `books` jadvali:
+
+| id  | title              | author       | year | pages |
+| --- | ------------------ | ------------ | ---- | ----- |
+| 1 | Bogʻdorchilik asoslari | Iroda Latipova | 2019 | 220 |
+| 2 | Boshimiz uzra yulduzlar | Parviz Orolov | 2021 | 340 |
+| 3 | Oʻz qoʻling bilan non | Nigora Gafurova | 2016 | 180 |
+
+- **Ustun** — bir turdagi maʼlumot: nom, muallif, yil. Uning nomi va turi bor.
+- **Satr** (yozuv) — bitta obyekt haqidagi hamma narsa: bitta kitob haqida.
+- **Birlamchi kalit** (`id`) — har bir satrda boʻladigan va hech qachon takrorlanmaydigan raqam. Ikki kitobning nomi bir xil boʻlishi mumkin, lekin ularning `id` si har xil.
+
+## Jadval qanday yaratiladi
+
+Tuzilma `CREATE TABLE` buyrugʻi bilan tasvirlanadi. Topshiriqlarda jadvallar allaqachon yaratilgan, lekin bunday tavsifni oʻqiy olish foydali:
+
+```sql
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  pages INTEGER NOT NULL
+);
+```
+
+- `INTEGER` — butun son, `TEXT` — matn, `REAL` — kasr son.
+- `NOT NULL` — qiymat majburiy, boʻsh qoldirib boʻlmaydi.
+- `PRIMARY KEY` — aynan shu ustun takrorlanmas identifikator.
+
+## Birinchi soʻrov: SELECT
+
+Maʼlumot olish uchun `SELECT` soʻrovi yoziladi: **nimani** va **qayerdan** olish kerak.
+
+```sql
+SELECT title, year FROM books;
+```
+
+Deyarli inglizchadagidek oʻqiladi: “kitoblar jadvalidan nom va yilni tanla”. Natija ham jadval: ikkita ustun, har bir kitobga bittadan satr.
+
+Yulduzcha “barcha ustunlar” degani:
+
+```sql
+SELECT * FROM books;
+```
+
+<Callout type="tip">
+
+`SELECT *` atrofga koʻz tashlash uchun qulay. Haqiqiy dasturlarda faqat kerakli ustunlar sanab oʻtiladi: shunda kamroq maʼlumot uzatiladi va jadvalga yangi ustun qoʻshilsa, kod buzilmaydi.
+
+</Callout>
+
+## Satrlarni saralab olish: WHERE
+
+`WHERE` dan keyingi shart faqat mos satrlarni qoldiradi.
+
+```sql
+SELECT title, pages
+FROM books
+WHERE pages > 200;
+```
+
+| Belgi | Maʼnosi |
+| ------------- | -------------------- |
+| `=` | teng |
+| `<>` yoki `!=` | teng emas |
+| `>` `<` | katta, kichik |
+| `>=` `<=` | kichik emas, katta emas |
+
+SQLda matn **bittalik tirnoqlarga** olinadi:
+
+```sql
+SELECT title FROM books WHERE author = 'Iroda Latipova';
+```
+
+## Hisoblashlar va yangi nomlar
+
+Toʻgʻridan toʻgʻri ustunlar roʻyxatida hisoblash, `AS` soʻzi bilan esa natijaga nom berish mumkin:
+
+```sql
+SELECT title, 2026 - year AS age
+FROM books;
+```
+
+Bunda jadvalning oʻzi oʻzgarmaydi: `SELECT` faqat oʻqiydi.
+
+## Bilib qoʻyish foydali boʻlgan mayda-chuydalar
+
+- Kalit soʻzlar katta-kichik harflarga bogʻliq emas: `select` va `SELECT` — bir xil narsa. Anʼanaga koʻra ular bosh harflar bilan yoziladi.
+- Satrga koʻchirish va chekinishlar erkin — soʻrovni oʻqish oson boʻladigan qilib rasmiylashtiring.
+- Har bir soʻrov nuqtali vergul bilan tugatiladi.
+- Satrda `--` dan keyingi hamma narsa — izoh.
+- Ikki butun sonni boʻlish butun son beradi: `7 / 2` `3` ga teng. Kasr olish uchun `7 / 2.0` deb yoziladi.
+
+## Eng muhimi
+
+- Maʼlumotlar bazasi axborotni satr va ustunlardan iborat jadvallarda saqlaydi.
+- Birlamchi kalit satrni bir maʼnoli koʻrsatadi.
+- `SELECT ustunlar FROM jadval WHERE shart;` — oʻqish uchun asosiy soʻrov.
+- `*` — barcha ustunlar, `AS` — natijadagi ustunning yangi nomi.

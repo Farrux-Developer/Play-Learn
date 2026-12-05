@@ -8,11 +8,11 @@ Massiv — roʻyxat uchun qulay quti. Lekin turli masalalar uchun maʼlumotlarni
 
 Amallar:
 
-| Amal | Nima qiladi |
-| --------- | ----------------------------- |
-| `push(x)` | `x` ni ustiga qoʻyish |
-| `pop()` | ustkisini olib, qaytarish |
-| `peek()` | ustkisini olmasdan koʻrish |
+| Amal      | Nima qiladi                |
+| --------- | -------------------------- |
+| `push(x)` | `x` ni ustiga qoʻyish      |
+| `pop()`   | ustkisini olib, qaytarish  |
+| `peek()`  | ustkisini olmasdan koʻrish |
 
 ```javascript
 class Stack {
@@ -66,11 +66,11 @@ Yopuvchi qavsda stek boʻsh boʻlsa yoki tepada juft boʻlmagan qavs tursa — d
 
 **Navbat** — doʻkondagi navbat kabi: oxirgi boʻlib keldingizmi — oxiriga turasiz, xizmat esa boshidan koʻrsatiladi. Bu tamoyil **FIFO**, _first in — first out_ deb ataladi: “birinchi kirgan — birinchi chiqadi”.
 
-| Amal | Nima qiladi |
-| ------------ | ------------------------------ |
-| `enqueue(x)` | navbat oxiriga turish |
-| `dequeue()` | birinchisini olish |
-| `peek()` | birinchisini olmasdan koʻrish |
+| Amal         | Nima qiladi                   |
+| ------------ | ----------------------------- |
+| `enqueue(x)` | navbat oxiriga turish         |
+| `dequeue()`  | birinchisini olish            |
+| `peek()`     | birinchisini olmasdan koʻrish |
 
 ```javascript
 class Queue {
@@ -142,13 +142,13 @@ Soʻz hali yoʻq boʻlsa, `counts.get(word)` `undefined` qaytaradi va `??` opera
 
 ## Tuzilmani qanday tanlash kerak
 
-| Masala | Tuzilma |
-| ---------------------------------------- | --------- |
-| Raqami boʻyicha murojaat qilish, roʻyxatni saqlash | massiv |
-| Qiymatni kalit boʻyicha topish, chastotalarni sanash | `Map` |
-| “Avval boʻlganmi” deb tekshirish, takrorlarni olib tashlash | `Set` |
-| Oxirgi amalni qaytarish, ichma-ich joylashuv | stek |
-| Kelish tartibida qayta ishlash | navbat |
+| Masala                                                      | Tuzilma |
+| ----------------------------------------------------------- | ------- |
+| Raqami boʻyicha murojaat qilish, roʻyxatni saqlash          | massiv  |
+| Qiymatni kalit boʻyicha topish, chastotalarni sanash        | `Map`   |
+| “Avval boʻlganmi” deb tekshirish, takrorlarni olib tashlash | `Set`   |
+| Oxirgi amalni qaytarish, ichma-ich joylashuv                | stek    |
+| Kelish tartibida qayta ishlash                              | navbat  |
 
 Tuzilmani tanlash koʻpincha algoritmning oʻzidan muhimroq: yaxshi saqlash dasturning qolgan qismini soddalashtiradi.
 

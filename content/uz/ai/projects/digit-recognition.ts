@@ -177,8 +177,7 @@ function recognize(templates, bitmap) {
         "Qancha kam piksel farq qilsa, rasm etalonga shuncha oʻxshash. Bu eng yaqin qoʻshni gʻoyasining xususiy holi.",
     },
     {
-      prompt:
-        "Oʻsha raqamni ikki piksel oʻngga surib chizsak, tanigichimiz bilan nima boʻladi?",
+      prompt: "Oʻsha raqamni ikki piksel oʻngga surib chizsak, tanigichimiz bilan nima boʻladi?",
       options: [
         "U xato qilishi mumkin: raqam oʻsha boʻlsa-da, piksellar etalon bilan mos kelmaydi",
         "U baribir uni bexato taniydi",
