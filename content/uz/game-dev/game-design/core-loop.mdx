@@ -1,0 +1,123 @@
+## Odamni qayta-qayta oʻynashga nima majbur qiladi
+
+Nega baʼzi oʻyinlarni oʻn daqiqadan soʻng tashlab ketasiz, boshqalariga esa yillab qaytasiz? Gap chiroyli rasmda ham, syujetda ham emas. Oʻyinchilarni **qayta-qayta qiladigan** ishi va shu paytda his qiladigan narsasi ushlab turadi. Oʻyinchi butun oʻyin davomida takrorlaydigan qisqa harakatlar zanjiri **asosiy sikl** (_core loop_) deb ataladi.
+
+<Callout type="analogy">
+
+Asosiy sikl musiqadagi ritmga oʻxshaydi. Kuy, aranjirovka va soʻzlar oʻzgarishi mumkin, lekin ritm oʻziga tortmasa, qoʻshiqni hech kim tinglamaydi. Oʻyinda bunday “ritm”ni takrorlanuvchi harakat belgilaydi: sinab koʻrish, javob olish, natijani his qilish va yana takrorlashni xohlash.
+
+</Callout>
+
+## Sikl anatomiyasi
+
+Yaxshi siklda toʻrt qadam bor:
+
+1. **Harakat** — oʻyinchi nimadir qiladi (sakraydi, ekadi, savdo qiladi, otadi).
+2. **Qayta aloqa** — oʻyin darhol javob beradi: tovush, effekt, raqam.
+3. **Mukofot** — oʻyinchi qimmatli narsa oladi: resurs, ochko, qobiliyat, mahorat hissi.
+4. **Rivojlanish** — mukofot yangi imkoniyat va vazifalarni ochadi va sikl yangi darajada boshlanadi.
+
+Misol: “Oy gullari bogʻi” oʻyini. Oʻyinchi 10 tangaga gul **ekadi**, uning oʻsishini **kutadi**, hosilni **yigʻib** 15 tanga oladi, foydaga esa ikkita gul **ekadi**. Har bir aylanish oldingisidan biroz foydaliroq: sikl oʻzini oʻzi taʼminlaydi.
+
+```javascript
+function runLoop(actions, coins) {
+  let planted = 0;
+  let harvested = 0;
+
+  for (const action of actions) {
+    if (action === "plant" && coins >= 10) {
+      coins -= 10;
+      planted += 1;
+    } else if (action === "harvest" && planted > 0) {
+      planted -= 1;
+      coins += 15;
+      harvested += 1;
+    }
+  }
+  return { coins, planted, harvested };
+}
+```
+
+Bunday oddiy model siklni hech narsa chizmasdan **qogʻozda yoki kodda** tekshirish imkonini beradi: ekish foydalimi? Ikkinchi gulga pul yetadimi? Tangalar juda tez koʻpayib ketmayaptimi? Dizaynerlar iqtisodiyotning birinchi prototiplarini aynan shunday quradi.
+
+## Turli miqyosdagi sikllar
+
+Yaxshi oʻyinda sikllar bir-birining ichiga joylashgan:
+
+| Miqyos          | Davomiyligi        | Misol                                                               |
+| --------------- | ------------------ | ------------------------------------------------------------------- |
+| **Mikrosikl**   | soniyalar          | sakrash, nishonga tegish, tangani olish                             |
+| **Oʻyin sikli** | daqiqalar          | darajadan oʻtish, bossni yengish, topshiriqni bajarish              |
+| **Uzun sikl**   | kunlar va haftalar | qahramonni rivojlantirish, yangi dunyoni ochish, mavsumni yakunlash |
+
+Oʻyinchiga **har bir** miqyosda yoqimli boʻlishi kerak: shu onda (mikrosikl), shu seansda (daraja) va kelajakda (oʻsish).
+
+## Oʻsish hissi
+
+Eng kuchli motivatsiyalardan biri — **qanday yaxshilanib borayotganingizni koʻrish**. Shuning uchun oʻyinlarda darajalar, tajriba ochkolari, yangi koʻnikmalar bor. Eng oddiy tizim — chegaralar jadvali:
+
+```javascript
+function levelFromXp(xp, thresholds) {
+  return thresholds.filter((limit) => xp >= limit).length;
+}
+
+levelFromXp(260, [0, 100, 250, 500]); // 3
+```
+
+Chegaralar odatda oʻsib boradi: daraja qancha yuqori boʻlsa, shuncha koʻp tajriba kerak. Shunda boshlanishi tez oʻtadi (oʻyinchi mukofotlarni erta oladi), keyin esa kuch talab qiladi. Play-Learn dagi darajalar tizimi ham shu tamoyilga qurilgan: tajriba chiziqli oʻsadi, daraja esa `floor(sqrt(xp / 100))` deb hisoblanadi.
+
+## Oqim
+
+Psixolog Mixay Chiksentmixayi odamlar qachon toʻliq shoʻngʻishni his qilishini oʻrgangan va uni **oqim** deb atagan. Oqim **vazifaning qiyinligi mahoratga mos kelganda** paydo boʻladi:
+
+- vazifa juda oson → **zerikish**;
+- vazifa juda qiyin → **xavotir**;
+- vazifa oʻyinchi allaqachon uddalaydiganidan biroz qiyinroq → **oqim**: odam diqqatini jamlagan, vaqt uchib oʻtadi.
+
+```javascript
+function flowState(skill, challenge) {
+  const diff = challenge - skill;
+  if (diff < -1) return "zerikish";
+  if (diff > 1) return "xavotir";
+  return "oqim";
+}
+```
+
+Oʻyinchining mahorati oʻsadi, demak, qiyinlik ham oʻsishi kerak: oʻyin oʻyinchini “oqim yoʻlagi”da ushlab turish uchun doim moslashib boradi. Qiyinlikni tanlash haqida batafsil — keyingi darslarda.
+
+## Motivatsiya: nima uchun oʻynash kerak
+
+Oʻyinchini davom etishga nima undaydi? Ikki tur ajratiladi.
+
+- **Ichki motivatsiya** — jarayonning oʻziga qiziqish: qiziq, yoqimli, uddalanyapti.
+- **Tashqi motivatsiya** — mukofotga intilish yoki jazodan qochish: ochkolar, nishonlar, chegirmalar.
+
+Mukofotlar yordam beradi, lekin ular oʻynashning yagona sababi boʻlsa, qiziqish tez soʻladi: mukofot yoʻqolishi bilan oʻyin zerikarli boʻlib qoladi. Eng yaxshi oʻyinlar ichki motivatsiyaga quriladi. Oʻzini oʻzi belgilash nazariyasiga koʻra, uni uch narsa qoʻllab-quvvatlaydi:
+
+- **avtonomiya** — oʻyinchi qanday harakat qilishni oʻzi tanlaydi;
+- **mahorat** — u yaxshilanib borayotganini koʻradi;
+- **maʼno va aloqa** — bu nima uchun kerakligini tushunadi va boshqa odamlar bilan bogʻliqligini his qiladi.
+
+## Axloq: majburlamang, taklif qiling
+
+Odamni xohishiga qarshi oʻynashga majbur qiladigan usullar bor: bir kunni oʻtkazib yuborganlik uchun jazolaydigan “seriyalar”, vaqti cheklangan takliflar, teskari sanoqli taymerlar. Ular yoʻqotish qoʻrquvi va xavotirga bosim oʻtkazadi. Ularni **qorongʻi patternlar** deb atashadi. Ular koʻrsatkichlarni oshirishi mumkin, lekin ishonchni buzadi va odamlarga, ayniqsa bolalarga zarar yetkazadi.
+
+Har kungi kirishga ikki yondashuvni solishtiring:
+
+- **Yomon:** “Bugun kirmadingizmi? 30 kunlik seriya nolga tushadi!” — qoʻrquv.
+- **Yaxshi:** “Xush kelibsiz! Biz bilan boʻlganingiz uchun mana bonus” — quvonch.
+
+<Callout type="warning">
+
+Oddiy testdan foydalaning: oʻyinchi mexanika qanday ishlashini tushunganida, **buni oʻzi xohlarmidi**? Halol javob “yoʻq” boʻlsa, qarshingizda manipulyatsiya turibdi.
+
+</Callout>
+
+## Eng muhimi
+
+- Asosiy sikl — takrorlanuvchi zanjir: “harakat → qayta aloqa → mukofot → rivojlanish”; u oʻz-oʻzicha qiziq boʻlishi kerak.
+- Sikllar bir-birining ichida: soniyalar, daqiqalar, kunlar; har bir miqyosda yoqimli boʻlishi kerak.
+- Oʻsish (darajalar, tajriba) yaxshilanish hissini beradi; chegaralar odatda kattalashib boradi.
+- Oqim — mahoratdan biroz yuqori qiyinlik: juda oson — zerikish, juda qiyin — xavotir.
+- Ichki motivatsiya (qiziqish) tashqisidan (mukofotlardan) mustahkamroq; uni avtonomiya, mahorat va maʼno qoʻllab-quvvatlaydi.
+- Yoʻqotish qoʻrquviga bosim oʻtkazmang: axloqiy dizayn majburlamaydi, taklif qiladi.

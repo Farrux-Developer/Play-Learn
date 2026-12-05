@@ -1,0 +1,92 @@
+## How a game differs from everything else
+
+We all know what a game is, but explaining it is not easy. Football is a game, chess is a game, and tidying a room is not. Yet turn the tidying into a contest, “who can put the toys away fastest”, and it becomes a game at once. What changed?
+
+Researchers agree that every game has several elements in common. Let us go through them, because anyone who makes games has to understand what they are made of.
+
+## Five features of a game
+
+### 1. A goal
+
+The player has a **goal**, something to strive for: to score more goals, to collect all the crystals, to reach the exit, to beat an opponent. The goal gives every action a meaning. Without one a game turns into a “sandbox”, which is interesting too, but different.
+
+### 2. Rules
+
+**Rules** limit the ways of reaching the goal. This is the most important and the most unusual property of a game. In ordinary life we try to act as efficiently as we can, and in a game we choose **the hard way** on purpose. In football you may not touch the ball with your hands, though it would be easier. In a running race you may not get on a bicycle. The limit is what creates the challenge that people play for.
+
+### 3. Feedback
+
+The player has to see **how things are going**: points, a health bar, a sound on a hit, a hint of “warmer or colder”. **Feedback** answers the questions “did my action work?” and “am I getting closer to the goal?”. Without it a game seems deaf and unclear.
+
+```javascript
+function checkGuess(secret, guess) {
+  if (guess === secret) return "correct";
+  return guess < secret ? "higher" : "lower";
+}
+```
+
+This tiny function is complete feedback for the game “guess the number”. Every hint narrows the choice, and the player feels the goal coming closer.
+
+### 4. A challenge
+
+A game has to be **neither too easy nor too hard**. If the win is guaranteed, there is no interest. If winning is impossible, the interest soon goes. Choosing the difficulty is a designer's main skill (we will come back to it in the lesson on balance).
+
+### 5. Free choice
+
+A game is played **of one's own free will**. Make a person do the same thing under compulsion, and it becomes work. So a good designer does not force but invites.
+
+<Callout type="analogy">
+
+A game is “an unnecessary obstacle, overcome voluntarily”. A person climbing a rock face could have walked up the path to the top. But they chose the harder way, because they wonder whether they can do it.
+
+</Callout>
+
+## Conditions for winning and losing
+
+A game has to say clearly how it will end. The conditions for winning and losing are written down as exact rules, and the program checks them after every action:
+
+```javascript
+function gameStatus(state) {
+  if (state.collected >= state.target) return "win";
+  if (state.lives <= 0) return "lose";
+  return "playing";
+}
+```
+
+Notice the order of the checks. If the player collects the last crystal and loses the last life at the same moment, which one counts? The designer decides in advance. Such details seem trifles, but it is their absence that causes arguments and hard feelings among players.
+
+## Three layers: mechanics, dynamics, aesthetics
+
+Experienced designers use the **MDA** model, three layers of a game:
+
+| Layer          | What it is                                                           | Example                                             |
+| -------------- | -------------------------------------------------------------------- | --------------------------------------------------- |
+| **Mechanics**  | the rules and actions that you set                                   | a jump, picking up coins, the price of an item      |
+| **Dynamics**   | how the system behaves in play, which situations arise by themselves | players chase the coins, and opponents set ambushes |
+| **Aesthetics** | the feelings the player has                                          | excitement, curiosity, pride, tension               |
+
+The developer sets the **mechanics**, the “parts of the construction kit”. And the player gets the **aesthetics**: the experiences. Between them are the **dynamics**: what arises from the mechanics in play. For example, you set the rule “coins scatter on a collision” (a mechanic), and the players themselves thought of hunting one another (the dynamics), so the game became tense and exciting (the aesthetics).
+
+So a wise designer goes **from the end to the beginning**: first asking “what feeling should the game give?”, then “what behaviour of the players leads to it?”, and only then “what rules produce that behaviour?”.
+
+## What kinds of players there are
+
+People play for different things: some like winning, others exploring a world, others company, others collecting. A game meant for everyone at once often pleases no one. Decide **who** you are making the game for, and choose the mechanics for them.
+
+## Start with a prototype
+
+The main rule of all: **test an idea as early and as cheaply as you can**. Draw a board on paper, take some coins and counters, call a friend. If the simple version is not interesting, beautiful graphics will not save it. And if it is, you can put your effort into the rest with confidence.
+
+<Callout type="tip">
+
+A rule for beginners: first make the game interesting to play **in its ugliest form** (circles instead of characters, no sound). Everything else is decoration.
+
+</Callout>
+
+## Key points
+
+- Every game has a goal, rules, feedback, a challenge and voluntary participation.
+- Rules limit the player on purpose: people play to overcome the limits.
+- Feedback says that an action worked and how things are going; the conditions for winning and losing have to be spelled out clearly.
+- The MDA model: mechanics (rules) give rise to dynamics (behaviour), which brings about aesthetics (feelings).
+- Prototype an idea on paper before you start drawing and programming.

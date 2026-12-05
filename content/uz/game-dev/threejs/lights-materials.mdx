@@ -1,0 +1,143 @@
+## Nega sahna qop-qora boʻladi
+
+Siz kub yaratdingiz, kamerani qoʻydingiz, rendererni ishga tushirdingiz, ekranda esa qop-qora boʻshliq. Eng koʻp uchraydigan sabablardan biri: **sahnada yorugʻlik yoʻq**. Haqiqiy hayotda biz buyumni undan yorugʻlik qaytgani uchun koʻramiz. Three.js ham xuddi shunday ishlaydi: material yorugʻlikka javob bersa (`MeshStandardMaterial` esa javob beradi), chiroqlarsiz u qora boʻlib qoladi.
+
+Bu darsda uch narsani oʻrganamiz: **sahnani yoritish**, **sirtlarni sozlash** (yaltiroq metall, shaffof shisha) va **soyalarni yoqish**.
+
+## Yorugʻlik manbalari
+
+Three.js da yorugʻlikning bir necha turi bor. Toʻrttasini bilish kerak.
+
+| Yorugʻlik          | Hayotda qanday koʻrinadi         | Xususiyatlari                               |
+| ------------------ | -------------------------------- | ------------------------------------------- |
+| `AmbientLight`     | bulutli kundagi tarqoq yorugʻlik | hamma narsani bir xil yoritadi, **soyasiz** |
+| `DirectionalLight` | Quyosh                           | parallel nurlar; faqat **yoʻnalish** muhim  |
+| `PointLight`       | abajursiz lampochka              | nuqtadan hamma tomonga yoritadi             |
+| `SpotLight`        | projektor, fonar                 | konus shaklida yoritadi                     |
+
+Har bir manbaning rangi va yorqinligi (`intensity`) bor:
+
+```javascript
+const ambient = new THREE.AmbientLight(0xffffff, 0.4); // kuchsiz fon yorugʻligi
+
+const sun = new THREE.DirectionalLight(0xffffff, 2); // yorqin quyosh
+sun.position.set(5, 10, 5); // qayerdan yoritadi
+
+scene.add(ambient, sun);
+```
+
+Yorugʻlik ham **sahna obyekti**: uni `scene.add` orqali qoʻshish kerak, aks holda u ishlamaydi.
+
+<Callout type="analogy">
+
+Tarqoq yorugʻlik xonaning kunduzgi yoritilishiga, yoʻnaltirilgani esa derazadan tushgan toʻgʻri quyosh nuriga oʻxshaydi. Faqat Quyoshning oʻzini qoldirsangiz, u yoritmagan hamma narsa mutlaqo qora boʻlib qoladi. Ozgina tarqoq yorugʻlik qoʻshing — buyumlarning qorongʻi tomonlari kulrang tusga kiradi: sahna jonlanadi.
+
+</Callout>
+
+Oʻyin uchun klassik yoritish sxemasi: **ozgina tarqoq yorugʻlik** (qora oʻpqonlar boʻlmasligi uchun) va **bitta yoʻnaltirilgan yorugʻlik** (hajm va soyalar paydo boʻlishi uchun).
+
+### Projektor va chiroq
+
+```javascript
+const lamp = new THREE.PointLight(0xffe0a0, 80); // iliq lampochka
+lamp.position.set(0, 3, 0);
+
+const spot = new THREE.SpotLight(0xffffff, 150);
+spot.position.set(0, 8, 0);
+spot.target.position.set(2, 0, 0); // qayerga yoritadi
+spot.angle = Math.PI / 6; // konusning kengligi
+scene.add(lamp, spot, spot.target); // nishonni ham sahnaga qoʻshish kerak
+```
+
+Eʼtibor bering: `PointLight` va `SpotLight` da yorqinlik oʻnlab yoki yuzlab, yoʻnaltirilgan yorugʻlikka esa birliklar yetadi. Gap shundaki, ular fizika qonuniga boʻysunadi: buyum chiroqdan qancha uzoq boʻlsa, shuncha kuchsiz yoritiladi. Yorqinlikni koʻz bilan chamalab tanlang.
+
+## Materiallar: buyumning sirti
+
+`MeshStandardMaterial` ni allaqachon bilamiz: u fizik jihatdan ishonarli hisoblanadi. Unda ikkita asosiy “murvat” bor:
+
+- `roughness` (gʻadir-budurlik) — `0` dan (silliq, yaltiroq, koʻzgudek) `1` gacha (xira, qogʻozdek);
+- `metalness` (metallik) — `0` dan (yogʻoch, plastik, tosh) `1` gacha (metall).
+
+```javascript
+const wood = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9, metalness: 0 });
+const gold = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.3, metalness: 1 });
+```
+
+| Nima olish kerak            | roughness | metalness |
+| --------------------------- | --------- | --------- |
+| Xira plastik, tosh, yogʻoch | 0,7–1     | 0         |
+| Yaltiroq plastik, lok       | 0,1–0,3   | 0         |
+| Sayqallangan metall         | 0,1–0,3   | 1         |
+| Xira metall (poʻlat)        | 0,5–0,7   | 1         |
+
+Metall ayniqsa atrof-muhitga bogʻliq: atrof boʻsh boʻlsa, u aks ettiradigan narsa yoʻq va u qoramtir koʻrinadi. Oʻyinlarda chiroyli metallar uchun atrof-muhit xaritasi (`scene.environment`) qoʻshiladi, lekin bu alohida dars mavzusi.
+
+### Shaffoflik
+
+Shisha, suv sathi yoki arvoh yasash uchun ikki parametr birga kerak:
+
+```javascript
+const glass = new THREE.MeshStandardMaterial({
+  color: 0x88ccff,
+  transparent: true, // shaffoflikka ruxsat beramiz
+  opacity: 0.5, // 1 — toʻliq koʻrinadi, 0 — koʻrinmaydi
+});
+```
+
+`transparent: true` boʻlmasa, `opacity` qiymati taʼsir qilmaydi. Shaffof buyumlarni chizish tartibi ham muhim: Three.js ularni noshaffoflaridan keyin, uzoqdagilaridan yaqindagilariga qarab chizadi.
+
+### Yorugʻliksiz material
+
+`MeshBasicMaterial` yoritishni umuman hisoblamaydi: buyum bolalar rasmidagidek oʻz rangiga boʻyalgan. U doim koʻrinib turishi kerak boʻlgan narsalar uchun kerak: indikatorlar, ishoralar, chaqnashlar, 3D dagi interfeys, shuningdek “sahna umuman ishlayaptimi” deb tez tekshirish uchun.
+
+## Soyalar
+
+Soyalar sahnaga chuqurlik beradi: ularsiz buyumlar goʻyo havoda muallaq turadi. Lekin soyalar qimmatga tushadi: har bir yorugʻlik manbai uchun videokarta sahnaning “chiroq nuqtayi nazaridan” qoʻshimcha suratini quradi. Shuning uchun ular standart boʻyicha oʻchirilgan va ularni **toʻrt joyda qoʻlda** yoqish kerak:
+
+```javascript
+// 1. Renderer soyalarga ruxsat beradi va ularning turini tanlaydi
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+// 2. Yorugʻlik soya tashlaydi
+sun.castShadow = true;
+
+// 3. Buyum soya tashlaydi
+cube.castShadow = true;
+
+// 4. Pol soyani qabul qiladi
+floor.receiveShadow = true;
+```
+
+Toʻrt banddan istalgan birini unutsangiz, soya boʻlmaydi, buning ustiga hech qanday xato xabari ham chiqmaydi. Bu yangi boshlovchilarning eng koʻp beradigan savoli: “nega menda soya yoʻq?” Toʻrttalasini tekshiring.
+
+<Callout type="warning">
+
+Eski darsliklarda sizga `THREE.PCFSoftShadowMap` soya turi uchraydi. Three.js ning joriy versiyalarida u eskirgan: uning oʻrnini `THREE.PCFShadowMap` egalladi, u ham yumshoq chetlar beradi. `PCFShadowMap` dan foydalaning.
+
+</Callout>
+
+Yoʻnaltirilgan yorugʻlikda soyalar quriladigan hudud `sun.shadow.camera` “qutisi” bilan cheklangan. Soya chetlaridan kesilib qolsa, uni kattalashtiring: `sun.shadow.camera.left`, `right`, `top`, `bottom`. Soya donador koʻrinsa, `sun.shadow.mapSize.set(2048, 2048)` ni kattalashtiring: aniqlik qancha yuqori boʻlsa, soya shuncha tiniq, lekin videokarta uchun qimmatroq.
+
+## Rang va teksturalar
+
+Buyumlarni nafaqat boʻyash, balki **rasm bilan oʻrash** (tekstura) ham mumkin: gʻisht devor, yogʻoch, personajning yuzi.
+
+```javascript
+const loader = new THREE.TextureLoader();
+const texture = loader.load("/textures/brick.jpg");
+texture.colorSpace = THREE.SRGBColorSpace; // oddiy rangli rasmlar
+
+const wall = new THREE.MeshStandardMaterial({ map: texture });
+```
+
+`colorSpace` li satr muhim: u Three.js ga rasmdagi ranglar oddiy sRGB formatida yozilganini aytadi. Usiz ranglar xira chiqadi. Rang emas, maʼlumot (gʻadir-budurlik, normallar) saqlaydigan xaritalar uchun bu satr yozilmaydi.
+
+## Eng muhimi
+
+- `MeshStandardMaterial` kabi materiallar yorugʻliksiz qop-qora koʻrinadi: sahnaga qoʻshilgan yorugʻlik kerak.
+- Asosiy manbalar: tarqoq (`AmbientLight`, soyasiz), yoʻnaltirilgan (`DirectionalLight`, Quyoshdek), nuqtaviy (`PointLight`) va projektor (`SpotLight`).
+- Odatiy sxema: kuchsiz tarqoq yorugʻlik va bitta yoʻnaltirilgan yorugʻlik.
+- `MeshStandardMaterial` da: `roughness` silliqlikni, `metalness` metallikni beradi; shisha uchun `transparent: true` va `opacity` kerak.
+- `MeshBasicMaterial` yorugʻlikka bogʻliq emas.
+- Soyalar toʻrt joyda yoqiladi: `renderer.shadowMap.enabled`, `light.castShadow`, `mesh.castShadow`, `floor.receiveShadow`; soyalar turi — `THREE.PCFShadowMap`.

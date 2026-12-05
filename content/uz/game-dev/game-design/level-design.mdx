@@ -1,0 +1,129 @@
+## Daraja — sarguzasht shaklidagi dars
+
+Yaxshi oʻyin sizga deyarli maʼruza oʻqimaydi, lekin oʻrtasiga borib siz unda hamma narsani qila olasiz: sakrash, otish, qurish, birlashtirish. U bunga qanday oʻrgatdi? **Darajalar** orqali. Har bir daraja — kichik vazifa, unda siz yangi narsani oʻzlashtirasiz, keyin esa qoʻllaysiz. **Darajalar dizayni** mahorati oʻyinchi doim rivojlanib boradigan, zerikmaydigan va adashmaydigan ketma-ketlikni qurishdan iborat.
+
+<Callout type="analogy">
+
+Yaxshi daraja maktabdagi yaxshi darsga oʻxshaydi: avval oddiy misol, keyin qiyinroq masalalar, keyin bitta “tuzoqli” masala, oxirida esa hammasi tushunilganini bilish uchun kichik tekshiruv. Oʻqituvchi biror marta ham “20 daqiqa nazariya tinglang” demaydi: u shunchaki topshiriqlarni kerakli tartibda joylaydi.
+
+</Callout>
+
+## Harakat orqali oʻrgatish: “koʻrsatish, tekshirish, hayratga solish”
+
+Eng koʻp qoʻllanadigan usul “tanishuv — tekshiruv — burilish” (_teach, test, twist_) deb ataladi.
+
+1. **Tanishuv.** Yangi mexanika **xavfsiz** joyda paydo boʻladi. Oʻyinchi uni koʻradi va bemalol sinab koʻra oladi: xato hech narsaga tushmaydi. Masalan, jarlik oldida dushmanlar yoʻq, pastda esa yumshoq yostiq bor.
+2. **Tekshiruv.** Endi oʻyinchi oldinga oʻtish uchun mexanikani qoʻllashi kerak, bu safar ozgina xavf bilan.
+3. **Burilish.** Mexanika **kutilmagan, lekin halol** uygʻunlikda paydo boʻladi: platformalari harakatlanadigan jarlik ustidan sakrash yoki darhol otish kerak boʻladigan sakrash.
+
+Shunday qilib oʻyinchi **harakat qilib** oʻrganadi va doim koʻprogʻiga qodir ekanini his qiladi. Oʻyin oldidan yoʻriqnomani deyarli hech kim oʻqimaydi, oʻynashni esa hamma yaxshi koʻradi.
+
+### Mexanikalar tartibi
+
+Oʻyinchi “sakrash” va “devor”ni oʻrganmaguncha “devorda sirpanish”ni oʻzlashtira olmaydi. Har bir mexanikaning **old shartlari** bor va oʻrgatish tartibini ular oldinroq keladigan qilib qurish kerak. Bu — **bogʻliqliklar bilan tartiblash** (topologik saralash) masalasi: avval zarur boʻlgan hamma narsa, keyin unga bogʻliq boʻlgani.
+
+```javascript
+function teachingOrder(mechanics) {
+  const order = [];
+  const done = new Set();
+  const visiting = new Set();
+
+  function visit(name) {
+    if (done.has(name)) return true;
+    if (visiting.has(name)) return false; // yopiq aylana
+
+    visiting.add(name);
+    for (const required of mechanics[name] ?? []) {
+      if (!visit(required)) return false;
+    }
+    visiting.delete(name);
+    done.add(name);
+    order.push(name); // barcha old shartlar allaqachon roʻyxatda
+    return true;
+  }
+
+  for (const name of Object.keys(mechanics)) {
+    if (!visit(name)) return null;
+  }
+  return order;
+}
+```
+
+Funksiya bogʻliqliklarni rekursiv aylanib chiqadi: mexanikani roʻyxatga qoʻyish uchun avval uning barcha old shartlarini qoʻyish kerak. Agar A uchun B, B uchun esa A kerak boʻlsa, ularni oʻrganib boʻlmaydi va funksiya buni `null` qaytarib bildiradi. Algoritmlar modulidan tanish boʻlgan grafni aylanib chiqish gʻoyasi bu yerda dizaynerga xizmat qiladi.
+
+## Surʼat: taranglik va dam olish
+
+Oʻyin oʻyinchini doim chegarada ushlab tursa, u holdan toyadi. Hamma vaqt tinch boʻlsa, zerikadi. Shuning uchun darajalarda **taranglik va boʻshashish** almashib turadi: qiyin jangdan soʻng chiroyli manzarali tinch joy keladi, u yerda atrofga qarash, mukofotlarni yigʻish va nafasni rostlash mumkin. Taranglik va boʻshashish toʻlqini — darajalar dizaynining asosiy ritmi.
+
+Yaxshi egri chiziq yuqoriga ketgan toʻgʻri chiziqqa emas, “tishli” zinapoyaga oʻxshaydi: qiyinlikning umumiy oʻsishi va choʻqqilar orasidagi kichik tanaffuslar.
+
+## Oʻyinchini strelkalarsiz yoʻnaltiramiz
+
+Oʻyinchi qayerga borishni taxmin qilib oʻtirmasligi kerak. Soʻzsiz ishora qilish usullari:
+
+- **yorugʻlik va rang**: eng yorqin joy nigohni tortadi — oʻsha yoqqa borishadi;
+- **chiziqlar**: yoʻl, tangalar qatori, tutqichlar yoʻnalishni “chizib beradi”;
+- **makon**: keng yoʻlak — “asosiy yoʻl”, tor soʻqmoq — “sir”;
+- **tovush**: suv shovqini, uzoqdagi musiqa;
+- **mukofotli “non ushoqlari”**: maqsadga olib boradigan tangalar zanjiri.
+
+**Oʻqiluvchanlik** qoidasi: oʻyinchi **nima xavfli, qayerga borish mumkin va nimani olish mumkinligini** bir qarashda tushunishi kerak. Barcha interaktiv narsalar bir xil bezatiladi (masalan, sariq buyumlar bilan oʻzaro taʼsirga kirishish mumkin) va oʻyinchi ularni tezda ajratishni oʻrganadi.
+
+## Halollik: adolatsiz tuzoqlar yaratmang
+
+Oʻlim yoki magʻlubiyat oʻyinchiga **haqli** tuyulishi kerak: “men xato qildim”. U “buni bilib boʻlmas edi” deb oʻylasa, jahli chiqadi. Adolatsizlikni quyidagilar keltirib chiqaradi:
+
+- ogohlantirishsiz **koʻrinmas tuzoqlar**;
+- tayyorgarliksiz **qiyinlikning keskin choʻqqilari**;
+- mayda xato tufayli **katta yutuqni yoʻqotish** (shuning uchun **nazorat nuqtalari** qoʻyiladi);
+- **noaniq maqsadlar**: oʻyinchi nima qilishni bilmaydi.
+
+## Darajalar graf sifatida: oʻtib boʻlishini tekshirish
+
+Labirint-daraja — kataklar toʻri, demak, **graf**. Katak devorlardan tashqari qoʻshnilari bilan bogʻlangan. Oldingi darslardan bir uchdan boshqasiga yetib boʻlish-boʻlmasligini qanday tekshirishni bilasiz: eniga qarab aylanib chiqish. Dizaynning eng yoqimsiz xatolaridan birini — chiqishga yetib boʻlmasligini — dastur bir zumda topadi:
+
+```javascript
+// toʻr: "#" — devor, "." — pol, "S" — start, "E" — chiqish
+checkLevel(["S.#.", "..#E", "...."]); // []   — hammasi joyida
+checkLevel(["S#E", "###"]); // ["unreachable"] — chiqish toʻsilgan
+```
+
+Darajalarni avtomatik tekshirish (bitta start, bitta chiqish, maqsadga yetib boʻlishi, chiqib boʻlmaydigan “choʻntaklar” yoʻqligi) — katta studiyalarda odatiy amaliyot: **darajalardagi xatolarni odamlar bilan emas, mashina bilan ushlash arzonroq**.
+
+## Qogʻoz, kubiklar va pleytest
+
+Gʻoyani tekshirmaguncha chiroyli daraja chizmang. Avval:
+
+1. **Qogʻoz prototip.** Rejani qalamda chizing, donachani surib koʻring.
+2. **“Kulrang quti”.** Darajani tekstura va bezaklarsiz eng oddiy shakllardan quring. Bunday darajada yurish qiziq boʻlsa, demak, dizayn chiqqan.
+3. **Pleytest.** Oʻyinni koʻrmagan odamga oʻynatib koʻring. Eng muhimi: **jim turing**. Yordam bermang, tushuntirmang, oʻzingizni oqlamang. Odam qayerda toʻxtashiga, qayerga qarashiga, nimani sinab koʻrishiga qarang. Har bir qoqilish — daraja haqidagi maʼlumot.
+
+Sonlar bilan ham oʻlchang: har bir darajadagi yutqazishlar foizi, oʻtish vaqti, halok boʻlish joylari. 1-2 darajada yigirma urinishdan beshtasi yutuq bilan tugasa, bu diqqat bilan qarash uchun signal.
+
+```javascript
+function hardLevels(reports, limit) {
+  return reports
+    .filter((report) => report.tries > 0)
+    .map((report) => ({ level: report.level, failRate: 1 - report.wins / report.tries }))
+    .filter((report) => report.failRate > limit)
+    .sort((a, b) => b.failRate - a.failRate || a.level.localeCompare(b.level))
+    .map((report) => report.level);
+}
+```
+
+Bunday hisobot oʻyinchilar **qayerda** tiqilib qolishini koʻrsatadi, lekin **nima uchun** ekanini emas. Sababni faqat kuzatish orqali bilish mumkin: juda qiyin, nima qilish tushunarsiz yoki ishora yoʻq.
+
+<Callout type="tip">
+
+Boshlovchi qoidasi: darajangizni oʻzgartirgandan soʻng **har safar** oʻtib chiqing. Darajani yasagan odam uning qiyinchiliklarini payqamay qoʻyadi, axir u javobni biladi. Shuning uchun yangi odamlarda tekshiring va ularning xatolaridan xafa boʻlmang.
+
+</Callout>
+
+## Eng muhimi
+
+- Darajalar oʻyinchini harakat orqali oʻrgatadi: xavfsiz joyda tanishuv, tekshiruv, soʻng “burilish” — halol murakkablashuv.
+- Mexanikalarning old shartlari bor: oʻrgatish tartibi ular oldinroq keladigan qilib quriladi (bogʻliqliklar boʻyicha tartiblash).
+- Taranglik va dam olishni almashtirib turing; oʻyinchini matn bilan emas, yorugʻlik, chiziqlar va makon bilan yetaklang.
+- Xatolar haqli tuyulishi kerak: nazorat nuqtalari, oʻqiluvchanlik, ogohlantirishlar.
+- Daraja — graf: oʻtib boʻlishi eniga qarab aylanib chiqish bilan tekshiriladi.
+- Qogʻozda va “kulrang quti”da prototip yasang, pleytestlarni jim oʻtkazing, oʻyinchilar qayerda tiqilib qolishini oʻlchang.

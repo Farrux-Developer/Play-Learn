@@ -1,0 +1,116 @@
+## Omad — oʻyinlarning asosiy ziravori
+
+Zar tashlash, sandiqdan tushgan noyob buyum, kutilmagan burilish: tasodif oʻyinlarga jon kiritadi. U taranglik (“nima tushar ekan?”), omaddan quvonch va yana bir bor sinab koʻrish istagini yaratadi. Lekin omadni **meʼyorida** berish kerak: u juda kam boʻlsa — oʻyin oldindan maʼlum, juda koʻp boʻlsa — oʻyinchi natija oʻziga bogʻliqligini his qilmay qoladi.
+
+Kompyuter **tasodifiy sonlar generatori** yordamida “zar tashlay” oladi. JavaScript da bu vazifani `Math.random()` bajaradi: har bir murojaat 0 dan 1 gacha yangi son qaytaradi (0 kiradi, 1 — yoʻq).
+
+## Tasodifiy butun son
+
+Bizga odatda kasrli emas, butun son kerak: zarning yogʻi, karta raqami, maydondagi katak. Oʻzgartirish bir necha qadamda bajariladi:
+
+```javascript
+function rollDie(sides, random) {
+  return Math.floor(random() * sides) + 1;
+}
+```
+
+1. `random()` 0 dan deyarli 1 gacha son beradi;
+2. `sides` ga koʻpaytirish oraliqni `[0, sides)` gacha choʻzadi: olti yoqli zar uchun bu 0 dan deyarli 6 gacha sonlar;
+3. `Math.floor` kasr qismini tashlaydi: 0 dan 5 gacha butun sonlar chiqadi;
+4. `+ 1` oraliqni `1…6` ga suradi.
+
+Eʼtibor bering, `random` funksiyasini biz **argument sifatida uzatamiz**. Oʻyinda bu yerga `Math.random`, testlarda esa oldindan maʼlum sonlarni qaytaradigan soxta funksiya qoʻyiladi. Shunda testlardagi “tasodif”ni oldindan aytish va chegaraviy hollarni (eng kichik va eng katta sonni) tekshirish mumkin. Bu usul juda foydali: **tasodifga yoki vaqtga bogʻliq hamma narsani tashqaridan uzatgan maʼqul**.
+
+## Ehtimollik: qisqa kurs
+
+**Ehtimollik** — hodisa qanchalik kutilayotganini koʻrsatadigan 0 dan 1 gacha (yoki 0% dan 100% gacha) son. Zarda olti tushish imkoniyati `1/6`, yaʼni taxminan 17%.
+
+- Birining natijasi boshqasiga taʼsir qilmasa, hodisalar **mustaqil** boʻladi. Zarning har bir tashlanishi oldingisiga bogʻliq emas.
+- Ketma-ket ikki mustaqil hodisaning ehtimolligi — koʻpaytma: ketma-ket ikki olti — `1/6 × 1/6 = 1/36`.
+- “N urinishda kamida bir marta” ehtimolligi qarama-qarshi hodisa orqali hisoblanadi: biror marta ham muvaffaqiyatga erishmaslik imkoniyati — `(1 − p)^N`, “kamida bir marta” esa — `1 − (1 − p)^N`. Imkoniyat 2% boʻlganda yuz urinishda kamida bitta muvaffaqiyat imkoniyati — `1 − 0.98^100`, taxminan 87%; demak, omadsiz 13% mukofotni bir marta ham olmaydi.
+
+### Qimorboz xatosi
+
+Koʻpchilik shunday oʻylaydi: “olti ketma-ket besh marta tushdi, endi boshqasi tushishi kerak”. Bu yanglishish **qimorboz xatosi** deb ataladi. Zarning xotirasi yoʻq: oltinchi tashlashda ham olti tushish imkoniyati oʻsha `1/6`. Lekin odamlar qonuniyat koʻrishga moyil, oʻyinlar esa ketma-ket muvaffaqiyatsizliklar statistik jihatdan meʼyorida boʻlsa ham adolatsiz **tuyulishini** hisobga olishi kerak.
+
+## Vaznli oʻlja jadvallari
+
+Sandiqdan turli noyoblikdagi buyumlar tushadi. Imkoniyatlar koʻpincha **vaznlar** bilan yoziladi: oddiy buyumning vazni 70, noyobiniki — 25, epikniki — 5. Buyumning imkoniyati uning vaznini yigʻindiga boʻlganiga teng: 100 dan 70, 100 dan 25, 100 dan 5. Tanlov shunday qilinadi: 0 dan vaznlar yigʻindisigacha son tashlaymiz va tashlangan sondan “sakrab oʻtmagunimizcha” buyumlar boʻylab vaznni jamlab boramiz.
+
+```javascript
+function weightedPick(items, random) {
+  const total = items.reduce((sum, item) => sum + item.weight, 0);
+  const roll = random() * total;
+
+  let passed = 0;
+  for (const item of items) {
+    passed += item.weight;
+    if (roll < passed) return item.name;
+  }
+  return items[items.length - 1].name;
+}
+```
+
+Uzunligi 100 boʻlgan, 70, 25 va 5 uzunlikdagi uch kesmaga boʻlingan tasmani tasavvur qiling. Tashlash — tasmadagi nuqta, u qaysi kesmaga tushsa, oʻsha yutadi. Vaznlar yigʻindisi 100 chiqishi shart emas: 3 va 1 ham, 0.5 va 0.5 ham boʻlaveradi. Muhimi — nisbat.
+
+Oʻljani sozlash uchun bu juda qulay: buyumni ikki baravar kamyob qilish uchun qolganlarini qayta hisoblamasdan vaznini ikki baravar kamaytirish kifoya.
+
+## Omadsizlikdan himoya
+
+Mukofot imkoniyati 2% deb tasavvur qiling. Oʻrtacha u 50-urinishda tushadi, lekin baʼzi oʻyinchilarga yuz urinishdan keyin ham hech narsa tushmaydi: matematik jihatdan bu meʼyoriy hol, odam uchun esa chidab boʻlmas. Shuning uchun dizaynerlar **omadsizlikdan himoya** (_pity timer_) qoʻshadi: ketma-ket muvaffaqiyatsizliklardan soʻng imkoniyat oʻsadi.
+
+```javascript
+function dropChance(failures, baseChance, pityStart, step) {
+  if (failures < pityStart) return baseChance;
+  return Math.min(1, baseChance + (failures - pityStart + 1) * step);
+}
+```
+
+Chegaragacha imkoniyat odatdagidek. Keyin u 1 ga teng boʻlguncha har bir muvaffaqiyatsizlikda `step` ga oʻsadi. Shunday qilib mukofot maʼlum urinishdan kechikmay kafolatlanadi, oʻyinchi esa omadsizlik cheksiz emasligini biladi.
+
+Boshqa usul — **“qop”**: mustaqil tashlashlar oʻrniga barcha mumkin boʻlgan natijalar qopga solinadi va qaytarib solinmasdan bittadan olinadi. Qop boʻshagach, qaytadan toʻldiriladi. Shunda yomon seriyalar boʻlishi mumkin emas: tushayotgan bloklar oʻyinlarida bitta shaklning uzoq “qurgʻoqchiligi” shu tufayli boʻlmaydi.
+
+## Takrorlanadigan tasodif
+
+Baʼzan “tasodif” **takrorlanadigan** boʻlishi kerak: “kun topshirigʻi”da barcha oʻyinchilarda bir xil daraja, oʻyin yozuvi aynan qayta ijro etiladi, “tasodifiy” darajada chiqqan xatoni esa topish mumkin. Buning uchun **urugʻli generator** (_seed_) ishlatiladi. U sonlarni formula boʻyicha beradi va bir xil boshlangʻich son doim bir xil ketma-ketlikni hosil qiladi.
+
+```javascript
+function createRng(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+const random = createRng(42);
+console.log(random(), random()); // doim bir xil ikkita son
+```
+
+**Chiziqli kongruent generator** shunday ishlaydi. Uning gʻoyasi oddiy: har bir keyingi son oldingisidan koʻpaytirish, qoʻshish va qoldiq olish orqali hosil boʻladi. Sonlar tasodifiy koʻrinadi, garchi ular urugʻ bilan toʻliq belgilangan boʻlsa ham. Eʼtibor bering, `Math.random()` urugʻ berishga imkon bermaydi, takrorlanuvchanlik uchun oʻz generatoringiz kerak.
+
+## Tasodif axloqi
+
+Tasodifiy oʻljali pullik “qutilar” mexanikasiga koʻra qimor oʻyinlarini eslatadi: odam imkoniyat uchun pul toʻlaydi va koʻpincha rejalashtirganidan koʻproq sarflaydi. Bolalar ayniqsa himoyasiz. Koʻp mamlakatlar bunday mexanikalarni allaqachon cheklamoqda yoki imkoniyatlarni koʻrsatishni talab qilmoqda.
+
+Halol qoidalar:
+
+- tushish **imkoniyatlarini koʻrsating**;
+- aynan muvaffaqiyatsizlikdan soʻng xaridga undamang;
+- oʻyin uchun zarur mukofotlarni tasodif ortiga yashirmang;
+- istalgan narsani oqilona mehnat evaziga olishning aniq yoʻlini bering.
+
+<Callout type="warning">
+
+Oʻyinga “imkoniyat uchun toʻla” mexanikasini qoʻshishdan oldin oʻzingizdan soʻrang: u quvonch uygʻotadimi yoki qimor ishtiyoqi va qoʻldan boy berish qoʻrquvinimi. Birinchisi — oʻyin dizayni, ikkinchisi — manipulyatsiya.
+
+</Callout>
+
+## Eng muhimi
+
+- 1 dan N gacha tasodifiy butun son: `Math.floor(random() * N) + 1`; testlash uchun `random` funksiyasini argument sifatida uzatgan maʼqul.
+- Mustaqil hodisalar oʻtmishni eslamaydi: “endi boshqasi tushishi kerak” — qimorboz xatosi.
+- Vaznlar imkoniyatlarni mutanosib belgilaydi: buyumning imkoniyati — uning vaznini vaznlar yigʻindisiga boʻlgani.
+- Omadsizlikdan himoya ketma-ket muvaffaqiyatsizliklardan soʻng imkoniyatni oshiradi; “qop” juda uzun seriyalarga yoʻl qoʻymaydi.
+- Urugʻli generator takrorlanadigan “tasodif” beradi — umumiy topshiriqlar, yozuvlar va nosozliklarni tuzatish uchun.
+- Pullik tasodifiy mukofotlar — axloq hududi: imkoniyatlarni koʻrsating va oʻyinchiga bosim oʻtkazmang.

@@ -1,0 +1,110 @@
+## Brauzerda 3D
+
+Ekranda koʻrayotgan hamma narsangiz — nuqta-piksellardan iborat yassi tasvir. **Uch oʻlchamli grafika** — hajmli dunyoning tavsifi boʻyicha shunday tasvirni hisoblash usuli: buyumlar qayerda turibdi, ularga qayerdan qaralyapti va yorugʻlik qanday tushyapti.
+
+Brauzerda 3D chizish imkonini **WebGL** texnologiyasi beradi, lekin unda toʻgʻridan-toʻgʻri yozish uzoq: hatto bitta uchburchak ham oʻnlab satr talab qiladi. **Three.js** — bu qora ishni oʻz zimmasiga oladigan JavaScript kutubxonasi.
+
+<Callout type="analogy">
+
+Bu kino suratga olish maydonchasi. **Aktyorlar va dekoratsiyalar** (sahna), **kamerali operator** (kamera) va **plyonkani ochiltirish** bor, shundan soʻng kadr hosil boʻladi (renderer).
+
+</Callout>
+
+## Kutubxonani ulaymiz
+
+```javascript
+import * as THREE from "three";
+```
+
+`import` soʻzi dasturga begona kodni olib keladi. Endi Three.js ning butun tarkibi `THREE` nomi ostida mavjud.
+
+## Sahna
+
+**Sahna** — dunyodagi hamma narsa uchun konteyner: buyumlar, yorugʻlik manbalari.
+
+```javascript
+const scene = new THREE.Scene();
+```
+
+`new` yangi **obyekt** — maʼlumotlar va ular ustidagi amallar toʻplamini yaratadi. Bu yozuvdagi `Scene` — obyekt quriladigan “chizma”.
+
+## Koordinatalar tizimi
+
+Har qanday nuqtaning joylashuvi uchta son bilan tasvirlanadi: `(x, y, z)`.
+
+| Oʻq | Qayoqqa oʻsadi | Misol                                      |
+| --- | -------------- | ------------------------------------------ |
+| X   | oʻngga         | `x = -2` — markazdan ikki birlik chaproqda |
+| Y   | yuqoriga       | `y = 3` — poldan uch birlik balandda       |
+| Z   | tomoshabinga   | `z = 5` — sizga yaqinroq                   |
+
+`(0, 0, 0)` nuqtasi **koordinatalar boshi** deb ataladi. Birliklar shartli: masalan, bir birlik — bir metr deb kelishib oling va shunga amal qiling.
+
+Three.js da uchta sonni `Vector3` saqlaydi:
+
+```javascript
+const point = new THREE.Vector3(1, 2, 3);
+console.log(point.y); // 2
+console.log(point.length()); // koordinatalar boshidan masofa
+```
+
+## Kamera
+
+**Kamera** nimani va qayerdan koʻrishimizni belgilaydi. Koʻpincha perspektiv kamera olinadi: unda uzoqdagi buyumlar hayotdagidek kichikroq koʻrinadi.
+
+```javascript
+const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+```
+
+Toʻrtta son tartib bilan:
+
+1. `fov` — graduslardagi vertikal koʻrish burchagi. Odatda 45–75.
+2. `aspect` — tasvir enining boʻyiga nisbati. Adashtirsangiz, hammasi choʻzilib ketadi.
+3. `near` — yaqin chegara: undan yaqini chizilmaydi.
+4. `far` — uzoq chegara: undan uzogʻi ham chizilmaydi.
+
+Yangi kamera koordinatalar boshida — yangi buyumlar paydo boʻladigan joyning oʻzida turadi. Shuning uchun u uzoqlashtiriladi va nishonga qaratiladi:
+
+```javascript
+camera.position.set(0, 2, 5); // balandroq va tomoshabinga yaqinroq
+camera.lookAt(0, 0, 0); // markazga qaraymiz
+```
+
+## Renderer
+
+**Renderer** sahna va kamerani olib, kadrni `canvas` elementiga — veb-sahifaning “matosi”ga chizadi.
+
+```javascript
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+renderer.render(scene, camera);
+```
+
+- `antialias: true` chetlardagi “zinapoya”ni tekislaydi.
+- `setSize` tasvir oʻlchamini piksellarda beradi.
+- `render` **bitta** kadr chizadi. Tasvir harakatlanishi uchun kadrlar soniyasiga koʻp marta chiziladi — bu haqda alohida dars bor.
+
+## Ekran qop-qora boʻlsa
+
+Bu yangi boshlovchining eng koʻp uchraydigan muammosi. Roʻyxat boʻyicha tekshiring:
+
+- obyekt sahnaga qoʻshilgan: `scene.add(cube)`;
+- kamera obyektning ichida turgani yoʻq;
+- obyekt `near` va `far` orasida hamda kameraning koʻrish maydonida;
+- `renderer.render(scene, camera)` chaqirilgan;
+- yorugʻlikka javob beradigan materiallar uchun yorugʻlik manbai bor.
+
+<Callout type="tip">
+
+Topshiriqlarda tasvir chizilmaydi: tekshiruv siz yaratgan obyektlarga qaraydi. Sahnalar, kameralar va koordinatalar ekransiz ham juda yaxshi ishlaydi.
+
+</Callout>
+
+## Eng muhimi
+
+- Sahna (nima bor), kamera (qayerdan qaraymiz) va renderer (chizamiz) kerak.
+- Oʻqlar: X oʻngga, Y yuqoriga, Z tomoshabinga.
+- Perspektiv kamera: `fov`, `aspect`, `near`, `far`.
+- Kamera koordinatalar boshidan uzoqlashtiriladi va `lookAt` metodi bilan yoʻnaltiriladi.

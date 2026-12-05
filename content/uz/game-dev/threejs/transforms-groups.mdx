@@ -1,0 +1,119 @@
+## Obyektni oʻzgartirishning uch usuli
+
+Three.js dagi har qanday obyektda (mesh, kamera, yorugʻlik manbai) **u qayerda, qanday burilgan va qanchalik katta** ekanini belgilaydigan uchta xossa bor. Ular birgalikda **transformatsiya** deb ataladi.
+
+| Xossa      | Nimani beradi                     | Misol                           |
+| ---------- | --------------------------------- | ------------------------------- |
+| `position` | joylashuv (x, y, z)               | `mesh.position.set(2, 0, -3)`   |
+| `rotation` | X, Y, Z oʻqlari atrofida burilish | `mesh.rotation.y = Math.PI / 2` |
+| `scale`    | oʻqlar boʻyicha masshtab          | `mesh.scale.set(2, 1, 1)`       |
+
+### Joylashuv
+
+Joylashuv — uchta son: `(x, y, z)`. Yodda tuting: X oʻngga, Y yuqoriga, Z tomoshabinga. Uni toʻliq yoki alohida-alohida oʻzgartirish mumkin:
+
+```javascript
+mesh.position.set(1, 2, 3);
+mesh.position.x += 0.5; // yarim qadam oʻngga surish
+```
+
+### Burilish va radianlar
+
+Burilish uchta burchak bilan beriladi. Mana yangi boshlovchilarning asosiy tuzogʻi: Three.js burchaklarni graduslarda emas, **radianlarda** oʻlchaydi. Toʻliq aylanish — 360 emas, `2π` (taxminan 6,28). Yarim aylanish — `π`, choragi — `π / 2`.
+
+| Graduslar | Radianlar       |
+| --------- | --------------- |
+| 0°        | 0               |
+| 45°       | `π / 4` ≈ 0,785 |
+| 90°       | `π / 2` ≈ 1,571 |
+| 180°      | `π` ≈ 3,142     |
+| 360°      | `2π` ≈ 6,283    |
+
+Qayta hisoblashni tayyor funksiya bajaradi:
+
+```javascript
+mesh.rotation.y = THREE.MathUtils.degToRad(90); // aylanishning choragi
+```
+
+Y oʻqi atrofida burilish — “chapga-oʻngga burilish” (boshni burgandek), X atrofida — “bosh irgʻash”, Z atrofida — “yonga ogʻish”. Bir vaqtda bir nechta burilish qoʻllansa, oʻqlar tartibi muhim (standart boʻyicha `XYZ`): murakkab aylanishlar uchun kvaternionlar ishlatiladi, bunday masalaga duch kelganingizda ular haqida oʻqib olishingiz mumkin.
+
+### Masshtab
+
+Masshtab obyekt oʻlchamlarini har bir oʻq boʻyicha koʻpaytiradi: `1` — boricha, `2` — ikki baravar katta, `0.5` — ikki baravar kichik. Masshtabni oʻqlar boʻyicha har xil berish mumkin: `scale.set(2, 1, 1)` obyektni X boʻylab choʻzadi. Buning uchun geometriyani oʻzgartirish shart emas.
+
+## Aylana boʻylab joylaymiz
+
+Trigonometriya deyarli har bir oʻyinda asqatadi. Buyumlarni aylana boʻylab joylash uchun har biriga burchak topiladi va joylashuv sinus hamda kosinus formulalari bilan hisoblanadi:
+
+```javascript
+function placeOnCircle(meshes, radius) {
+  meshes.forEach((mesh, i) => {
+    const angle = (i / meshes.length) * Math.PI * 2; // toʻliq aylanishning ulushi
+    mesh.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+  });
+}
+```
+
+`n` tadan `i` raqamli obyekt uchun burchak toʻliq aylananing `i / n` ulushiga teng. Burchak kosinusi X boʻyicha, sinusi esa Z boʻyicha siljishni beradi (biz pol tekisligidamiz, shuning uchun balandlik 0 ga teng). Tangalar aylana boʻylab, dushmanlar qahramon atrofida va gʻildirak kegaylari aynan shunday joylanadi.
+
+## Iyerarxiya: obyektlar ichidagi obyektlar
+
+Endi bu darsning eng kuchli gʻoyasi. Har qanday obyekt boshqalarini oʻz ichiga olib, **daraxt** hosil qilishi mumkin (daraxtlarni algoritmlar modulidan eslaysiz). Har bir obyektning **ota-obyekti** bor, **bolalari** esa koʻp boʻlishi mumkin. Butun daraxtning ildizi — sahna.
+
+Obyektlar uchun konteyner vazifasini **guruh** (`Group`) bajaradi: uning oʻzi koʻrinmaydi, lekin ichidagi hamma narsani siljitadi, buradi va masshtablaydi.
+
+```javascript
+const car = new THREE.Group();
+car.add(body);
+car.add(wheelLeft);
+car.add(wheelRight);
+scene.add(car);
+
+car.position.x = 10; // butun mashina yuradi
+```
+
+`car` ni siljitib, siz korpus va gʻildiraklarni birdaniga siljitasiz. Gʻildiraklarni esa butun mashinaning harakatini buzmasdan alohida aylantirish mumkin. Ichma-ich joylash murakkab hisob-kitoblardan qutqaradi: har bir qism oʻz ota-obyektiga “nisbatan” tasvirlanadi.
+
+### Lokal va dunyo koordinatalari
+
+Bolaning joylashuvi **ota-obyektga nisbatan** beriladi. Sayyora guruh ichida `(5, 0, 0)` nuqtada tursa, bu “guruh markazidan besh qadam narida” degani. Bunday joylashuv **lokal** deb ataladi. U sahnada aslida qayerda ekani esa ota-obyektga bogʻliq: guruhni 90° ga bursangiz — sayyora sahnaning boshqa joyida boʻlib qoladi. Uning sahna koordinatalar tizimidagi joylashuvi **dunyo** joylashuvi deb ataladi:
+
+```javascript
+const world = new THREE.Vector3();
+planet.getWorldPosition(world); // sahnadagi joylashuv
+```
+
+### Trigonometriyasiz orbita
+
+Mana klassik usul: sayyora yulduz atrofida aylanishi uchun sinuslarni hisoblash shart emas. Sayyorani markazda turgan “strelka” guruh ichiga joylab, **strelkani aylantirish** kifoya:
+
+```javascript
+const pivot = new THREE.Group(); // yulduz markazidagi tayanch nuqta
+pivot.add(planet); // sayyora guruh ichida (5, 0, 0) da
+scene.add(pivot);
+
+// har bir kadrda:
+pivot.rotation.y += 0.01; // sayyora aylana boʻylab yuradi
+```
+
+Sayyora markazdan 5 masofada qoladi, lekin strelka buriladi va sayyora aylana boʻylab yuradi. Oy ham kerakmi? Uni oʻzi sayyoraning bolasi boʻlgan boshqa guruh ichiga joylang.
+
+Bunday usul **tayanch nuqta** (_pivot_) deb ataladi. Oshiq-moshiq atrofida aylanadigan eshik, yelka atrofidagi qoʻl, richag, charxpalak: hammasi ichki guruhlar bilan yasaladi.
+
+<Callout type="tip">
+
+Matritsalar sizga kadr chizilishidan oldinroq kerak boʻlsa (masalan, dunyo joylashuvini bevosita kodda bilish uchun), `object.updateMatrixWorld(true)` ni chaqiring. Renderer buni chizishdan oldin avtomatik bajaradi, lekin kodning oʻzi buni bilmaydi.
+
+</Callout>
+
+## Nishonga qarash
+
+Kameralar va yorugʻlik manbalari uchun burilishlarni hisoblamasdan, shunchaki nishonni koʻrsatish qulay: `object.lookAt(x, y, z)` yoki `object.lookAt(vector)` obyektni nuqtaga “yuzi bilan” buradi. Biz bundan kamera uchun allaqachon foydalandik.
+
+## Eng muhimi
+
+- Har bir obyektda `position`, `rotation` va `scale` bor; Three.js da burchaklar **radianlarda** oʻlchanadi (toʻliq aylanish — `2π`), oʻtkazish uchun `THREE.MathUtils.degToRad` bor.
+- Obyektlarni formulalar bilan joylash mumkin: aylana boʻylab — `cos` va `sin` orqali.
+- `Group` — koʻrinmas konteyner: u ichidagi hamma narsani siljitadi, aylantiradi va masshtablaydi.
+- Bolaning joylashuvi — lokal (ota-obyektga nisbatan); sahnadagi joylashuv — dunyo joylashuvi (`getWorldPosition`).
+- “Tayanch nuqta” usuli: obyektni guruhga joylang va guruhni aylantiring — orbita, eshik, richag hosil boʻladi.

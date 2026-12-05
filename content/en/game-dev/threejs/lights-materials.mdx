@@ -1,0 +1,143 @@
+## Why a scene may be black
+
+You created a cube, placed a camera, started the renderer, and there is black emptiness on the screen. One of the most common causes: **there is no light in the scene**. In real life we see a thing because light is reflected from it. Three.js works the same way: if a material reacts to light (and `MeshStandardMaterial` does), it will stay black without lamps.
+
+In this lesson we will learn three things: to **light a scene**, to **tune surfaces** (shiny metal, transparent glass) and to **turn shadows on**.
+
+## Sources of light
+
+Three.js has several kinds of light. You need to know four.
+
+| Light              | What it looks like in life        | What is special                                |
+| ------------------ | --------------------------------- | ---------------------------------------------- |
+| `AmbientLight`     | the diffuse light of a cloudy day | lights everything equally, **with no shadows** |
+| `DirectionalLight` | the Sun                           | parallel rays; only the **direction** matters  |
+| `PointLight`       | a bulb with no shade              | shines in all directions from a point          |
+| `SpotLight`        | a spotlight, a torch              | shines in a cone                               |
+
+Every source has a colour and an intensity (`intensity`):
+
+```javascript
+const ambient = new THREE.AmbientLight(0xffffff, 0.4); // a weak background light
+
+const sun = new THREE.DirectionalLight(0xffffff, 2); // a bright sun
+sun.position.set(5, 10, 5); // where it shines from
+
+scene.add(ambient, sun);
+```
+
+A light is an **object of the scene** too: it has to be added with `scene.add`, or it will not work.
+
+<Callout type="analogy">
+
+Ambient light is like the daylight in a room, and directional light is like a direct ray of sun in the window. If you leave the Sun alone, everything it does not light will be completely black. Add a little ambient light, and the dark sides of things turn grey: the scene comes alive.
+
+</Callout>
+
+The classic lighting scheme for a game: **a little ambient light** (so that there are no black holes) plus **one directional light** (so that there are depth and shadows).
+
+### A spotlight and a lamp
+
+```javascript
+const lamp = new THREE.PointLight(0xffe0a0, 80); // a warm bulb
+lamp.position.set(0, 3, 0);
+
+const spot = new THREE.SpotLight(0xffffff, 150);
+spot.position.set(0, 8, 0);
+spot.target.position.set(2, 0, 0); // where it shines
+spot.angle = Math.PI / 6; // the width of the cone
+scene.add(lamp, spot, spot.target); // the target has to be added to the scene too
+```
+
+Notice: `PointLight` and `SpotLight` have intensities in the tens or hundreds, and for a directional light units are enough. The point is that they obey a law of physics: the further a thing is from a lamp, the weaker it is lit. Choose the intensity by eye.
+
+## Materials: the surface of a thing
+
+We already know `MeshStandardMaterial`: it counts as physically plausible. It has two main “knobs”:
+
+- `roughness` goes from `0` (smooth and shiny, like a mirror) to `1` (matt, like paper);
+- `metalness` goes from `0` (wood, plastic, stone) to `1` (metal).
+
+```javascript
+const wood = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9, metalness: 0 });
+const gold = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.3, metalness: 1 });
+```
+
+| What you want             | roughness | metalness |
+| ------------------------- | --------- | --------- |
+| Matt plastic, stone, wood | 0.7–1     | 0         |
+| Glossy plastic, varnish   | 0.1–0.3   | 0         |
+| Polished metal            | 0.1–0.3   | 1         |
+| Matt metal (steel)        | 0.5–0.7   | 1         |
+
+Metal depends on its surroundings especially: it has nothing to reflect if there is emptiness around, and it looks dark. For beautiful metals, games add an environment map (`scene.environment`), but that is a subject for a separate lesson.
+
+### Transparency
+
+To make glass, the surface of water or a ghost, two parameters are needed together:
+
+```javascript
+const glass = new THREE.MeshStandardMaterial({
+  color: 0x88ccff,
+  transparent: true, // we allow transparency
+  opacity: 0.5, // 1 is fully visible, 0 is invisible
+});
+```
+
+Without `transparent: true` the value of `opacity` has no effect. The order in which transparent things are drawn matters too: Three.js draws them after the opaque ones, from the far ones to the near ones.
+
+### A material without light
+
+`MeshBasicMaterial` does not calculate lighting at all: the thing is painted in its colour, as in a child's drawing. It is for things that must always be seen: indicators, hints, flashes, an interface in 3D, and also for a quick check of “does the scene work at all”.
+
+## Shadows
+
+Shadows give a scene depth: without them things seem to float in the air. But shadows are costly: for every source of light the graphics card builds one more picture of the scene “from the lamp's point of view”. So they are off by default, and they have to be turned on **by hand in four places**:
+
+```javascript
+// 1. The renderer allows shadows and chooses their type
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+
+// 2. The light casts shadows
+sun.castShadow = true;
+
+// 3. The thing casts a shadow
+cube.castShadow = true;
+
+// 4. The floor receives the shadow
+floor.receiveShadow = true;
+```
+
+If you forget any of the four points, there will be no shadow, and no error message of any kind. This is beginners' most common question: “why do I have no shadow?” Check all four.
+
+<Callout type="warning">
+
+In old tutorials you will meet the shadow type `THREE.PCFSoftShadowMap`. In current versions of Three.js it is deprecated: `THREE.PCFShadowMap`, which also gives soft edges, has replaced it. Use `PCFShadowMap`.
+
+</Callout>
+
+For a directional light the area in which shadows are built is limited by a “box”, `sun.shadow.camera`. If a shadow is cut off at the edges, make the box larger: `sun.shadow.camera.left`, `right`, `top`, `bottom`. And if a shadow looks grainy, increase `sun.shadow.mapSize.set(2048, 2048)`: a higher resolution gives a sharper shadow but costs the graphics card more.
+
+## Colour and textures
+
+Things can be not only painted but also **wrapped in a picture** (a texture): a brick wall, wood, a character's face.
+
+```javascript
+const loader = new THREE.TextureLoader();
+const texture = loader.load("/textures/brick.jpg");
+texture.colorSpace = THREE.SRGBColorSpace; // ordinary colour pictures
+
+const wall = new THREE.MeshStandardMaterial({ map: texture });
+```
+
+The line with `colorSpace` matters: it tells Three.js that the colours in the picture are written in the ordinary sRGB format. Without it the colours come out faded. For maps that hold not colour but data (roughness, normals) this line is not written.
+
+## Key points
+
+- Materials such as `MeshStandardMaterial` look black without light: a light added to the scene is needed.
+- The main sources: ambient (`AmbientLight`, no shadows), directional (`DirectionalLight`, like the Sun), a point light (`PointLight`) and a spotlight (`SpotLight`).
+- The typical scheme: a weak ambient light plus one directional light.
+- In `MeshStandardMaterial`, `roughness` sets the smoothness and `metalness` how metallic it is; glass needs `transparent: true` and `opacity`.
+- `MeshBasicMaterial` does not depend on light.
+- Shadows are turned on in four places: `renderer.shadowMap.enabled`, `light.castShadow`, `mesh.castShadow`, `floor.receiveShadow`; the type of shadows is `THREE.PCFShadowMap`.
