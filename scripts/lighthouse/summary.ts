@@ -113,6 +113,9 @@ export function shortfalls(
   thresholds: Thresholds,
 ): string[] {
   const measured = new Set(results.map((result) => result.path));
+  if (expectedPaths.length === 0 && results.length === 0) {
+    return ["The page list is empty: no page was measured."];
+  }
 
   return [
     ...results.flatMap((result) =>
