@@ -16,7 +16,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
   const [shownHints, setShownHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const offersSolution = canSeeSolution && solution.length > 0;
-  const hintList = useRef<HTMLOListElement>(null);
+  const newestHint = useRef<HTMLLIElement>(null);
   // Set when the learner asks for a hint. The new hint then takes focus: a screen reader reads it,
   // and focus does not vanish with the button, which goes away after the last hint.
   const hasNewHint = useRef(false);
@@ -24,7 +24,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
   useEffect(() => {
     if (!hasNewHint.current) return;
     hasNewHint.current = false;
-    hintList.current?.querySelector<HTMLElement>("li:last-child")?.focus();
+    newestHint.current?.focus();
   }, [shownHints]);
 
   if (hints.length === 0 && !offersSolution) return null;
@@ -32,10 +32,11 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
   return (
     <div className="flex flex-col items-start gap-3">
       {shownHints > 0 && (
-        <ol ref={hintList} className="flex w-full flex-col gap-2">
+        <ol className="flex w-full flex-col gap-2">
           {hints.slice(0, shownHints).map((hint, index) => (
             <li
               key={index}
+              ref={index === shownHints - 1 ? newestHint : undefined}
               tabIndex={-1}
               className="rounded-lg border border-warning/40 bg-warning/10 p-3"
             >

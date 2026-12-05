@@ -92,6 +92,13 @@ describe("shortfalls", () => {
   it("finds nothing when every page passes", () => {
     expect(shortfalls([catalog], ["/tracks"], thresholds)).toEqual([]);
   });
+
+  // The page-list step failed and wrote nothing: an empty table must not pass.
+  it("counts an empty page list as a failure", () => {
+    expect(shortfalls([], [], thresholds)).toEqual([
+      "The page list is empty: no page was measured.",
+    ]);
+  });
 });
 
 describe("summaryTable", () => {

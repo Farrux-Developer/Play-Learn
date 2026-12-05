@@ -71,6 +71,11 @@ export function submitQuiz(
   return next === data ? data : completeIfReady(next, lesson, now);
 }
 
+// A level of the Code Quest game counts once, the first time it is won.
+export function winGameLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
+  return record(data, "completedGameLevels", levelId, now);
+}
+
 export type LessonStatus = {
   state: "new" | "started" | "completed";
   solvedTasks: number;

@@ -17,6 +17,12 @@ export function SiteHeader() {
           >
             Треки
           </Link>
+          <Link
+            href="/game"
+            className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            Игра
+          </Link>
         </nav>
         <ProgressBadge />
       </div>
