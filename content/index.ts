@@ -3,11 +3,12 @@
 // them). Register a new track in each language's index.ts.
 
 import type { Locale } from "next-intl";
+import { tracks as en } from "@/content/en";
 import { tracks as ru } from "@/content/ru";
 import type { Track } from "@/content/schema";
+import { tracks as uz } from "@/content/uz";
 
-// TEMPORARY, while the course is being translated: every language shows the Russian course.
-const courses: Record<Locale, readonly Track[]> = { uz: ru, ru, en: ru };
+const courses: Record<Locale, readonly Track[]> = { uz, ru, en };
 
 export function tracksIn(locale: Locale): readonly Track[] {
   return courses[locale];

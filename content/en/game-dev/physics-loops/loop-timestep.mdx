@@ -1,0 +1,124 @@
+## The heart of any game
+
+Start any game and touch nothing: the world lives all the same. Enemies move, water flows, a timer ticks. How does a program “live” by itself if the user does nothing?
+
+It is all thanks to the **game loop**. It is an endless repetition of three actions:
+
+1. **Input**: find out what the player pressed (keys, the mouse, a touch on the screen).
+2. **Update**: change the world: move the characters, check the collisions, add points.
+3. **Drawing** (_render_): show the resulting world on the screen.
+
+```javascript
+function frame() {
+  readInput(); // 1. what is pressed?
+  update(); // 2. change the world
+  render(); // 3. draw
+  requestAnimationFrame(frame); // and repeat
+}
+```
+
+In the lesson on the core loop we spoke about the player's loop: “action → reward → progress”. That is a loop in a person's head. Here we mean the technical loop that turns inside the program and makes that experience possible.
+
+## Why separate the update from the drawing
+
+Beginners often write “moved it and drew it at once” in one heap of code. But the two jobs differ in character:
+
+- The **update** is the rules of the world. Its result should depend only on the previous state and the input: then the game can be checked with tests and reproduced.
+- **Drawing** is the showing. It depends on the graphics card, the monitor and the size of the window. It can be skipped, simplified or done more often.
+
+Having separated them, you gain freedom: you can update the world 50 times a second and draw it as many as 144, or run the update with no drawing at all (on a server or in an automatic test, for example).
+
+## A variable step: the simple solution
+
+In the last module we moved things like this: `position += speed * delta`, where `delta` is the time since the last frame. This is called a **variable timestep**: every step has its own length, equal to the time of the frame.
+
+It is simple and often enough. But the approach has weak points.
+
+**Weakness 1. Huge pauses.** The game froze for a second, and `delta` became 1. A fast projectile flying at 100 units a second will cover 100 units in one step and pass _through_ a thin wall without noticing it. This is called **tunnelling**.
+
+**Weakness 2. Different results.** A jump on a computer running at 30 frames a second comes out a little differently than at 144. The reason is that the steps of addition in physics are approximate, and different steps give different approximations. Because of this a recording of a game cannot be replayed exactly, nor players compared fairly.
+
+## A fixed step and a money box of time
+
+The solution: **update the world only in steps of one and the same length**, for example 1/60 of a second. But the frames come at arbitrary times. How do you reconcile the two?
+
+A technique called the **accumulator** helps here; think of it as a money box. We do not spend the time of each frame at once but _put it in the box_. While there is enough time in it for a whole step, we take a step and take its length out. The remainder waits for the next frame.
+
+<Callout type="analogy">
+
+Imagine a jug into which water is poured (the time that passed between frames) and a glass of a fixed size (the physics step). A frame came: water was poured into the jug. While there is enough in the jug for a whole glass, you pour a glass off and take one step. The rest of the water stays at the bottom until the next frame. Sometimes you pour off two glasses in a frame, sometimes none, but every step is the same.
+
+</Callout>
+
+```javascript
+const STEP = 1 / 60; // the length of the physics step: 1/60 of a second
+let accumulator = 0;
+
+function frame(delta) {
+  accumulator += delta; // water was poured in
+
+  while (accumulator >= STEP) {
+    // is there enough for a glass?
+    update(STEP); // we took a step of a fixed length
+    accumulator -= STEP; // we poured a glass off
+  }
+
+  render();
+}
+```
+
+Now the physics is always calculated with a step of exactly `STEP`, whatever the frame rate. One and the same jump gives one and the same result on any computer.
+
+## The spiral of death
+
+The scheme has a nasty trap. Suppose one call of `update` takes longer than the length of a step (a weak computer, a heavy scene). Then during the calculation still more time collects in the box, on the next frame still more steps have to be taken, they take still more time, and so on in a spiral until the game freezes completely. This is called the **spiral of death**.
+
+The cure is simple: **limit `delta` from above**. If a frame took longer than, say, 0.25 of a second, we pretend that exactly 0.25 has passed:
+
+```javascript
+const MAX_DELTA = 0.25;
+accumulator += Math.min(delta, MAX_DELTA);
+```
+
+At such a moment the game slows down (for an instant the world goes slower than real time), but it does not freeze. For the player that is far better. The same thing protects against “huge pauses” after coming back to the tab.
+
+## Drawing between the steps
+
+A question remains: if the physics is updated, say, 50 times a second, and the monitor shows 144 frames, then in most frames not one step of physics happens. Objects will stand still and then jump straight to a new position. The result is noticeable jerks.
+
+The way out: draw not the last state but a point **between the previous and the current** states. How far along that point lies is shown by what is left in the box:
+
+```javascript
+const alpha = accumulator / STEP; // from 0 to 1: how far we are from the previous step towards the next
+const drawX = previous.x + (current.x - previous.x) * alpha;
+```
+
+With `alpha = 0` we draw the position from the previous step, with `alpha = 1` the current one, and smoothly in between. The movement becomes smooth on any monitor.
+
+For this the game keeps two states for every moving object: the previous one and the current one. Before every step of physics the current one is copied into the previous one.
+
+## Pausing and slowing time down
+
+A fixed step gives two more bonuses almost for nothing.
+
+- **A pause.** If the game is paused, we simply do not call `update` (and do not fill the box). Drawing goes on: the pause menu has to be seen, and the world has frozen.
+- **Slowing time down and speeding it up.** Multiply `delta` by a factor before adding it to the box: `0.5` gives slow motion, and `2` a speed-up. One and the same code works unchanged.
+
+```javascript
+accumulator += Math.min(delta, MAX_DELTA) * timeScale;
+```
+
+<Callout type="tip">
+
+A practical rule: logic and physics go with a fixed step, and animations of the interface and decorations (particles, swaying grass) can perfectly well be calculated with a variable `delta`. If in doubt, calculate with a fixed step.
+
+</Callout>
+
+## Key points
+
+- A game loop repeats three steps: input, update, drawing. It is useful to separate the update from the drawing.
+- A variable step (the frame's `delta`) is simple, but it breaks on huge pauses and gives slightly different results on different computers.
+- A fixed step: the time of a frame is saved up in `accumulator`, and the physics is updated in steps of one length until the box is empty.
+- To avoid the “spiral of death”, limit `delta` from above.
+- In drawing use the fraction of a step `alpha = accumulator / STEP` and a position between the previous and the current state: the movement looks smooth.
+- A pause is not calling `update`; slowing time down is multiplying `delta` by a factor.

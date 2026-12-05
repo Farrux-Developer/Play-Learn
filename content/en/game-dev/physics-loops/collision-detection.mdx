@@ -1,0 +1,160 @@
+## What “the things collided” means
+
+The hero picked up a coin. A bullet hit an enemy. A ball struck a wall. All of this is settled by one question, which a game asks hundreds of times a frame: **do two things overlap?** The problem is called **collision detection**.
+
+The main difficulty is that things in games are complex. The hero's model has thousands of triangles, and comparing them with one another pair by pair 60 times a second is beyond even a powerful computer. So games use a trick: an **invisible simple shape** is built round every thing (it is called a _collider_, from the word _collide_), and that is what gets collided.
+
+<Callout type="analogy">
+
+Imagine that every thing lies in a box. To learn whether two things get in each other's way, you do not have to study their complex shape: it is enough to check whether the boxes touch. Sometimes that is not quite exact (the corner of a box may be empty), but for a game it usually does perfectly well.
+
+</Callout>
+
+The most popular colliders are a **rectangle** (in 3D a box), a **circle** (in 3D a ball) and simple combinations of them. We will start on a plane and then move to 3D.
+
+In this lesson a rectangle is given by an object `{ x, y, width, height }`, where `(x, y)` is the corner with the smallest coordinates, and a circle by an object `{ x, y, radius }`, where `(x, y)` is the centre.
+
+## Rectangles
+
+Rectangles like these, with sides parallel to the axes, are called **AABB** (an _axis-aligned bounding box_). The check for them is very simple.
+
+Let us think about one axis first. Two **segments** on a line overlap when _the start of each is to the left of the end of the other_. For example, the segment from 0 to 4 and the segment from 3 to 7 overlap: 0 < 7 and 4 > 3. And the segment from 0 to 4 and the segment from 5 to 9 do not: 4 > 5 is false.
+
+A rectangle is two segments: one along the X axis, the other along the Y axis. Rectangles overlap when **both** segments overlap:
+
+```javascript
+function rectsOverlap(a, b) {
+  return (
+    a.x < b.x + b.width && // a starts to the left of where b ends
+    a.x + a.width > b.x && // a ends to the right of where b starts
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+```
+
+The four conditions are joined with `&&` (“and”). If even one does not hold, the things are **apart** along some axis, and there is no overlap. This idea (“find an axis along which they are apart”) lies at the root of almost all collision checks.
+
+Notice the signs `<` and `>`, not `<=` and `>=`. Things that only **touch** at the edges we do not count as collided: it is easier that way to avoid needless triggers when the hero is calmly standing on the floor.
+
+## Circles
+
+For a circle it is enough to know the centre and the radius. Two circles overlap when **the distance between the centres is less than the sum of the radii**. The distance is found by Pythagoras' theorem: if the centres differ horizontally by `dx` and vertically by `dy`, the distance is √(`dx² + dy²`).
+
+But the root need not be taken. If the distance is less than the sum of the radii, then the square of the distance is less than the square of the sum. We compare the squares, and the root is not needed:
+
+```javascript
+function circlesOverlap(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  const radii = a.radius + b.radius;
+  return dx * dx + dy * dy < radii * radii;
+}
+```
+
+A square root is one of the slowest basic operations. When there are thousands of checks a frame, such a saving shows.
+
+Circles and balls are handy because they do not depend on how a thing is turned: however you spin a ball, it stays the same ball. For rectangles a new box has to be built after a turn.
+
+## A circle and a rectangle
+
+A round hero has come up to a wall. How do you check whether a circle overlaps a rectangle? A neat idea is needed: we find **the point of the rectangle nearest to the centre of the circle**, and if that point is closer than the radius, the circle touches the rectangle.
+
+The nearest point is found by “clamping” each coordinate of the centre between the limits of the rectangle:
+
+```javascript
+function circleHitsRect(circle, rect) {
+  const nearestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width));
+  const nearestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height));
+
+  const dx = circle.x - nearestX;
+  const dy = circle.y - nearestY;
+  return dx * dx + dy * dy < circle.radius * circle.radius;
+}
+```
+
+Take a rectangle from (0, 0) of size 10 by 10 and a circle of radius 3.
+
+- The centre of the circle is at (−2, 5): the nearest point of the rectangle is (0, 5), the distance is 2, which is less than 3, so the circle touches the wall.
+- The centre is at (5, 5): it is inside, the nearest point is the centre itself, the distance is 0, a collision.
+- The centre is at (−2, −2) and the radius is 2.5: the nearest point is the corner (0, 0), the distance is √8 ≈ 2.83, and the radius is 2.5. The circle does not reach the corner, though a “box” round the circle would have touched it. Cases like this are what tell an exact check from a rough one.
+
+## Many things: going through the pairs
+
+Now the scene has not two things but a hundred. The simplest way of finding all the collisions is to **check every pair**. Two nested loops are needed for that:
+
+```javascript
+function findCollisions(objects) {
+  const pairs = [];
+  for (let i = 0; i < objects.length; i++) {
+    for (let j = i + 1; j < objects.length; j++) {
+      // j starts at i + 1
+      if (rectsOverlap(objects[i], objects[j])) {
+        pairs.push([objects[i].id, objects[j].id]);
+      }
+    }
+  }
+  return pairs;
+}
+```
+
+Why does the inner loop start at `i + 1`? First, a thing does not have to be checked against itself. Second, the pair “a and b” is the same pair as “b and a”: there is no point in checking it twice.
+
+How many pairs are there? The first thing has `n − 1` partners, the second `n − 2` new ones, and so on. In all, `n × (n − 1) / 2`.
+
+| Things | Pairs to check    |
+| ------ | ----------------- |
+| 10     | 45                |
+| 100    | 4,950             |
+| 1,000  | 499,500           |
+| 10,000 | almost 50 million |
+
+You see, the growth is **quadratic**: as many times more things as there are, that many times _squared_ more checks. For a hundred things going through them all still does, and for a thousand it is already heavy. In the last lesson of the module we will learn to sift out pairs known to be far apart.
+
+<Callout type="tip">
+
+Not all pairs are needed. Two walls that do not move should not collide with each other, the player's bullets should not touch the player, and coins do not interact with one another. So things are divided into **layers** (“player”, “enemies”, “bullets”, “walls”), and it is decided in advance which layers are checked against which. This is the cheapest optimisation.
+
+</Callout>
+
+## Tunnelling: when a collision is missed
+
+We check collisions **at separate moments** (once in a step of physics). Between them a thing “jumps” to a new place. If it moves very fast and the obstacle is thin, something unpleasant can happen. A bullet flies at 600 units a second, and the step of physics is 1/60 of a second: in a step it covers 10 units. The wall is 2 thick. On one step the bullet is in front of the wall, on the next already behind it, and it was never once in the wall itself, so the game noticed nothing. This is called **tunnelling**: a thing “flies” through a wall as through a tunnel.
+
+Ways of fighting it, from the simple to the complex:
+
+1. **Make the walls thicker** or the bullets slower, so that in a step a thing covers less than the thickness of the obstacle.
+2. **Divide the step into parts**: instead of one step of 1/60, take four steps of 1/240 of a second.
+3. **Check the path covered**, not a point: for a bullet, cast a ray from the old position to the new one (in Three.js this is the `Raycaster` you know) and see whether it crossed anything.
+4. **Continuous collision detection**: ready-made physics engines can check the whole path of a step themselves.
+
+## In a three-dimensional world
+
+All the same works in 3D. A rectangle turns into a **box**, and a circle into a **ball**. Three.js has ready-made classes for this:
+
+```javascript
+// A box round a mesh (by its real size and position)
+const boxA = new THREE.Box3().setFromObject(meshA);
+const boxB = new THREE.Box3().setFromObject(meshB);
+
+if (boxA.intersectsBox(boxB)) {
+  console.log("The things collided!");
+}
+
+// Balls
+const sphereA = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1);
+const sphereB = new THREE.Sphere(new THREE.Vector3(1.5, 0, 0), 1);
+sphereA.intersectsSphere(sphereB); // true: the distance 1.5 is less than the sum of the radii, 2
+```
+
+Inside the method `intersectsBox` is hidden the same check along three axes that you wrote yourself. The only difference is that there are three axes, not two.
+
+## Key points
+
+- Collisions are checked not on complex models but on simple colliders: boxes and circles (in 3D, boxes and balls).
+- Rectangles overlap when their segments overlap both along the X axis and along the Y axis. It is enough to find one axis where they are apart to say “no overlap”.
+- Circles overlap when the distance between the centres is less than the sum of the radii; the squares are compared so as not to take a root.
+- For a circle and a rectangle, the point of the rectangle nearest to the centre of the circle is found.
+- Going through all the pairs grows as the square of the number of things (`n × (n − 1) / 2`), so needless pairs are sifted out with layers and a grid.
+- Fast thin things can fly through a wall (tunnelling): short steps, thick walls and checking the path with a ray help.
+- Three.js has `Box3` and `Sphere` with the methods `intersectsBox` and `intersectsSphere`.

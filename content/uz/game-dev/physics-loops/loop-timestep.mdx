@@ -1,0 +1,124 @@
+## Har qanday oʻyinning yuragi
+
+Istalgan oʻyinni ishga tushiring va hech narsaga tegmang: dunyo baribir yashaydi. Dushmanlar harakatlanadi, suv oqadi, taymer chiqillaydi. Foydalanuvchi hech narsa qilmasa, dastur qanday qilib oʻz-oʻzidan “yashaydi”?
+
+Hammasi **oʻyin sikli** (_game loop_) tufayli. Bu uch harakatning cheksiz takrorlanishi:
+
+1. **Kiritish** — oʻyinchi nimani bosganini bilish (klavishlar, sichqoncha, ekranga tegish).
+2. **Yangilash** (_update_) — dunyoni oʻzgartirish: personajlarni siljitish, toʻqnashuvlarni tekshirish, ochko berish.
+3. **Chizish** (_render_) — hosil boʻlgan dunyoni ekranda koʻrsatish.
+
+```javascript
+function frame() {
+  readInput(); // 1. nima bosilgan?
+  update(); // 2. dunyoni oʻzgartirish
+  render(); // 3. chizish
+  requestAnimationFrame(frame); // va takrorlash
+}
+```
+
+Asosiy sikl haqidagi darsda biz oʻyinchi sikli haqida gapirgan edik: “harakat → mukofot → oʻsish”. Bu odamning boshidagi sikl. Bu yerda esa gap dastur ichida aylanadigan va shunday tajribani mumkin qiladigan texnik sikl haqida.
+
+## Yangilashni chizishdan nega ajratish kerak
+
+Yangi boshlovchilar koʻpincha “siljitdim va darhol chizdim”ni bitta uyum kodda yozadi. Biroq bu ikki vazifaning tabiati har xil:
+
+- **Yangilash** — dunyo qoidalari. Natija faqat oldingi holat va kiritishga bogʻliq boʻlishi kerak: shunda oʻyinni testlar bilan tekshirish va qayta ijro etish mumkin.
+- **Chizish** — koʻrsatish. U videokartaga, monitorga va oyna oʻlchamiga bogʻliq. Uni tashlab ketish, soddalashtirish yoki tez-tez bajarish mumkin.
+
+Ularni ajratib, erkinlikka erishasiz: dunyoni soniyasiga 50 marta yangilab, 144 marta chizish yoki yangilashni umuman chizishsiz ishga tushirish mumkin (masalan, serverda yoki avtomatik testda).
+
+## Oʻzgaruvchan qadam: oddiy yechim
+
+Oʻtgan modulda biz buyumlarni shunday siljitgan edik: `position += speed * delta`, bu yerda `delta` — oldingi kadrdan beri oʻtgan vaqt. Bu **oʻzgaruvchan qadam** (_variable timestep_) deb ataladi: har bir qadamning oʻz uzunligi bor, u kadr vaqtiga teng.
+
+Bu oddiy va koʻpincha yetarli. Lekin yondashuvning zaif joylari bor.
+
+**1-zaiflik. Ulkan pauzalar.** Oʻyin bir soniyaga qotib qoldi va `delta` 1 ga teng boʻldi. Soniyasiga 100 birlik tezlikda uchayotgan tez snaryad bir qadamda birdaniga 100 birlik uchib oʻtadi va yupqa devorni payqamay, uning _ichidan_ oʻtib ketadi. Bu **tunnellanish** deb ataladi.
+
+**2-zaiflik. Turli natijalar.** Soniyasiga 30 kadr chastotali kompyuterdagi sakrash 144 dagidan biroz boshqacha chiqadi. Sababi shundaki, fizikadagi qoʻshish qadamlari taqribiy va turli qadamlar turli yaqinlashuv beradi. Shu tufayli oʻyin yozuvini aniq takrorlab ham, oʻyinchilarni adolatli solishtirib ham boʻlmaydi.
+
+## Belgilangan qadam va vaqt jamgʻarmasi
+
+Yechim: **dunyoni faqat bir xil uzunlikdagi qadamlar bilan yangilash**, masalan 1/60 soniya. Lekin kadrlar ixtiyoriy vaqtda keladi. Ularni qanday moslashtirish mumkin?
+
+Bu yerda **jamgʻarma** (_accumulator_) deb ataladigan usul yordam beradi. Har bir kadr vaqtini biz darhol sarflamaymiz, balki _jamgʻarmaga solamiz_. Unda butun bir qadamga vaqt yetar ekan, biz qadam qilamiz va uning davomiyligini olib qoʻyamiz. Qoldiq keyingi kadrni kutadi.
+
+<Callout type="analogy">
+
+Suv quyiladigan krujkani (bu kadrlar orasida oʻtgan vaqt) va belgilangan oʻlchamdagi stakanni (bu fizika qadami) tasavvur qiling. Kadr keldi: krujkaga suv quyildi. Krujkada butun bir stakanga yetar ekan, siz bir stakan quyib olasiz va bir qadam qilasiz. Qolgan suv keyingi kadrgacha tubida qoladi. Baʼzan bir kadrda ikki stakan quyib olasiz, baʼzan birorta ham, lekin har bir qadam bir xil.
+
+</Callout>
+
+```javascript
+const STEP = 1 / 60; // fizika qadamining uzunligi: 1/60 soniya
+let accumulator = 0;
+
+function frame(delta) {
+  accumulator += delta; // suv quyildi
+
+  while (accumulator >= STEP) {
+    // bir stakanga yetadimi?
+    update(STEP); // belgilangan uzunlikdagi qadam qildik
+    accumulator -= STEP; // quyib oldik
+  }
+
+  render();
+}
+```
+
+Endi fizika kadrlar chastotasidan qatʼi nazar doim aynan `STEP` qadam bilan hisoblanadi. Bir xil sakrash har qanday kompyuterda bir xil natija beradi.
+
+## Oʻlim spirali
+
+Sxemaning makkor tuzogʻi bor. Faraz qilaylik, `update` ning bitta chaqiruvi qadam uzunligidan koʻproq vaqt oladi (kuchsiz kompyuter, ogʻir sahna). Unda hisoblash davomida jamgʻarmaga yanada koʻproq vaqt toʻplanadi, keyingi kadrda yanada koʻproq qadam qilish kerak, ular yanada koʻproq vaqt oladi va shu tariqa oʻyin butunlay qotib qolguncha spiral boʻylab davom etadi. Bu **oʻlim spirali** (_spiral of death_) deb ataladi.
+
+Davosi oddiy: **`delta` ni yuqoridan cheklash**. Kadr, masalan, 0,25 soniyadan uzoq davom etgan boʻlsa, aynan 0,25 oʻtgandek tutamiz:
+
+```javascript
+const MAX_DELTA = 0.25;
+accumulator += Math.min(delta, MAX_DELTA);
+```
+
+Bunday paytda oʻyin sekinlashadi (dunyo bir lahzaga haqiqiy vaqtdan sekinroq yuradi), lekin qotib qolmaydi. Oʻyinchi uchun bu ancha yaxshi. Varaqqa qaytgandan keyingi “ulkan pauzalar”dan ham aynan shu himoya qiladi.
+
+## Qadamlar orasida chizamiz
+
+Bir savol qoldi: fizika, aytaylik, soniyasiga 50 marta yangilansa, monitor esa 144 kadr koʻrsatsa, kadrlarning koʻpchiligida fizikaning birorta ham qadami bajarilmaydi. Obyektlar joyida turadi, keyin esa birdaniga yangi joyga sakraydi. Koʻzga tashlanadigan siltanishlar hosil boʻladi.
+
+Chora: oxirgi holatni emas, **oldingi va joriy** holatlar **orasidagi** nuqtani chizish. Kerakli nuqtagacha masofani jamgʻarmadagi qoldiq koʻrsatadi:
+
+```javascript
+const alpha = accumulator / STEP; // 0 dan 1 gacha: oldingi qadamdan keyingisiga qanchalik yaqinlashdik
+const drawX = previous.x + (current.x - previous.x) * alpha;
+```
+
+`alpha = 0` da oldingi qadamdagi joylashuvni, `alpha = 1` da — joriysini, ular orasida esa ravon chizamiz. Harakat har qanday monitorda silliq boʻladi.
+
+Buning uchun oʻyin har bir harakatlanuvchi obyektning ikki holatini saqlaydi: oldingi va joriy. Fizikaning har bir qadamidan oldin joriy holat oldingisiga nusxalanadi.
+
+## Pauza va vaqtni sekinlashtirish
+
+Belgilangan qadam yana ikki bonusni deyarli tekinga beradi.
+
+- **Pauza.** Oʻyin pauzada boʻlsa, shunchaki `update` ni chaqirmaymiz (va jamgʻarmani toʻldirmaymiz). Chizish davom etadi: pauza menyusi koʻrinib turishi kerak, dunyo esa qotgan.
+- **Vaqtni sekinlashtirish va tezlashtirish.** Jamgʻarmaga qoʻshishdan oldin `delta` ni koeffitsiyentga koʻpaytiring: `0.5` sekinlashtirilgan tasvir beradi, `2` — tezlashtirish. Bir xil kod oʻzgarishsiz ishlaydi.
+
+```javascript
+accumulator += Math.min(delta, MAX_DELTA) * timeScale;
+```
+
+<Callout type="tip">
+
+Amaliy qoida: mantiq va fizika — belgilangan qadam bilan, interfeys animatsiyalari va bezaklarni (zarrachalar, oʻtning tebranishi) esa oʻzgaruvchan `delta` boʻyicha hisoblash mumkin. Ikkilansangiz, belgilangan qadam bilan hisoblang.
+
+</Callout>
+
+## Eng muhimi
+
+- Oʻyin sikli uch qadamni takrorlaydi: kiritish, yangilash, chizish. Yangilash va chizishni ajratish foydali.
+- Oʻzgaruvchan qadam (kadrning `delta` si) oddiy, lekin ulkan pauzalarda buziladi va turli kompyuterlarda biroz boshqacha natija beradi.
+- Belgilangan qadam: kadr vaqti `accumulator` da toʻplanadi va jamgʻarma boʻshaguncha fizika bir xil uzunlikdagi qadamlar bilan yangilanadi.
+- “Oʻlim spirali”dan qochish uchun `delta` ni yuqoridan cheklang.
+- Chizishda `alpha = accumulator / STEP` qadam ulushidan va oldingi hamda joriy holat orasidagi joylashuvdan foydalaning: harakat ravon koʻrinadi.
+- Pauza — `update` ni chaqirmaslik; vaqtni sekinlashtirish — `delta` ni koeffitsiyentga koʻpaytirish.

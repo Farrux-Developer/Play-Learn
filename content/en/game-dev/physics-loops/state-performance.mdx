@@ -1,0 +1,260 @@
+## The hero has many “modes”
+
+The hero stands, runs, jumps, falls, attacks, takes damage and in the end dies. How should a program remember all this? Beginners usually set up a collection of flags:
+
+```javascript
+let isRunning = false;
+let isJumping = false;
+let isAttacking = false;
+let isDead = false;
+```
+
+It is handy at first, but then everything gets complicated. Can you attack in a jump? Can you jump if you are dead? Every check turns into a long condition, `if (isJumping && !isAttacking && !isDead && ...)`, and you are bound to forget some combination. Four flags give 16 combinations, ten give 1024, and most of them make no sense (“dead and jumping at once”, for example). Where do they come from? From mistakes.
+
+## The finite state machine
+
+The professional solution is called a **finite state machine**. The idea is simple:
+
+1. We list the **states** a thing can be in: `idle` (standing), `run` (running), `jump` (jumping).
+2. At every moment the thing is in **exactly one** state.
+3. We describe in a table which **events** lead from one state to another.
+
+<Callout type="analogy">
+
+A traffic light: at every moment exactly one signal is lit, and the transitions are strictly fixed: red, red with amber, green, amber, red. A traffic light will never show “red and green” at once, because there is no such combination in the table.
+
+</Callout>
+
+For the hero the table may look like this:
+
+| From the state | Event  | To the state |
+| -------------- | ------ | ------------ |
+| `idle`         | `move` | `run`        |
+| `idle`         | `jump` | `jump`       |
+| `run`          | `stop` | `idle`       |
+| `run`          | `jump` | `jump`       |
+| `jump`         | `land` | `idle`       |
+
+Notice what is **not** in the table: from `jump` you cannot go to `run` on the event `move`. While the hero is in the air, the command “run” does nothing. We did not have to write a single `if` for this ban: the table decides everything itself.
+
+The code of the machine is surprisingly short:
+
+```javascript
+function createStateMachine(transitions, initial) {
+  let current = initial;
+
+  return {
+    get state() {
+      return current;
+    },
+    can(event) {
+      return transitions[current]?.[event] !== undefined;
+    },
+    send(event) {
+      const next = transitions[current]?.[event]; // is there such a transition?
+      if (next !== undefined) current = next; // if so, we make it
+      return current;
+    },
+  };
+}
+
+const hero = createStateMachine(
+  {
+    idle: { move: "run", jump: "jump" },
+    run: { stop: "idle", jump: "jump" },
+    jump: { land: "idle" },
+  },
+  "idle",
+);
+
+hero.send("jump"); // "jump"
+hero.send("move"); // stays "jump": the transition is forbidden
+hero.send("land"); // "idle"
+```
+
+The notation `transitions[current]?.[event]` reads like this: “take the table of the current state and look for the event in it; if there is no table or no event, you get `undefined`”. The sign `?.` keeps the program from crashing with an error.
+
+State machines are used everywhere: in the hero's animation (every state has its own animation), in the artificial intelligence of enemies (`patrol`, `chase`, `attack`, `flee`), in the menus and screens of a game (`menu`, `playing`, `paused`, `gameOver`). Actions can be tied to states: “on entering `jump`, give an upward velocity”, “on entering `dead`, play a sound”.
+
+## What “the game is lagging” means
+
+The second half of the lesson is about **performance**. Let us start with a simple calculation. For a game to run at 60 frames a second, one frame is given 1000 / 60 ≈ **16.7 milliseconds**. In that time everything has to be done: handling the input, updating the physics and the logic, drawing the scene. Not a millisecond more.
+
+| Frames a second | Budget for a frame |
+| --------------- | ------------------ |
+| 30              | 33.3 ms            |
+| 60              | 16.7 ms            |
+| 120             | 8.3 ms             |
+| 144             | 6.9 ms             |
+
+If a frame takes 25 ms, the game manages only 40 frames a second, and that already shows as “jerks”.
+
+### The main rule: measure, do not guess
+
+Beginners often “optimise” what seems slow, and the real cause turns out to be somewhere else. Experienced developers **measure** first. A browser has a _Performance_ tab in its developer tools: it shows what every millisecond of a frame goes on. And for a quick check you can time things yourself:
+
+```javascript
+const start = performance.now();
+updatePhysics();
+const elapsed = performance.now() - start;
+console.log(`Physics: ${elapsed.toFixed(2)} ms`);
+```
+
+There is also a well-known piece of advice worth remembering: **do not optimise too early**. First make the game work correctly. Then measure. And only if something really is heavy, fix that very place. Optimisation that is not needed makes the code more complex and brings no benefit.
+
+## The object pool
+
+One of the most common causes of “hangs” has to do with memory. A shooter fires ten bullets a second, and every bullet is a new object. The object has to be created (memory is set aside), and when the bullet is gone, the memory has to be freed. The freeing is done by the **garbage collector**. From time to time it **stops the program** to tidy up. If there is a lot of garbage, the stops are frequent, and the player sees jerks.
+
+The solution: do not throw objects away but **use them again**. For this a **pool** is kept: a stock of ready objects.
+
+<Callout type="analogy">
+
+Imagine a café. You could print a new disposable plate for every guest and then throw it away. Or you could wash the same ones and use them again. A pool works like a dishwasher: objects go back into the stock and are handed out again.
+
+</Callout>
+
+```javascript
+function createPool(create, reset) {
+  const free = []; // the free objects
+  let created = 0; // how many have been created in all
+
+  return {
+    acquire() {
+      // take an object
+      if (free.length > 0) return free.pop(); // is there stock? we take from it
+      created += 1;
+      return create(); // otherwise we create a new one
+    },
+    release(item) {
+      // give an object back
+      reset(item); // bring it to its starting state
+      free.push(item);
+    },
+    get created() {
+      return created;
+    },
+    get free() {
+      return free.length;
+    },
+  };
+}
+```
+
+Using a pool is easy:
+
+```javascript
+const bullets = createPool(
+  () => ({ x: 0, y: 0, vx: 0, vy: 0 }), // how to create
+  (bullet) => {
+    bullet.x = 0;
+    bullet.y = 0;
+    bullet.vx = 0;
+    bullet.vy = 0;
+  }, // how to reset
+);
+
+const bullet = bullets.acquire(); // a shot
+// ... the bullet flies ...
+bullets.release(bullet); // it hit or flew away
+```
+
+The **reset** function (`reset`) matters especially. If a bullet is returned without a reset, on the next shot it will inherit its old velocity and position: the result is a “dirty” object with unpredictable behaviour.
+
+The same principle works in three-dimensional graphics. Do not create new `THREE.Vector3` objects or geometries inside a frame: keep one temporary vector outside the loop and use it again.
+
+```javascript
+const temp = new THREE.Vector3(); // created once
+
+function update() {
+  for (const enemy of enemies) {
+    temp.copy(player.position).sub(enemy.position); // we use it again
+    // ...
+  }
+}
+```
+
+## A grid of space
+
+Remember the earlier lessons: for a hundred things going through all the pairs gives 4950 checks, and for a thousand already 499,500. But most pairs are known to be far apart: what do an enemy on the left edge of the map and a bullet on the right have in common?
+
+The idea: divide the world into square **cells** of the same size, like squared paper. The number of the cell a thing falls into is found by dividing its coordinates by the size of a cell and rounding down:
+
+```javascript
+const cx = Math.floor(x / cellSize);
+const cy = Math.floor(y / cellSize);
+```
+
+A thing in the cell `(2, 3)` can collide only with things from the same cell or from the eight next to it. All the others lie too far away. The grid is kept in a dictionary (a `Map`), where the key is a string of the form `"2,3"`:
+
+```javascript
+function buildGrid(items, cellSize) {
+  const grid = new Map();
+  for (const item of items) {
+    const key = Math.floor(item.x / cellSize) + "," + Math.floor(item.y / cellSize);
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(item);
+  }
+  return grid;
+}
+```
+
+<Callout type="warning">
+
+Why `Math.floor`, and not cutting off the fraction? For negative numbers they differ: `Math.floor(-0.1)` gives `-1`, and dropping the fraction gives `0`. A point with the coordinate −0.1 already lies in the next cell to the left. If you mix them up, a “double” cell appears at the zero mark, and collisions round it start to go missing.
+
+</Callout>
+
+To find the candidates for a collision we look through the **nine cells** round a thing (its own and the eight next to it):
+
+```javascript
+function getNearby(grid, item, cellSize) {
+  const cx = Math.floor(item.x / cellSize);
+  const cy = Math.floor(item.y / cellSize);
+  const nearby = [];
+
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const cell = grid.get(cx + dx + "," + (cy + dy));
+      if (cell === undefined) continue;
+      for (const other of cell) {
+        if (other !== item) nearby.push(other);
+      }
+    }
+  }
+  return nearby;
+}
+```
+
+How much was saved? Suppose a thousand things are spread evenly over the grid so that there are about ten in every cell. Every thing will have about ninety neighbours, so there are some 45 thousand checks of pairs in all instead of 499,500, that is, almost **eleven times** fewer.
+
+You choose the size of a cell yourself: a good choice is the size of the largest thing (or twice that). Cells that are too small mean that a thing takes up many cells at once, and cells that are too large turn the grid into ordinary going through all the pairs.
+
+This is how the scheme “in two phases” works:
+
+1. **The broad phase**: the grid quickly sifts out distant things and leaves the candidates.
+2. **The narrow phase**: the exact checks you already know (rectangles, circles) are applied to the pairs that are left.
+
+Moving things change place, so the grid is **built afresh** on every step of physics. That is quick: you only have to go through the things once.
+
+## A few more tips
+
+- **Do no needless work.** What is not seen need not be drawn: by default Three.js does not draw objects outside the camera's field of view (every object has `frustumCulled` turned on).
+- **Fewer draw calls.** Make identical things from a shared geometry and a shared material, and draw thousands of copies with `InstancedMesh`.
+- **A moderate resolution.** On screens with a high pixel density the number of dots grows as a square: limit it with `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))`.
+- **Shadows and complex materials only where they are needed.**
+
+<Callout type="tip">
+
+Test the game on the weakest device it has to run on. On a developer's fast computer lag is hardly noticed, and on an old phone it comes to the fore.
+
+</Callout>
+
+## Key points
+
+- A finite state machine keeps behaviour as one of several states and a table of transitions on events; impossible combinations and forbidden transitions are ruled out by themselves.
+- The frame budget at 60 frames a second is about 16.7 ms for everything: logic, physics and drawing.
+- Measure first (the profiler, `performance.now()`), then optimise the very place that is heavy; do not optimise too early.
+- An object pool uses objects again instead of constantly creating and deleting them, so that the garbage collector does not cause hangs; an object has to be reset when it is returned.
+- A grid of space divides the world into cells: a thing is checked only against the things from its own cell and the eight next to it; the number of a cell is found with `Math.floor`.
+- Collisions are looked for in two phases: the broad phase (the grid), then the exact check.

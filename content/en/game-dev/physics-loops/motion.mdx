@@ -1,0 +1,129 @@
+## Three quantities that move the world
+
+For a thing in a game to move convincingly, three things have to be understood. You know them from life; they only have to be named exactly.
+
+| Quantity         | What it is                    | An example with a car          | Units                      |
+| ---------------- | ----------------------------- | ------------------------------ | -------------------------- |
+| **Position**     | where the thing is            | the kilometre post beside you  | metres                     |
+| **Velocity**     | how fast the position changes | the reading of the speedometer | metres a second            |
+| **Acceleration** | how fast the velocity changes | pressing the accelerator pedal | metres a second per second |
+
+Each next quantity is the one before it, added up. You press the accelerator (acceleration), and the velocity grows; the velocity adds up into the distance covered, that is, it changes the position.
+
+Direction matters too. A velocity of “5 to the right” and of “5 to the left” are different things. In a program the direction is written as the sign of the number: to the right is plus, to the left is minus. In three-dimensional games a velocity has several components (along X, Y and Z), and each is calculated separately.
+
+## A step of motion
+
+A game is updated in small steps `dt` seconds long. Over so short a stretch the velocity hardly changes, so the reasoning can be simple:
+
+- in the time `dt` the velocity changed by `acceleration × dt`;
+- in the time `dt` the position changed by `velocity × dt`.
+
+This gives the two lines on which almost all game physics rests:
+
+```javascript
+body.vx += ax * dt; // first we change the velocity
+body.x += body.vx * dt; // then the position, already with the new velocity
+```
+
+This way is called **Euler's method** (after the mathematician). Notice that the velocity is updated _first_: the motion comes out steadier.
+
+Let us look at a falling stone. The acceleration is −8 (downwards), the step is `dt = 0.25 s`, and the stone was let go with zero velocity:
+
+| Step | Velocity | Height |
+| ---- | -------- | ------ |
+| 1    | −2       | −0.5   |
+| 2    | −4       | −1.5   |
+| 3    | −6       | −3     |
+| 4    | −8       | −5     |
+
+The velocity grows by exactly 2 a step: that is what constant acceleration looks like. The height, though, falls faster and faster. After a second the exact formula gives −4, and we got −5: the steps are too large. With real steps of 1/60 of a second the error is small: the same numbers give −4.07. That is why physics needs short steps: we spoke about this in the last lesson.
+
+## Gravity and a jump
+
+**Gravity** is simply an acceleration that points down and is the same for all things. On Earth it is about 9.8 metres a second per second. A jump is made like this: at take-off the hero is given a starting velocity upwards (`v0`), and after that only gravity acts.
+
+```javascript
+// At the moment of the jump:
+player.vy = 12; // the starting velocity upwards
+
+// Every step:
+player.vy -= gravity * dt; // gravity pulls down
+player.y += player.vy * dt;
+```
+
+The upward velocity gradually falls to zero (the top of the jump), then becomes negative (the way down). You see the same picture if you throw a ball up.
+
+### The formulas of a jump without hard mathematics
+
+The rise lasts until the velocity falls from `v0` to zero. The velocity falls by `g` every second, so the time of the rise is `v0 / g`. The average velocity on the way up is half the starting one: `v0 / 2`. So the height is the average velocity multiplied by the time:
+
+```
+height = (v0 / 2) × (v0 / g) = v0² / (2 × g)
+time of the whole flight = 2 × v0 / g     (the rise and the fall take the same time)
+```
+
+For example, with `v0 = 12` and `g = 10` the height is 144 / 20 = 7.2, and the time in the air is 2.4 seconds.
+
+The formula shows something important: **the height grows as the square of the velocity**. To jump twice as high you start not with twice the velocity but with √2 times (about 1.41 times) as much. And a doubled velocity gives four times the height.
+
+<Callout type="tip">
+
+Designers of platform games work backwards: first they decide **how high** (`h`) and **how fast** (`t` seconds to the top) the hero should jump, and then work out the numbers for the code: `gravity = 2 × h / t²` and `v0 = 2 × h / t`. For a jump of 3 units in 0.4 of a second that is `gravity = 37.5` and `v0 = 15`. Do you see? The gravity is far stronger than the real one: the jump becomes quick and responsive, not “floaty”.
+
+</Callout>
+
+## Controlling the hero: speeding up and friction
+
+The simplest control: a key is pressed, and the speed is at its maximum at once. But then the hero looks mechanical. It is better to use **acceleration**: while the key is held, the speed builds up; when it is released, friction acts.
+
+```javascript
+const ACCEL = 40; // how fast we speed up
+const FRICTION = 30; // how fast we brake
+const MAX_SPEED = 10; // the speed limit
+
+function updatePlayer(player, input, dt) {
+  if (input !== 0) {
+    player.vx += input * ACCEL * dt; // a key is held: speed up
+  } else {
+    const drop = FRICTION * dt; // released: friction
+    player.vx = Math.abs(player.vx) <= drop ? 0 : player.vx - Math.sign(player.vx) * drop;
+  }
+  player.vx = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, player.vx));
+  player.x += player.vx * dt;
+}
+```
+
+Let us go through the hard places.
+
+- **Friction must not “flip” the hero.** If you simply subtract `FRICTION × dt` from the velocity, at a low speed the result will cross zero, and the hero will start to creep the other way. So if the speed is already less than the loss in a step, we set it to zero.
+- **`Math.sign(x)`** returns `1`, `-1` or `0` depending on the sign of the number. It lets you write the formula for both directions at once.
+- **The speed limit** is needed so that the hero does not speed up for ever.
+
+By changing three numbers you control how the hero “feels”: a large acceleration and strong friction give a sharp, “arcade” response; small values give a “slippery”, heavy hero (as on ice).
+
+### Air resistance
+
+There is braking of another kind: the faster a thing moves, the more the medium (air, water) slows it. Then the speed decreases **in proportion to itself**. The trap many fall into is writing `speed *= 0.9` in every frame:
+
+| Frequency           | Multiplier over a second                 |
+| ------------------- | ---------------------------------------- |
+| 60 frames a second  | 0.9 to the power of 60, about 0.002      |
+| 144 frames a second | 0.9 to the power of 144, about 0.0000003 |
+
+One and the same game brakes a thing in completely different ways on different computers! The right formula uses the exponential and the time of the step (you already know it from `MathUtils.damp`):
+
+```javascript
+speed = speed * Math.exp(-drag * dt);
+```
+
+The number `drag` is the “strength of the resistance”: the greater it is, the faster we brake. The result does not depend on the frame rate: two steps of 0.05 of a second give the same as one step of 0.1 of a second.
+
+## Key points
+
+- Position, velocity and acceleration are linked by adding up: acceleration changes velocity, and velocity changes position.
+- A step of motion: `vx += ax * dt`, then `x += vx * dt`, that is, the velocity first and the position after it.
+- Gravity is a constant acceleration downwards. A jump is a starting velocity upwards: the height is `v0² / (2g)`, and the time in the air `2 × v0 / g`.
+- A doubled jump velocity gives four times the height.
+- For pleasant controls use speeding up (acceleration), friction that does not cross zero, and a speed limit.
+- Braking “by a percentage a frame” depends on the frame rate; the right formula is `speed × Math.exp(-drag × dt)`.
