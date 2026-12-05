@@ -35,6 +35,26 @@ test("a magic link signs the learner in", async ({ page }) => {
   );
 });
 
+// An email client usually opens the link in a new tab, not in the one that asked for it.
+test("a link opened in another tab signs in the tab that asked for it", async ({
+  page,
+  context,
+}) => {
+  const email = newAddress();
+  await page.goto("/tracks");
+  await page.waitForLoadState("networkidle");
+  await syncCard(page).getByRole("textbox", { name: "Электронная почта" }).fill(email);
+  await syncCard(page).getByRole("button", { name: "Получить ссылку" }).click();
+  await expect(syncCard(page).getByRole("status")).toContainText(`Письмо отправлено на ${email}.`);
+
+  const other = await context.newPage();
+  await other.goto(await magicLink(email));
+  const saved = `Прогресс сохранён в аккаунте ${email}.`;
+  await expect(syncCard(other).getByRole("status")).toHaveText(saved, { timeout: 20_000 });
+
+  await expect(syncCard(page).getByRole("status")).toHaveText(saved, { timeout: 20_000 });
+});
+
 test("a link that cannot be sent is reported, and the page keeps working", async ({ page }) => {
   await page.route("**/auth/v1/otp**", (route) => route.abort());
   await page.goto("/tracks");
