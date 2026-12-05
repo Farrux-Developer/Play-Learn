@@ -76,6 +76,18 @@ jobs:
           echo "### switcher html on /ru/tracks/web"; curl -s http://localhost:3100/ru/tracks/web | grep -o -E '<div role="group"[^>]*>.{0,900}' | head -c 1200; echo
           echo "### head of /ru"; curl -s http://localhost:3100/ru | grep -o -E '<(title|meta name="description"|link rel="(alternate|canonical|preload)")[^>]*>[^<]*' | head -20
           node probe/first-load.mjs http://localhost:3100 /uz /ru /ru/tracks /ru/tracks/web /ru/tracks/web/first-page /ru/game
+          echo "### structure of /ru/tracks/web"
+          curl -s http://localhost:3100/ru/tracks/web > /tmp/p.html
+          grep -o -E 'href="/(uz|ru|en)[^"]*"' /tmp/p.html | tr '\n' ' ' | head -c 1500; echo
+          grep -o -E '<template id="[^"]*"|<div hidden[^>]*>|\$RC\("[^)]*\)|\$RS\("[^)]*\)' /tmp/p.html | head -20
+          python3 - <<'PY'
+import re
+h=open('/tmp/p.html',encoding='utf-8').read()
+for m in re.finditer(r'role="group"', h):
+    print(m.start(), repr(h[max(0,m.start()-160):m.start()+60]))
+print('len', len(h))
+PY
+          for u in /uz/nope /uz/tracks/nope /foo.bar; do echo "### body of $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<body[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>|<header' /tmp/n.html | head -8; done
           echo "### start log"; tail -20 /tmp/start.log
           echo "SMOKE-END"
   dev:
@@ -114,11 +126,13 @@ jobs:
       - run: npm ci
       - name: build and measure main
         run: |
+          cp probe-src/probe/first-load.mjs /tmp/first-load.mjs && rm -rf probe-src
           npm run build > /tmp/build.log 2>&1 || { tail -50 /tmp/build.log; exit 1; }
           npm run start -- --port 3100 > /tmp/start.log 2>&1 &
           npx wait-on -t 60000 http://localhost:3100/
           echo "BASE-BEGIN"
-          node probe-src/probe/first-load.mjs http://localhost:3100 / /tracks /tracks/web /tracks/web/first-page /game
+          node /tmp/first-load.mjs http://localhost:3100 / /tracks /tracks/web /tracks/web/first-page /game
+          for u in /nope /tracks/nope /tracks/nope; do echo "### $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>' /tmp/n.html | head -5; done
           echo "BASE-END"
   basedev:
     runs-on: ubuntu-latest
