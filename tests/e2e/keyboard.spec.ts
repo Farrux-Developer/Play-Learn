@@ -66,8 +66,19 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
   expect(stop?.contrast).toBeGreaterThanOrEqual(3);
 });
 
-test("the header leads to the catalog", async ({ page }) => {
+test("the home page's call to action leads to the catalog", async ({ page }) => {
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/tracks$/);
+});
+
+// The header is on every page of the course, though not on the home page.
+test("the header leads to the catalog", async ({ page }) => {
+  await page.goto("/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
 
   const header = page.getByRole("navigation", { name: "Основная навигация" });
@@ -116,20 +127,22 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
   await expect(taskCard(page, task).getByRole("status")).toContainText("Не пройдено проверок");
 });
 
-test("choice, number and order tasks are answered from the keyboard", async ({ page }) => {
-  const kinds = ["choice", "input", "number", "order"].flatMap((kind) => {
-    const found = lessons.find(({ lesson }) => lesson.tasks.some((task) => task.type === kind));
-    const task = found?.lesson.tasks.find((entry) => entry.type === kind);
-    return found && task
-      ? [{ path: `/tracks/${found.track.slug}/${found.lesson.slug}`, task }]
-      : [];
-  });
-  // The course has no input task yet; it would use the same field as a number task.
-  expect(kinds.map(({ task }) => task.type)).toEqual(
+// The first task of each kind in the course. It has no input task yet, which would use the same
+// field as a number task.
+const answerTasks = ["choice", "input", "number", "order"].flatMap((kind) => {
+  const found = lessons.find(({ lesson }) => lesson.tasks.some((task) => task.type === kind));
+  const task = found?.lesson.tasks.find((entry) => entry.type === kind);
+  return found && task ? [{ path: `/tracks/${found.track.slug}/${found.lesson.slug}`, task }] : [];
+});
+
+test("the course has choice, number and order tasks to answer", () => {
+  expect(answerTasks.map(({ task }) => task.type)).toEqual(
     expect.arrayContaining(["choice", "number", "order"]),
   );
+});
 
-  for (const { path, task } of kinds) {
+for (const { path, task } of answerTasks) {
+  test(`a ${task.type} task is answered from the keyboard`, async ({ page }) => {
     const card = taskCard(page, task);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -143,21 +156,25 @@ test("choice, number and order tasks are answered from the keyboard", async ({ p
         task.type === "number" ? String(task.answer) : (task.accept[0] ?? ""),
       );
     } else if (task.type === "order") {
-      // The first item moves down, and focus stays on it, so that it can move on.
-      const down = card.getByRole("button", { name: /^Ниже: / }).first();
-      const label = await down.getAttribute("aria-label");
-      await tabTo(page, down);
-      await page.keyboard.press("Enter");
-      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
-        label,
-      );
+      // The first item goes down to the end, one place per Enter, and focus stays on it: on its
+      // "down" button, and on its "up" button once it is last.
+      const [first = 0] = shuffledIndexes(task.items.length, task.id);
+      const item = task.items[first] ?? "";
+      await tabTo(page, card.getByRole("button", { name: `Ниже: ${item}`, exact: true }));
+      for (let place = 1; place < task.items.length; place += 1) {
+        await page.keyboard.press("Enter");
+        const label = place < task.items.length - 1 ? `Ниже: ${item}` : `Выше: ${item}`;
+        expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+          label,
+        );
+      }
       await tabTo(page, card.getByRole("button", { name: "Проверить" }));
     }
     await page.keyboard.press("Enter");
 
-    await expect(card.getByRole("status"), task.type).toContainText(/Верно!|Пока неверно/);
-  }
-});
+    await expect(card.getByRole("status")).toContainText(/Верно!|Пока неверно/);
+  });
+}
 
 test("the quiz is answered from the keyboard", async ({ page }) => {
   if (!firstPage) throw new Error("The course should have first-page.");
