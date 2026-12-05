@@ -10,13 +10,16 @@ const firstPage = tracks
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 
 // A scan that found nothing proves nothing until it is seen to find something.
-test("the scan reports problems, large text under 4.5:1 included", async ({ page }) => {
-  // An image without a text alternative, and 32px text at 4.48:1: WCAG AA lets large text off at
-  // 3:1, but every text here must reach 4.5:1.
+test("the scan reports problems, large text under 4.5:1 and unjudged contrast included", async ({
+  page,
+}) => {
+  // An image without a text alternative; 32px text at 4.48:1, which WCAG AA lets off at 3:1 but
+  // every text here must reach 4.5:1; and text on a gradient, whose contrast axe cannot judge.
   await page.setContent(`<!doctype html>
     <html lang="ru"><head><title>Проверка сканера</title></head><body><main>
       <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10">
       <p style="color: #777777; background: #ffffff; font-size: 32px">Крупный текст</p>
+      <p style="color: #999999; background-image: linear-gradient(#ffffff, #eeeeee)">Градиент</p>
     </main></body></html>`);
 
   const problems = await findAccessibilityProblems(page);
@@ -24,6 +27,7 @@ test("the scan reports problems, large text under 4.5:1 included", async ({ page
   expect(problems.map((line) => line.split(":")[0])).toEqual([
     "image-alt",
     "color-contrast-enhanced",
+    "color-contrast (unjudged)",
   ]);
 });
 
