@@ -31,6 +31,21 @@ test("the scan reports problems, large text under 4.5:1 and unjudged contrast in
   ]);
 });
 
+// Colours in the middle of a transition are not what a person ends up reading.
+test("the scan judges colours once their transitions have finished", async ({ page }) => {
+  await page.setContent(`<!doctype html>
+    <html lang="ru"><head><title>Проверка сканера</title><style>
+      button { color: #aaaaaa; background: #ffffff; transition: color 1.5s linear; }
+      button.settled { color: #000000; }
+    </style></head><body><main><button type="button">Кнопка</button></main></body></html>`);
+  // From 2.3:1 to 21:1 over a second and a half.
+  await page.locator("button").evaluate((button) => {
+    button.classList.add("settled");
+  });
+
+  expect(await findAccessibilityProblems(page)).toEqual([]);
+});
+
 // Every page of the site, as a visitor first sees it.
 for (const path of sitePaths(tracks)) {
   test(`${path} has no accessibility problems`, async ({ page }) => {
