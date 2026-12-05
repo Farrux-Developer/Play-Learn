@@ -24,9 +24,9 @@ const withNextIntl = createNextIntlPlugin({
   experimental: {
     // Writes messages/en.d.json.ts, from which TypeScript knows every message and its arguments.
     createMessagesDeclaration: "./messages/en.json",
-    // Messages are parsed while building, so the browser gets no parser for them: about 13 KB
-    // (gzip) less script on every page.
-    messages: { path: "./messages", format: "json", precompile: true },
+    // Messages are parsed while the site is built, so the browser gets no parser for them.
+    // `locales` matters only to next-intl's extraction of messages, which is not in use.
+    messages: { path: "./messages", format: "json", locales: "infer", precompile: true },
   },
 });
 
