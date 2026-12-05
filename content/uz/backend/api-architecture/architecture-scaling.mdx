@@ -1,0 +1,154 @@
+## Ilova oʻsganda
+
+Kichik ilovani bitta faylda yozish mumkin: soʻrovni qabul qildi, bazaga murojaat qildi, javob berdi. Lekin loyiha ustida oʻn kishi ishlasa, foydalanuvchilar esa million boʻlsa, **tartib** va **mustahkamlik zaxirasi** kerak. Bu ikki mavzu — kodni qanday tashkil etish va yuklamaga qanday bardosh berish — server ilovasining arxitekturasini tashkil etadi.
+
+## Ilova qatlamlari
+
+Hamma narsa bitta funksiyaga uyib tashlangan boʻlsa (soʻrov tahlili, maʼlumotlarni tekshirish, biznes-qoidalar, SQL), biror narsani oʻzgartirish qoʻrqinchli: keraksiz joyga tegib ketasiz. Yechim — kodni **qatlamlarga** boʻlish, har birining oʻz masʼuliyati bor.
+
+| Qatlam                 | Nima bilan shugʻullanadi                                                 |
+| ---------------------- | ------------------------------------------------------------------------ |
+| **Marshrutizator**     | metod va manzil boʻyicha qayta ishlovchini tanlaydi                      |
+| **Kontroller**         | soʻrovni tahlil qiladi, maʼlumotlarni tekshiradi, javobni shakllantiradi |
+| **Servis**             | biznes-mantiq: soha qoidalari                                            |
+| **Repozitoriy**        | maʼlumotlarni oʻqiydi va yozadi, baza haqida biladi                      |
+| **Maʼlumotlar bazasi** | saqlaydi                                                                 |
+
+Soʻrov yuqoridan pastga, javob esa orqaga harakatlanadi:
+
+```
+Mijoz → Marshrutizator → Kontroller → Servis → Repozitoriy → Maʼlumotlar bazasi
+```
+
+Misol: “buyurtmani rasmiylashtirish”. Kontroller soʻrovda mahsulotlar borligini tekshiradi. Servis doʻkon qoidalari boʻyicha hal qiladi: omborda mahsulot yetarlimi, chegirma qoʻllanadimi. Repozitoriy buyurtmani jadvalga yozadi. Servis qatlami HTTP haqida ham, SQL haqida ham hech narsa bilmaydi: u oddiy obyektlar bilan ishlaydi. Shuning uchun uni **testlash** oson, maʼlumotlar bazasini esa qoidalarni qayta yozmasdan almashtirish mumkin.
+
+<Callout type="analogy">
+
+Restoran: ofitsiant (kontroller) buyurtmani qabul qilib, taomni olib keladi, bosh oshpaz (servis) qanday pishirishni biladi, omborchi (repozitoriy) mahsulotlarni ombordan olib beradi. Ofitsiant pishirishni bilishi shart emas, oshpaz esa omborga oʻzi borishi shart emas. Har kim oʻz ishi bilan band va restoranni qismma-qism qayta qurish mumkin.
+
+</Callout>
+
+Qatlamlarning asosiy qoidasi: **har bir qatlam faqat qoʻshnisi bilan muloqot qiladi** va bogʻliqliklar bir tomonga yoʻnalgan. Kontroller servisni chaqiradi, lekin servis kontrollerni chaqirmaydi.
+
+## Yuklama va masshtablash
+
+Server ishni uddalay olmay qolsa, nima qilish kerak? Ikki yoʻl bor.
+
+- **Vertikal masshtablash** — quvvatliroq server sotib olish. Oddiy, lekin tezda chegaraga taqaladi va tobora qimmatlashadi.
+- **Gorizontal masshtablash** — yonma-yon bir nechta bir xil server qoʻyish, mijozlar bilan ular orasiga esa soʻrovlarni navbat bilan tarqatadigan **yuklama balanslagichi** (_load balancer_) oʻrnatish. Imkoniyatlar deyarli cheklanmagan.
+
+Gorizontal masshtablash uchun serverlar **holatsiz** (_stateless_) boʻlishi kerak: mijoz haqidagi muhim hech narsani muayyan serverning xotirasida saqlamaslik lozim. Aks holda foydalanuvchining soʻrovi boshqa mashinaga tushsa, u uni “tanimaydi”. Shuning uchun holat (sessiyalar, maʼlumotlar) umumiy omborga chiqariladi: baza, kesh.
+
+## Keshlash
+
+Eng koʻp uchraydigan soʻrovlar takrorlanadi: bosh sahifa, katalog, mashhur odamning profili. Har safar qaytadan hisoblab, bazaga murojaat qilishning hojati yoʻq. Natija tez xotirada — **keshda** eslab qolinadi.
+
+- **Topilish** (_hit_) — kerakli maʼlumotlar keshdan topildi: javob bir zumda.
+- **Topilmaslik** (_miss_) — topilmadi: bazaga murojaat qilamiz va natijani kelajak uchun keshga qoʻyamiz.
+
+Xotiradan oʻqish bazaga soʻrovdan minglab marta tezroq. Lekin kesh ikkita tashvish tugʻdiradi.
+
+**1. U cheklangan.** Xotira toʻlganda nimanidir chiqarib tashlash kerak. Ommabop qoida — **LRU** (_least recently used_): eng uzoq vaqt ishlatilmagan narsa chiqarib tashlanadi. U qoʻshilish tartibini eslab qoladigan `Map` bilan amalga oshiriladi:
+
+```javascript
+class LruCache {
+  #capacity;
+  #map = new Map();
+
+  constructor(capacity) {
+    this.#capacity = capacity;
+  }
+
+  get(key) {
+    if (!this.#map.has(key)) return undefined;
+    const value = this.#map.get(key);
+    this.#map.delete(key); // “yangilaymiz”: kalit tartibning oxiriga oʻtadi
+    this.#map.set(key, value);
+    return value;
+  }
+
+  set(key, value) {
+    this.#map.delete(key);
+    this.#map.set(key, value);
+    if (this.#map.size > this.#capacity) {
+      this.#map.delete(this.#map.keys().next().value); // birinchi kalit — eng eskisi
+    }
+  }
+}
+```
+
+**2. Maʼlumotlar eskiradi.** Bazada oʻzgardi, keshda esa eskisi qoldi. Shuning uchun yozuvlarning **yashash muddati** (_TTL_, _time to live_) bor: u tugagach, yozuv oʻchiriladi, maʼlumot oʻzgarganda esa kesh **tozalanadi**. Bejiz shunday hazil yoʻq: “informatikada ikkita qiyin narsa bor: keshni yaroqsiz deb topish va nom oʻylab topish”.
+
+Faqat serverda keshlanmaydi: brauzerlar (`Cache-Control` sarlavhasi) va **CDN** — rasm va skriptlar nusxalarini foydalanuvchilarga yaqinroq joyda saqlaydigan butun dunyo boʻylab serverlar tarmogʻi ham keshlaydi.
+
+## Ortiqcha yuklamadan himoya
+
+Hatto eng tez serverni ham soʻrovlarga koʻmib tashlash mumkin: ataylab (hujum) yoki tasodifan (soniyasiga mingta soʻrov yuboradigan mijozdagi xato). Shuning uchun **tezlikni cheklash** (_rate limiting_) joriy etiladi: har bir mijozga maʼlum davr ichida koʻpi bilan N ta soʻrovga ruxsat beriladi. Ortiqchalari `429 Too Many Requests` kodi bilan rad etiladi.
+
+Eng oddiy usul — **qatʼiy oyna**: oynaning boshlanish vaqtini va mijoz soʻrovlari sonini eslab qolamiz; oyna tugagach, hisob nolga tushadi.
+
+```javascript
+function createRateLimiter(limit, windowMs) {
+  const clients = new Map();
+  return {
+    allow(clientId, now) {
+      let entry = clients.get(clientId);
+      if (!entry || now - entry.start >= windowMs) {
+        entry = { start: now, count: 0 };
+        clients.set(clientId, entry);
+      }
+      entry.count += 1;
+      return entry.count <= limit;
+    },
+  };
+}
+```
+
+`now` vaqti argument sifatida uzatiladi, shuning uchun funksiyani testlar bilan tekshirish oson. Xuddi shu himoya parollarni tanlashga qarshi ham asqatadi: bir daqiqada beshta muvaffaqiyatsiz kirish urinishidan soʻng — rad javobi.
+
+## Sahifalab chiqarish
+
+Mijozga million yozuvni bitta javobda berib boʻlmaydi: uzoq, qimmat va foydasiz. Maʼlumotlar **sahifalab** beriladi:
+
+```
+GET /users?page=3&pageSize=20
+```
+
+Javobda sahifaning yozuvlari va qoʻshnilar haqidagi maʼlumot boʻladi: jami nechta yozuv, nechta sahifa va keyingisi bor-yoʻqligi. Sahifaning boshi `(page − 1) · pageSize` formulasi bilan hisoblanadi.
+
+Juda katta va oʻzgarib turadigan maʼlumotlar uchun **kursorlar** ishlatiladi: sahifa raqami oʻrniga mijoz “oxirgi koʻrilgan yozuvni” yuboradi, server esa undan keyingilarini beradi. Siz varaqlayotgan paytda boshiga yangi yozuvlar qoʻshilsa ham, bu “buzilmaydi”.
+
+## Fon vazifalari va navbatlar
+
+Baʼzi amallar uzoq davom etadi: xat yuborish, videoni qayta ishlash, hisobot tayyorlash. Mijozni kuttirib qoʻyib boʻlmaydi. Yechim: server **topshiriqni navbatga** qoʻyadi va darhol “qabul qilindi” (`202 Accepted`) deb javob beradi, **fon ijrochisi** (_worker_) esa topshiriqlarni olib, shoshilmay bajaradi. Navbat yuklamaning choʻqqilarini tekislaydi va ijrochilar vaqtincha ortda qolsa ham soʻrovlarni yoʻqotmaydi.
+
+## Ishni kuzatib borish
+
+Ishlayotgan tizimni **kuzatish** kerak:
+
+- **jurnallar (loglar)** — nima sodir boʻlgani va qanday xatolar boʻlgani;
+- **metrikalar** — vaqt boʻyicha sonlar: soniyasiga soʻrovlar, javob vaqti, xatolar ulushi, xotira bandligi;
+- **trassirovka** — bitta soʻrovning barcha servislar boʻylab yoʻli;
+- **ogohlantirishlar** — koʻrsatkichlar meʼyordan chiqqanda navbatchi xabar oladi.
+
+Busiz nosozlik haqida jahli chiqqan foydalanuvchilardan bilasiz.
+
+## Monolit yoki mikroservislar
+
+Ilovani bir butun holda (**monolit**) saqlash yoki har biri oʻz bazasi va jamoasiga ega oʻnlab kichik servislarga (**mikroservislar**) boʻlib tashlash mumkin. Mikroservislarning afzalliklari bor (mustaqil relizlar, qismma-qism masshtablash), lekin narxi juda katta: nosozliklarni izlash qiyinroq, tarmoq uzilishlari, maʼlumotlarning izchilligi. **Qatlamlarga boʻlingan tartibli monolitdan boshlang.** Servislarni haqiqiy sabab boʻlganda, masalan, yuklamalar har xil yoki jamoalar mustaqil boʻlganda ajratgan maʼqul.
+
+<Callout type="tip">
+
+Yomon arxitektura — “moda texnologiyalar kam” degani emas, balki bitta boʻlakchani oʻzgartirish beshta boshqasini buzadigan vaziyat. Yaxshisi — yangi kelgan odamga nima qayerda va nima uchun turganini besh daqiqada tushuntira olsangiz.
+
+</Callout>
+
+## Eng muhimi
+
+- Ilova qatlamlarga boʻlinadi: marshrutizator, kontroller, servis, repozitoriy, baza; har birining oʻz masʼuliyati bor.
+- Vertikal masshtablash — quvvatliroq server, gorizontal — balanslagich ortidagi koʻproq server; buning uchun holatsiz serverlar kerak.
+- Kesh takroriy soʻrovlarni tezlashtiradi; uning hajmi cheklangan (LRU boʻyicha siqib chiqarish) va yashash muddati (TTL) bor.
+- Tezlikni cheklash (`429`) ortiqcha yuklamadan va parollarni tanlashdan himoya qiladi.
+- Katta roʻyxatlar sahifalab yoki kursor boʻyicha beriladi; uzoq vazifalar navbatga ketadi.
+- Loglar, metrikalar va ogohlantirishlar muammolarni foydalanuvchilardan oldin bilish uchun kerak.
+- Mikroservislardan emas, qatlamli monolitdan boshlang.

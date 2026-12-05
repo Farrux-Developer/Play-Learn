@@ -1,0 +1,123 @@
+## An API is a conversation between programs
+
+An **API** (_Application Programming Interface_) is a set of “sockets” through which one program asks another for something. When a mobile application shows your feed, it calls the server's API: “give me the latest posts of user 42”. And the server answers with data in JSON.
+
+The most widespread style of such APIs is called **REST** (_Representational State Transfer_). It is not a technology but a set of agreements about how to build addresses and use HTTP methods so that an API is clear and predictable. If you meet an unfamiliar REST API, you will already be able to guess how it is built.
+
+## The principles of REST
+
+### 1. Everything is a resource
+
+A **resource** is any object the API talks about: a user, an order, a comment. Every resource has an **address**, and a **plural noun** is written in it:
+
+```
+/users            the collection of users
+/users/42         one user
+/users/42/orders  the orders of user 42
+```
+
+### 2. The action is the HTTP method
+
+No verb is added to the address. What to do with the resource is said by the method:
+
+| Request            | What it does               | Successful response      |
+| ------------------ | -------------------------- | ------------------------ |
+| `GET /users`       | the list of users          | `200` + an array         |
+| `GET /users/42`    | one user                   | `200` + an object        |
+| `POST /users`      | creates a user             | `201` + the created user |
+| `PUT /users/42`    | replaces a user            | `200`                    |
+| `PATCH /users/42`  | changes some of the fields | `200`                    |
+| `DELETE /users/42` | deletes                    | `204` with no body       |
+
+Compare: `POST /createUser` and `GET /getUser?id=42` are clumsy. In REST the same is said without needless words: `POST /users` and `GET /users/42`.
+
+### 3. Predictable responses
+
+Different outcomes have different codes: `201` after creating, `204` after deleting, `404` if the resource is not there, `400` if the request is put together wrongly, `409` on a conflict (the email is taken, for example). The body of an error is made uniform too: `{ "error": "User not found" }`.
+
+### 4. Filters go in the query parameters
+
+Do not make a separate address for every kind of selection. Use the parameters after `?`:
+
+```
+GET /users?active=true&sort=name&page=2&pageSize=20
+```
+
+### 5. No state
+
+Every request is self-sufficient: the server does not have to “remember” the one before. Everything that is needed (who you are, for example) comes with the request. That makes scaling simpler: any of a dozen servers can answer any request.
+
+### 6. Versions
+
+When an API changes in an incompatible way, its version is put into the address: `/v1/users`, `/v2/users`. Old clients go on working with the first version.
+
+## Routing: which code to run
+
+The server gets a request: `GET /users/42`. How does it know which function to call? There is a **router** for that: a table “method + address pattern → handler”.
+
+```javascript
+router.add("GET", "/users", listUsers);
+router.add("POST", "/users", createUser);
+router.add("GET", "/users/:id", getUser);
+router.add("DELETE", "/users/:id", deleteUser);
+```
+
+In the pattern `/users/:id` the part with the colon is a **parameter**: any value can stand there, and the handler gets it by name. For `GET /users/42` the match gives `{ id: "42" }`.
+
+Matching an address against a pattern is a simple algorithm: split both strings at “/” and compare pair by pair: an ordinary part has to be the same, and a part with a colon is taken as a parameter.
+
+```javascript
+function matchRoute(pattern, path) {
+  const patternParts = pattern.split("/").filter(Boolean);
+  const pathParts = path.split("/").filter(Boolean);
+  if (patternParts.length !== pathParts.length) return null;
+
+  const params = {};
+  for (let i = 0; i < patternParts.length; i++) {
+    const expected = patternParts[i];
+    const actual = pathParts[i];
+    if (expected.startsWith(":")) params[expected.slice(1)] = decodeURIComponent(actual);
+    else if (expected !== actual) return null;
+  }
+  return params;
+}
+```
+
+The router goes through its routes, finds the one that fits and calls its handler. And if nothing fitted:
+
+- **there is no such address at all**: the response is `404 Not Found`;
+- **the address is there, but the method is different**: the response is `405 Method Not Allowed`.
+
+## Handlers
+
+A handler is a function that receives the data of a request (the parameters from the address, the body) and returns a response: a status code and a body.
+
+```javascript
+router.add("GET", "/users/:id", ({ params }) => {
+  const user = users.find((item) => item.id === Number(params.id));
+  return user ? { status: 200, body: user } : { status: 404, body: { error: "User not found" } };
+});
+```
+
+Notice: a parameter from the address is always a **string** (`"42"`), so to compare it with a number it is converted with `Number`.
+
+With all four handlers (list, create, read, delete) gathered around one store, you have a real mini API. In real projects libraries do the same: Express, Fastify, Hono, and in Next.js (Play-Learn is built on it) the `route.ts` files inside folders become routes by themselves. But the principle is the same: the method and the address choose the handler.
+
+## How an API is described
+
+So that the developers of clients know how to use an API, it is described in a document. The most popular format is called **OpenAPI**: it lists the addresses, methods, parameters and examples of responses, and interactive documentation is built from such a description automatically. The habit of documenting an API saves hours of work for those who will use it (and for you in six months).
+
+<Callout type="tip">
+
+When you design an API, put yourself in the place of its user. Addresses can be named in different ways, but the clearest is what can be guessed without documentation: `GET /orders/17/items` is “the items of order 17”.
+
+</Callout>
+
+## Key points
+
+- REST is a set of agreements for APIs: addresses name resources with nouns, and the HTTP method expresses the action.
+- `GET` reads, `POST` creates (`201`), `PUT` and `PATCH` change, `DELETE` deletes (`204`).
+- Filters, sorting and pages are passed as query parameters (`?page=2`).
+- A router matches a method and an address pattern to a handler; parts like `:id` are parameters (strings).
+- No address gives `404`, and an address whose method is not allowed gives `405`.
+- Responses are uniform: clear codes and one format for errors.

@@ -1,0 +1,142 @@
+## Siz kimsiz va sizga nima mumkin
+
+Messenjerga kirganingizda u ikki narsani tushunishi kerak: **kimligingizni** (begonaning emas, sizning yozishmalaringizni koʻrsatish uchun) va **sizga nima mumkinligini** (oʻz xabarlaringizni oʻqish, lekin begonalarnikini oʻchirmaslik). Bular ikki xil savol:
+
+- **Autentifikatsiya** (_authentication_) — kim kelganini aniqlash. Siz oʻzingiz ekaningizni isbotlaysiz: parol, SMS dagi kod, barmoq izi bilan.
+- **Avtorizatsiya** (_authorization_) — bu odamga nima **ruxsat etilganini** hal qilish.
+
+<Callout type="analogy">
+
+Ofisga kirishda qoʻriqchi pasportingizga qaraydi — bu autentifikatsiya. Ruxsatnoma esa hamma eshiklarni emas, faqat sizning qavatingiz va xonangizni ochadi — bu avtorizatsiya. Pasport “kimsiz?” degan savolga, ruxsatnoma esa “qayerga kirishingiz mumkin?” degan savolga javob beradi.
+
+</Callout>
+
+Ularni chalkashtirish xavfsizlikdagi eng jiddiy teshiklarga olib keladi, shuning uchun birinchi kundanoq farqlang.
+
+## Parollar: qanday saqlash kerak
+
+Foydalanuvchi parol oʻylab topdi va server uni tekshira olishi kerak. Eng sodda yechim — parolni bazaga yozib qoʻyish. Bu eng dahshatli xato: maʼlumotlar bazalari oʻgʻirlanadi. Ochiq parollar oʻgʻirlansa, yovuz niyatli odam darhol akkauntlarga kiradi, koʻpchilik hamma joyda bitta paroldan foydalangani uchun esa — boshqa saytlarga ham.
+
+### Xesh
+
+Toʻgʻri yechim — parolni emas, uning **xeshini** saqlash. **Xesh-funksiya** har qanday matnni belgilangan uzunlikdagi satrga shunday aylantiradiki:
+
+- bir xil matn doim **bir xil** natija beradi;
+- matndagi eng kichik oʻzgarish natijani **butunlay oʻzgartiradi**;
+- natija boʻyicha dastlabki matnni **tiklab boʻlmaydi**.
+
+```javascript
+fnv1a("parol1"); // masalan "3f5e21a7"
+fnv1a("parol2"); // butunlay boshqa qiymat
+```
+
+Kirish shunday tekshiriladi: foydalanuvchi parolni kiritadi, server uning xeshini hisoblab, saqlangani bilan solishtiradi. Parolning oʻzi hech qayerda yotmaydi. Baza oʻgʻirlansa, yovuz niyatli odam faqat xeshlarni oladi.
+
+### Tuz
+
+Lekin xeshlarning zaif tomoni bor. Bir xil parollar bir xil xesh beradi, yovuz niyatli odamlar esa ommabop parollarning (“123456”, “qwerty”) ulkan xesh jadvallarini allaqachon tuzib qoʻygan. Bazadagi xeshlarni jadval bilan solishtirish kifoya.
+
+Himoya — **tuz**: har bir foydalanuvchi uchun alohida tasodifiy satr. Parol emas, “tuz + parol” xeshlanadi; tuz xesh yonida saqlanadi (u sir emas).
+
+```javascript
+function hashPassword(password, salt) {
+  return fnv1a(salt + ":" + password);
+}
+
+function verifyPassword(password, salt, hash) {
+  return hashPassword(password, salt) === hash;
+}
+```
+
+Endi paroli “qwerty” boʻlgan ikki kishining xeshlari har xil va tayyor jadvallar foydasiz.
+
+<Callout type="warning">
+
+**Darsdagi FNV-1a funksiyasi — oʻquv funksiyasi.** U xesh gʻoyasini koʻrish uchun kerak, lekin u bilan parollarni himoya qilib boʻlmaydi: u juda tez va parolni birma-bir sinab, soniyalar ichida topish mumkin. Haqiqiy parollar uchun maxsus **sekin** algoritmlar — **Argon2**, **scrypt**, **bcrypt** qoʻllanadi: ular birma-bir sinash oʻta qimmatga tushishi uchun ataylab vaqt va xotira talab qiladi. Eng asosiy qoida: **kriptografiyani oʻzingiz oʻylab topmang**. Sinalgan kutubxonalar yoki tayyor kirish xizmatlaridan foydalaning. Play-Learn loyihasida buning uchun Supabase Auth xizmat qiladi.
+
+</Callout>
+
+## Server kirganingizni qanday eslab qoladi
+
+HTTP oldingi soʻrovlarni “eslamaydi”, har bir bosishda parol kiritib boʻlmaydi. Shuning uchun kirgandan soʻng server mijozga “ruxsatnoma” beradi va mijoz uni har bir soʻrovda koʻrsatadi. Ikkita asosiy usul bor.
+
+**Sessiya.** Server “abc123-sessiya 7-foydalanuvchiga tegishli” degan yozuv yaratadi va mijozga faqat raqamni, odatda **cookie** da beradi. Brauzer har bir soʻrov bilan cookie ni oʻzi yuboradi, server esa raqam boʻyicha kimligini topadi. Afzalligi: sessiyani bekor qilish oson. Kamchiligi: server sessiyalarni saqlashi kerak.
+
+**Token.** Server kimligingiz yozilgan mustaqil hujjat beradi va uni maxfiy kalit bilan **imzolaydi**. Hech narsani saqlash shart emas: imzoni tekshirish kifoya. Eng mashhur format — **JWT** (_JSON Web Token_).
+
+### Imzolangan token qanday tuzilgan
+
+Token — nuqta bilan ajratilgan ikki-uch qism: **maʼlumot** va **imzo**.
+
+```
+maʼlumot.imzo
+```
+
+```javascript
+function createToken(payload, secret) {
+  const data = encode(payload); // masalan { userId: 7, exp: 1700000000 }
+  return data + "." + fnv1a(data + secret); // imzo sirga bogʻliq
+}
+```
+
+Imzo maʼlumotdan va **faqat server biladigan sirdan** hisoblanadi. Mijoz maʼlumotni oʻqiy oladi, lekin bitta harfni oʻzgartirsa ham (aytaylik, `member` rolini `admin` ga), imzo mos kelmay qoladi, sirsiz yangisini qalbakilashtirib esa boʻlmaydi. Tekshirishda server imzoni qayta hisoblab, solishtiradi.
+
+```javascript
+function verifyToken(token, secret, now) {
+  const [data, signature] = token.split(".");
+  if (fnv1a(data + secret) !== signature) return null; // qalbaki
+  const payload = decode(data);
+  if (payload.exp <= now) return null; // muddati oʻtgan
+  return payload;
+}
+```
+
+**`exp`** maydoniga — amal qilish muddatiga eʼtibor bering: oʻgʻirlangan tokendan abadiy foydalanib boʻlmasligi uchun token “eskirishi” kerak. Qisqa yashash muddati (daqiqalar, soatlar) va yangilash imkoniyati — standart.
+
+<Callout type="warning">
+
+Token maʼlumoti **shifrlanmagan**, faqat kodlangan va imzolangan: uni istalgan odam oʻqiy oladi. Tokenga hech qachon parol va sirlarni qoʻymang. Imzo qalbakilashtirishdan himoya qiladi, lekin oʻqishdan emas.
+
+</Callout>
+
+## Avtorizatsiya: nima mumkin
+
+Server kimligingizni bilgach, sizga nima ruxsat etilganini hal qiladi. Huquqlar koʻpincha **rollar** asosida quriladi (_RBAC_, _role-based access control_): har bir foydalanuvchiga rol tayinlangan, rolning esa ruxsatlar toʻplami bor.
+
+| Rol           | Oʻqish                          | Tahrirlash | Oʻchirish  |
+| ------------- | ------------------------------- | ---------- | ---------- |
+| mehmon        | eʼlon qilinganini               | yoʻq       | yoʻq       |
+| aʼzo          | eʼlon qilinganini va oʻzinikini | oʻzinikini | oʻzinikini |
+| muharrir      | hammasini                       | hammasini  | oʻzinikini |
+| administrator | hammasini                       | hammasini  | hammasini  |
+
+```javascript
+function canAccess(user, action, post) {
+  if (user === null) return action === "read" && post.published;
+  if (user.role === "admin") return true;
+  // … qolgan rollarning qoidalari
+}
+```
+
+Toʻgʻri avtorizatsiya tamoyillari:
+
+- **Eng kam huquq.** Odamga ish uchun qancha kerak boʻlsa, aynan shuncha bering, ortiq emas.
+- **Serverda tekshirish.** Interfeysda “Oʻchirish” tugmasini yashirish kam: soʻrovni toʻgʻridan toʻgʻri yuborish mumkin. Huquqlarni server **har bir** amalda tekshiradi.
+- **Standart holatda taqiq.** Qoida tasvirlanmagan boʻlsa — taqiqlash.
+- **Javob kodlari.** Kirmagan — `401`, huquqsiz kirgan — `403`.
+
+## Bilish kerak boʻlgan tahdidlar
+
+- **Parollarni tanlash (brutfors).** Himoya: urinishlar sonini cheklash (bu haqda keyingi darsda), bloklash, murakkab parollar.
+- **Fishing.** Soxta sayt parolni aldab oladi. Ikki bosqichli autentifikatsiya yordam beradi: parolni bilib olgan taqdirda ham yovuz niyatli odam kodni ola olmaydi.
+- **Tokenning oʻgʻirlanishi.** Tokenlar faqat HTTPS orqali uzatiladi, ularni ehtiyotlab saqlang va qisqa muddatli qiling.
+- **XSS va CSRF.** Jabrlanuvchining brauzeridan foydalanadigan hujumlar. Himoya: chiqariladigan matnni ekranlash, xavfsiz cookie atributlari (`HttpOnly`, `Secure`, `SameSite`), soʻrovlar manbasini tekshirish.
+- **Zaif parollar va sizib chiqishlar.** Maʼlumot sizib chiqqandan keyin parolni almashtirishni soʻrang va eng oddiy parollarga (“123456”) ruxsat bermang.
+
+## Eng muhimi
+
+- Autentifikatsiya “kimsiz?” degan savolga, avtorizatsiya esa “sizga nima mumkin?” degan savolga javob beradi; ularni ham, `401` va `403` kodlarini ham chalkashtirmang.
+- Parollar faqat tuzli xesh koʻrinishida, buning ustiga haqiqiy sekin algoritm (Argon2, scrypt, bcrypt) bilan saqlanadi.
+- Kriptografiyani oʻzingiz yozmang: sinalgan kutubxonalar va kirish xizmatlarini oling.
+- Kirgandan soʻng mijoz sessiyani (cookie) yoki imzolangan tokenni koʻrsatadi; token imzolangan, lekin shifrlanmagan va uning amal qilish muddati bor.
+- Huquqlar rollar asosida quriladi, serverda har bir amalda tekshiriladi, standart holatda taqiqlanadi.

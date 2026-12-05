@@ -49,7 +49,10 @@ Buning uchun parametrga odatiy qiymat bering.`,
           name: 'greet("Aziz") Aziz bilan salomlashadi',
           code: 'expect(greet("Aziz")).toBe("Salom, Aziz!");',
         },
-        { name: "greet() mehmonga murojaat qiladi", code: 'expect(greet()).toBe("Salom, mehmon!");' },
+        {
+          name: "greet() mehmonga murojaat qiladi",
+          code: 'expect(greet()).toBe("Salom, mehmon!");',
+        },
       ],
     },
     {

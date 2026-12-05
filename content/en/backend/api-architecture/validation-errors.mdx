@@ -1,0 +1,146 @@
+## The first rule of a server programmer
+
+**Never trust what has come from outside.** Any data from a user, an application or another service may be wrong, through carelessness or on purpose: an empty name, an age of “−5”, an email with no “@”, a huge file in place of a picture, a specially made string that breaks a query to the database. Your server is open to the whole internet, and so to any attacker.
+
+<Callout type="analogy">
+
+A guard at the door checks your papers even if you have come with an invitation from a friend: the invitation may be forged. In the same way a server checks **every** request, even if “the form on our site checks everything”. A form is bypassed easily: it is enough to send the request from any program.
+
+</Callout>
+
+## Validation: checking the data
+
+**Validation** is checking that data has an acceptable form before anything is done with it. What is usually checked:
+
+- **presence**: a required field is not missing;
+- **type**: a number is a number, a string is a string, and not an array;
+- **range and length**: an age from 0 to 120, a name no longer than 100 characters;
+- **format**: an email address, a phone number, a date;
+- **sense**: business rules (you cannot buy more than there is in stock).
+
+```javascript
+function validateUser(data) {
+  const errors = [];
+
+  if (typeof data.name !== "string" || data.name.trim().length < 2) {
+    errors.push({ field: "name", message: "The name must have at least 2 characters" });
+  }
+  if (typeof data.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    errors.push({ field: "email", message: "The email address is not valid" });
+  }
+  return errors;
+}
+```
+
+Notice two techniques. First, the function gathers **all** the errors and does not stop at the first: it is easier for a person to correct everything at once. Second, an error names the **field** and explains what is wrong. A response like “the data is wrong” is useless.
+
+To check a format, **regular expressions** are used: patterns for text. The expression `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` means: “characters that are neither spaces nor @, then @, then again neither spaces nor @, a dot and more characters”. It is a simplified check. That an email really exists can be confirmed only by a letter with a link.
+
+In practice libraries do the checking (Zod, Valibot, Joi): you describe the “shape” of the data, and the library checks it and gives a list of errors.
+
+## The response on an error
+
+If the check failed, the server answers with the code **400 Bad Request** (sometimes **422 Unprocessable Content**) and a body with the errors:
+
+```json
+{ "errors": [{ "field": "email", "message": "The email address is not valid" }] }
+```
+
+Always choose the right code: `4xx` tells the client that the problem is in the request and that repeating it as it is makes no sense, and `5xx` that something broke on the server.
+
+## SQL injections: when data becomes a command
+
+The best-known attack is the **SQL injection**. Suppose a server builds a query by gluing strings together:
+
+```javascript
+db.query("SELECT * FROM users WHERE email = '" + email + "'");
+```
+
+If a user sends `x' OR '1'='1` as the email, the query becomes `… WHERE email = 'x' OR '1'='1'`, whose condition is always true, and the database hands over all the users. And the string `'; DROP TABLE users; --` may wipe the table out altogether.
+
+There is one protection, and it is reliable: **parameterised queries**. The values are passed separately from the text of the query, and the database never takes them for commands:
+
+```javascript
+db.query("SELECT * FROM users WHERE email = ?", [email]);
+```
+
+Never glue user data into an SQL string, not even data that “looks safe”.
+
+## Middleware: a chain of links
+
+Before a handler does its useful work, shared things have to be done with the request: write to the log, parse the JSON, check that the person has signed in, measure the time. Writing them in every handler is copying. Another way was invented: lining up a **chain of links**, the **middleware**. Every link receives the request and a function `next`, does its job and calls `next()`, passing control on:
+
+```javascript
+async function logger(ctx, next) {
+  const start = Date.now();
+  await next(); // the rest of the chain runs
+  console.log(ctx.path, Date.now() - start, "ms"); // this is “on the way back”
+}
+
+async function requireLogin(ctx, next) {
+  if (!ctx.user) {
+    ctx.response = { status: 401, body: { error: "Sign in first" } };
+    return; // next was not called: the chain is stopped
+  }
+  await next();
+}
+```
+
+A link can:
+
+- do something **before** the handler (a check, parsing);
+- do something **after** it (a line in the log, timing, headers);
+- **stop** the chain by not calling `next` (answering `401`, for example).
+
+The order of running is like an onion or a nesting doll: into the first, into the second, the handler in the centre, then out of the second and out of the first. This is how the program itself starts the chain:
+
+```javascript
+async function runMiddleware(middlewares, ctx) {
+  async function dispatch(index) {
+    if (index >= middlewares.length) return;
+    await middlewares[index](ctx, () => dispatch(index + 1));
+  }
+  return dispatch(0);
+}
+```
+
+That is exactly how Express, Koa, Hono and the middleware of Next.js are built. The links share data through the common object `ctx` (the context of the request): the sign-in link, for example, writes `ctx.user` into it.
+
+## Errors: what to show and what to hide
+
+What should happen if something breaks in a handler: the database is out of reach, there is a bug in the code? The server must not go down as a whole, since it serves everyone else. So error handling is moved into a separate link that catches exceptions:
+
+```javascript
+function safeHandler(handler) {
+  return async (request) => {
+    try {
+      return await handler(request);
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        return { status: 400, body: { errors: error.errors } };
+      }
+      console.error(error); // to the log: in detail
+      return { status: 500, body: { error: "Internal Server Error" } }; // to the client: briefly
+    }
+  };
+}
+```
+
+The main principle: **the developer sees the details of an error (in the log), and the client gets a general response**. The text of an exception often holds a path to files, the names of tables, pieces of queries, and those are hints for an attack.
+
+A log is written so that what happened can be worked out from an entry: the time, the address, the response code, the identifier of the request, the text of the error. But **passwords and tokens do not go into the log**.
+
+<Callout type="warning">
+
+Errors have to be caught with thought. Do not swallow them silently (`catch {}`): you will never learn that something broke. Either handle the error (and answer the client) or write it to the log, and better do both.
+
+</Callout>
+
+## Key points
+
+- A server does not trust incoming data: a check in the browser is a convenience, and a check on the server is protection.
+- Validation checks presence, type, range, format and sense; gather all the errors and name the field.
+- For wrong data answer `400` (or `422`) with a list of errors, not `500`.
+- Never glue user data into SQL: use parameterised queries.
+- Middleware is a chain of links with `next()`: they do shared work before and after the handler, or stop the chain.
+- Write the details of internal errors to the log, and give the client a short `500`.

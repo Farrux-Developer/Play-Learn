@@ -1,0 +1,140 @@
+## Sahifani ochganingizda nima sodir boʻladi
+
+Siz brauzerga manzil kiritasiz. Bir lahzada brauzer uni kompyuterning IP-manziliga aylantiradi (**DNS** — “internetning telefon kitobi”), u bilan himoyalangan aloqa oʻrnatadi va **soʻrov** yuboradi. Server uni qayta ishlab, **javob** qaytaradi: sahifa, rasm yoki maʼlumot. Ular gaplashadigan til **HTTP** (_HyperText Transfer Protocol_) deb ataladi.
+
+Mobil ilovalar va saytlar ham maʼlumot kerak boʻlganda shu protokoldan foydalanadi: ob-havo ilovangiz serverdan prognozni aynan HTTP orqali soʻraydi. Shuning uchun server dasturchisi uni yaxshi bilishi shart.
+
+<Callout type="analogy">
+
+HTTP — restorandagi buyurtmaga oʻxshaydi. Siz (mijoz) ofitsiantga: “Osh olib keling”, — deysiz (soʻrov). U oshxonaga (serverga) borib, yo osh bilan (javob “200, marhamat”), yo uzr bilan qaytadi: “Osh qolmadi” (404) yoki “Oshpaz kasal boʻlib qoldi” (500). Muloqot qoidalari barcha mijozlar va barcha restoranlar uchun bir xil.
+
+</Callout>
+
+## Soʻrov
+
+Soʻrov uch qismdan iborat.
+
+```
+GET /users/42?active=true HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer abc123
+
+(soʻrov tanasi, agar boʻlsa)
+```
+
+1. **Boshlangʻich satr**: metod, manzil va protokol versiyasi.
+2. **Sarlavhalar** — xizmat maʼlumotlari yozilgan “nom: qiymat” juftliklari.
+3. **Tana** (majburiy emas) — mijoz yuboradigan maʼlumotlar, masalan, JSON formatidagi toʻldirilgan forma.
+
+### Metodlar
+
+**Metod** serverga nima qilish kerakligini aytadi.
+
+| Metod    | Maʼnosi             | Maʼlumotni oʻzgartiradimi? |
+| -------- | ------------------- | -------------------------- |
+| `GET`    | olish               | yoʻq                       |
+| `POST`   | yaratish            | ha                         |
+| `PUT`    | toʻliq almashtirish | ha                         |
+| `PATCH`  | qisman oʻzgartirish | ha                         |
+| `DELETE` | oʻchirish           | ha                         |
+
+`GET` hech qachon hech narsani oʻzgartirmasligi kerak: uni brauzerlar, keshlar va qidiruv robotlari takrorlashi mumkin va hech kim ulardan qoʻshimcha taʼsir kutmaydi.
+
+Takrorlanishi bir marta bajarish bilan bir xil natija beradigan metodlar **idempotent** deb ataladi: `GET`, `PUT`, `DELETE`. `POST` esa bunday emas: takroriy soʻrov ikkinchi yozuvni yaratadi. Bu muhim: aloqa uzilganda mijoz soʻrov yetib borgan-bormaganini bilmaydi va uni qayta yuborishi mumkin. Shuning uchun pul amallari uchun idempotentlik kalitlari oʻylab topilgan.
+
+### Manzil va parametrlar
+
+`/users/42?active=true&page=2` manzilida:
+
+- `/users/42` — **yoʻl**: qaysi resurs kerakligi;
+- `?` belgisidan keyin **soʻrov parametrlari** (_query string_) keladi — `&` bilan ajratilgan `nom=qiymat` juftliklari. Ular filtrlar, qidiruv va sahifalar uchun kerak.
+
+Ingliz alifbosida yoʻq harflar va boʻshliqlar manzilda foizli kodlash bilan yoziladi: `choʻl` soʻzi `cho%CA%BBl` ga aylanadi. Brauzer va kutubxonalar buni oʻzlari bajaradi.
+
+## Javob
+
+Javob ham xuddi shunday tuzilgan:
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+
+{"id":42,"name":"Aʼzam"}
+```
+
+- **Holat satri**: versiya, **holat kodi** va uning nomi;
+- **sarlavhalar**;
+- **tana** — maʼlumotlarning oʻzi.
+
+### Holat kodlari
+
+Uch xonali kod natijani bildiradi. Birinchi raqam — oila:
+
+| Oila | Maʼnosi           | Muhim kodlar                                           |
+| ---- | ----------------- | ------------------------------------------------------ |
+| 1xx  | axborot kodlari   | `101` protokolni almashtirish                          |
+| 2xx  | muvaffaqiyat      | `200 OK`, `201 Created`, `204 No Content`              |
+| 3xx  | yoʻnaltirish      | `301 Moved Permanently`, `304 Not Modified`            |
+| 4xx  | **mijoz xatosi**  | `400 Bad Request`, `401`, `403`, `404`, `409`, `429`   |
+| 5xx  | **server xatosi** | `500 Internal Server Error`, `503 Service Unavailable` |
+
+4xx bilan 5xx ning farqi prinsipial: 4xx “siz nimanidir notoʻgʻri yubordingiz, xuddi shunday takrorlash befoyda” degani, 5xx esa — “bizda nimadir buzildi, ehtimol takrorlash yordam berar”.
+
+Eng koʻp uchraydiganlarini eslab qoling:
+
+- **200** — hammasi yaxshi, mana maʼlumotlar;
+- **201** — yaratildi (`POST` dan keyin);
+- **204** — hammasi yaxshi, lekin tana yoʻq (masalan, oʻchirishdan keyin);
+- **400** — soʻrov notoʻgʻri tuzilgan (maʼlumotlar tekshiruvdan oʻtmadi);
+- **401** — oʻzingizni tanitmadingiz (kirmagansiz);
+- **403** — kirgansiz, lekin bu sizga mumkin emas;
+- **404** — bunday resurs yoʻq;
+- **409** — ziddiyat (masalan, pochta allaqachon band);
+- **429** — soʻrovlar haddan tashqari koʻp;
+- **500** — serverda nimadir buzildi.
+
+## Sarlavhalar
+
+Sarlavhalar — soʻrov va javobning “konverti”. Eng muhimlari:
+
+| Sarlavha                 | Nimani bildiradi                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `Content-Type`           | tana formati: `application/json`, `text/html`, `image/png`                                    |
+| `Content-Length`         | tananing **baytlardagi** hajmi                                                                |
+| `Accept`                 | mijoz javobni qaysi formatda olishni xohlashi                                                 |
+| `Authorization`          | mijoz kimligini nima bilan isbotlashi (token)                                                 |
+| `Cache-Control`          | javobni keshda qancha vaqt saqlash mumkinligi                                                 |
+| `Set-Cookie` va `Cookie` | server kichik maʼlumotni eslab qolishni soʻraydi va brauzer uni har bir soʻrov bilan yuboradi |
+
+Baytlar va harflarga eʼtibor bering: UTF-8 kodlashida ingliz harfi bir bayt, ʻ va ʼ belgilari esa ikki bayt egallaydi. Shuning uchun oʻzbekcha soʻzli tananing `Content-Length` qiymati belgilar sonidan katta boʻladi.
+
+## JSON: maʼlumotlar tili
+
+Mijoz va server orasida maʼlumotlar koʻpincha **JSON** formatida uzatiladi: bu JavaScript obyektlariga juda oʻxshash matn.
+
+```json
+{ "id": 42, "name": "Aʼzam", "tags": ["doʻst", "oila"], "active": true }
+```
+
+JavaScriptda u `JSON.parse(matn)` funksiyasi bilan obyektga, obyekt esa `JSON.stringify(obyekt)` bilan matnga aylantiriladi. JSONda kalitlar va satrlar doim qoʻshtirnoq ichida boʻladi.
+
+## Oʻzingiz koʻring
+
+Brauzerda dasturchi panelini (F12) va **Network** varagʻini oching: u yerda sahifaning barcha soʻrovlari koʻrinadi — manzillar, metodlar, sarlavhalar, kodlar va javob tanalari. HTTPni tushunishning uni jonli koʻrishdan yaxshiroq usuli yoʻq. Terminalda esa soʻrovni `curl https://example.com` buyrugʻi bilan yuborish mumkin.
+
+<Callout type="warning">
+
+Manzilda sirlarni (parollar, tokenlar) uzatib boʻlmaydi: manzillar brauzer tarixida va server jurnallarida saqlanib qoladi. Sirlar sarlavhalarda yoki soʻrov tanasida va faqat HTTPS orqali uzatiladi.
+
+</Callout>
+
+## Eng muhimi
+
+- HTTP — mijoz va server orasidagi savol-javoblar protokoli.
+- Soʻrov: metod, parametrli manzil, sarlavhalar, majburiy boʻlmagan tana. Javob: holat kodi, sarlavhalar, tana.
+- Metodlar: `GET` — oʻqish, `POST` — yaratish, `PUT` va `PATCH` — oʻzgartirish, `DELETE` — oʻchirish; `GET`, `PUT` va `DELETE` idempotent.
+- Kodlar: 2xx — muvaffaqiyat, 3xx — yoʻnaltirish, 4xx — mijoz xatosi, 5xx — server xatosi.
+- `Content-Type` va `Content-Length` tanani tasvirlaydi; uzunlik baytlarda hisoblanadi.
+- Maʼlumotlar koʻpincha JSON formatida uzatiladi; sirlar — faqat HTTPS orqali va manzilda emas.
