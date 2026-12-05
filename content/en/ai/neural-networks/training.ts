@@ -4,7 +4,8 @@ export const training: Lesson = {
   id: "ai-training",
   slug: "training",
   title: "Training a network: loss, overfitting, regularisation",
-  summary: "How to watch training, keep the network from learning the data by heart, and stop in time.",
+  summary:
+    "How to watch training, keep the network from learning the data by heart, and stop in time.",
   minutes: 50,
   tasks: [
     {

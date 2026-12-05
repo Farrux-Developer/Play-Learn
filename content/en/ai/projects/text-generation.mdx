@@ -1,0 +1,125 @@
+## How a machine writes text
+
+You have surely seen a chatbot make up poems, explain a problem or write code. It seems that some understanding must stand behind it. But the principle everything is built on is surprisingly simple: **the model predicts which word (more exactly, which token) comes next**. It predicts, adds that to the text, and predicts again. The whole answer is built word by word.
+
+To get a feel for this idea with our own hands, we will write a tiny text generator.
+
+## The idea: what usually comes after a word
+
+Take a short text: “we love tea we love coffee we love mountains”. Let us see what comes **after every word**:
+
+| Word      | What came next        |
+| --------- | --------------------- |
+| we        | love, love, love      |
+| love      | tea, coffee, mountains |
+| tea       | we                    |
+| coffee    | we                    |
+| mountains | — (the text ended)    |
+
+A table like this is the simplest **language model**. It is called a **model of pairs of words** (bigrams): every word is linked to the words that followed it. To build it, it is enough to go through the text and remember the pairs:
+
+```javascript
+function buildBigrams(words) {
+  const bigrams = {};
+  for (let i = 0; i < words.length - 1; i++) {
+    const word = words[i];
+    bigrams[word] = bigrams[word] ?? [];
+    bigrams[word].push(words[i + 1]);
+  }
+  return bigrams;
+}
+```
+
+We leave the repeats in on purpose: if “love” was followed by “tea” three times and by “coffee” once, then “tea” should be chosen three times as often. How often something occurs is its probability.
+
+## Choosing the next word
+
+Now a continuation has to be chosen. We take the list of words that came after the current one and pick a **random** one from it. Randomness in programs comes from the function `Math.random()`: it returns a number from 0 to 1. Multiply it by the length of the list and drop the fractional part to get a position:
+
+```javascript
+function nextWord(bigrams, word, random) {
+  const options = bigrams[word];
+  if (!options || options.length === 0) return undefined;
+  return options[Math.floor(random() * options.length)];
+}
+```
+
+We pass the function `random` as an argument and do not call `Math.random` directly. It is a handy trick: in tests a predictable “randomness” can be put in (`() => 0`), and in real life the true `Math.random`.
+
+## Generation
+
+All that is left is to repeat the choice until the text is long enough or the continuations run out:
+
+```javascript
+function generate(bigrams, start, length, random) {
+  const result = [start];
+  let current = start;
+
+  while (result.length < length) {
+    const next = nextWord(bigrams, current, random);
+    if (next === undefined) break;
+    result.push(next);
+    current = next;
+  }
+  return result.join(" ");
+}
+
+console.log(generate(bigrams, "we", 5, Math.random));
+// for example: “we love coffee we love”
+```
+
+Every run gives a new phrase. Build the model on a whole book or on thousands of articles, and such a generator will write sentences that look real but mean nothing. Why nothing? Because it remembers only **one preceding word**: “coffee we love tea we” has plausible pairs all the way through, but the whole makes no sense.
+
+## How large language models work
+
+Modern systems like ChatGPT are called **large language models** (_LLM_ for short). Their idea is the same, predicting the next token, but it is carried out differently in three important ways.
+
+**1. Tokens instead of words.** A text is cut into pieces, tokens: a frequent word is one token, and a rare one is split into several parts. That keeps the vocabulary limited, and the model copes with any words.
+
+**2. A neural network instead of a table.** Instead of a table of pairs, a huge neural network is used (a **transformer**) with hundreds of billions of parameters. It receives **all** the preceding text (thousands of tokens), not one word, and gives the probabilities of every possible next token. The key mechanism is **attention**: for every word the network works out which other words in the text are worth looking at. For example, in “The cat did not get through the door because it was too fat”, “it” is linked to “the cat” and not to “the door”.
+
+**3. Training on huge data.** The model learns from gigantic bodies of text (books, articles, code) by one and the same trick: we hide the next token, ask for a prediction, compare it with the real one and adjust the parameters by gradient descent. You already know that very idea, “an answer → an error → a correction”. An answer is built one token at a time: predict, add to the text, predict again.
+
+After pre-training the model is trained further on examples of good dialogues and on people's ratings, so that it answers usefully, politely and safely.
+
+## Temperature: controlling randomness
+
+A neural network gives the probabilities of every token. How do we choose? Always take the most likely, and the answers come out predictable and dull. Take at random according to the probabilities, and they are more varied. The parameter called **temperature** regulates this:
+
+- low (about 0): almost always the most likely token: exact, but monotonous;
+- high: less likely tokens are chosen more often: creative, but with more risk of nonsense.
+
+In our generator the part of temperature is played by the function `random`: put in `() => 0`, and you always get the first option.
+
+## What language models cannot do
+
+- **Hallucinations.** A model picks a plausible continuation and does not check facts. It can confidently invent a quotation, a link or an event. Always check what matters.
+- **Knowledge is limited by training.** A model knows what was in the data up to a certain moment, and does not know fresh events without outside sources.
+- **No intentions of its own.** It does not “want” or “understand” in the human sense: it is statistics on a very large scale.
+- **It takes over the prejudices of the data.** What was in the texts may turn up in the answers too.
+
+<Callout type="tip">
+
+How to use such models wisely: set the task concretely (the context, the format, the limits), ask for the reasoning to be explained, and check facts and numbers instead of trusting a confident tone. A model is a strong helper, but not an authority.
+
+</Callout>
+
+## Where to go next
+
+You have come all the way from the arithmetic mean to the principle on which large models work. Every topic can be taken deeper:
+
+- **Python and libraries**: NumPy, scikit-learn, PyTorch, in which real projects are written;
+- **Computer vision**: convolutional networks, detecting objects;
+- **Text processing**: vector representations of words, transformers;
+- **Reinforcement learning**: how programs learn to play games and to control robots;
+- **The ethics and safety of AI**: fairness of models, privacy of data, responsibility for decisions.
+
+And, as always, the best way to learn is to think up a small project of your own and see it through to the end.
+
+## Key points
+
+- A language model predicts the next word (token) from the preceding ones; a text is built step by step.
+- The simplest model is a table “word → the words that followed it”; how often they repeat sets the probability.
+- Large models (LLMs) use tokens and transformers with an attention mechanism, and are trained on huge texts.
+- Temperature regulates how random the choice is: low is predictable, high is varied.
+- Models can hallucinate: facts have to be checked.

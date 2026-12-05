@@ -74,12 +74,12 @@ for (let i = 1; i < probabilities.length; i++) {
 
 ## How to choose an activation
 
-| Where                      | What is taken          | Why                                              |
-| -------------------------- | ---------------------- | ------------------------------------------------ |
-| Hidden layers              | ReLU (or its variants) | simple and fast, trains well                     |
-| A “yes/no” output          | the sigmoid            | a result from 0 to 1, read as a probability      |
-| A “one of many” output     | softmax                | probabilities for all the classes, adding up to 1 |
-| A “number” output          | no activation          | any number is wanted, a negative one included    |
+| Where                  | What is taken          | Why                                               |
+| ---------------------- | ---------------------- | ------------------------------------------------- |
+| Hidden layers          | ReLU (or its variants) | simple and fast, trains well                      |
+| A “yes/no” output      | the sigmoid            | a result from 0 to 1, read as a probability       |
+| A “one of many” output | softmax                | probabilities for all the classes, adding up to 1 |
+| A “number” output      | no activation          | any number is wanted, a negative one included     |
 
 <Callout type="tip">
 

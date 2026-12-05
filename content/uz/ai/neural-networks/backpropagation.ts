@@ -23,7 +23,8 @@ export const backpropagation: Lesson = {
   id: "ai-backpropagation",
   slug: "backpropagation",
   title: "Xatoning teskari tarqalishi",
-  summary: "Tarmoq xatoda aynan qaysi vaznlar aybdorligini qanday biladi va ularni qanday tuzatadi.",
+  summary:
+    "Tarmoq xatoda aynan qaysi vaznlar aybdorligini qanday biladi va ularni qanday tuzatadi.",
   minutes: 55,
   tasks: [
     {

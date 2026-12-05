@@ -1,0 +1,105 @@
+## Xizmat sizga nima yoqishini qayerdan biladi
+
+Siz serialni koʻrib boʻldingiz, platforma esa darhol keyingisini taklif qiladi, yana shunday taklif qiladiki, u chindan ham yoqadi. Musiqa xizmati “hafta toʻplami”ni tuzadi, internet-doʻkon “bu mahsulot bilan birga olishadi” deb koʻrsatadi. Bular — **tavsiya tizimlari**, ular kompaniyalarga daromadning katta qismini keltiradi. Keling, oddiysini quramiz.
+
+## Gʻoya: didi oʻxshash odamlarning baholari mos keladi
+
+Aytaylik, uch doʻst uchta filmga baho qoʻydi:
+
+| Tomoshabin | “Yulduzlar yoʻli” | “Sokin uy” | “Oy-9” |
+| ---------- | ----------------- | ---------- | ------ |
+| Lola       | 5                 | 1          | —      |
+| Bobur      | 5                 | 1          | 5      |
+| Malika     | 1                 | 5          | 2      |
+
+Lola bilan Bobur umumiy filmlarni bir xil baholagan, Malika esa aksincha. Lola bilan Boburning didi mos kelgan ekan, Boburga yoqqan “Oy-9” Lolaga ham yoqadi deb taxmin qilish mantiqan toʻgʻri. **Hamkorlikdagi filtrlash** — shuning oʻzi: didi oʻxshash odamlarga yoqqan narsani tavsiya qilamiz.
+
+Gʻoyani dasturga aylantirish uchun ikki narsa kerak: **didni sonlar bilan yozish** usuli va **oʻxshashlikni oʻlchash** usuli.
+
+## Did vektor sifatida
+
+Barcha filmlarning umumiy roʻyxatini tuzamiz va odamning baholarini tartib bilan yozamiz, koʻrilmaganini esa nol bilan belgilaymiz. **Vektor** — sonlar toʻplami hosil boʻladi:
+
+```
+filmlar: [Yulduzlar yoʻli, Sokin uy, Oy-9]
+Lola:    [5, 1, 0]
+Bobur:   [5, 1, 5]
+Malika:  [1, 5, 2]
+```
+
+Endi odamning didi — koʻp oʻlchovli fazodagi nuqta (yoki strelka).
+
+## Kosinus oʻxshashligi
+
+Ikki strelkani qanday solishtirish mumkin? Uchlari orasidagi masofani oʻlchasa boʻladi, lekin bir nozik jihat bor: bir odam faqat besh va ikki qoʻyadi, boshqasi esa faqat toʻrt va uch. Sonlar har xil boʻlsa-da, ularning didi bir tomonga “qaragan”. Shuning uchun strelkalarning uzunligi emas, ular orasidagi **burchak** solishtiriladi. Bunday oʻlchov **kosinus oʻxshashligi** deb ataladi:
+
+```
+oʻxshashlik(a, b) = (a · b) / (|a| · |b|)
+```
+
+- `a · b` — skalyar koʻpaytma: `a₁·b₁ + a₂·b₂ + …`;
+- `|a|` — vektor uzunligi: `√(a₁² + a₂² + …)`.
+
+Natija −1 bilan 1 orasida yotadi:
+
+| Qiymat | Maʼnosi                                             |
+| ------ | --------------------------------------------------- |
+| 1      | yoʻnalishlar mos keladi: didlar juda oʻxshash       |
+| 0      | vektorlar “toʻgʻri burchak ostida”: umumiy hech narsa yoʻq |
+| −1     | qarama-qarshi yoʻnalishlar: didlar qarama-qarshi    |
+
+```javascript
+function cosineSimilarity(a, b) {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] ** 2;
+    normB += b[i] ** 2;
+  }
+  if (normA === 0 || normB === 0) return 0;
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+```
+
+Nol uzunlikni tekshirish shart: odam hech narsani baholamagan boʻlsa, boʻladigan narsa yoʻq, `NaN` esa keyingi barcha hisoblarni buzadi.
+
+Xuddi shu oʻlchov matnlar va rasmlar uchun ham ishlaydi. Sonlar toʻplami bilan yozilgan har qanday obyektni boshqasi bilan vektorlar orasidagi burchak boʻyicha solishtirish mumkin. Qidiruv tizimlari va rasm yaratadigan neyron tarmoqlar undan doim foydalanadi.
+
+## Tavsiya algoritmi
+
+1. Barcha filmlar roʻyxatini va har bir odam uchun baholar vektorini tuzish.
+2. Foydalanuvchimizga **eng oʻxshash** odamni topish (uning oʻzidan tashqari).
+3. Bu “egizak” yuqori baholagan (aytaylik, 4 va 5), foydalanuvchimiz esa hali koʻrmagan filmlarni olish.
+4. Egizakning bahosi boʻyicha saralab, dastlabki bir nechtasini koʻrsatish.
+
+Bu tanish gʻoya, siz uni eng yaqin qoʻshnilar haqidagi darsda amalga oshirgansiz: “eng yaqinini” tanlash. Faqat endi “yaqinlik” burchak bilan oʻlchanadi, javob esa sinf emas, roʻyxat.
+
+## Haqiqiy tizimlar biznikidan nimasi bilan farq qiladi
+
+- **Egizaklar koʻp.** Bitta emas, oʻnlab oʻxshash odam olinadi va ularning baholari oʻrtachalanadi.
+- **Mazmun boʻyicha tavsiyalar.** Filmlarning oʻzini solishtirish mumkin: janr, rejissyor, kayfiyat. Yangi film haqida hali hech kim fikr bildirmagan paytda bu asqatadi.
+- **Neyron tarmoqlar.** Yirik xizmatlar foydalanuvchining “did vektori”ni va obyektning “vektori”ni hisoblab, ularni koʻpaytiradigan tarmoqlarni oʻqitadi.
+- **Yashirin fikr-mulohaza.** Hamma ham baho qoʻyavermaydi. Shuning uchun tomosha vaqti, qayta tinglashlar, saralanganlarga qoʻshish hisobga olinadi.
+
+## Tavsiyalarning muammolari
+
+- **Sovuq start.** Yangi odamda yoki yangi filmda baholar yoʻq, demak, solishtiradigan narsa ham yoʻq. Bunday holda ommabop narsalar koʻrsatiladi yoki afzalliklar soʻraladi.
+- **Filtrlar pufagi.** Tizim faqat sizga allaqachon yoqadigan narsani taklif qilsa, qiziqishlaringiz torayadi va boshqa narsalarni koʻrmay qoʻyasiz. Yaxshi xizmatlar kutilmagan variantlarni aralashtirib turadi.
+- **Nomutanosibliklarning kuchayishi.** Biror kontent koʻp koʻrilsa, tizim uni tobora tez-tez koʻrsatadi va shu tariqa u yanada koʻproq koʻriladi.
+- **Maxfiylik.** Tavsiyalar siz haqingizdagi maʼlumotlarga asoslanadi. Ular qanday saqlanishi va kimlar foydalana olishi muhim.
+
+<Callout type="warning">
+
+Tavsiya tizimi didingizni “tushunmaydi”, u xatti-harakatdagi qonuniyatlarni topadi. Demak, u maʼlumotlarga singib ketgan xatolarni ham, xurofotlarni ham ilib oladi. Oʻzingizdan soʻrang: u nimadan oʻrganadi va nimani optimallashtiradi — sizning zavqingiznimi yoki ilovada oʻtkazgan vaqtingiznimi?
+
+</Callout>
+
+## Eng muhimi
+
+- Hamkorlikdagi filtrlash didi oʻxshash odamlarga yoqqan narsani tavsiya qiladi.
+- Did baholar vektori bilan yoziladi; koʻrilmaganlar — nollar.
+- Kosinus oʻxshashligi vektorlar orasidagi burchakni solishtiradi: −1 dan 1 gacha.
+- Algoritm: eng oʻxshash odamni topish va unga yoqqan, bizga esa hali notanish narsani olish.
+- Muammolar: sovuq start, filtrlar pufagi, nomutanosibliklarning kuchayishi.

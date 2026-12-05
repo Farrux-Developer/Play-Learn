@@ -45,7 +45,10 @@ Write \`neuron(inputs, weights, bias)\`: it returns the sum of \`inputs[i] · we
           name: "Negative weights hold the signal back",
           code: "expect(neuron([2, 3], [1, -1], 0)).toBe(-1);",
         },
-        { name: "With no inputs only the bias is left", code: "expect(neuron([], [], 7)).toBe(7);" },
+        {
+          name: "With no inputs only the bias is left",
+          code: "expect(neuron([], [], 7)).toBe(7);",
+        },
       ],
     },
     {

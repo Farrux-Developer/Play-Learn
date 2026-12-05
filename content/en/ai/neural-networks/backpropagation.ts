@@ -23,7 +23,8 @@ export const backpropagation: Lesson = {
   id: "ai-backpropagation",
   slug: "backpropagation",
   title: "Backpropagation of the error",
-  summary: "How a network finds out exactly which weights are to blame for an error, and how to correct them.",
+  summary:
+    "How a network finds out exactly which weights are to blame for an error, and how to correct them.",
   minutes: 55,
   tasks: [
     {

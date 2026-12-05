@@ -4,7 +4,8 @@ export const activations: Lesson = {
   id: "ai-activations",
   slug: "activations",
   title: "Faollashtirish funksiyalari",
-  summary: "Neyronga “egilish” nima uchun kerak va yigʻindi qanday qilib signalga yoki ehtimolliklarga aylanadi.",
+  summary:
+    "Neyronga “egilish” nima uchun kerak va yigʻindi qanday qilib signalga yoki ehtimolliklarga aylanadi.",
   minutes: 45,
   tasks: [
     {

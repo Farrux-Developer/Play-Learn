@@ -199,7 +199,8 @@ function countParameters(layers) {
         "It is simply working out the answer: layer after layer, from the input to the output. The parameters do not change in the process.",
     },
     {
-      prompt: "A layer of 4 neurons receives 3 inputs. How many weights and biases does it have together?",
+      prompt:
+        "A layer of 4 neurons receives 3 inputs. How many weights and biases does it have together?",
       options: ["7", "12", "16", "4"],
       correct: 2,
       explanation:

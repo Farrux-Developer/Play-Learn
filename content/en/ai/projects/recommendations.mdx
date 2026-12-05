@@ -1,0 +1,105 @@
+## How a service knows what you will like
+
+You have finished watching a series, and the platform at once offers the next one, and in such a way that you really do like it. A music service makes a “selection of the week”, and an online shop shows “bought together with this”. These are **recommender systems**, and they bring companies a large part of their income. Let us build a simple one.
+
+## The idea: people with similar tastes give the same ratings
+
+Suppose three friends have rated three films:
+
+| Viewer | “Star Road” | “The Quiet House” | “Moon-9” |
+| ------ | ----------- | ----------------- | -------- |
+| Anna   | 5           | 1                 | —        |
+| Ben    | 5           | 1                 | 5        |
+| Vera   | 1           | 5                 | 2        |
+
+Anna and Ben rated the films they share in the same way, and Vera the other way round. Since Anna's and Ben's tastes coincide, it is reasonable to suppose that Anna will also like “Moon-9”, which Ben liked. That is **collaborative filtering**: we suggest what people with similar tastes liked.
+
+To turn the idea into a program, two things are needed: a way to **write tastes down as numbers** and a way to **measure how alike they are**.
+
+## Tastes as a vector
+
+Let us make a shared list of all the films and write a person's ratings in that order, marking what has not been watched with a zero. We get a **vector**, a set of numbers:
+
+```
+films: [Star Road, The Quiet House, Moon-9]
+Anna:  [5, 1, 0]
+Ben:   [5, 1, 5]
+Vera:  [1, 5, 2]
+```
+
+Now a person's tastes are a point (or an arrow) in a space of many dimensions.
+
+## Cosine similarity
+
+How do you compare two arrows? You could measure the distance between their tips, but there is a subtlety: one person gives only fives and twos, and another only fours and threes. Their tastes “point” the same way, though the numbers differ. So the **angle** between the arrows is compared, not their length. This measure is called **cosine similarity**:
+
+```
+similarity(a, b) = (a · b) / (|a| · |b|)
+```
+
+- `a · b` is the dot product: `a₁·b₁ + a₂·b₂ + …`;
+- `|a|` is the length of the vector: `√(a₁² + a₂² + …)`.
+
+The result lies between −1 and 1:
+
+| Value | Meaning                                                |
+| ----- | ------------------------------------------------------ |
+| 1     | the directions coincide: the tastes are very much alike |
+| 0     | the vectors are “at a right angle”: nothing in common  |
+| −1    | opposite directions: the tastes are opposite           |
+
+```javascript
+function cosineSimilarity(a, b) {
+  let dot = 0;
+  let normA = 0;
+  let normB = 0;
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i];
+    normA += a[i] ** 2;
+    normB += b[i] ** 2;
+  }
+  if (normA === 0 || normB === 0) return 0;
+  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+}
+```
+
+The check for zero length is a must: if a person has rated nothing, there is nothing to divide by, and `NaN` would spoil every calculation that follows.
+
+The same measure works for texts and pictures. Any object written as a set of numbers can be compared with another by the angle between the vectors. Search engines and the neural networks that generate pictures use it all the time.
+
+## The recommendation algorithm
+
+1. Make a list of all the films and a vector of ratings for every person.
+2. Find the person who is **the most similar** to our user (apart from the user).
+3. Take the films that this “twin” rated highly (say, 4 and 5) and that our user has not watched yet.
+4. Sort them by the twin's rating and show the first few.
+
+It is a familiar idea, one you have already written in the lesson about nearest neighbours: choosing what is “closest”. Only now “closeness” is measured by an angle, and the answer is not a class but a list.
+
+## How real systems differ from ours
+
+- **Many twins.** Not one but tens of similar people are taken, and their ratings are averaged.
+- **Recommendations by content.** The films themselves can be compared: genre, director, mood. That saves the day when nobody has yet said anything about a new film.
+- **Neural networks.** Large services train networks that work out a “taste vector” for the user and a “vector” for the object, and multiply them.
+- **Implicit feedback.** Not everybody gives ratings. So the viewing time, repeated listening and adding to favourites are taken into account.
+
+## The problems of recommendations
+
+- **The cold start.** A new person or a new film has no ratings, so there is nothing to compare with. Then popular things are shown, or preferences are asked for.
+- **The filter bubble.** If a system offers only what you already like, your interests narrow, and you stop seeing anything else. Good services mix in unexpected options.
+- **Amplified skews.** If some content gathers many views, the system shows it more and more often, and so it gathers even more.
+- **Privacy.** Recommendations are built on data about you. It matters how the data is kept and who has access to it.
+
+<Callout type="warning">
+
+A recommender system does not “understand” your tastes; it finds patterns in behaviour. That means it will pick up both the mistakes and the prejudices that the data holds. Ask yourself: what does it learn from, and what does it optimise, your enjoyment or your time in the app?
+
+</Callout>
+
+## Key points
+
+- Collaborative filtering suggests what people with similar tastes liked.
+- Tastes are written as a vector of ratings; what has not been watched is zeros.
+- Cosine similarity compares the angle between vectors: from −1 to 1.
+- The algorithm: find the most similar person and take what they liked and we do not know yet.
+- The problems: the cold start, the filter bubble, amplified skews.

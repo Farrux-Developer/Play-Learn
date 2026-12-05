@@ -19,7 +19,8 @@ export const activations: Lesson = {
         "`Math.exp(-x)` is e to the power of −x.",
         "`relu` can be written as `Math.max(0, x)`.",
       ],
-      starter: "function sigmoid(x) {\n  // Your code\n}\n\nfunction relu(x) {\n  // Your code\n}\n",
+      starter:
+        "function sigmoid(x) {\n  // Your code\n}\n\nfunction relu(x) {\n  // Your code\n}\n",
       solution: `function sigmoid(x) {
   return 1 / (1 + Math.exp(-x));
 }

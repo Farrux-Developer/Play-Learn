@@ -4,7 +4,8 @@ export const training: Lesson = {
   id: "ai-training",
   slug: "training",
   title: "Tarmoqni oʻqitish: yoʻqotish, haddan tashqari moslashish, regulyarizatsiya",
-  summary: "Oʻqitishni qanday kuzatish, tarmoqning maʼlumotlarni yodlab olishiga yoʻl qoʻymaslik va vaqtida toʻxtash.",
+  summary:
+    "Oʻqitishni qanday kuzatish, tarmoqning maʼlumotlarni yodlab olishiga yoʻl qoʻymaslik va vaqtida toʻxtash.",
   minutes: 50,
   tasks: [
     {
