@@ -9,7 +9,7 @@ function brightness(rgb: string): number {
 
 test.describe("home page", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
   });
 
   test("shows the four tracks and the 3D crystal", async ({ page }) => {
@@ -105,7 +105,7 @@ test("keeps working without WebGL 2, with pictures in place of both scenes", asy
   });
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/ru");
   const crystal = page.getByRole("img", { name: /кристалл/i });
   await page.mouse.move(100, 100);
   await crystal.scrollIntoViewIfNeeded();
@@ -116,6 +116,6 @@ test("keeps working without WebGL 2, with pictures in place of both scenes", asy
   await expect(page.locator("canvas")).toHaveCount(0);
 
   await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
   expect(errors).toEqual([]);
 });

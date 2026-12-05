@@ -10,9 +10,9 @@
   "LocaleSwitcher": {
     "label": "Til",
     "names": {
-      "uz": "Oʻzbekcha",
-      "ru": "Русский",
-      "en": "English"
+      "uz": "UZ — Oʻzbekcha",
+      "ru": "RU — Русский",
+      "en": "EN — English"
     }
   },
   "Home": {
@@ -24,8 +24,8 @@
     "islands": "Yoʻnalishlarning muallaq orollari: {titles}"
   },
   "Progress": {
-    "level": "{level}-daraja",
-    "levelShort": "{level}-dar.",
+    "level": "{level, number}-daraja",
+    "levelShort": "{level, number}-dar.",
     "xp": "{xp, number} XP",
     "days": "{count} kun",
     "streak": "Ketma-ket {count} kun",
@@ -35,7 +35,7 @@
     "streakLabel": "Ketma-ket kunlar",
     "lessonsLabel": "Oʻtilgan darslar",
     "towardsNext": "Keyingi darajagacha tajriba",
-    "toNext": "{level}-darajagacha {xp, number} XP qoldi.",
+    "toNext": "{level, number}-darajagacha {xp, number} XP qoldi.",
     "bestStreak": "Eng uzun ketma-ketlik: {count} kun.",
     "streakAtRisk": "Ketma-ketlik uzilmasligi uchun bugun kamida bitta topshiriq bajaring.",
     "crystal": "Tajriba ortgani sari oʻsadigan kristall"
@@ -69,7 +69,7 @@
     "signOut": "Chiqish",
     "signOutFailed": "Chiqib boʻlmadi: server bilan aloqa yoʻq. Birozdan soʻng qayta urinib koʻring.",
     "statsFailed": "Akkauntda nima saqlanganini oʻqib boʻlmadi. Natijalaringizning oʻzi joyida.",
-    "stats": "Akkauntda: {xp, number} XP, {level}-daraja, eng uzun ketma-ketlik — {streak} kun."
+    "stats": "Akkauntda: {xp, number} XP, {level, number}-daraja, eng uzun ketma-ketlik — {streak, number} kun."
   },
   "Tracks": {
     "title": "Oʻquv yoʻnalishlari",
@@ -83,12 +83,12 @@
       "pro": "Professional daraja"
     },
     "progressLabel": "“{title}” yoʻnalishida oʻtilgan darslar",
-    "progress": "{total} tadan {done} tasi oʻtildi",
+    "progress": "{total, number} tadan {done, number} tasi oʻtildi",
     "completed": "Oʻtilgan",
-    "started": "Topshiriqlar: {total} tadan {solved} tasi",
+    "started": "Topshiriqlar: {total, number} tadan {solved, number} tasi",
     "breadcrumbs": "Siz shu yerdasiz",
     "tracks": "Yoʻnalishlar",
-    "module": "{number}-modul. {title}",
+    "module": "{number, number}-modul. {title}",
     "minutes": "≈ {minutes} daqiqa",
     "notFound": "Yoʻnalish topilmadi"
   },
@@ -114,7 +114,7 @@
   },
   "Lesson": {
     "notFound": "Dars topilmadi",
-    "meta": "{total} ta darsdan {number}-dars · ≈ {minutes} daqiqa · {tasks} ta topshiriq · {questions} ta savolli test",
+    "meta": "{total, number} ta darsdan {number, number}-dars · ≈ {minutes} daqiqa · {tasks} ta topshiriq · {questions} ta savolli test",
     "theory": "Nazariya",
     "practice": "Amaliyot",
     "quizTitle": "Test",
@@ -128,9 +128,9 @@
       "analogy": "Sodda qilib aytganda"
     },
     "task": {
-      "title": "{number}-topshiriq. {title}",
-      "solved": "Bajarildi · +{xp} XP",
-      "reward": "+{xp} XP"
+      "title": "{number, number}-topshiriq. {title}",
+      "solved": "Bajarildi · +{xp, number} XP",
+      "reward": "+{xp, number} XP"
     },
     "code": {
       "tables": "Bu topshiriqning jadvallari (ular qanday yaratiladi)",
@@ -161,18 +161,18 @@
       "reset": "Boshidan boshlash",
       "notChecked": "Kodni tekshirib boʻlmadi.",
       "allPassed": "Barcha tekshiruvlardan oʻtdi!",
-      "someFailed": "{total} ta tekshiruvdan {failed} tasidan oʻtmadi.",
+      "someFailed": "{total, number} ta tekshiruvdan {failed, number} tasidan oʻtmadi.",
       "passed": "Oʻtdi",
       "failed": "Oʻtmadi",
       "testOutput": "Shu tekshiruv vaqtida chiqarilgan matn",
       "output": "Kodingiz chiqargan matn (console)",
-      "rows": "{caption} (qatorlar: {total})",
+      "rows": "{caption} (qatorlar: {total, number})",
       "yourResult": "Sizning natijangiz",
       "expected": "Kutilgan natija",
       "didNotStart": "Tekshiruv ishga tushmadi: {reason}"
     },
     "help": {
-      "hint": "{number}-koʻrsatma",
+      "hint": "{number, number}-koʻrsatma",
       "first": "Koʻrsatma",
       "more": "Yana koʻrsatma",
       "hide": "Yechimni yashirish",
@@ -185,19 +185,19 @@
       "introPerfect": "Bu testdan allaqachon xatosiz oʻtgansiz. Mustahkamlash uchun yana ishlab koʻrishingiz mumkin.",
       "right": "Toʻgʻri",
       "wrong": "Notoʻgʻri",
-      "score": "Toʻgʻri javoblar: {total} tadan {correct} tasi.",
-      "perfect": "Birorta ham xato yoʻq — +{bonus} XP bonus!",
+      "score": "Toʻgʻri javoblar: {total, number} tadan {correct, number} tasi.",
+      "perfect": "Birorta ham xato yoʻq — +{bonus, number} XP bonus!",
       "passed": "Testdan oʻtdingiz. Bonus barcha javoblar toʻgʻri boʻlganda beriladi — yana urinib koʻrishingiz mumkin.",
-      "failed": "Testdan oʻtish uchun kamida {needed} ta toʻgʻri javob kerak. Tushuntirishlarni qayta oʻqib, yana urinib koʻring.",
-      "submit": "Javoblarni tekshirish ({total} tadan {answered} tasi)",
+      "failed": "Testdan oʻtish uchun kamida {needed, number} ta toʻgʻri javob kerak. Tushuntirishlarni qayta oʻqib, yana urinib koʻring.",
+      "submit": "Javoblarni tekshirish ({total, number} tadan {answered, number} tasi)",
       "again": "Yana bir bor ishlash"
     },
     "completion": {
-      "completed": "Dars oʻtildi! +{xp} XP",
+      "completed": "Dars oʻtildi! +{xp, number} XP",
       "perfect": "Test xatosiz topshirildi — ajoyib natija.",
       "retake": "Testni yana bir bor ishlash mumkin: xatosiz javoblar uchun bonus beriladi.",
-      "toFinish": "Darsni tugatib, +{xp} XP olish uchun:",
-      "solveAll": "barcha topshiriqlarni bajaring (hozircha {total} tadan {solved} tasi)",
+      "toFinish": "Darsni tugatib, +{xp, number} XP olish uchun:",
+      "solveAll": "barcha topshiriqlarni bajaring (hozircha {total, number} tadan {solved, number} tasi)",
       "passQuiz": "testdan oʻting: 5 tadan kamida 4 ta toʻgʻri javob",
       "done": "Bajarildi",
       "left": "Qoldi"
@@ -287,11 +287,11 @@
       "noQuizYet": "Bu yoʻnalishda hali birorta ham testdan oʻtmagansiz, shuning uchun oʻyin birinchi darsning savollarini beradi.",
       "openLesson": "“{title}” darsini ochish",
       "level": "Daraja",
-      "levelNumber": "{number}-daraja",
-      "locked": "{number}-darajadan keyin ochiladi",
-      "rules": "{fragments} ta parcha, har bir savolga {seconds} soniya",
-      "rulesWon": "{fragments} ta parcha, har bir savolga {seconds} soniya, oʻtilgan",
-      "reward": "Har bir darajadan birinchi marta oʻtganingizda {xp} XP beriladi. Darajalarni istagancha takrorlash mumkin: bu mashq, uning uchun XP qoʻshilmaydi.",
+      "levelNumber": "{number, number}-daraja",
+      "locked": "{number, number}-darajadan keyin ochiladi",
+      "rules": "{fragments, number} ta parcha, har bir savolga {seconds, number} soniya",
+      "rulesWon": "{fragments, number} ta parcha, har bir savolga {seconds, number} soniya, oʻtilgan",
+      "reward": "Har bir darajadan birinchi marta oʻtganingizda {xp, number} XP beriladi. Darajalarni istagancha takrorlash mumkin: bu mashq, uning uchun XP qoʻshilmaydi.",
       "controls": "Boshqaruv: W, A, S, D tugmalari yoki strelkalar — yurish, probel — sakrash, Escape — pauza. Telefonda tugmalar ekranda paydo boʻladi.",
       "play": "Oʻynash",
       "loading": "Savollar yuklanmoqda…",
@@ -307,7 +307,7 @@
       "level": "Daraja",
       "fragments": "Parchalar",
       "score": "Ochkolar",
-      "outOf": "{total} tadan {value}",
+      "outOf": "{total, number} tadan {value, number}",
       "pause": "Pauza",
       "portalOpen": "Barcha parchalar yigʻildi. Portal ochiq — unga kiring!",
       "collect": "Portalni ochish uchun barcha parchalarni yigʻing.",
@@ -315,15 +315,15 @@
       "resume": "Davom etish",
       "quit": "Menyuga chiqish",
       "finished": "Oʻyin oʻtildi!",
-      "levelWon": "{level}-daraja oʻtildi!",
-      "xpWon": "Darajadan birinchi marta oʻtganingiz uchun +{xp} XP oldingiz.",
+      "levelWon": "{level, number}-daraja oʻtildi!",
+      "xpWon": "Darajadan birinchi marta oʻtganingiz uchun +{xp, number} XP oldingiz.",
       "xpAlready": "Bu daraja uchun XP ni allaqachon olgansiz: u bir marta beriladi.",
-      "finalScore": "Oʻyindagi ochkolar: {score}.",
+      "finalScore": "Oʻyindagi ochkolar: {score, number}.",
       "nextLevel": "Keyingi daraja"
     },
     "question": {
       "from": "“{lesson}” darsidan savol",
-      "timeLeft": "Qolgan vaqt: {seconds} soniya",
+      "timeLeft": "Qolgan vaqt: {seconds, number} soniya",
       "right": "Toʻgʻri! +{points} ochko. Parcha sizniki.",
       "wrong": "Notoʻgʻri.",
       "timeout": "Vaqt tugadi.",

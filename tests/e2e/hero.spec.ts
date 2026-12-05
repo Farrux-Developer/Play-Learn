@@ -5,7 +5,7 @@ const directions = ["Web", "AI", "Backend", "Game Dev"];
 
 test.describe("hero section", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
   });
 
   test("shows the title, the call to action and the four islands", async ({ page }) => {
@@ -24,7 +24,7 @@ test.describe("hero section", () => {
   test("leads to the tracks from the call to action", async ({ page }) => {
     await page.getByRole("link", { name: "Начать обучение" }).click();
 
-    await expect(page).toHaveURL(/\/tracks$/);
+    await expect(page).toHaveURL(/\/ru\/tracks$/);
     await expect(page.getByRole("heading", { level: 1, name: "Учебные треки" })).toBeVisible();
   });
 
@@ -33,7 +33,7 @@ test.describe("hero section", () => {
     await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/tracks$/);
+    await expect(page).toHaveURL(/\/ru\/tracks$/);
   });
 
   for (const viewport of [

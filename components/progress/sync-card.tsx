@@ -1,13 +1,12 @@
 "use client";
 
 import { Cloud, CloudOff, RefreshCw } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getPathname } from "@/i18n/navigation";
 import {
   type LinkProblem,
   type SignInProblem,
@@ -38,7 +37,6 @@ type Request =
 
 function SignInForm({ linkFailed }: { linkFailed: boolean }) {
   const t = useTranslations("Sync");
-  const locale = useLocale();
   const [email, setEmail] = useState("");
   const [request, setRequest] = useState<Request>({ state: "idle" });
   // What a magic link that did not work left behind. Read once: the address is cleaned at once,
@@ -58,10 +56,10 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
       const client = await supabase();
       const { error } = await client.auth.signInWithOtp({
         email,
-        // The link in the email leads back to this page, in the language the learner reads.
-        options: {
-          emailRedirectTo: `${window.location.origin}${getPathname({ locale, href: "/tracks" })}`,
-        },
+        // The link in the email leads back to this page. Its address names no language: the site
+        // adds the one this browser read last (proxy.ts), and the Supabase project has one
+        // address to allow, whatever languages the site has.
+        options: { emailRedirectTo: `${window.location.origin}/tracks` },
       });
       if (error) throw error;
       setRequest({ state: "sent", email });

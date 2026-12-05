@@ -20,8 +20,10 @@ function LocaleLinks({ pathname }: { pathname: string }) {
           key={locale}
           href={pathname}
           locale={locale}
-          // A language's name is written in that language, whatever the page's own is.
+          // The whole name is spoken, in the language it names: "EN — English". It is a label and
+          // not hidden text, so a page in Uzbek needs no Cyrillic font for it.
           lang={locale}
+          aria-label={t(`names.${locale}`)}
           aria-current={locale === current ? "true" : undefined}
           className={cn(
             "flex min-h-11 min-w-11 items-center justify-center text-sm font-medium",
@@ -31,7 +33,6 @@ function LocaleLinks({ pathname }: { pathname: string }) {
           )}
         >
           {locale.toUpperCase()}
-          <span className="sr-only"> — {t(`names.${locale}`)}</span>
         </Link>
       ))}
     </div>

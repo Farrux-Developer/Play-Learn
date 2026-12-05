@@ -16,9 +16,9 @@ jobs:
         cache: npm
     - run: npm ci
     - name: typecheck
-      run: npm run typecheck 2>&1 | tail -150 || true
+      run: npm run typecheck 2>&1 | tail -200 || true
     - name: lint
-      run: npm run lint 2>&1 | tail -150 || true
+      run: npm run lint 2>&1 | tail -400 || true
     - name: format
       run: |
         npx prettier --write . > /dev/null 2>&1 || true
@@ -28,7 +28,7 @@ jobs:
     - name: knip
       run: npm run knip 2>&1 | tail -60 || true
     - name: unit tests
-      run: npm run test 2>&1 | tail -80 || true
+      run: npm run test 2>&1 | grep -v "^ *✓" | tail -150 || true
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -103,6 +103,23 @@ jobs:
         node probe/dev-visit.mjs http://localhost:3200 / /uz /uz/tracks /uz/tracks/web /uz/tracks/web/first-page /uz/game /uz/nope /uz/tracks/nope || true
         echo "### server log"; tail -80 /tmp/dev.log
         echo "DEV-END"
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 26
+        cache: npm
+    - run: npm ci
+    - run: npx playwright install --with-deps chromium
+    - name: e2e
+      run: |
+        npx playwright test --project=chromium --reporter=list > /tmp/e2e.log 2>&1 || true
+        echo "E2E-BEGIN"
+        grep -v -E "^\s+✓|^\s+ok " /tmp/e2e.log | tail -700
+        echo "E2E-END"
 'on':
   push:
     branches:

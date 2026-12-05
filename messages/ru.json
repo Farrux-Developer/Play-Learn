@@ -10,9 +10,9 @@
   "LocaleSwitcher": {
     "label": "Язык",
     "names": {
-      "uz": "Oʻzbekcha",
-      "ru": "Русский",
-      "en": "English"
+      "uz": "UZ — Oʻzbekcha",
+      "ru": "RU — Русский",
+      "en": "EN — English"
     }
   },
   "Home": {
@@ -24,8 +24,8 @@
     "islands": "Парящие острова направлений: {titles}"
   },
   "Progress": {
-    "level": "Уровень {level}",
-    "levelShort": "Ур. {level}",
+    "level": "Уровень {level, number}",
+    "levelShort": "Ур. {level, number}",
     "xp": "{xp, number} XP",
     "days": "{count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
     "streak": "Серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}",
@@ -35,7 +35,7 @@
     "streakLabel": "Серия",
     "lessonsLabel": "Уроков пройдено",
     "towardsNext": "Опыт до следующего уровня",
-    "toNext": "До уровня {level} осталось {xp, number} XP.",
+    "toNext": "До уровня {level, number} осталось {xp, number} XP.",
     "bestStreak": "Лучшая серия: {count, plural, one {# день} few {# дня} many {# дней} other {# дня}}.",
     "streakAtRisk": "Выполните сегодня хотя бы одно задание, чтобы не прервать серию.",
     "crystal": "Кристалл, который растёт по мере набора опыта"
@@ -69,7 +69,7 @@
     "signOut": "Выйти",
     "signOutFailed": "Не получилось выйти: нет связи с сервером. Попробуйте ещё раз чуть позже.",
     "statsFailed": "Не получилось прочитать, что хранится в аккаунте. Сам прогресс при этом в порядке.",
-    "stats": "В аккаунте: {xp, number} XP, уровень {level}, лучшая серия — {streak, plural, one {# день} few {# дня} many {# дней} other {# дня}}."
+    "stats": "В аккаунте: {xp, number} XP, уровень {level, number}, лучшая серия — {streak, plural, one {# день} few {# дня} many {# дней} other {# дня}}."
   },
   "Tracks": {
     "title": "Учебные треки",
@@ -83,12 +83,12 @@
       "pro": "Профессионал"
     },
     "progressLabel": "Пройдено уроков в треке «{title}»",
-    "progress": "Пройдено {done} из {total}",
+    "progress": "Пройдено {done, number} из {total, number}",
     "completed": "Пройден",
-    "started": "Заданий: {solved} из {total}",
+    "started": "Заданий: {solved, number} из {total, number}",
     "breadcrumbs": "Вы здесь",
     "tracks": "Треки",
-    "module": "Модуль {number}. {title}",
+    "module": "Модуль {number, number}. {title}",
     "minutes": "≈ {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}}",
     "notFound": "Трек не найден"
   },
@@ -114,7 +114,7 @@
   },
   "Lesson": {
     "notFound": "Урок не найден",
-    "meta": "Урок {number} из {total} · ≈ {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}} · {tasks, plural, one {# задание} few {# задания} many {# заданий} other {# задания}} · тест из {questions, plural, one {# вопроса} other {# вопросов}}",
+    "meta": "Урок {number, number} из {total, number} · ≈ {minutes, plural, one {# минута} few {# минуты} many {# минут} other {# минуты}} · {tasks, plural, one {# задание} few {# задания} many {# заданий} other {# задания}} · тест из {questions, plural, one {# вопроса} other {# вопросов}}",
     "theory": "Теория",
     "practice": "Практика",
     "quizTitle": "Тест",
@@ -128,9 +128,9 @@
       "analogy": "Простыми словами"
     },
     "task": {
-      "title": "Задание {number}. {title}",
-      "solved": "Решено · +{xp} XP",
-      "reward": "+{xp} XP"
+      "title": "Задание {number, number}. {title}",
+      "solved": "Решено · +{xp, number} XP",
+      "reward": "+{xp, number} XP"
     },
     "code": {
       "tables": "Таблицы этого задания (как они создаются)",
@@ -161,18 +161,18 @@
       "reset": "Начать заново",
       "notChecked": "Код не удалось проверить.",
       "allPassed": "Все проверки пройдены!",
-      "someFailed": "Не пройдено проверок: {failed} из {total}.",
+      "someFailed": "Не пройдено проверок: {failed, number} из {total, number}.",
       "passed": "Пройдено",
       "failed": "Не пройдено",
       "testOutput": "Вывод во время этой проверки",
       "output": "Вывод вашего кода (console)",
-      "rows": "{caption} (строк: {total})",
+      "rows": "{caption} (строк: {total, number})",
       "yourResult": "Ваш результат",
       "expected": "Ожидается",
       "didNotStart": "Проверка не запустилась: {reason}"
     },
     "help": {
-      "hint": "Подсказка {number}",
+      "hint": "Подсказка {number, number}",
       "first": "Подсказка",
       "more": "Ещё подсказка",
       "hide": "Скрыть решение",
@@ -185,19 +185,19 @@
       "introPerfect": "Вы уже прошли этот тест без ошибок. Можно повторить для закрепления.",
       "right": "Верно",
       "wrong": "Неверно",
-      "score": "Верных ответов: {correct} из {total}.",
-      "perfect": "Без единой ошибки — бонус +{bonus} XP!",
+      "score": "Верных ответов: {correct, number} из {total, number}.",
+      "perfect": "Без единой ошибки — бонус +{bonus, number} XP!",
       "passed": "Тест пройден. Бонус даётся за все верные ответы — можно повторить.",
-      "failed": "Чтобы пройти тест, нужно не меньше {needed}. Перечитайте объяснения и попробуйте снова.",
-      "submit": "Проверить ответы ({answered} из {total})",
+      "failed": "Чтобы пройти тест, нужно не меньше {needed, number}. Перечитайте объяснения и попробуйте снова.",
+      "submit": "Проверить ответы ({answered, number} из {total, number})",
       "again": "Пройти ещё раз"
     },
     "completion": {
-      "completed": "Урок пройден! +{xp} XP",
+      "completed": "Урок пройден! +{xp, number} XP",
       "perfect": "Тест сдан без ошибок — отличная работа.",
       "retake": "Тест можно пройти ещё раз: за ответы без ошибок даётся бонус.",
-      "toFinish": "Чтобы пройти урок и получить +{xp} XP:",
-      "solveAll": "решить все задания (сейчас {solved} из {total})",
+      "toFinish": "Чтобы пройти урок и получить +{xp, number} XP:",
+      "solveAll": "решить все задания (сейчас {solved, number} из {total, number})",
       "passQuiz": "сдать тест: не меньше 4 верных из 5",
       "done": "Выполнено",
       "left": "Осталось"
@@ -287,11 +287,11 @@
       "noQuizYet": "В этом треке вы ещё не прошли ни одного теста, поэтому игра задаст вопросы первого урока.",
       "openLesson": "Открыть урок «{title}»",
       "level": "Уровень",
-      "levelNumber": "Уровень {number}",
-      "locked": "Откроется после уровня {number}",
-      "rules": "{fragments, plural, one {# фрагмент} few {# фрагмента} many {# фрагментов} other {# фрагмента}}, {seconds} с на вопрос",
-      "rulesWon": "{fragments, plural, one {# фрагмент} few {# фрагмента} many {# фрагментов} other {# фрагмента}}, {seconds} с на вопрос, пройден",
-      "reward": "За первое прохождение каждого уровня — {xp} XP. Повторять уровни можно сколько угодно: это тренировка, XP за неё не добавляется.",
+      "levelNumber": "Уровень {number, number}",
+      "locked": "Откроется после уровня {number, number}",
+      "rules": "{fragments, plural, one {# фрагмент} few {# фрагмента} many {# фрагментов} other {# фрагмента}}, {seconds, number} с на вопрос",
+      "rulesWon": "{fragments, plural, one {# фрагмент} few {# фрагмента} many {# фрагментов} other {# фрагмента}}, {seconds, number} с на вопрос, пройден",
+      "reward": "За первое прохождение каждого уровня — {xp, number} XP. Повторять уровни можно сколько угодно: это тренировка, XP за неё не добавляется.",
       "controls": "Управление: клавиши W, A, S, D или стрелки — идти, пробел — прыжок, Escape — пауза. На телефоне кнопки появятся на экране.",
       "play": "Играть",
       "loading": "Загружаю вопросы…",
@@ -307,7 +307,7 @@
       "level": "Уровень",
       "fragments": "Фрагменты",
       "score": "Очки",
-      "outOf": "{value} из {total}",
+      "outOf": "{value, number} из {total, number}",
       "pause": "Пауза",
       "portalOpen": "Все фрагменты собраны. Портал открыт — идите в него!",
       "collect": "Соберите все фрагменты, чтобы открыть портал.",
@@ -315,10 +315,10 @@
       "resume": "Продолжить",
       "quit": "Выйти в меню",
       "finished": "Игра пройдена!",
-      "levelWon": "Уровень {level} пройден!",
-      "xpWon": "Вы получили +{xp} XP за первое прохождение уровня.",
+      "levelWon": "Уровень {level, number} пройден!",
+      "xpWon": "Вы получили +{xp, number} XP за первое прохождение уровня.",
       "xpAlready": "XP за этот уровень вы уже получали: он даётся один раз.",
-      "finalScore": "Очки за игру: {score}.",
+      "finalScore": "Очки за игру: {score, number}.",
       "nextLevel": "Следующий уровень"
     },
     "question": {

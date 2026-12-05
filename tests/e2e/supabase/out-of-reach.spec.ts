@@ -20,7 +20,7 @@ test("a link that was used already says so, and a new one can be asked for", asy
   browser,
 }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await requestLink(page, email);
   const link = await magicLink(email);
@@ -36,7 +36,7 @@ test("a link that was used already says so, and a new one can be asked for", asy
     "Эта ссылка для входа уже использована или устарела. Запросите новую.",
   );
   // What the link left in the address is gone, so a reload does not repeat the message.
-  await expect(other).toHaveURL(/\/tracks$/);
+  await expect(other).toHaveURL(/\/ru\/tracks$/);
   await other.reload();
   await expect(syncCard(other).getByRole("textbox", { name: "Электронная почта" })).toBeVisible();
   await expect(syncCard(other).getByText("Эта ссылка для входа")).toHaveCount(0);
@@ -45,7 +45,7 @@ test("a link that was used already says so, and a new one can be asked for", asy
 
 test("a link that comes back while Supabase is out of reach is reported", async ({ page }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await requestLink(page, email);
   const link = await magicLink(email);
@@ -58,14 +58,14 @@ test("a link that comes back while Supabase is out of reach is reported", async 
     "Войти по ссылке не получилось. Запросите новую.",
     { timeout: 20_000 },
   );
-  await expect(page).toHaveURL(/\/tracks$/);
+  await expect(page).toHaveURL(/\/ru\/tracks$/);
 });
 
 test("when the account cannot be reached the card says so, the page keeps working, and it recovers", async ({
   page,
 }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await signIn(page, email);
 
@@ -78,8 +78,8 @@ test("when the account cannot be reached the card says so, the page keeps workin
     { timeout: 20_000 },
   );
   // Still a working page: a link of the catalog opens its track, and the way back works.
-  await page.locator('main a[href="/tracks/web"]').click();
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await page.locator('main a[href="/ru/tracks/web"]').click();
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
   await page.goBack();
 
   await page.unroute("**/rest/v1/**");
@@ -91,7 +91,7 @@ test("a sign-out that cannot reach Supabase is reported, and works once it can",
   page,
 }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await signIn(page, email);
 
@@ -128,7 +128,7 @@ test("when the synchronisation itself cannot be loaded the card offers to try ag
     if (body.includes("GoTrueClient")) await route.abort();
     else await route.fulfill({ response, body });
   });
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
 
   await expect(syncCard(page).getByRole("status")).toHaveText(
     "Синхронизацию не удалось загрузить: похоже, нет связи. Прогресс сохраняется в этом браузере.",

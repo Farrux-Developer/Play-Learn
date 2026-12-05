@@ -10,9 +10,9 @@
   "LocaleSwitcher": {
     "label": "Language",
     "names": {
-      "uz": "Oʻzbekcha",
-      "ru": "Русский",
-      "en": "English"
+      "uz": "UZ — Oʻzbekcha",
+      "ru": "RU — Русский",
+      "en": "EN — English"
     }
   },
   "Home": {
@@ -24,8 +24,8 @@
     "islands": "Floating islands of the learning directions: {titles}"
   },
   "Progress": {
-    "level": "Level {level}",
-    "levelShort": "Lv. {level}",
+    "level": "Level {level, number}",
+    "levelShort": "Lv. {level, number}",
     "xp": "{xp, number} XP",
     "days": "{count, plural, one {# day} other {# days}}",
     "streak": "Streak: {count, plural, one {# day} other {# days}}",
@@ -35,7 +35,7 @@
     "streakLabel": "Streak",
     "lessonsLabel": "Lessons completed",
     "towardsNext": "Experience towards the next level",
-    "toNext": "{xp, number} XP to go until level {level}.",
+    "toNext": "{xp, number} XP to go until level {level, number}.",
     "bestStreak": "Best streak: {count, plural, one {# day} other {# days}}.",
     "streakAtRisk": "Solve at least one task today to keep your streak going.",
     "crystal": "A crystal that grows as you gain experience"
@@ -69,7 +69,7 @@
     "signOut": "Sign out",
     "signOutFailed": "Signing out did not work: the server cannot be reached. Try again a little later.",
     "statsFailed": "What the account holds could not be read. Your progress itself is fine.",
-    "stats": "In the account: {xp, number} XP, level {level}, best streak: {streak, plural, one {# day} other {# days}}."
+    "stats": "In the account: {xp, number} XP, level {level, number}, best streak: {streak, plural, one {# day} other {# days}}."
   },
   "Tracks": {
     "title": "Learning tracks",
@@ -83,12 +83,12 @@
       "pro": "Professional"
     },
     "progressLabel": "Lessons completed in the track “{title}”",
-    "progress": "{done} of {total} completed",
+    "progress": "{done, number} of {total, number} completed",
     "completed": "Completed",
-    "started": "Tasks: {solved} of {total}",
+    "started": "Tasks: {solved, number} of {total, number}",
     "breadcrumbs": "You are here",
     "tracks": "Tracks",
-    "module": "Module {number}. {title}",
+    "module": "Module {number, number}. {title}",
     "minutes": "≈ {minutes, plural, one {# minute} other {# minutes}}",
     "notFound": "Track not found"
   },
@@ -114,7 +114,7 @@
   },
   "Lesson": {
     "notFound": "Lesson not found",
-    "meta": "Lesson {number} of {total} · ≈ {minutes, plural, one {# minute} other {# minutes}} · {tasks, plural, one {# task} other {# tasks}} · a quiz of {questions, plural, one {# question} other {# questions}}",
+    "meta": "Lesson {number, number} of {total, number} · ≈ {minutes, plural, one {# minute} other {# minutes}} · {tasks, plural, one {# task} other {# tasks}} · a quiz of {questions, plural, one {# question} other {# questions}}",
     "theory": "Theory",
     "practice": "Practice",
     "quizTitle": "Quiz",
@@ -128,9 +128,9 @@
       "analogy": "In plain words"
     },
     "task": {
-      "title": "Task {number}. {title}",
-      "solved": "Solved · +{xp} XP",
-      "reward": "+{xp} XP"
+      "title": "Task {number, number}. {title}",
+      "solved": "Solved · +{xp, number} XP",
+      "reward": "+{xp, number} XP"
     },
     "code": {
       "tables": "The tables of this task (how they are created)",
@@ -161,18 +161,18 @@
       "reset": "Start over",
       "notChecked": "The code could not be checked.",
       "allPassed": "All checks passed!",
-      "someFailed": "Checks not passed: {failed} of {total}.",
+      "someFailed": "Checks not passed: {failed, number} of {total, number}.",
       "passed": "Passed",
       "failed": "Not passed",
       "testOutput": "Output during this check",
       "output": "Your code’s output (console)",
-      "rows": "{caption} (rows: {total})",
+      "rows": "{caption} (rows: {total, number})",
       "yourResult": "Your result",
       "expected": "Expected",
       "didNotStart": "The check did not start: {reason}"
     },
     "help": {
-      "hint": "Hint {number}",
+      "hint": "Hint {number, number}",
       "first": "Hint",
       "more": "Another hint",
       "hide": "Hide the solution",
@@ -185,19 +185,19 @@
       "introPerfect": "You have already passed this quiz without mistakes. You can take it again for practice.",
       "right": "Correct",
       "wrong": "Incorrect",
-      "score": "Correct answers: {correct} of {total}.",
-      "perfect": "Not a single mistake: a +{bonus} XP bonus!",
+      "score": "Correct answers: {correct, number} of {total, number}.",
+      "perfect": "Not a single mistake: a +{bonus, number} XP bonus!",
       "passed": "The quiz is passed. The bonus is given for answering everything correctly, so you can try again.",
-      "failed": "To pass the quiz you need at least {needed}. Reread the explanations and try again.",
-      "submit": "Check the answers ({answered} of {total})",
+      "failed": "To pass the quiz you need at least {needed, number}. Reread the explanations and try again.",
+      "submit": "Check the answers ({answered, number} of {total, number})",
       "again": "Take it again"
     },
     "completion": {
-      "completed": "Lesson completed! +{xp} XP",
+      "completed": "Lesson completed! +{xp, number} XP",
       "perfect": "The quiz was passed without mistakes: excellent work.",
       "retake": "You can take the quiz again: answers without mistakes earn a bonus.",
-      "toFinish": "To complete the lesson and earn +{xp} XP:",
-      "solveAll": "solve all the tasks ({solved} of {total} so far)",
+      "toFinish": "To complete the lesson and earn +{xp, number} XP:",
+      "solveAll": "solve all the tasks ({solved, number} of {total, number} so far)",
       "passQuiz": "pass the quiz: at least 4 correct out of 5",
       "done": "Done",
       "left": "Left to do"
@@ -287,11 +287,11 @@
       "noQuizYet": "You have not passed a single quiz in this track yet, so the game will ask the questions of the first lesson.",
       "openLesson": "Open the lesson “{title}”",
       "level": "Level",
-      "levelNumber": "Level {number}",
-      "locked": "Opens after level {number}",
-      "rules": "{fragments, plural, one {# fragment} other {# fragments}}, {seconds} s per question",
-      "rulesWon": "{fragments, plural, one {# fragment} other {# fragments}}, {seconds} s per question, completed",
-      "reward": "Completing a level for the first time earns {xp} XP. You can replay levels as often as you like: that is practice, and it adds no XP.",
+      "levelNumber": "Level {number, number}",
+      "locked": "Opens after level {number, number}",
+      "rules": "{fragments, plural, one {# fragment} other {# fragments}}, {seconds, number} s per question",
+      "rulesWon": "{fragments, plural, one {# fragment} other {# fragments}}, {seconds, number} s per question, completed",
+      "reward": "Completing a level for the first time earns {xp, number} XP. You can replay levels as often as you like: that is practice, and it adds no XP.",
       "controls": "Controls: the W, A, S, D keys or the arrows to walk, Space to jump, Escape to pause. On a phone the buttons appear on the screen.",
       "play": "Play",
       "loading": "Loading the questions…",
@@ -307,7 +307,7 @@
       "level": "Level",
       "fragments": "Fragments",
       "score": "Score",
-      "outOf": "{value} of {total}",
+      "outOf": "{value, number} of {total, number}",
       "pause": "Pause",
       "portalOpen": "All the fragments are collected. The portal is open: walk into it!",
       "collect": "Collect all the fragments to open the portal.",
@@ -315,10 +315,10 @@
       "resume": "Resume",
       "quit": "Quit to the menu",
       "finished": "You have finished the game!",
-      "levelWon": "Level {level} completed!",
-      "xpWon": "You earned +{xp} XP for completing the level for the first time.",
+      "levelWon": "Level {level, number} completed!",
+      "xpWon": "You earned +{xp, number} XP for completing the level for the first time.",
       "xpAlready": "You have already received the XP for this level: it is given once.",
-      "finalScore": "Score for the game: {score}.",
+      "finalScore": "Score for the game: {score, number}.",
       "nextLevel": "Next level"
     },
     "question": {
