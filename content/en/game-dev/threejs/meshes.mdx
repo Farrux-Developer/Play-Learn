@@ -15,13 +15,13 @@ The geometry is the clay mould of a figurine, and the material is the paint and 
 
 A three-dimensional figure really consists of **triangles**: they are what graphics cards can work with quickly. A cube is 12 triangles (two for each of its six faces), and a ball is hundreds. You do not have to list the vertices by hand: Three.js has ready-made geometries.
 
-| Geometry | What it builds |
-| ------------------------------------ | --------------------------------------- |
-| `BoxGeometry(w, h, d)` | a box; a cube if the sides are equal |
-| `SphereGeometry(r, wSeg, hSeg)` | a ball of the radius `r` |
-| `PlaneGeometry(w, h)` | a plane (a floor, a wall, a picture) |
-| `CylinderGeometry(rTop, rBottom, h)` | a cylinder or a cone |
-| `TorusGeometry(r, tube)` | a “doughnut” |
+| Geometry                             | What it builds                       |
+| ------------------------------------ | ------------------------------------ |
+| `BoxGeometry(w, h, d)`               | a box; a cube if the sides are equal |
+| `SphereGeometry(r, wSeg, hSeg)`      | a ball of the radius `r`             |
+| `PlaneGeometry(w, h)`                | a plane (a floor, a wall, a picture) |
+| `CylinderGeometry(rTop, rBottom, h)` | a cylinder or a cone                 |
+| `TorusGeometry(r, tube)`             | a “doughnut”                         |
 
 A ball has two numbers of segments. The **more segments**, the smoother the ball, but the more triangles have to be drawn. For a small ball 16 × 8 is enough, and for a large one 64 × 32.
 
@@ -34,11 +34,11 @@ const ball = new THREE.SphereGeometry(1, 32, 16);
 
 A material decides how a surface looks.
 
-| Material | What is special |
-| ------------------------------------------ | ----------------------------------------------------------------------- |
-| `MeshBasicMaterial` | just a colour, **no light needed**; nothing is shaded |
-| `MeshStandardMaterial` | physically plausible: it reacts to light, and has shine and roughness |
-| `MeshPhongMaterial`, `MeshLambertMaterial` | simpler and faster materials with lighting |
+| Material                                   | What is special                                                       |
+| ------------------------------------------ | --------------------------------------------------------------------- |
+| `MeshBasicMaterial`                        | just a colour, **no light needed**; nothing is shaded                 |
+| `MeshStandardMaterial`                     | physically plausible: it reacts to light, and has shine and roughness |
+| `MeshPhongMaterial`, `MeshLambertMaterial` | simpler and faster materials with lighting                            |
 
 Two are enough to begin with: `MeshBasicMaterial` for debugging and `MeshStandardMaterial` for beautiful things.
 

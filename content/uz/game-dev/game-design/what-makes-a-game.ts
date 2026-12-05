@@ -4,7 +4,8 @@ export const whatMakesAGame: Lesson = {
   id: "game-what-makes-a-game",
   slug: "what-makes-a-game",
   title: "Oʻyin nimalardan tashkil topgan",
-  summary: "Maqsad, qoidalar va qayta aloqa: nega baʼzi mashgʻulotlar oʻyinga aylanadi, boshqalari esa yoʻq.",
+  summary:
+    "Maqsad, qoidalar va qayta aloqa: nega baʼzi mashgʻulotlar oʻyinga aylanadi, boshqalari esa yoʻq.",
   minutes: 40,
   tasks: [
     {
@@ -151,7 +152,8 @@ export const whatMakesAGame: Lesson = {
         "Yaxshi dizayner “oʻyinchi nimani his qilishi kerak?” degan savoldan boshlaydi, soʻng shuni keltirib chiqaradigan mexanikalarni tanlaydi.",
     },
     {
-      prompt: "Nega oʻyinning birinchi prototipini qogʻozdan yoki oddiy shakllardan yasagan maʼqul?",
+      prompt:
+        "Nega oʻyinning birinchi prototipini qogʻozdan yoki oddiy shakllardan yasagan maʼqul?",
       options: [
         "Gʻoyani grafika va kodga haftalar sarflamasdan bir soatda tekshirish mumkin",
         "Qogʻoz oʻyinlar yaxshiroq sotiladi",

@@ -8,12 +8,12 @@ Bu darsda uch narsani oʻrganamiz: **sahnani yoritish**, **sirtlarni sozlash** (
 
 Three.js da yorugʻlikning bir necha turi bor. Toʻrttasini bilish kerak.
 
-| Yorugʻlik | Hayotda qanday koʻrinadi | Xususiyatlari |
-| ------------------ | -------------------------------- | ----------------------------------------------- |
-| `AmbientLight` | bulutli kundagi tarqoq yorugʻlik | hamma narsani bir xil yoritadi, **soyasiz** |
-| `DirectionalLight` | Quyosh | parallel nurlar; faqat **yoʻnalish** muhim |
-| `PointLight` | abajursiz lampochka | nuqtadan hamma tomonga yoritadi |
-| `SpotLight` | projektor, fonar | konus shaklida yoritadi |
+| Yorugʻlik          | Hayotda qanday koʻrinadi         | Xususiyatlari                               |
+| ------------------ | -------------------------------- | ------------------------------------------- |
+| `AmbientLight`     | bulutli kundagi tarqoq yorugʻlik | hamma narsani bir xil yoritadi, **soyasiz** |
+| `DirectionalLight` | Quyosh                           | parallel nurlar; faqat **yoʻnalish** muhim  |
+| `PointLight`       | abajursiz lampochka              | nuqtadan hamma tomonga yoritadi             |
+| `SpotLight`        | projektor, fonar                 | konus shaklida yoritadi                     |
 
 Har bir manbaning rangi va yorqinligi (`intensity`) bor:
 
@@ -63,12 +63,12 @@ const wood = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9, m
 const gold = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.3, metalness: 1 });
 ```
 
-| Nima olish kerak | roughness | metalness |
-| ------------------------------- | --------- | --------- |
-| Xira plastik, tosh, yogʻoch | 0,7–1 | 0 |
-| Yaltiroq plastik, lok | 0,1–0,3 | 0 |
-| Sayqallangan metall | 0,1–0,3 | 1 |
-| Xira metall (poʻlat) | 0,5–0,7 | 1 |
+| Nima olish kerak            | roughness | metalness |
+| --------------------------- | --------- | --------- |
+| Xira plastik, tosh, yogʻoch | 0,7–1     | 0         |
+| Yaltiroq plastik, lok       | 0,1–0,3   | 0         |
+| Sayqallangan metall         | 0,1–0,3   | 1         |
+| Xira metall (poʻlat)        | 0,5–0,7   | 1         |
 
 Metall ayniqsa atrof-muhitga bogʻliq: atrof boʻsh boʻlsa, u aks ettiradigan narsa yoʻq va u qoramtir koʻrinadi. Oʻyinlarda chiroyli metallar uchun atrof-muhit xaritasi (`scene.environment`) qoʻshiladi, lekin bu alohida dars mavzusi.
 

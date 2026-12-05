@@ -12,7 +12,8 @@ export const meshes: Lesson = {
   id: "game-meshes",
   slug: "meshes",
   title: "Geometries, materials and meshes",
-  summary: "What any thing in 3D is put together from: a shape, a look, and the mesh that joins them.",
+  summary:
+    "What any thing in 3D is put together from: a shape, a look, and the mesh that joins them.",
   minutes: 45,
   tasks: [
     {

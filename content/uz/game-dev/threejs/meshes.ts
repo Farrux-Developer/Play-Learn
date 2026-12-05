@@ -12,7 +12,8 @@ export const meshes: Lesson = {
   id: "game-meshes",
   slug: "meshes",
   title: "Geometriyalar, materiallar va meshlar",
-  summary: "3D dagi har qanday buyum nimalardan yigʻiladi: shakl, tashqi koʻrinish va ularning meshga birlashishi.",
+  summary:
+    "3D dagi har qanday buyum nimalardan yigʻiladi: shakl, tashqi koʻrinish va ularning meshga birlashishi.",
   minutes: 45,
   tasks: [
     {

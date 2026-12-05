@@ -105,7 +105,8 @@ x = 0, y = 3, z = 8 nuqtaga qoʻyadi va nigohini koordinatalar boshiga (0, 0, 0)
         "Soniyadagi kadrlar soni",
       ],
       correct: 2,
-      explanation: "Koʻrish burchagi qancha katta boʻlsa, qamrov shuncha keng va obyektlar shuncha mayda koʻrinadi.",
+      explanation:
+        "Koʻrish burchagi qancha katta boʻlsa, qamrov shuncha keng va obyektlar shuncha mayda koʻrinadi.",
     },
     {
       prompt: "Kub koordinatalar boshiga qoʻyildi, kamera esa siljitilmadi. Ekranda nima boʻladi?",

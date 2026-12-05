@@ -19,10 +19,10 @@ The function itself asks to be run again, and the result is an endless **game lo
 
 The code above works, but it has a hidden flaw. A rotation “by 0.02 of a radian a frame” means different speeds on different computers:
 
-| Monitor | Frames a second | Rotation in a second |
-| ---------------- | ---------------- | ------------------ |
-| Ordinary (60 Hz) | 60 | 1.2 radians |
-| Gaming (144 Hz) | 144 | 2.88 radians |
+| Monitor          | Frames a second | Rotation in a second |
+| ---------------- | --------------- | -------------------- |
+| Ordinary (60 Hz) | 60              | 1.2 radians          |
+| Gaming (144 Hz)  | 144             | 2.88 radians         |
 
 A player with a good monitor gets a game more than twice as fast! Worse still, the frequency jumps about even for one player: the scene has become more complex, and the frames come less often.
 
@@ -127,11 +127,11 @@ const first = hits.length > 0 ? hits[0] : null;
 
 `hits` is an array of hits, **sorted from the nearest to the furthest**. Every hit has:
 
-| Field | What it is |
-| ---------- | --------------------------------------------- |
-| `object` | the object that was crossed (a mesh) |
-| `distance` | the distance from the camera to the point of the hit |
-| `point` | the point of the hit in the three-dimensional world (a `Vector3`) |
+| Field      | What it is                                                        |
+| ---------- | ----------------------------------------------------------------- |
+| `object`   | the object that was crossed (a mesh)                              |
+| `distance` | the distance from the camera to the point of the hit              |
+| `point`    | the point of the hit in the three-dimensional world (a `Vector3`) |
 
 If the ray touched nothing, the array is empty. The second argument `true` makes it look inside nested objects too, in groups for example.
 

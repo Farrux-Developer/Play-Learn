@@ -4,7 +4,8 @@ export const lightsMaterials: Lesson = {
   id: "game-lights-materials",
   slug: "lights-materials",
   title: "Yorugʻlik, materiallar va soyalar",
-  summary: "Sahnani qanday yoritish, metall va shisha yasash hamda buyumlarni soya tashlashga majbur qilish.",
+  summary:
+    "Sahnani qanday yoritish, metall va shisha yasash hamda buyumlarni soya tashlashga majbur qilish.",
   minutes: 50,
   tasks: [
     {
@@ -184,7 +185,8 @@ function setupShadows(renderer, light, caster, floor) {
         "Tarqoq yorugʻlik — “fon”: u hamma joyga ozgina yorugʻlik qoʻshadi, toki buyumlarning qorongʻi tomonlari mutlaqo qora boʻlmasin. Uning joylashuvi ham, yoʻnalishi ham yoʻq, shuning uchun soyalar ham yoʻq.",
     },
     {
-      prompt: "Yoʻnaltirilgan yorugʻlik (DirectionalLight) nuqtaviysidan (PointLight) nimasi bilan farq qiladi?",
+      prompt:
+        "Yoʻnaltirilgan yorugʻlik (DirectionalLight) nuqtaviysidan (PointLight) nimasi bilan farq qiladi?",
       options: [
         "Yoʻnaltirilgani Quyosh kabi parallel nurlar beradi, nuqtaviysi esa lampochkadan hamma tomonga tarqaladi",
         "Yoʻnaltirilgani faqat pastga yoritadi",

@@ -93,7 +93,10 @@ Oxirgi chegaradan keyin daraja oʻsmaydi.`,
           name: "Chegaraning oʻzi yangi darajaga kiradi",
           code: "expect(levelFromXp(99, [0, 100, 250, 500])).toBe(1); expect(levelFromXp(100, [0, 100, 250, 500])).toBe(2);",
         },
-        { name: "Zinapoyaning oʻrtasi", code: "expect(levelFromXp(260, [0, 100, 250, 500])).toBe(3);" },
+        {
+          name: "Zinapoyaning oʻrtasi",
+          code: "expect(levelFromXp(260, [0, 100, 250, 500])).toBe(3);",
+        },
         {
           name: "Oxirgi chegaradan yuqorida daraja oʻsmaydi",
           code: "expect(levelFromXp(99999, [0, 100, 250, 500])).toBe(4);",

@@ -9,6 +9,7 @@ export const threejs: Module = {
   id: "game-threejs",
   slug: "threejs",
   title: "Three.js: brauzerda 3D",
-  description: "Sahnalar, kameralar, yorugʻlik va animatsiya — bevosita veb-sahifadagi uch oʻlchamli grafika.",
+  description:
+    "Sahnalar, kameralar, yorugʻlik va animatsiya — bevosita veb-sahifadagi uch oʻlchamli grafika.",
   lessons: [sceneCamera, meshes, transformsGroups, lightsMaterials, animationRaycasting],
 };

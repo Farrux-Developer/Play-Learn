@@ -2,11 +2,11 @@
 
 Three.js dagi har qanday obyektda (mesh, kamera, yorugʻlik manbai) **u qayerda, qanday burilgan va qanchalik katta** ekanini belgilaydigan uchta xossa bor. Ular birgalikda **transformatsiya** deb ataladi.
 
-| Xossa | Nimani beradi | Misol |
-| ---------- | --------------------------- | ------------------------------- |
-| `position` | joylashuv (x, y, z) | `mesh.position.set(2, 0, -3)` |
+| Xossa      | Nimani beradi                     | Misol                           |
+| ---------- | --------------------------------- | ------------------------------- |
+| `position` | joylashuv (x, y, z)               | `mesh.position.set(2, 0, -3)`   |
 | `rotation` | X, Y, Z oʻqlari atrofida burilish | `mesh.rotation.y = Math.PI / 2` |
-| `scale` | oʻqlar boʻyicha masshtab | `mesh.scale.set(2, 1, 1)` |
+| `scale`    | oʻqlar boʻyicha masshtab          | `mesh.scale.set(2, 1, 1)`       |
 
 ### Joylashuv
 
@@ -21,13 +21,13 @@ mesh.position.x += 0.5; // yarim qadam oʻngga surish
 
 Burilish uchta burchak bilan beriladi. Mana yangi boshlovchilarning asosiy tuzogʻi: Three.js burchaklarni graduslarda emas, **radianlarda** oʻlchaydi. Toʻliq aylanish — 360 emas, `2π` (taxminan 6,28). Yarim aylanish — `π`, choragi — `π / 2`.
 
-| Graduslar | Radianlar |
-| ------- | --------------- |
-| 0°      | 0               |
-| 45°     | `π / 4` ≈ 0,785 |
-| 90°     | `π / 2` ≈ 1,571 |
-| 180°    | `π` ≈ 3,142     |
-| 360°    | `2π` ≈ 6,283    |
+| Graduslar | Radianlar       |
+| --------- | --------------- |
+| 0°        | 0               |
+| 45°       | `π / 4` ≈ 0,785 |
+| 90°       | `π / 2` ≈ 1,571 |
+| 180°      | `π` ≈ 3,142     |
+| 360°      | `2π` ≈ 6,283    |
 
 Qayta hisoblashni tayyor funksiya bajaradi:
 

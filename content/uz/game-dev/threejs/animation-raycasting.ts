@@ -7,7 +7,8 @@ export const animationRaycasting: Lesson = {
   id: "game-animation-raycasting",
   slug: "animation-raycasting",
   title: "Animatsiya va obyektlarni sichqoncha bilan tanlash",
-  summary: "Sahnani kadrlar chastotasiga bogʻliq boʻlmagan holda qanday jonlantirish va oʻyinchi qaysi buyumni bosganini qanday bilish mumkin.",
+  summary:
+    "Sahnani kadrlar chastotasiga bogʻliq boʻlmagan holda qanday jonlantirish va oʻyinchi qaysi buyumni bosganini qanday bilish mumkin.",
   minutes: 55,
   tasks: [
     {
@@ -197,7 +198,8 @@ function pickObject(scene, camera, ndc) {
         "Bu har qanday animatsiya siklining asosi: funksiya oʻzini yana chaqirishni oʻzi soʻraydi. Brauzer monitor chastotasiga moslashadi va varaq yashirilganda kuch sarflamaydi.",
     },
     {
-      prompt: "Tezlikni `delta` ga (oldingi kadrdan beri oʻtgan vaqtga) koʻpaytirish nima uchun kerak?",
+      prompt:
+        "Tezlikni `delta` ga (oldingi kadrdan beri oʻtgan vaqtga) koʻpaytirish nima uchun kerak?",
       options: [
         "Soniyadagi tezlik kompyuterning kadrlar chastotasiga bogʻliq boʻlmasligi uchun",
         "Animatsiya sekinroq ketishi uchun",
@@ -228,7 +230,8 @@ function pickObject(scene, camera, ndc) {
         "Bu uch oʻlchamli dunyoga “tegib koʻrish”ning asosiy usuli: obyektni sichqoncha bilan tanlash, oʻq otish, dushman bilan oʻyinchi orasidagi toʻgʻridan-toʻgʻri koʻrinishni tekshirish. Tegishlar yaqinidan uzogʻiga qarab saralangan.",
     },
     {
-      prompt: "Normallashtirilgan koordinatalar (NDC) Y oʻqi boʻyicha sichqoncha piksellaridan nimasi bilan farq qiladi?",
+      prompt:
+        "Normallashtirilgan koordinatalar (NDC) Y oʻqi boʻyicha sichqoncha piksellaridan nimasi bilan farq qiladi?",
       options: [
         "NDC da Y oʻqi yuqoriga yoʻnalgan: yuqorida +1, pastda −1; piksellarda Y pastga oʻsadi",
         "Hech nimasi bilan farq qilmaydi",

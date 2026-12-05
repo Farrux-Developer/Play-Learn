@@ -24,8 +24,7 @@ At the start \`planted\` and \`harvested\` are 0.`,
         "Declare `let planted = 0; let harvested = 0;` and go through the actions with the loop `for (const action of actions)`.",
         'Every action has a branch of its own: `if (action === "plant" && coins >= 10) { … }`.',
       ],
-      starter:
-        "function runLoop(actions, coins) {\n  // Return { coins, planted, harvested }\n}\n",
+      starter: "function runLoop(actions, coins) {\n  // Return { coins, planted, harvested }\n}\n",
       solution: `function runLoop(actions, coins) {
   let planted = 0;
   let harvested = 0;
@@ -93,7 +92,10 @@ Beyond the last threshold the level does not grow.`,
           name: "A threshold itself belongs to the new level",
           code: "expect(levelFromXp(99, [0, 100, 250, 500])).toBe(1); expect(levelFromXp(100, [0, 100, 250, 500])).toBe(2);",
         },
-        { name: "The middle of the ladder", code: "expect(levelFromXp(260, [0, 100, 250, 500])).toBe(3);" },
+        {
+          name: "The middle of the ladder",
+          code: "expect(levelFromXp(260, [0, 100, 250, 500])).toBe(3);",
+        },
         {
           name: "Above the last threshold the level does not grow",
           code: "expect(levelFromXp(99999, [0, 100, 250, 500])).toBe(4);",

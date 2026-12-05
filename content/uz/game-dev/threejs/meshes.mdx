@@ -15,13 +15,13 @@ Geometriya — haykalchaning loy qolipi, material esa — boʻyoq va sir. Bitta 
 
 Uch oʻlchamli shakl aslida **uchburchaklardan** iborat: videokartalar aynan ular bilan tez ishlay oladi. Kub — 12 ta uchburchak (olti yoqning har biriga ikkitadan), shar — yuzlab. Uchlarni qoʻlda sanab chiqish shart emas: Three.js da tayyor geometriyalar bor.
 
-| Geometriya | Nima quradi |
-| ------------------------------------ | --------------------------------------- |
-| `BoxGeometry(w, h, d)` | parallelepiped; tomonlari teng boʻlsa, kub |
-| `SphereGeometry(r, wSeg, hSeg)` | `r` radiusli shar |
-| `PlaneGeometry(w, h)` | tekislik (pol, devor, rasm) |
-| `CylinderGeometry(rTop, rBottom, h)` | silindr yoki konus |
-| `TorusGeometry(r, tube)` | “teshik kulcha” |
+| Geometriya                           | Nima quradi                                |
+| ------------------------------------ | ------------------------------------------ |
+| `BoxGeometry(w, h, d)`               | parallelepiped; tomonlari teng boʻlsa, kub |
+| `SphereGeometry(r, wSeg, hSeg)`      | `r` radiusli shar                          |
+| `PlaneGeometry(w, h)`                | tekislik (pol, devor, rasm)                |
+| `CylinderGeometry(rTop, rBottom, h)` | silindr yoki konus                         |
+| `TorusGeometry(r, tube)`             | “teshik kulcha”                            |
 
 Sharda ikkita segment soni bor. **Segmentlar qancha koʻp** boʻlsa, shar shuncha silliq, lekin shuncha koʻp uchburchak chizishga toʻgʻri keladi. Kichik sharcha uchun 16 × 8 yetadi, kattasi uchun — 64 × 32.
 
@@ -34,11 +34,11 @@ const ball = new THREE.SphereGeometry(1, 32, 16);
 
 Material sirt qanday koʻrinishini belgilaydi.
 
-| Material | Xususiyati |
-| ------------------------------------------ | ----------------------------------------------------------------------- |
-| `MeshBasicMaterial` | shunchaki rang, **yorugʻlik kerak emas**; hech narsa soyalanmaydi |
-| `MeshStandardMaterial` | fizik jihatdan ishonarli: yorugʻlikka javob beradi, yaltiroqlik va gʻadir-budurlik bor |
-| `MeshPhongMaterial`, `MeshLambertMaterial` | yoritishli soddaroq va tezroq materiallar |
+| Material                                   | Xususiyati                                                                             |
+| ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `MeshBasicMaterial`                        | shunchaki rang, **yorugʻlik kerak emas**; hech narsa soyalanmaydi                      |
+| `MeshStandardMaterial`                     | fizik jihatdan ishonarli: yorugʻlikka javob beradi, yaltiroqlik va gʻadir-budurlik bor |
+| `MeshPhongMaterial`, `MeshLambertMaterial` | yoritishli soddaroq va tezroq materiallar                                              |
 
 Boshlanishiga ikkitasi yetadi: nosozliklarni izlash uchun `MeshBasicMaterial` va chiroyli buyumlar uchun `MeshStandardMaterial`.
 

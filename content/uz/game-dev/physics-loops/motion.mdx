@@ -1,0 +1,129 @@
+## Dunyoni harakatga keltiradigan uch kattalik
+
+Oʻyindagi buyum ishonarli harakatlanishi uchun uch narsani tushunish kerak. Ular sizga hayotdan tanish, faqat ularni aniq nomlash kerak.
+
+| Kattalik | Bu nima | Avtomobil bilan misol | Birliklar |
+| ------------------------------ | ----------------------------- | ------------------------------- | -------------------------- |
+| **Joylashuv** (_position_) | buyum qayerda turgani | yoningizdagi kilometr ustuni | metr |
+| **Tezlik** (_velocity_) | joylashuv qanchalik tez oʻzgarishi | spidometr koʻrsatkichi | soniyasiga metr |
+| **Tezlanish** (_acceleration_) | tezlik qanchalik tez oʻzgarishi | gaz pedalini bosish | soniyasiga metr, har soniyada |
+
+Har bir keyingi kattalik oldingisining toʻplanishidan hosil boʻladi. Gazni bosasiz (tezlanish) — tezlik oʻsadi; tezlik bosib oʻtilgan yoʻlga toʻplanadi, yaʼni joylashuvni oʻzgartiradi.
+
+Yoʻnalish ham muhim. “Oʻngga 5” va “chapga 5” tezliklari — boshqa-boshqa narsalar. Dasturda yoʻnalish son ishorasi bilan yoziladi: oʻngga — plyus, chapga — minus. Uch oʻlchamli oʻyinlarda tezlikning bir nechta tashkil etuvchisi bor (X, Y va Z boʻyicha) va har biri alohida hisoblanadi.
+
+## Harakat qadami
+
+Oʻyin `dt` soniya uzunlikdagi kichik qadamlar bilan yangilanadi. Bunday qisqa oraliqda tezlik deyarli oʻzgarmaydi, shuning uchun sodda mulohaza yuritish mumkin:
+
+- `dt` vaqt ichida tezlik `tezlanish × dt` ga oʻzgardi;
+- `dt` vaqt ichida joylashuv `tezlik × dt` ga oʻzgardi.
+
+Shunday qilib deyarli har qanday oʻyin fizikasi tayanadigan ikki satr hosil boʻladi:
+
+```javascript
+body.vx += ax * dt; // avval tezlikni oʻzgartiramiz
+body.x += body.vx * dt; // keyin joylashuvni, yangi tezlik boʻyicha
+```
+
+Bu usul **Eyler usuli** (matematik nomi bilan) deb ataladi. Eʼtibor bering, tezlik _birinchi_ yangilanadi: shunda harakat barqarorroq chiqadi.
+
+Tushayotgan toshga qaraylik. Tezlanish −8 (pastga), qadam `dt = 0,25 s`, tosh nol tezlik bilan qoʻyib yuborildi:
+
+| Qadam | Tezlik | Balandlik |
+| --- | -------- | ------ |
+| 1   | −2       | −0,5   |
+| 2   | −4       | −1,5   |
+| 3   | −6       | −3     |
+| 4   | −8       | −5     |
+
+Tezlik har qadamda roppa-rosa 2 ga oʻsadi: doimiy tezlanish shunday koʻrinadi. Balandlik esa tobora tezroq kamayadi. Bir soniyadan soʻng aniq formula −4 ni beradi, biz esa −5 ni oldik: qadamlar juda yirik. 1/60 soniyalik haqiqiy qadamlarda xatolik kichik: oʻsha sonlarda −4,07 chiqadi. Fizikaga qisqa qadamlar shuning uchun kerak: bu haqda oʻtgan darsda gaplashgan edik.
+
+## Gravitatsiya va sakrash
+
+**Gravitatsiya** — shunchaki pastga yoʻnalgan va barcha buyumlar uchun bir xil tezlanish. Yerda u har soniyada soniyasiga taxminan 9,8 metr. Sakrash shunday hosil boʻladi: yerdan uzilish lahzasida qahramonga yuqoriga boshlangʻich tezlik (`v0`) beriladi, keyin esa unga faqat gravitatsiya taʼsir qiladi.
+
+```javascript
+// Sakrash lahzasida:
+player.vy = 12; // yuqoriga boshlangʻich tezlik
+
+// Har qadamda:
+player.vy -= gravity * dt; // gravitatsiya pastga tortadi
+player.y += player.vy * dt;
+```
+
+Yuqoriga tezlik asta-sekin nolgacha kamayadi (sakrash choʻqqisi), soʻng manfiy boʻladi (tushish). Toʻpni yuqoriga otsangiz ham xuddi shu manzarani koʻrasiz.
+
+### Murakkab matematikasiz sakrash formulalari
+
+Koʻtarilish tezlik `v0` dan nolgacha kamayguncha davom etadi. Tezlik har soniyada `g` ga kamayadi, shuning uchun koʻtarilish vaqti `v0 / g` ga teng. Koʻtarilishdagi oʻrtacha tezlik boshlangʻichining yarmiga teng: `v0 / 2`. Demak, balandlik oʻrtacha tezlikning vaqtga koʻpaytmasiga teng:
+
+```
+balandlik = (v0 / 2) × (v0 / g) = v0² / (2 × g)
+butun parvoz vaqti = 2 × v0 / g     (koʻtarilish va tushish vaqti bir xil)
+```
+
+Masalan, `v0 = 12` va `g = 10` da balandlik 144 / 20 = 7,2 ga, parvoz vaqti esa 2,4 soniyaga teng.
+
+Formuladan muhim narsa koʻrinadi: **balandlik tezlikning kvadrati kabi oʻsadi**. Ikki baravar balandroq sakrash uchun ikki baravar emas, √2 baravar (taxminan 1,41 baravar) katta tezlik bilan boshlash kifoya. Ikki baravar oshirilgan tezlik esa toʻrt baravar katta balandlik beradi.
+
+<Callout type="tip">
+
+Platformer dizaynerlari teskarisidan boradi: avval qahramon **qanchalik baland** (`h`) va **qanchalik tez** (choʻqqigacha `t` soniya) sakrashi kerakligini hal qiladi, soʻng kod uchun sonlarni hisoblaydi: `gravity = 2 × h / t²` va `v0 = 2 × h / t`. 0,4 soniyada 3 birlikka sakrash uchun bu `gravity = 37,5` va `v0 = 15`. Koʻryapsizmi? Gravitatsiya haqiqiysidan ancha kuchli: sakrash “suzib yurgandek” emas, tez va sezgir boʻladi.
+
+</Callout>
+
+## Qahramonni boshqarish: tezlashish va ishqalanish
+
+Eng oddiy boshqaruv: klavish bosildi va tezlik darhol maksimalga teng. Lekin bunda qahramon mexanik koʻrinadi. **Tezlanishdan** foydalangan maʼqul: klavish bosib turilganda tezlik ortib boradi; qoʻyib yuborilganda ishqalanish taʼsir qiladi.
+
+```javascript
+const ACCEL = 40; // qanchalik tez tezlashamiz
+const FRICTION = 30; // qanchalik tez tormozlaymiz
+const MAX_SPEED = 10; // tezlik chegarasi
+
+function updatePlayer(player, input, dt) {
+  if (input !== 0) {
+    player.vx += input * ACCEL * dt; // klavish bosilgan: tezlashish
+  } else {
+    const drop = FRICTION * dt; // qoʻyib yuborilgan: ishqalanish
+    player.vx = Math.abs(player.vx) <= drop ? 0 : player.vx - Math.sign(player.vx) * drop;
+  }
+  player.vx = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, player.vx));
+  player.x += player.vx * dt;
+}
+```
+
+Qiyin joylarni koʻrib chiqamiz.
+
+- **Ishqalanish qahramonni “agʻdarib yubormasligi” kerak.** Tezlikdan shunchaki `FRICTION × dt` ayirilsa, kichik tezlikda natija noldan oʻtib ketadi va qahramon asta teskari tomonga yura boshlaydi. Shuning uchun tezlik allaqachon bir qadamdagi yoʻqotishdan kichik boʻlsa, uni nolga tenglaymiz.
+- **`Math.sign(x)`** son ishorasiga qarab `1`, `-1` yoki `0` ni qaytaradi. U formulani birdaniga ikkala yoʻnalish uchun yozish imkonini beradi.
+- **Tezlikni cheklash** qahramon cheksiz tezlashib ketmasligi uchun kerak.
+
+Uch sonni oʻzgartirib, siz qahramonning “his etilishini” boshqarasiz: katta tezlanish va kuchli ishqalanish keskin, “arkada” javobini beradi; kichik qiymatlar “sirpanchiq”, ogʻir qahramonni beradi (muz ustidagidek).
+
+### Havo qarshiligi
+
+Boshqa turdagi tormozlanish ham boʻladi: buyum qancha tez harakatlansa, muhit (havo, suv) uni shuncha kuchli tormozlaydi. Unda tezlik **oʻziga mutanosib ravishda** kamayadi. Koʻpchilik tushadigan tuzoq — har kadrda `speed *= 0.9` deb yozish:
+
+| Chastota | Bir soniyadagi koʻpaytuvchi |
+| ------------------- | ------------------------------------- |
+| Soniyasiga 60 kadr | 0,9 ning 60-darajasi, taxminan 0,002 |
+| Soniyasiga 144 kadr | 0,9 ning 144-darajasi, taxminan 0,0000003 |
+
+Bir xil oʻyin turli kompyuterlarda buyumni mutlaqo turlicha tormozlaydi! Toʻgʻri formula eksponenta va qadam vaqtidan foydalanadi (u sizga `MathUtils.damp` dan tanish):
+
+```javascript
+speed = speed * Math.exp(-drag * dt);
+```
+
+`drag` soni — “qarshilik kuchi”: u qancha katta boʻlsa, shuncha tez tormozlaymiz. Natija kadrlar chastotasiga bogʻliq emas: 0,05 soniyalik ikki qadam 0,1 soniyalik bitta qadam bilan bir xil natija beradi.
+
+## Eng muhimi
+
+- Joylashuv, tezlik va tezlanish toʻplanish orqali bogʻlangan: tezlanish tezlikni, tezlik joylashuvni oʻzgartiradi.
+- Harakat qadami: `vx += ax * dt`, soʻng `x += vx * dt`, yaʼni avval tezlik, keyin joylashuv.
+- Gravitatsiya — pastga doimiy tezlanish. Sakrash — yuqoriga boshlangʻich tezlik: balandlik `v0² / (2g)`, parvoz vaqti `2 × v0 / g`.
+- Ikki baravar oshirilgan sakrash tezligi toʻrt baravar katta balandlik beradi.
+- Yoqimli boshqaruv uchun tezlashishdan (tezlanish), noldan oʻtib ketmaydigan ishqalanishdan va tezlik chegarasidan foydalaning.
+- “Har kadrda foizga” tormozlash kadrlar chastotasiga bogʻliq; toʻgʻri formula: `speed × Math.exp(-drag × dt)`.

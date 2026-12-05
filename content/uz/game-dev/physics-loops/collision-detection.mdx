@@ -1,0 +1,160 @@
+## “Buyumlar toʻqnashdi” degani nimani anglatadi
+
+Qahramon tangani oldi. Oʻq dushmanga tegdi. Toʻp devorga urildi. Bularning hammasi oʻyin bir kadrda yuzlab marta beradigan bitta savol bilan hal qilinadi: **ikki buyum kesishadimi?** Bu masala **toʻqnashuvlarni aniqlash** (_collision detection_) deb ataladi.
+
+Asosiy qiyinchilik shundaki, oʻyinlardagi buyumlar murakkab. Qahramon modelida minglab uchburchak bor va ularni soniyasiga 60 marta juftlab solishtirish hatto kuchli kompyuterning ham qoʻlidan kelmaydi. Shuning uchun oʻyinlarda hiyla qoʻllanadi: har bir buyum atrofida **koʻrinmas oddiy shakl** quriladi (u _kollayder_ deb ataladi, _collide_ — toʻqnashmoq soʻzidan) va aynan shu shakl toʻqnashtiriladi.
+
+<Callout type="analogy">
+
+Har bir buyum qutida yotibdi deb tasavvur qiling. Ikki buyum bir-biriga xalaqit berayotganini bilish uchun ularning murakkab shaklini koʻzdan kechirish shart emas: qutilar bir-biriga tegmayotganini tekshirish kifoya. Baʼzan bu unchalik aniq emas (qutining burchagi boʻsh boʻlishi mumkin), lekin oʻyin uchun odatda toʻla yaraydi.
+
+</Callout>
+
+Eng mashhur kollayderlar: **toʻgʻri toʻrtburchak** (3D da — parallelepiped), **doira** (3D da — shar) va ularning murakkab boʻlmagan birikmalari. Tekislikdan boshlaymiz, keyin 3D ga oʻtamiz.
+
+Bu darsda toʻgʻri toʻrtburchak `{ x, y, width, height }` obyekti bilan berilgan, bu yerda `(x, y)` — koordinatalari eng kichik boʻlgan burchak, doira esa — `{ x, y, radius }` obyekti bilan, bu yerda `(x, y)` — markaz.
+
+## Toʻgʻri toʻrtburchaklar
+
+Tomonlari oʻqlarga parallel boʻlgan bunday toʻgʻri toʻrtburchaklar **AABB** deb ataladi (inglizcha _axis-aligned bounding box_, “oʻqlar boʻyicha tekislangan chegaralovchi ramka”). Ular uchun tekshiruv juda oddiy.
+
+Avval bitta oʻq haqida oʻylaymiz. Chiziqdagi ikki **kesma** _har birining boshi ikkinchisining oxiridan chapda_ boʻlganda kesishadi. Masalan, 0 dan 4 gacha kesma va 3 dan 7 gacha kesma kesishadi: 0 < 7 va 4 > 3. 0 dan 4 gacha kesma va 5 dan 9 gacha kesma esa — yoʻq: 4 > 5 notoʻgʻri.
+
+Toʻgʻri toʻrtburchak — ikki kesma: biri X oʻqi, ikkinchisi Y oʻqi boʻyicha. Toʻgʻri toʻrtburchaklar **ikkala** kesma ham ustma-ust tushganda kesishadi:
+
+```javascript
+function rectsOverlap(a, b) {
+  return (
+    a.x < b.x + b.width && // a b tugaydigan joydan chapda boshlanadi
+    a.x + a.width > b.x && // a b boshlanadigan joydan oʻngda tugaydi
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+```
+
+Toʻrt shart `&&` (“va”) orqali birlashtirilgan. Loaqal bittasi bajarilmasa, demak, buyumlar biror oʻq boʻyicha **ajralgan** va kesishish yoʻq. Bu gʻoya (“ular ajralgan oʻqni topish”) deyarli barcha toʻqnashuv tekshiruvlarining asosida yotadi.
+
+`<=` va `>=` emas, `<` va `>` belgilariga eʼtibor bering. Faqat chetlari bilan **tegib turgan** buyumlarni biz toʻqnashgan deb hisoblamaymiz: shunda qahramon polda tinch turganida ortiqcha ishga tushishlardan qochish osonroq.
+
+## Doiralar
+
+Doira uchun markaz va radiusni bilish kifoya. Ikki doira **markazlar orasidagi masofa radiuslar yigʻindisidan kichik** boʻlganda kesishadi. Masofa Pifagor teoremasi boʻyicha topiladi: markazlar gorizontal boʻyicha `dx` ga, vertikal boʻyicha `dy` ga farq qilsa, masofa √(`dx² + dy²`) ga teng.
+
+Lekin ildizni hisoblash shart emas. Masofa radiuslar yigʻindisidan kichik boʻlsa, masofaning kvadrati ham yigʻindining kvadratidan kichik. Kvadratlarni solishtiramiz va ildiz kerak emas:
+
+```javascript
+function circlesOverlap(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  const radii = a.radius + b.radius;
+  return dx * dx + dy * dy < radii * radii;
+}
+```
+
+Kvadrat ildiz — eng sekin asosiy amallardan biri. Bir kadrda minglab tekshiruv boʻlganda bunday tejam seziladi.
+
+Doiralar va sharlarning qulayligi shundaki, ular buyumning burilishiga bogʻliq emas: sharni qancha aylantirmang, u oʻsha shar boʻlib qolaveradi. Toʻgʻri toʻrtburchaklarda burilishdan keyin yangi ramka qurishga toʻgʻri keladi.
+
+## Doira va toʻgʻri toʻrtburchak
+
+Dumaloq qahramon devorga yaqinlashdi. Doiraning toʻgʻri toʻrtburchak bilan kesishishini qanday tekshirish mumkin? Epchil gʻoya kerak: **toʻgʻri toʻrtburchakning doira markaziga eng yaqin nuqtasini** topamiz va bu nuqta radiusdan yaqinroq boʻlsa, doira toʻgʻri toʻrtburchakka tegadi.
+
+Eng yaqin nuqta markazning har bir koordinatasini toʻgʻri toʻrtburchak chegaralari orasiga “qisish” orqali topiladi:
+
+```javascript
+function circleHitsRect(circle, rect) {
+  const nearestX = Math.max(rect.x, Math.min(circle.x, rect.x + rect.width));
+  const nearestY = Math.max(rect.y, Math.min(circle.y, rect.y + rect.height));
+
+  const dx = circle.x - nearestX;
+  const dy = circle.y - nearestY;
+  return dx * dx + dy * dy < circle.radius * circle.radius;
+}
+```
+
+(0, 0) dan boshlanadigan 10 ga 10 oʻlchamli toʻgʻri toʻrtburchak va radiusi 3 boʻlgan doirani koʻrib chiqamiz.
+
+- Doira markazi (−2, 5) nuqtada: toʻgʻri toʻrtburchakning eng yaqin nuqtasi — (0, 5), masofa 2, bu 3 dan kichik, yaʼni doira devorga tegadi.
+- Markaz (5, 5) nuqtada: u ichkarida, eng yaqin nuqta markaz bilan ustma-ust tushadi, masofa 0 — toʻqnashuv.
+- Markaz (−2, −2) nuqtada va radius 2,5: eng yaqin nuqta — (0, 0) burchak, masofa √8 ≈ 2,83, radius esa 2,5. Doira burchakka yetmaydi. Holbuki doira atrofidagi “ramka” burchakka tegar edi. Aniq tekshiruvni qoʻpol tekshiruvdan aynan shunday hollar farqlaydi.
+
+## Koʻp buyum: juftliklarni birma-bir tekshirish
+
+Endi sahnada ikkita emas, yuzta buyum bor. Barcha toʻqnashuvlarni topishning eng oddiy usuli: **har bir juftlikni tekshirish**. Buning uchun ikkita ichma-ich sikl kerak:
+
+```javascript
+function findCollisions(objects) {
+  const pairs = [];
+  for (let i = 0; i < objects.length; i++) {
+    for (let j = i + 1; j < objects.length; j++) {
+      // j i + 1 dan boshlanadi
+      if (rectsOverlap(objects[i], objects[j])) {
+        pairs.push([objects[i].id, objects[j].id]);
+      }
+    }
+  }
+  return pairs;
+}
+```
+
+Nega ichki sikl `i + 1` dan boshlanadi? Birinchidan, buyumni oʻzi bilan tekshirish shart emas. Ikkinchidan, “a va b” juftligi — “b va a” juftligining oʻzi: uni ikki marta tekshirishning maʼnosi yoʻq.
+
+Nechta juftlik chiqadi? Birinchi buyumning `n − 1` ta sherigi, ikkinchisining `n − 2` ta yangi sherigi bor va hokazo. Jami `n × (n − 1) / 2`.
+
+| Buyumlar | Tekshiriladigan juftliklar |
+| --------- | ------------------ |
+| 10        | 45                 |
+| 100       | 4 950              |
+| 1 000     | 499 500            |
+| 10 000 | deyarli 50 million |
+
+Koʻryapsizmi, oʻsish **kvadratik**: buyumlar necha baravar koʻp boʻlsa, tekshiruvlar shuncha baravarning _kvadratiga_ koʻp. Yuzta buyum uchun bunday tekshirish hali yaraydi, mingta uchun esa ogʻir. Modulning oxirgi darsida aniq uzoqda turgan juftliklarni saralab tashlashni oʻrganamiz.
+
+<Callout type="tip">
+
+Hamma juftliklar ham kerak emas. Ikki qoʻzgʻalmas devor bir-biri bilan toʻqnashmasligi, oʻyinchining oʻqlari oʻyinchining oʻziga tegmasligi kerak, tangalar esa bir-biri bilan oʻzaro taʼsirlashmaydi. Shuning uchun buyumlar **qatlamlarga** (_layers_) boʻlinadi: “oʻyinchi”, “dushmanlar”, “oʻqlar”, “devorlar” — va qaysi qatlamlar qaysilari bilan tekshirilishi oldindan belgilanadi. Bu eng arzon optimallashtirish.
+
+</Callout>
+
+## Tunnellanish: toʻqnashuv oʻtkazib yuborilganda
+
+Biz toʻqnashuvlarni **alohida lahzalarda** (fizikaning har qadamida bir marta) tekshiramiz. Ular orasida buyum yangi joyga “sakraydi”. U juda tez harakatlansa, toʻsiq esa yupqa boʻlsa, koʻngilsizlik yuz berishi mumkin. Oʻq soniyasiga 600 birlik tezlikda uchadi, fizika qadami esa 1/60 soniya: bir qadamda u 10 birlik yoʻl bosadi. Devor qalinligi 2. Bir qadamda oʻq devor oldida, keyingisida allaqachon uning ortida, devorning oʻzida esa u biror marta ham boʻlmadi, shuning uchun oʻyin hech narsani payqamadi. Bu hodisa **tunnellanish** deb ataladi: buyum devordan tunneldan oʻtgandek “uchib oʻtadi”.
+
+Kurashish usullari, oddiysidan murakkabiga:
+
+1. **Devorlarni qalinroq** yoki oʻqlarni sekinroq qilish, toki buyum bir qadamda toʻsiq qalinligidan kamroq yoʻl bossin.
+2. **Qadamni qismlarga boʻlish**: bitta 1/60 qadam oʻrniga 1/240 soniyalik toʻrt qadam qilish.
+3. Nuqtani emas, **bosib oʻtilgan yoʻlni tekshirish**: oʻq uchun eski joylashuvdan yangisiga nur yuborish (Three.js da bu sizga tanish `Raycaster`) va u biror narsani kesib oʻtmaganini koʻrish.
+4. **Uzluksiz aniqlash** (_continuous collision detection_): tayyor fizika dvigatellari bir qadamdagi butun yoʻlni oʻzi tekshira oladi.
+
+## Uch oʻlchamli dunyoda
+
+Xuddi shularning hammasi 3D da ham ishlaydi. Toʻgʻri toʻrtburchak **parallelepipedga**, doira esa **sharga** aylanadi. Three.js da buning uchun tayyor klasslar bor:
+
+```javascript
+// Mesh atrofidagi ramka (uning haqiqiy oʻlchami va joylashuvi boʻyicha)
+const boxA = new THREE.Box3().setFromObject(meshA);
+const boxB = new THREE.Box3().setFromObject(meshB);
+
+if (boxA.intersectsBox(boxB)) {
+  console.log("Buyumlar toʻqnashdi!");
+}
+
+// Sharlar
+const sphereA = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1);
+const sphereB = new THREE.Sphere(new THREE.Vector3(1.5, 0, 0), 1);
+sphereA.intersectsSphere(sphereB); // true: 1,5 masofa radiuslar yigʻindisi 2 dan kichik
+```
+
+`intersectsBox` metodi ichida siz oʻzingiz yozgan uch oʻq boʻyicha oʻsha tekshiruv yashiringan. Farqi faqat shundaki, oʻqlar ikkita emas, uchta.
+
+## Eng muhimi
+
+- Toʻqnashuvlar murakkab modellar boʻyicha emas, oddiy kollayderlar boʻyicha tekshiriladi: ramkalar va doiralar (3D da — qutilar va sharlar).
+- Toʻgʻri toʻrtburchaklar kesmalari X oʻqi boʻyicha ham, Y oʻqi boʻyicha ham ustma-ust tushganda kesishadi. “Kesishish yoʻq” deyish uchun ular ajralgan bitta oʻqni topish kifoya.
+- Doiralar markazlar orasidagi masofa radiuslar yigʻindisidan kichik boʻlganda kesishadi; ildiz hisoblamaslik uchun kvadratlar solishtiriladi.
+- Doira va toʻgʻri toʻrtburchak uchun toʻgʻri toʻrtburchakning doira markaziga eng yaqin nuqtasi izlanadi.
+- Barcha juftliklarni tekshirish buyumlar sonining kvadrati kabi oʻsadi (`n × (n − 1) / 2`), shuning uchun keraksiz juftliklar qatlamlar va toʻr bilan saralab tashlanadi.
+- Tez va yupqa buyumlar devordan uchib oʻtishi mumkin (tunnellanish): qisqa qadamlar, qalin devorlar va yoʻlni nur bilan tekshirish yordam beradi.
+- Three.js da `intersectsBox` va `intersectsSphere` metodli `Box3` va `Sphere` bor.

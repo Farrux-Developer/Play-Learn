@@ -6,6 +6,13 @@ import type { Track } from "@/content/schema";
 
 type Loaders = Readonly<Record<string, () => Promise<Track>>>;
 
+const uz: Loaders = {
+  web: () => import("@/content/uz/web").then((module) => module.webTrack),
+  ai: () => import("@/content/uz/ai").then((module) => module.aiTrack),
+  backend: () => import("@/content/uz/backend").then((module) => module.backendTrack),
+  "game-dev": () => import("@/content/uz/game-dev").then((module) => module.gameDevTrack),
+};
+
 const ru: Loaders = {
   web: () => import("@/content/ru/web").then((module) => module.webTrack),
   ai: () => import("@/content/ru/ai").then((module) => module.aiTrack),
@@ -13,8 +20,14 @@ const ru: Loaders = {
   "game-dev": () => import("@/content/ru/game-dev").then((module) => module.gameDevTrack),
 };
 
-// TEMPORARY, while the course is being translated: every language plays the Russian questions.
-const loaders: Readonly<Record<Locale, Loaders>> = { uz: ru, ru, en: ru };
+const en: Loaders = {
+  web: () => import("@/content/en/web").then((module) => module.webTrack),
+  ai: () => import("@/content/en/ai").then((module) => module.aiTrack),
+  backend: () => import("@/content/en/backend").then((module) => module.backendTrack),
+  "game-dev": () => import("@/content/en/game-dev").then((module) => module.gameDevTrack),
+};
+
+const loaders: Readonly<Record<Locale, Loaders>> = { uz, ru, en };
 
 export function loadableTracks(locale: Locale): string[] {
   return Object.keys(loaders[locale]);

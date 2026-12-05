@@ -216,8 +216,7 @@ It returns a function with no arguments.`,
         "A computer cannot be truly random: it calculates by a formula. That is not a flaw but a chance to repeat a draw, knowing the starting number.",
     },
     {
-      prompt:
-        "What counts as fair practice if a game has paid “boxes” with random loot?",
+      prompt: "What counts as fair practice if a game has paid “boxes” with random loot?",
       options: [
         "Showing the drop chances openly and putting no pressure on the player, least of all on children",
         "Hiding the chances so that people buy more often",

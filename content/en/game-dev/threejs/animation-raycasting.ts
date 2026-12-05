@@ -7,7 +7,8 @@ export const animationRaycasting: Lesson = {
   id: "game-animation-raycasting",
   slug: "animation-raycasting",
   title: "Animation and picking objects with the mouse",
-  summary: "How to bring a scene to life whatever the frame rate, and find out which thing the player clicked.",
+  summary:
+    "How to bring a scene to life whatever the frame rate, and find out which thing the player clicked.",
   minutes: 55,
   tasks: [
     {
@@ -228,7 +229,8 @@ function pickObject(scene, camera, ndc) {
         "This is the main way of “touching” a three-dimensional world: picking an object with the mouse, a shot, checking the line of sight between an enemy and the player. The hits are sorted from the nearest to the furthest.",
     },
     {
-      prompt: "How do normalised coordinates (NDC) differ from the mouse's pixels along the Y axis?",
+      prompt:
+        "How do normalised coordinates (NDC) differ from the mouse's pixels along the Y axis?",
       options: [
         "In NDC the Y axis points up: +1 at the top, −1 at the bottom; in pixels Y grows downwards",
         "They do not differ at all",

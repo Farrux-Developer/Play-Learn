@@ -216,8 +216,7 @@ U argumentsiz funksiya qaytaradi.`,
         "Kompyuter chinakam tasodifiy boʻla olmaydi: u formula boʻyicha hisoblaydi. Bu kamchilik emas, balki boshlangʻich sonni bilgan holda oʻyinni takrorlash imkoniyati.",
     },
     {
-      prompt:
-        "Oʻyinda tasodifiy oʻljali pullik “qutilar” boʻlsa, nima halol amaliyot hisoblanadi?",
+      prompt: "Oʻyinda tasodifiy oʻljali pullik “qutilar” boʻlsa, nima halol amaliyot hisoblanadi?",
       options: [
         "Tushish imkoniyatlarini ochiq koʻrsatish va oʻyinchiga, ayniqsa bolalarga bosim oʻtkazmaslik",
         "Koʻproq sotib olishlari uchun imkoniyatlarni yashirish",

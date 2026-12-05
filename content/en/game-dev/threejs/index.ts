@@ -9,6 +9,7 @@ export const threejs: Module = {
   id: "game-threejs",
   slug: "threejs",
   title: "Three.js: 3D in the browser",
-  description: "Scenes, cameras, light and animation: three-dimensional graphics right on a web page.",
+  description:
+    "Scenes, cameras, light and animation: three-dimensional graphics right on a web page.",
   lessons: [sceneCamera, meshes, transformsGroups, lightsMaterials, animationRaycasting],
 };

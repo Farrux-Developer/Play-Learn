@@ -105,10 +105,12 @@ x = 0, y = 3, z = 8 and turns it to look at the origin (0, 0, 0).`,
         "The number of frames a second",
       ],
       correct: 2,
-      explanation: "The greater the field of view, the more the camera takes in and the smaller the objects seem.",
+      explanation:
+        "The greater the field of view, the more the camera takes in and the smaller the objects seem.",
     },
     {
-      prompt: "A cube was put at the origin, and the camera was not moved. What will be on the screen?",
+      prompt:
+        "A cube was put at the origin, and the camera was not moved. What will be on the screen?",
       options: [
         "The cube in close-up, as it should be",
         "The camera will be inside the cube, and the cube will not be seen",

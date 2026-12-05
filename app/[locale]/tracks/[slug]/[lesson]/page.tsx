@@ -97,14 +97,13 @@ export default async function LessonPage({
 }: PageProps<"/[locale]/tracks/[slug]/[lesson]">) {
   const found = await find(params);
   if (!found) notFound();
-  const { track, module, lesson, number, previous, next } = found;
+  const { locale, track, module, lesson, number, previous, next } = found;
   const t = await getTranslations("Lesson");
   const tracksLabel = (await getTranslations("Tracks"))("tracks");
   const ref = lessonRef(lesson);
   // The theory lives next to the lesson's data and is compiled at build time.
-  // TEMPORARY, while the course is being translated: every language reads the Russian theory.
   const { default: Theory } = (await import(
-    `@/content/ru/${track.slug}/${module.slug}/${lesson.slug}.mdx`
+    `@/content/${locale}/${track.slug}/${module.slug}/${lesson.slug}.mdx`
   )) as { default: ComponentType };
 
   return (

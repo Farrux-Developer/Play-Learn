@@ -103,7 +103,8 @@ oʻrgatish tartibida qaytaradi, bunda **har bir mexanika oʻzining barcha old sh
         "Ikkita toʻplam yarating: `done` (allaqachon roʻyxatda) va `visiting` (hozir qayta ishlanmoqda). `visiting` dagi mexanikaga qaytib kelsangiz — bu aylana.",
         "Aylana topilsa, buni belgilab qoʻying va oxirida `null` qaytaring.",
       ],
-      starter: "function teachingOrder(mechanics) {\n  // Nomlar massivini yoki null ni qaytaring\n}\n",
+      starter:
+        "function teachingOrder(mechanics) {\n  // Nomlar massivini yoki null ni qaytaring\n}\n",
       solution: `function teachingOrder(mechanics) {
   const order = [];
   const done = new Set();
@@ -164,7 +165,8 @@ Urinishsiz darajalarni (\`tries = 0\`) tashlab keting.`,
         "Avval `tries > 0` boʻlgan darajalarni saralab oling.",
         "Har biriga muvaffaqiyatsizliklar ulushini qoʻshing va saralang: `(a, b) => b.failRate - a.failRate || a.level.localeCompare(b.level)`.",
       ],
-      starter: "function hardLevels(reports, limit) {\n  // Daraja nomlari massivini qaytaring\n}\n",
+      starter:
+        "function hardLevels(reports, limit) {\n  // Daraja nomlari massivini qaytaring\n}\n",
       solution: `function hardLevels(reports, limit) {
   return reports
     .filter((report) => report.tries > 0)
@@ -232,7 +234,8 @@ Urinishsiz darajalarni (\`tries = 0\`) tashlab keting.`,
         "Xatoning bahosi sinovga mutanosib boʻlishi kerak: qisqa ortga qaytish “yana bir urinib koʻrish”ga, yarim soatlik yutuqni yoʻqotish esa toʻxtatishga undaydi.",
     },
     {
-      prompt: "Pleytestlarda muayyan darajadagi muvaffaqiyatsizliklarning yuqori ulushi nimani koʻrsatadi?",
+      prompt:
+        "Pleytestlarda muayyan darajadagi muvaffaqiyatsizliklarning yuqori ulushi nimani koʻrsatadi?",
       options: [
         "Daraja, ehtimol, juda qiyin yoki tushunarsiz: oʻyinchilar aynan qayerda tiqilib qolayotganini aniqlash kerak",
         "Oʻyinchilar dangasa ekanini",

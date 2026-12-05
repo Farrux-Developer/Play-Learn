@@ -138,7 +138,8 @@ function upgradesAffordable(coins, base, growth) {
         "Balance is not “everything is the same” but “nothing breaks the game and every choice has a point”. The player has to feel that winning depends on their decisions.",
     },
     {
-      prompt: "Why does the health of enemies usually grow exponentially and not by a fixed number?",
+      prompt:
+        "Why does the health of enemies usually grow exponentially and not by a fixed number?",
       options: [
         "The player's abilities also grow faster and faster, with levelling up and equipment, and the enemies have to stay a worthy challenge",
         "It is easier to count",

@@ -138,7 +138,8 @@ function upgradesAffordable(coins, base, growth) {
         "Muvozanat — “hammasi bir xil” degani emas, balki “hech narsa oʻyinni buzmaydi va har bir tanlovning maʼnosi bor” degani. Oʻyinchi gʻalaba oʻz qarorlariga bogʻliqligini his qilishi kerak.",
     },
     {
-      prompt: "Nega dushmanlarning sogʻligʻi odatda belgilangan songa emas, eksponenta boʻyicha oʻsadi?",
+      prompt:
+        "Nega dushmanlarning sogʻligʻi odatda belgilangan songa emas, eksponenta boʻyicha oʻsadi?",
       options: [
         "Oʻyinchining qobiliyatlari ham tezlashib oʻsadi (rivojlantirish va jihozlar), dushmanlar esa munosib sinov boʻlib qolishi kerak",
         "Shunday hisoblash osonroq",

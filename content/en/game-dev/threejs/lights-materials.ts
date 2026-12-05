@@ -184,7 +184,8 @@ function setupShadows(renderer, light, caster, floor) {
         "Ambient light is the “background”: it adds a little light everywhere, so that the dark sides of things are not completely black. It has no position or direction, and so no shadows.",
     },
     {
-      prompt: "How does a directional light (DirectionalLight) differ from a point light (PointLight)?",
+      prompt:
+        "How does a directional light (DirectionalLight) differ from a point light (PointLight)?",
       options: [
         "A directional light gives parallel rays, like the Sun, and a point light spreads in all directions from a bulb",
         "A directional light shines only downwards",

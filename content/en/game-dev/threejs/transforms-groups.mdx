@@ -2,11 +2,11 @@
 
 Every object in Three.js (a mesh, a camera, a light) has three properties that decide **where it is, how it is turned and how big it is**. Together they are called the **transform**.
 
-| Property | What it sets | Example |
-| ---------- | --------------------------- | ------------------------------- |
-| `position` | the position (x, y, z) | `mesh.position.set(2, 0, -3)` |
+| Property   | What it sets                           | Example                         |
+| ---------- | -------------------------------------- | ------------------------------- |
+| `position` | the position (x, y, z)                 | `mesh.position.set(2, 0, -3)`   |
 | `rotation` | the rotation about the X, Y and Z axes | `mesh.rotation.y = Math.PI / 2` |
-| `scale` | the scale along the axes | `mesh.scale.set(2, 1, 1)` |
+| `scale`    | the scale along the axes               | `mesh.scale.set(2, 1, 1)`       |
 
 ### Position
 
@@ -21,7 +21,7 @@ mesh.position.x += 0.5; // move half a step to the right
 
 A rotation is given by three angles. And here is the main trap for beginners: Three.js measures angles in **radians**, not in degrees. A full turn is not 360 but `2π` (about 6.28). Half a turn is `π`, and a quarter is `π / 2`.
 
-| Degrees | Radians |
+| Degrees | Radians         |
 | ------- | --------------- |
 | 0°      | 0               |
 | 45°     | `π / 4` ≈ 0.785 |

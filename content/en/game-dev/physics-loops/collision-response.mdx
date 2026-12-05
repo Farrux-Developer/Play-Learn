@@ -1,0 +1,152 @@
+## We found a collision, and what next
+
+In the last lesson we learnt to answer the question “do two things overlap?”. But the answer “yes” changes nothing by itself. A ball has to bounce, the hero has to stop in front of a wall, billiard balls have to fly apart. This part of the work is called **collision response**.
+
+Typical responses in games:
+
+1. **Stopping or sliding.** The hero has run into a wall or stood on the floor.
+2. **A bounce.** A ball has hit the floor.
+3. **Passing motion on.** One ball hit another, and they flew apart.
+4. **A game event.** A coin is picked up, damage is taken, a blow sounds.
+
+The first three are physics, and that is what we will talk about. The fourth is the rules of your game.
+
+In this lesson, as on a monitor, the Y axis points **down**: the greater `y` is, the lower the thing is. The top wall is `y = 0`.
+
+## A bounce off a wall
+
+Imagine a ball that has hit the floor. Before the blow it was flying down at a speed of 10. After the blow it flies up, but slower: part of the energy went into heat and deformation. How much slower is shown by the **coefficient of restitution**, a number `e` from 0 to 1:
+
+- `e = 0` is a ball of clay: it stuck and did not bounce;
+- `e = 1` is a perfectly elastic ball: it flies back at the same speed as it came;
+- between them are real balls. Say, `0.5` is limp, and `0.9` very bouncy.
+
+A bounce is simply a **reversal of the velocity**: the velocity pointing into the wall changes sign and is multiplied by `e`.
+
+```javascript
+if (ball.y + ball.radius > height) {
+  // the ball is below the floor
+  ball.y = height - ball.radius; // 1. put it back
+  if (ball.vy > 0) {
+    // 2. is it flying down (into the floor)?
+    ball.vy = -ball.vy * restitution; //    we reverse and damp it
+  }
+}
+```
+
+Notice the **two** actions.
+
+**The first: put the ball back.** Because of the steps in time the ball manages to “climb” into the floor to some depth. If it is not put back on the surface, it will be seen inside the floor.
+
+**The second: reverse the velocity only when the ball is flying _towards_ the wall.** This condition, `ball.vy > 0`, is small but important. Without it this is what happens. Frame 1: the ball is in the wall and flying into the wall, and we reverse it. Frame 2: after moving it may still be a little in the wall, but it is already flying _away_ from it; without the check we would reverse it again, and it would fly back _into_ the wall. So the ball would start to “tremble” at the surface and stick.
+
+If a ball falls from a height `H`, after the bounce it rises to the height `H × e²`, because height is proportional to the square of velocity (we saw this in the lesson on motion). With `e = 0.5` the ball bounces a quarter as high each time: 10, 2.5, 0.6… until it stops.
+
+## Pushing out of a wall
+
+The hero runs to the right and comes up against a wall. Because of the discrete steps, in one step the hero may have ended up a couple of units **inside** the wall. If everything is left as it is, the hero will “drown” in the wall. The hero has to be **pushed** out. The question: which way, and how far?
+
+A good simple rule: **by the shortest way**. For rectangles we work out the depth of the overlap along both axes.
+
+Suppose the wall takes up the segment from 10 to 20 along X, and the hero the one from 2 to 12. The common part of the segments is from 10 to 12, a depth of `overlapX = 2`. If the depth along the Y axis is `overlapY = 4`, the way “sideways by 2” is shorter than “up by 4”, and the hero should come out sideways:
+
+```javascript
+const overlapX = Math.min(mover.x + mover.width, wall.x + wall.width) - Math.max(mover.x, wall.x);
+const overlapY = Math.min(mover.y + mover.height, wall.y + wall.height) - Math.max(mover.y, wall.y);
+
+if (overlapX <= 0 || overlapY <= 0) return; // they do not overlap
+
+if (overlapX < overlapY) {
+  // we push out along X: away from the centre of the wall
+  const fromLeft = mover.x + mover.width / 2 < wall.x + wall.width / 2;
+  mover.x += fromLeft ? -overlapX : overlapX;
+} else {
+  const fromTop = mover.y + mover.height / 2 < wall.y + wall.height / 2;
+  mover.y += fromTop ? -overlapY : overlapY;
+}
+```
+
+The formula for the depth on one axis: _the smaller of the right edges minus the greater of the left edges_. If the result is not positive, the segments do not overlap.
+
+<Callout type="analogy">
+
+It is like getting out of a crowded lift: you choose the nearest door and do not push through the whole car. Game physics also chooses the shortest way out.
+
+</Callout>
+
+### Stopping the movement towards the wall
+
+Pushing out is not enough: the velocity that points into the wall has to be **damped** as well. Otherwise on the next frame the hero will go into the wall again and will have to be pushed again.
+
+- Pushed out horizontally (the wall is on the left or the right): we set `vx` to zero.
+- Pushed out upwards, that is, the hero is standing on the floor or a platform (the Y axis points down!): we set `vy` to zero and note “the hero is on the ground” (`onGround = true`), so as to allow a jump.
+- Pushed out downwards (the hero hit the ceiling with their head): we set `vy` to zero.
+
+Notice: only the velocity along the axis of the blow is damped, and the other component stays. So a hero who has come up against a wall goes on **sliding** along it, and that is how almost all platform games and shooters behave.
+
+### Fixed and moving
+
+A wall is fixed, and only the hero has to be pushed. But what if two moving things collide? They can be pushed apart half and half (50% of the depth each) or in proportion to their masses: the light one flies further, and the heavy one hardly moves.
+
+## Billiards: a collision of two moving bodies
+
+Now balls that roll towards each other. What happens after the blow? To answer, you have to know what **momentum** is:
+
+> momentum = mass × velocity
+
+A heavy lorry at a low speed and a light bullet at a huge one may have the same momentum. The first law of collisions: **the total momentum of a system is the same before and after the blow** (the law of conservation of momentum). If one ball gave away part of its motion, the other received as much.
+
+In an elastic blow (the balls are not dented and do not heat up) the **energy of motion** (`m × v² / 2`) is conserved as well. From these two conditions mathematicians derived ready-made formulas for balls on one line:
+
+```javascript
+function elasticCollision1D(m1, v1, m2, v2) {
+  const total = m1 + m2;
+  const newV1 = ((m1 - m2) * v1 + 2 * m2 * v2) / total;
+  const newV2 = ((m2 - m1) * v2 + 2 * m1 * v1) / total;
+  return [newV1, newV2];
+}
+```
+
+Let us check with an example. A ball of mass 3 flies at a speed of 4 and hits a ball of mass 1 at rest:
+
+- the new velocity of the first: `((3 − 1) × 4 + 0) / 4 = 2`;
+- the new velocity of the second: `((1 − 3) × 0 + 2 × 3 × 4) / 4 = 6`.
+
+The momentum before the blow: `3 × 4 = 12`; after: `3 × 2 + 1 × 6 = 12`. They match. The energy: `3 × 16 / 2 = 24` before the blow and `3 × 4 / 2 + 1 × 36 / 2 = 6 + 18 = 24` after. They match too. The formulas work!
+
+Interesting patterns follow from the formulas, ones you have seen in life.
+
+| What hits what | What happens |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| A ball hits one exactly like it at rest | The first stops, and the second rolls off at the same speed (as in “Newton's cradle”) |
+| A heavy one hits a light one | The light one flies off faster than the heavy one, and the heavy one hardly slows down |
+| A light one hits a heavy one | The light one bounces back, and the heavy one hardly moves |
+| A light one hits a huge one (a wall) | The light one flies back at its former speed: this is an ordinary bounce, `−v` |
+
+In a two-dimensional or three-dimensional game balls do not have to collide “head on”. Then these same formulas are applied **along the line joining the centres of the balls**, and the velocities along the perpendicular direction are not changed.
+
+<Callout type="tip">
+
+When a game has many things that spin, rub and lie on one another, writing the physics by hand becomes very hard. For such games ready-made physics engines are taken (for 3D, Rapier or cannon-es, for example; for 2D, Matter.js). But now you know what is inside them: detecting overlaps, pushing out and swapping velocities.
+
+</Callout>
+
+## The order of actions in a collision
+
+In one step of physics a collision is handled in a strictly fixed order:
+
+1. **Find** the things that overlap.
+2. **Push** them out of the overlap by the shortest way.
+3. **Change the velocities**: stop, bounce or pass the motion on.
+4. **Tell the game** about the event: a sound, damage, points.
+
+The order must not be mixed up: if the pushing out is skipped, the things will get stuck in each other, and if the change of velocities is skipped, a thing will go on pressing on the wall and sink into it again.
+
+## Key points
+
+- Detection answers “yes or no”, and the response decides what happens: a stop, a bounce, passing motion on, a game event.
+- A bounce: put the thing back on the surface and reverse the velocity, multiplying it by `−e` (the coefficient of restitution), **only if** the thing is flying into the wall.
+- A rectangle is pushed out of a wall along the axis with the smallest overlap, away from the centre of the wall; the velocity along that axis is damped, and along the other it is left: the result is sliding.
+- Momentum is mass multiplied by velocity, and it is conserved in collisions; in an elastic blow the energy of motion is conserved too.
+- The formulas for balls on one line: equal masses swap velocities, and a light ball bounces off a heavy one.
+- The order in a collision: find, push out, change the velocities, tell the game.

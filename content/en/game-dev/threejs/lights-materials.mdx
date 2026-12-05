@@ -8,12 +8,12 @@ In this lesson we will learn three things: to **light a scene**, to **tune surfa
 
 Three.js has several kinds of light. You need to know four.
 
-| Light | What it looks like in life | What is special |
-| ------------------ | -------------------------------- | ----------------------------------------------- |
-| `AmbientLight` | the diffuse light of a cloudy day | lights everything equally, **with no shadows** |
-| `DirectionalLight` | the Sun | parallel rays; only the **direction** matters |
-| `PointLight` | a bulb with no shade | shines in all directions from a point |
-| `SpotLight` | a spotlight, a torch | shines in a cone |
+| Light              | What it looks like in life        | What is special                                |
+| ------------------ | --------------------------------- | ---------------------------------------------- |
+| `AmbientLight`     | the diffuse light of a cloudy day | lights everything equally, **with no shadows** |
+| `DirectionalLight` | the Sun                           | parallel rays; only the **direction** matters  |
+| `PointLight`       | a bulb with no shade              | shines in all directions from a point          |
+| `SpotLight`        | a spotlight, a torch              | shines in a cone                               |
 
 Every source has a colour and an intensity (`intensity`):
 
@@ -63,12 +63,12 @@ const wood = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.9, m
 const gold = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.3, metalness: 1 });
 ```
 
-| What you want | roughness | metalness |
-| ------------------------------- | --------- | --------- |
-| Matt plastic, stone, wood | 0.7–1 | 0 |
-| Glossy plastic, varnish | 0.1–0.3 | 0 |
-| Polished metal | 0.1–0.3 | 1 |
-| Matt metal (steel) | 0.5–0.7 | 1 |
+| What you want             | roughness | metalness |
+| ------------------------- | --------- | --------- |
+| Matt plastic, stone, wood | 0.7–1     | 0         |
+| Glossy plastic, varnish   | 0.1–0.3   | 0         |
+| Polished metal            | 0.1–0.3   | 1         |
+| Matt metal (steel)        | 0.5–0.7   | 1         |
 
 Metal depends on its surroundings especially: it has nothing to reflect if there is emptiness around, and it looks dark. For beautiful metals, games add an environment map (`scene.environment`), but that is a subject for a separate lesson.
 

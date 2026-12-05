@@ -181,8 +181,7 @@ function planetWorldPosition(angleDegrees) {
         "If a planet is at (5, 0, 0) inside a turned group, its local position stays (5, 0, 0), and the world one depends on the parent's rotation. `getWorldPosition` gives the world one.",
     },
     {
-      prompt:
-        "How do you make an object turn about a point and not about its own centre?",
+      prompt: "How do you make an object turn about a point and not about its own centre?",
       options: [
         "Put it into a “pointer” group at that point and turn the group",
         "Increase the object's scale",

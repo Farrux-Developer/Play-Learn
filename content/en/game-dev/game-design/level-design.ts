@@ -148,7 +148,10 @@ return \`null\`. The exact order among independent mechanics does not matter.`,
           name: "A prerequisite not described separately gets into the order too",
           code: 'const order = teachingOrder({ "double jump": ["jump"] }); expect(order).toEqual(["jump", "double jump"]);',
         },
-        { name: "An empty game has an empty order", code: "expect(teachingOrder({})).toEqual([]);" },
+        {
+          name: "An empty game has an empty order",
+          code: "expect(teachingOrder({})).toEqual([]);",
+        },
       ],
     },
     {
