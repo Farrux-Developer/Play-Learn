@@ -1,0 +1,89 @@
+## Data is a model's fuel
+
+All learning starts with data, and more depends on its quality than on the cleverness of the algorithm. There is a saying: “garbage in, garbage out”. So let us learn to look at data the way a model sees it.
+
+## A table: objects and features
+
+A typical data set is a table. Every **row** is one object (a flat, a letter, a patient). Every **column** is one **feature**: a property of the object.
+
+| Area, m² | Rooms | Floor | Price, units |
+| -------- | ----- | ----- | ------------ |
+| 38       | 1     | 4     | 4200         |
+| 54       | 2     | 9     | 6100         |
+| 71       | 3     | 2     | 7900         |
+
+The first three columns are the features from which we want to predict. The last is the **target variable** (the _label_): what we predict. Features are the “input”, the label is the “correct answer”.
+
+Features come in two kinds:
+
+- **numerical**: area, age, price. You can calculate with them;
+- **categorical**: city, colour, type. These are names of categories, and they cannot be added up.
+
+## Preparing data
+
+Raw data is seldom fit for use straight away. The typical tidying:
+
+- **Gaps.** Some cell is empty. You can remove the row or put in a typical value (the mean, the median).
+- **Outliers.** One value stands sharply apart: a salary of a million among salaries of forty thousand. Sometimes it is a typo and sometimes a real rarity; the decision has to be a conscious one.
+- **Duplicates.** One and the same example written down twice distorts the picture.
+
+### The mean and the median
+
+Two measures are used to describe the “typical value” of a feature:
+
+- the **mean** is the sum divided by the count;
+- the **median** is the value in the middle of the sorted list.
+
+```javascript
+const salaries = [40, 45, 50, 55, 1000];
+// the mean = 238, and the median = 50
+```
+
+One rich person pulls the mean up, while the median stays honest. So when the data may have outliers, look at the median.
+
+### One scale
+
+What if one feature is measured in hundreds (height in cm) and another in tenths (weight in tonnes)? The large numbers “shout down” the small ones, and the model decides that height matters more. To put features on an equal footing, they are **normalised**. The simplest way is to bring the numbers into the range from 0 to 1:
+
+```javascript
+// (x - min) / (max - min)
+const values = [10, 20, 30];
+// → [0, 0.5, 1]
+```
+
+### Categories into numbers
+
+The category “city” cannot be replaced with 1, 2, 3: the model would decide that 3 is greater than 1, though there is no order. **One-hot encoding** is used instead: every category gets a “yes/no” column.
+
+| City  | London | Leeds | York |
+| ----- | ------ | ----- | ---- |
+| Leeds | 0      | 1     | 0    |
+| York  | 0      | 0     | 1    |
+
+## How to check a model honestly
+
+Imagine an exam with the same questions as in practice: a pupil learns the answers by heart and gets top marks without understanding a thing. It is the same with models. So data is **divided into two parts**:
+
+- the **training** part (_train_), on which the parameters are picked;
+- the **test** part (_test_), which the model has not seen and on which its quality is judged.
+
+Usually 10–30% goes to the test. The data is shuffled before it is divided, or else, say, only the expensive flats might end up at the end.
+
+<Callout type="warning">
+
+**Data leakage** is the most treacherous mistake. If information from the test part got into training in any way (for example, you worked out a mean over all the data before dividing it), the score will be too rosy, and in real life the model will disappoint.
+
+</Callout>
+
+## Data and fairness
+
+A model learns from data, and the data was gathered by people. If the examples from employers are all men, with hardly any women, the model may “decide” that men fit better. This is called **bias**. A responsible specialist always asks: who is represented in the data, and who is not? Which mistakes will cost more?
+
+## Key points
+
+- Data is a table: rows are objects, columns are features; the column being predicted is the label.
+- Features are numerical or categorical; categories are encoded with one-hot columns.
+- Gaps, outliers and duplicates have to be dealt with consciously; with outliers the median is more reliable.
+- Features are brought to one scale, for example with the formula `(x − min) / (max − min)`.
+- Data is divided into a training part and a test part; you cannot check on the training part.
+- Bias in the data turns into bias in the model.
