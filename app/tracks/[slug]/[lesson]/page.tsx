@@ -1,0 +1,127 @@
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import type { Metadata, Route } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { ComponentType } from "react";
+import { LessonCompletion } from "@/components/lesson/lesson-completion";
+import { Quiz } from "@/components/lesson/quiz";
+import { TaskCard } from "@/components/lesson/task-card";
+import { buttonVariants } from "@/components/ui/button";
+import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
+import { LessonState } from "@/components/tracks/lesson-state";
+import { tracks } from "@/content";
+import type { Lesson, Track } from "@/content/schema";
+import { plural } from "@/lib/plural";
+import { findLesson, findTrack, lessonRef, trackLessons } from "@/lib/tracks";
+import { cn } from "@/lib/utils";
+
+export function generateStaticParams() {
+  return tracks.flatMap((track) =>
+    trackLessons(track).map((lesson) => ({ slug: track.slug, lesson: lesson.slug })),
+  );
+}
+
+async function find(params: PageProps<"/tracks/[slug]/[lesson]">["params"]) {
+  const { slug, lesson } = await params;
+  const track = findTrack(tracks, slug);
+  const found = track && findLesson(track, lesson);
+
+  return track && found ? { track, ...found } : undefined;
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/tracks/[slug]/[lesson]">): Promise<Metadata> {
+  const found = await find(params);
+
+  return found
+    ? { title: `${found.lesson.title} — Play-Learn`, description: found.lesson.summary }
+    : { title: "Урок не найден — Play-Learn" };
+}
+
+function Neighbour({
+  track,
+  lesson,
+  direction,
+}: {
+  track: Track;
+  lesson: Lesson;
+  direction: "previous" | "next";
+}) {
+  const isNext = direction === "next";
+
+  return (
+    <Link
+      href={`/tracks/${track.slug}/${lesson.slug}` as Route}
+      className={cn(
+        buttonVariants({ variant: isNext ? "default" : "outline" }),
+        "h-auto min-h-11 max-w-full flex-col items-start gap-0 px-4 py-2 whitespace-normal",
+        isNext && "ml-auto items-end text-right",
+      )}
+    >
+      <span className="flex items-center gap-1 text-xs">
+        {!isNext && <ArrowLeft aria-hidden="true" />}
+        {isNext ? "Следующий урок" : "Предыдущий урок"}
+        {isNext && <ArrowRight aria-hidden="true" />}
+      </span>
+      <span>{lesson.title}</span>
+    </Link>
+  );
+}
+
+export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[lesson]">) {
+  const found = await find(params);
+  if (!found) notFound();
+  const { track, module, lesson, number, previous, next } = found;
+  const ref = lessonRef(lesson);
+  // The theory lives next to the lesson's data and is compiled at build time.
+  const { default: Theory } = (await import(
+    `@/content/tracks/${track.slug}/${module.slug}/${lesson.slug}.mdx`
+  )) as { default: ComponentType };
+
+  return (
+    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-8">
+      <header className="flex flex-col gap-3">
+        <Breadcrumbs
+          items={[
+            { label: "Треки", href: "/tracks" },
+            { label: track.title, href: `/tracks/${track.slug}` as Route },
+            { label: module.title },
+          ]}
+        />
+        <h1 className="text-3xl font-bold sm:text-4xl">{lesson.title}</h1>
+        <p className="leading-7 text-muted-foreground">{lesson.summary}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <p>
+            Урок {number} из {trackLessons(track).length} · ≈{" "}
+            {plural(lesson.minutes, ["минута", "минуты", "минут"])} ·{" "}
+            {plural(lesson.tasks.length, ["задание", "задания", "заданий"])} · тест из 5 вопросов
+          </p>
+          <LessonState lesson={ref} />
+        </div>
+      </header>
+      <article aria-label="Теория">
+        <Theory />
+      </article>
+      <section aria-labelledby="practice-title" className="flex flex-col gap-4">
+        <h2 id="practice-title" className="text-2xl">
+          Практика
+        </h2>
+        {lesson.tasks.map((task, index) => (
+          <TaskCard key={task.id} lesson={ref} task={task} number={index + 1} />
+        ))}
+      </section>
+      <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
+        <h2 id="quiz-title" className="text-2xl">
+          Тест
+        </h2>
+        <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />
+      </section>
+      <LessonCompletion lesson={ref} />
+      <nav aria-label="Соседние уроки" className="flex flex-wrap justify-between gap-3">
+        {previous && <Neighbour track={track} lesson={previous} direction="previous" />}
+        {next && <Neighbour track={track} lesson={next} direction="next" />}
+      </nav>
+    </main>
+  );
+}

@@ -1,0 +1,322 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project
+
+Play-Learn is a gamified platform that teaches IT from zero to professional level. Four tracks
+(Web, AI and machine learning, Backend, Game Development) hold three modules of five lessons
+each. A lesson is MDX theory, three or more tasks that the browser checks automatically, and a
+quiz of five questions; all of it is in Russian and written for someone who has never coded.
+Progress (XP, levels, day streaks) is kept in `localStorage` and synced to Supabase after an
+email magic-link sign-in. The design and its reasons are in
+`docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
+
+The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
+AI, Backend, Game Dev), joined by glowing paths, with a "Начать обучение" button. The server
+draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
+visitor shows interest. Its design is in
+`docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
+
+## Commands
+
+Requires Node.js 22.12 or newer. Run `npm install` first, then `npx playwright install chromium`
+once per machine for the browser tests.
+
+| Command                | Purpose                                         |
+| ---------------------- | ----------------------------------------------- |
+| `npm run dev`          | Start the development server (port 3000)        |
+| `npm run build`        | Create a production build                       |
+| `npm run start`        | Serve the production build                      |
+| `npm run test`         | Run the unit tests once (Vitest)                |
+| `npm run test:e2e`     | Build, then run the browser tests (Playwright)  |
+| `npm run lint`         | Lint with the ESLint CLI; warnings fail as well |
+| `npm run format`       | Format every file with Prettier                 |
+| `npm run format:check` | Check the formatting without writing            |
+| `npm run typecheck`    | `next typegen`, then `tsc --noEmit`             |
+| `npm run analyze`      | Write bundle reports to `.next/analyze/`        |
+
+Run a single test:
+
+```bash
+npm run test -- tests/lib/progress/xp.test.ts                      # one file
+npm run test -- tests/lib/progress/xp.test.ts -t "levels"          # matching tests in it
+npm run test -- tests/content/solutions.test.ts -t "game-motion"   # one lesson's tasks
+npm run test:e2e -- web-tasks                                      # one browser spec file
+npm run test:e2e -- -g "starts with no experience"                 # matching browser tests
+```
+
+Use `npm run typecheck`, not bare `tsc`: on a fresh clone, global route types such as
+`LayoutProps` do not exist until `next typegen` creates them.
+
+`npm run test:e2e` builds the app and serves it on port 3100. Locally it reuses a server that is
+already listening there, so stop a stale one first.
+
+`npm run analyze` builds with webpack, because `@next/bundle-analyzer` does not support Turbopack.
+It leaves a webpack build in `.next`: run `npm run build` again before `npm run start`.
+`npx next analyze` is the built-in analyzer for Turbopack builds.
+
+## Architecture
+
+Next.js 16 App Router serves the whole application, using Server Components by default and
+Client Components only for interactivity, browser APIs, and 3D. Course material is static data in
+`content/`, so every track, module and lesson page is prerendered; learners' code is checked in
+the browser, in Web Workers, never on a server.
+Supabase provides authentication (email magic link), the Postgres database for synced progress,
+and file storage, with Row Level Security enabled on every table.
+React Three Fiber renders the gamified 3D scenes as lazy-loaded, client-only components that
+share game state with the rest of the UI through Zustand.
+Tailwind CSS 4 and shadcn/ui style the interface from one set of design tokens.
+TanStack Query is set up for server state in Client Components; nothing fetches through it yet.
+
+### How the pieces connect
+
+Content and routes:
+
+- `content/schema.ts` defines Track → Module → Lesson → Task, and `content/index.ts` lists the
+  four tracks. A lesson is two files in `content/tracks/<track>/<module>/`: `<lesson>.ts` (tasks
+  and quiz) and `<lesson>.mdx` (theory). A module's `index.ts` lists its lessons, and a track's
+  `index.ts` lists its modules. See "Course Content" below.
+- `lib/tracks.ts` holds pure lookups over that data. `app/tracks/` has the catalog, the track
+  page and the lesson page, all prerendered through `generateStaticParams`. The lesson page
+  imports its `.mdx` dynamically by track, module and lesson slug, so a new lesson needs no other
+  registration than its module's `index.ts`.
+- `content/directions.json` and `lib/content.ts` only feed the four islands of the home-page hero
+  (`components/hero/`). They are not the tracks.
+
+Progress:
+
+- Progress is stored as **facts**, never totals (`lib/progress/data.ts`): solved tasks,
+  completed lessons, passed and flawless quizzes (each with its first time), and active days.
+  XP, levels and streaks are derived by pure functions in `lib/progress/`: lesson 50 XP, task
+  20 XP, flawless quiz 30 XP, level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
+  merge by set union without conflicts.
+- `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
+  `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
+  loads the saved copy after the first render. Components read it through `hooks/use-learner.ts`.
+  `store/draft-store.ts` keeps what learners typed in the editors, in this browser only.
+- Progress is keyed by lesson and task id, so ids must be unique across the whole course (a test
+  enforces it).
+- Stores are module singletons that every server request shares. Call actions only from browser
+  event handlers and effects.
+- `components/providers.tsx` holds the client-side context for the whole app: the TanStack Query
+  client from `lib/query-client.ts` (the server creates a client per call, and the browser keeps
+  one), the store hydration, and the sync manager. Their order matters.
+
+Sync and sign-in:
+
+- `components/progress/sync-manager.tsx` loads supabase-js lazily and runs
+  `lib/sync/controller.ts`: it uploads a little after progress changes, one round at a time, and
+  merges what the account already has (`lib/sync/sync.ts`; `supabase-remote.ts` talks to
+  Supabase). Without the variables of `.env.example` (copied to `.env.local`) nothing syncs and
+  the app still works.
+- The tables, Row Level Security policies and the `progress_stats` view are in
+  `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
+  fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
+  purpose: facts are never edited.
+- Sign-in is an email magic link, started by `components/progress/sync-card.tsx` through the
+  browser client. There is no `proxy.ts` and no callback route yet, because nothing reads the
+  session on the server; add a `proxy.ts` (formerly `middleware.ts`) when a Server Component
+  needs it.
+- Use `lib/supabase/client.ts` in Client Components and `lib/supabase/server.ts` on the server.
+- `lib/supabase/database.types.ts` is written by hand to match the migration. Once a project is
+  linked, replace it with the output of `npx supabase gen types typescript --project-id <id>`.
+
+Checking tasks:
+
+- `lib/sandbox/` runs the learner's code in Web Workers. `client.ts` is the page's side and
+  enforces the time limits (5 s per run). `compiler.worker.ts` holds esbuild-wasm and lives for
+  the whole visit. `runner.worker.ts` is created per run and terminated afterwards, which also
+  stops infinite loops. `run-code.ts` and `run-sql.ts` hold the logic, so Node can run it in
+  tests. `dom.ts` and `react.ts` give DOM and React tasks a linkedom document inside the worker.
+- esbuild-wasm, sql.js and linkedom load inside the workers when a learner first presses the
+  check button, so they are not in any page's initial bundle. Keep them out of the pages.
+- HTML and CSS tasks cannot run in a worker (no DOM, no computed styles). `lib/checks/web.ts`
+  renders the learner's page in a hidden `sandbox` iframe without `allow-scripts` and judges
+  elements and computed styles. Choice, input, number and order tasks are compared in
+  `lib/checks/answers.ts`.
+- The sandbox protects the page from the learner's own mistakes. It is defence in depth, not a
+  security boundary: reference solutions and tests ship to the browser, and progress is trusted
+  as the browser reports it.
+
+3D scenes:
+
+- The hero is `components/hero/`. `lib/hero/` describes its islands once, as data and pure
+  functions: layout, motion, camera, procedural geometry (boxes, spheres, tori and a custom
+  `BufferGeometry` rock), paths and glow. On the server, `lib/hero/illustration.ts` projects that
+  geometry through the scene's resting camera into SVG paths, cached at build time with
+  `use cache`. `components/three/islands-scene.tsx` renders the same data in the same pose, so the
+  canvas cross-fades in over the picture without a jump. There are no model files.
+- No scene starts while the page loads: with three.js running at startup, the home page scored 74
+  to 76 on mobile Lighthouse instead of 92 to 96. `hooks/use-deferred-scene.ts` (timing in
+  `lib/scene-start.ts`) sets `hasStarted` once the element is on screen and the visitor has
+  interacted, or 4 seconds after `load`; `isActive` is true while the element is on screen in a
+  visible tab. A scene mounts on `hasStarted` and renders with `frameloop="always"` while active
+  and `"demand"` otherwise. The XP crystal uses the same hook; so should any new scene.
+- The illustration stays, and the page keeps working, without WebGL 2 (`lib/webgl.ts`), under
+  `prefers-reduced-motion`, after a lost WebGL context, and when the scene's scripts fail to load
+  (`components/three/scene-error-boundary.tsx`).
+- Only `components/three/` and Server Components import Three.js code. Client Components elsewhere
+  take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
+  the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
+
+### Styling
+
+- Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
+  tokens are CSS variables in `:root`, exposed as utilities through `@theme inline`:
+  `bg-primary`, `text-success`, `font-heading`.
+- The app has one theme, and it is dark. The root layout puts `dark` on `<html>` so that the
+  `dark:` utilities inside shadcn/ui components apply. To override one of those utilities, use a
+  `dark:` class as well.
+- The palette has five colors: `primary` (electric blue `#2563eb`, the main accent), `secondary`
+  (violet), `success`, `warning`, and `destructive`. Keep them as hex: `lib/design-tokens.ts`
+  mirrors them for Three.js, and a test fails when the two drift apart.
+- As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
+  small text needs. Use them for fills, borders, and large text.
+- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to
+  `h6` use the heading font by default. Space Grotesk has no Cyrillic glyphs, so Cyrillic
+  headings fall back to Inter.
+- Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
+  and build on Base UI (see `components.json`).
+
+### Next.js 16
+
+- `cacheComponents` and `partialPrefetching` are on. Data is dynamic by default: read
+  `cookies()`, `headers()`, `params`, `searchParams`, or uncached data inside `<Suspense>`, or
+  cache the work with `use cache`.
+- APIs may differ from what you remember. Read the matching guide in `node_modules/next/dist/docs/`
+  before using a framework API.
+- `next dev` manages the marked block in `AGENTS.md`; commit its changes rather than reverting.
+
+## Directory Structure
+
+All of these folders sit at the repository root (no `src/`).
+
+```
+app/                Routes: pages, layouts, route handlers
+app/tracks/         Catalog, track page and lesson page
+components/         UI components
+components/ui/      shadcn/ui components, added with the shadcn CLI
+components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
+components/progress/ XP badge, sync manager, sign-in card
+components/hero/    The home-page hero: layout, SVG illustration, call to action
+components/three/   3D scenes (React Three Fiber)
+hooks/              React hooks shared by components
+lib/                Application logic, design tokens, Supabase and query clients
+lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
+lib/progress/       XP, levels, streaks and the facts model (pure functions)
+lib/sandbox/        Web Workers that compile and run the learner's code
+lib/checks/         HTML/CSS and answer checks
+lib/sync/           Synchronising progress with Supabase
+content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
+store/              Zustand stores
+supabase/migrations/ SQL for the progress tables, policies and the stats view
+types/              Ambient type declarations
+docs/superpowers/specs/ Design documents
+tests/              Unit tests, grouped by the folder they cover
+tests/content/      The rules every lesson follows, and its solutions
+tests/e2e/          Browser tests (Playwright)
+```
+
+- Course material (lessons, quizzes) lives in `content/`, never hardcoded in components.
+- Lesson theory is MDX, compiled at build time through `@next/mdx` (configured in
+  `next.config.ts`; plugins are named as strings, which Turbopack requires). The elements and the
+  `<Callout>` component come from `mdx-components.tsx`, which Next.js requires.
+- Load 3D scenes with `next/dynamic` and `ssr: false` to keep Three.js out of the initial bundle
+  (see `components/three/lazy-progress-scene.tsx`), and start them with `useDeferredScene` (see
+  "3D scenes" above). Make that call from a Client Component: Next.js rejects `ssr: false` in
+  Server Components.
+
+## Course Content
+
+- Ids: a lesson id is `<track>-<slug>`, with the prefixes `web`, `ai`, `backend` and `game`
+  (Game Development lessons are `game-<slug>`). Task ids are `<lesson id>-<n>`. Never rename an
+  id after release: progress is saved under it.
+- Theory is more than 3000 characters with at least three `##` sections and a closing
+  `## Главное`; the page already has the `<h1>`, so never use `#`. Callouts are
+  `<Callout type="analogy" | "tip" | "warning">` with blank lines around the text. In prose, a
+  bare `{` or `<` is read as code: put it in backticks. Escape `|` inside table cells. A broken
+  `.mdx` fails `npm run build`.
+- Write for a reader who has never coded: define every term at its first use, and start with an
+  everyday analogy.
+- Each lesson has three or more tasks and exactly five quiz questions. Every `code` and `sql`
+  task has a starter and a solution, and `tests/content/solutions.test.ts` runs them in Node with
+  the real esbuild, sql.js, linkedom, React and three: the solution must pass every test and the
+  starter must not. `web` tasks get the same check in a real browser in
+  `tests/e2e/web-tasks.spec.ts`.
+- Test snippets are strings that run after the learner's code, in the same scope. In template
+  literals, escape backticks and `${`. Shell heredocs collapse backslashes, so write such text
+  with the Edit tool. Prefer binary-friendly numbers (`0.125`, not `0.1`) or `toBeCloseTo`, and
+  compare with `toBeCloseTo(0)` where `-0` is possible.
+- Game Development tasks build original games only, and use the Three.js APIs of the
+  "Prohibited" table (`Timer`, `PCFShadowMap`, `SRGBColorSpace`) in both theory and tests.
+- After writing a lesson, run `npx prettier --write content`, then the content tests.
+
+## Conventions
+
+- TypeScript with `"strict": true`; import across folders with the `@/` alias.
+- File names are kebab-case: `lesson-list.tsx`, `progress-store.ts`.
+- React component names are PascalCase: `lesson-list.tsx` exports `LessonList`.
+- Prettier formats every file: 100 columns, Tailwind classes sorted. The husky pre-commit hook
+  runs ESLint and Prettier on the staged files through lint-staged.
+
+## Quality Rules
+
+Every PR must pass all five checks:
+
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run test
+npm run test:e2e
+```
+
+- Lighthouse score must be 90 or higher on all metrics: Performance, Accessibility, Best
+  Practices, and SEO. Measure a production build (`npm run build`, then `npm run start`),
+  never the dev server.
+- No `any` in TypeScript, including `as any` and `any[]`. Use `unknown` with narrowing,
+  generics, or generated Supabase types. ESLint enforces this.
+- ESLint runs the `strictTypeChecked` and `stylisticTypeChecked` presets of typescript-eslint.
+  They flag deprecated APIs too, so fix those rather than disabling the rule.
+- Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
+  needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+
+## Prohibited
+
+### Deprecated Three.js APIs
+
+The project uses `three` 0.187 and `@react-three/fiber` 9; never go below r160. Upgrade `three`
+and `@types/three` together. Before using a Three.js API, check it against the installed source
+(`node_modules/three/src`) or the official migration guide.
+
+| Do not use                                           | Use instead                                                |
+| ---------------------------------------------------- | ---------------------------------------------------------- |
+| `Clock`                                              | `Timer`                                                    |
+| `<Canvas shadows>`, `shadows="soft"`                 | `<Canvas shadows="percentage">`                            |
+| `PCFSoftShadowMap`                                   | `PCFShadowMap`                                             |
+| `Geometry`, `Face3`                                  | `BufferGeometry`                                           |
+| `outputEncoding`, `texture.encoding`, `sRGBEncoding` | `outputColorSpace`, `texture.colorSpace`, `SRGBColorSpace` |
+| `physicallyCorrectLights`, `useLegacyLights`         | Nothing: physically correct lighting is the default        |
+| Imports from `three/examples/js`                     | Imports from `three/addons`                                |
+| `BufferAttribute.updateRange`                        | `BufferAttribute.addUpdateRange()`                         |
+| `WebGL1Renderer`                                     | `WebGLRenderer` (WebGL 2)                                  |
+
+The browser warning `THREE.Clock: This module has been deprecated` comes from inside
+`@react-three/fiber`, not from project code.
+
+### Unexplained dependencies
+
+Never add a dependency without explaining why. State in the PR description what it solves, why
+existing code or dependencies are not enough, and how it affects the client bundle.
+
+The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
+`@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the
+design document under `docs/superpowers/specs/`. `@mdx-js/react` is not needed (Next.js reads
+`mdx-components.tsx`), and `types/sql-js.d.ts` declares the parts of sql.js that are used, so do
+not add `@types/sql.js`.
+
+`react` and `react-dom` are pinned to exact versions because `@react-three/fiber` 9.8 supports
+React below 19.4. Check that range before upgrading either.
+
+`lint-staged` stays on version 16: version 17 requires Node.js 22.22.1 or newer.

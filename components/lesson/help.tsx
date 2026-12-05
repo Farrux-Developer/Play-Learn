@@ -1,0 +1,78 @@
+"use client";
+
+import { useState } from "react";
+import { RichText } from "@/components/lesson/rich-text";
+import { Button } from "@/components/ui/button";
+
+type HelpProps = {
+  hints?: string[];
+  // The reference solution, offered once the learner has tried and failed.
+  solution?: { label: string; code: string }[];
+  canSeeSolution?: boolean;
+};
+
+// Hints, shown one at a time, and the solution as a last resort.
+export function Help({ hints = [], solution = [], canSeeSolution = false }: HelpProps) {
+  const [shownHints, setShownHints] = useState(0);
+  const [showSolution, setShowSolution] = useState(false);
+  const offersSolution = canSeeSolution && solution.length > 0;
+
+  if (hints.length === 0 && !offersSolution) return null;
+
+  return (
+    <div className="flex flex-col items-start gap-3">
+      {shownHints > 0 && (
+        <ol className="flex w-full flex-col gap-2">
+          {hints.slice(0, shownHints).map((hint, index) => (
+            <li key={index} className="rounded-lg border border-warning/40 bg-warning/10 p-3">
+              <p className="text-xs font-medium text-muted-foreground">Подсказка {index + 1}</p>
+              <RichText text={hint} />
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {shownHints < hints.length && (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 px-4"
+            onClick={() => {
+              setShownHints((count) => count + 1);
+            }}
+          >
+            {shownHints === 0 ? "Подсказка" : "Ещё подсказка"}
+          </Button>
+        )}
+        {offersSolution && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="min-h-11 px-4"
+            aria-expanded={showSolution}
+            onClick={() => {
+              setShowSolution((shown) => !shown);
+            }}
+          >
+            {showSolution ? "Скрыть решение" : "Показать решение"}
+          </Button>
+        )}
+      </div>
+      {offersSolution && showSolution && (
+        <div className="flex w-full flex-col gap-2">
+          {solution.map(({ label, code }) => (
+            <div key={label}>
+              <p className="text-xs font-medium text-muted-foreground">{label}</p>
+              <pre
+                tabIndex={0}
+                className="mt-1 overflow-x-auto rounded-lg border bg-background p-3 text-sm leading-6"
+              >
+                <code>{code}</code>
+              </pre>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

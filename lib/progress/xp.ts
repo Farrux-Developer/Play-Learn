@@ -1,0 +1,54 @@
+// The XP and level rules. The database view in supabase/migrations repeats these numbers,
+// and a test fails when the two drift apart.
+
+import type { ProgressData } from "@/lib/progress/data";
+
+export const LESSON_XP = 50;
+export const TASK_XP = 20;
+export const PERFECT_QUIZ_BONUS = 30;
+
+export function totalXp(data: ProgressData): number {
+  return (
+    Object.keys(data.completedLessons).length * LESSON_XP +
+    Object.keys(data.completedTasks).length * TASK_XP +
+    Object.keys(data.perfectQuizzes).length * PERFECT_QUIZ_BONUS
+  );
+}
+
+export function levelForXp(xp: number): number {
+  return Math.floor(Math.sqrt(xp / 100));
+}
+
+// The XP at which a level starts.
+export function xpForLevel(level: number): number {
+  return 100 * level ** 2;
+}
+
+export type LevelProgress = {
+  level: number;
+  // XP earned since this level started, and how much the level spans.
+  intoLevel: number;
+  levelSize: number;
+  toNext: number;
+  // From 0 to just below 1.
+  ratio: number;
+};
+
+export function levelProgress(xp: number): LevelProgress {
+  const level = levelForXp(xp);
+  const intoLevel = xp - xpForLevel(level);
+  const levelSize = xpForLevel(level + 1) - xpForLevel(level);
+
+  return {
+    level,
+    intoLevel,
+    levelSize,
+    toNext: levelSize - intoLevel,
+    ratio: intoLevel / levelSize,
+  };
+}
+
+// How big the XP crystal is, from 0 to 1. The square root makes the first lessons visible.
+export function growthRatio(xp: number, courseXp: number): number {
+  return courseXp > 0 ? Math.min(Math.sqrt(xp / courseXp), 1) : 0;
+}

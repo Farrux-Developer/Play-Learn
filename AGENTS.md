@@ -1,7 +1,9 @@
-# Agent Session Memory & Rules
+<!-- BEGIN:nextjs-agent-rules -->
 
-Before making any code or documentation changes in this repository:
-1. Read `docs/PROJECT_BRIEF.md` (Master Brief v1 — mission, principles, game loop, curriculum, architecture, budgets, phase gates, and anti-goals).
-2. Read `docs/PROGRESS.md` for current phase status, measured baselines, open questions, and recent ADRs.
-3. Follow the strict phase-by-phase workflow (`Phase 0` → `Phase 6`): complete one phase, verify with real commands/metrics, update `docs/PROGRESS.md`, report in the Section 15 format, and STOP until the user replies `"go"`.
-4. Never write feature code without checking ADR decisions in `docs/adr/`. Never state unmeasured metrics or ship placeholder/machine-translated production content as reviewed.
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

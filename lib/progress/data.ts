@@ -1,0 +1,111 @@
+// What a learner has done. Only facts are stored; XP, levels and streaks are derived from them.
+// Facts are only ever added, so two copies, such as two devices, merge without conflicts.
+
+import { isDayKey } from "@/lib/progress/streak";
+
+// Item id → the ISO time it first happened.
+export type Completions = Readonly<Record<string, string>>;
+
+export type ProgressData = {
+  readonly completedTasks: Completions;
+  readonly completedLessons: Completions;
+  // Quizzes answered well enough to pass.
+  readonly passedQuizzes: Completions;
+  // Quizzes answered without a single mistake.
+  readonly perfectQuizzes: Completions;
+  // Local calendar days ("YYYY-MM-DD") on which something new was done, oldest first.
+  readonly activeDays: readonly string[];
+};
+
+export const completionKeys = [
+  "completedTasks",
+  "completedLessons",
+  "passedQuizzes",
+  "perfectQuizzes",
+] as const;
+
+export type CompletionKey = (typeof completionKeys)[number];
+
+export function emptyProgress(): ProgressData {
+  return {
+    completedTasks: {},
+    completedLessons: {},
+    passedQuizzes: {},
+    perfectQuizzes: {},
+    activeDays: [],
+  };
+}
+
+export function sortedDays(days: Iterable<string>): string[] {
+  return [...new Set(days)].sort();
+}
+
+function mergeCompletions(first: Completions, second: Completions): Completions {
+  const merged = new Map(Object.entries(first));
+  for (const [id, time] of Object.entries(second)) {
+    const known = merged.get(id);
+    if (known === undefined || Date.parse(time) < Date.parse(known)) merged.set(id, time);
+  }
+
+  return Object.fromEntries(merged);
+}
+
+export function mergeProgress(first: ProgressData, second: ProgressData): ProgressData {
+  return {
+    completedTasks: mergeCompletions(first.completedTasks, second.completedTasks),
+    completedLessons: mergeCompletions(first.completedLessons, second.completedLessons),
+    passedQuizzes: mergeCompletions(first.passedQuizzes, second.passedQuizzes),
+    perfectQuizzes: mergeCompletions(first.perfectQuizzes, second.perfectQuizzes),
+    activeDays: sortedDays([...first.activeDays, ...second.activeDays]),
+  };
+}
+
+// Whether two copies hold the same facts with the same times.
+export function sameProgress(first: ProgressData, second: ProgressData): boolean {
+  const sameCompletions = completionKeys.every((key) => {
+    const ids = Object.keys(first[key]);
+
+    return (
+      ids.length === Object.keys(second[key]).length &&
+      ids.every((id) => first[key][id] === second[key][id])
+    );
+  });
+
+  return (
+    sameCompletions &&
+    first.activeDays.length === second.activeDays.length &&
+    first.activeDays.every((day, index) => day === second.activeDays[index])
+  );
+}
+
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function parseCompletions(value: unknown): Completions {
+  if (!isRecord(value)) return {};
+
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, string] =>
+        typeof entry[1] === "string" && !Number.isNaN(Date.parse(entry[1])),
+    ),
+  );
+}
+
+// Reads progress from storage, which may hold anything: whatever is broken is left out.
+export function parseProgress(value: unknown): ProgressData {
+  if (!isRecord(value)) return emptyProgress();
+
+  const days = Array.isArray(value.activeDays) ? (value.activeDays as unknown[]) : [];
+
+  return {
+    completedTasks: parseCompletions(value.completedTasks),
+    completedLessons: parseCompletions(value.completedLessons),
+    passedQuizzes: parseCompletions(value.passedQuizzes),
+    perfectQuizzes: parseCompletions(value.perfectQuizzes),
+    activeDays: sortedDays(
+      days.filter((day): day is string => typeof day === "string" && isDayKey(day)),
+    ),
+  };
+}

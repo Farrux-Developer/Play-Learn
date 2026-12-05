@@ -1,0 +1,64 @@
+"use client";
+
+import { Check } from "lucide-react";
+import { AnswerTaskBody } from "@/components/lesson/answer-task";
+import { CodeTaskBody } from "@/components/lesson/code-task";
+import { RichText } from "@/components/lesson/rich-text";
+import { WebTaskBody } from "@/components/lesson/web-task";
+import type { Task } from "@/content/schema";
+import type { LessonRef } from "@/lib/progress/rules";
+import { TASK_XP } from "@/lib/progress/xp";
+import { useProgressStore } from "@/store/progress-store";
+
+function Body({ task, onSolve }: { task: Task; onSolve: () => void }) {
+  switch (task.type) {
+    case "code":
+    case "sql":
+      return <CodeTaskBody task={task} onSolve={onSolve} />;
+    case "web":
+      return <WebTaskBody task={task} onSolve={onSolve} />;
+    default:
+      return <AnswerTaskBody task={task} onSolve={onSolve} />;
+  }
+}
+
+type TaskCardProps = {
+  lesson: LessonRef;
+  task: Task;
+  // The task's place in the lesson, counted from 1.
+  number: number;
+};
+
+export function TaskCard({ lesson, task, number }: TaskCardProps) {
+  const isSolved = useProgressStore((state) => Object.hasOwn(state.completedTasks, task.id));
+  const solveTask = useProgressStore((state) => state.solveTask);
+  const titleId = `${task.id}-title`;
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-6"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 id={titleId} className="text-lg">
+          Задание {number}. {task.title}
+        </h3>
+        {isSolved ? (
+          <p className="flex items-center gap-1 text-sm font-medium text-success">
+            <Check aria-hidden="true" className="size-4" />
+            Решено · +{TASK_XP} XP
+          </p>
+        ) : (
+          <p className="text-sm text-muted-foreground">+{TASK_XP} XP</p>
+        )}
+      </div>
+      <RichText text={task.prompt} />
+      <Body
+        task={task}
+        onSolve={() => {
+          solveTask(lesson, task.id);
+        }}
+      />
+    </section>
+  );
+}

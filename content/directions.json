@@ -1,0 +1,6 @@
+[
+  { "id": "web", "title": "Web" },
+  { "id": "ai", "title": "AI" },
+  { "id": "backend", "title": "Backend" },
+  { "id": "game-dev", "title": "Game Dev" }
+]
