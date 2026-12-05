@@ -41,7 +41,7 @@ jobs:
           npx prettier --write . > /dev/null || true
           git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
           echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
-  cls:
+  fonts:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -55,17 +55,32 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: What moves while a page loads, with its fonts late
+      - name: Which fonts draw the text, on a machine that has Arial
         run: |
           serve() {
             npm run build > "/tmp/build-$1.log" 2>&1 || { echo "$1: build failed"; tail -30 "/tmp/build-$1.log"; }
             node node_modules/next/dist/bin/next start --port "$2" > "/tmp/server-$1.log" 2>&1 &
             for i in $(seq 1 60); do curl -sf "http://localhost:$2/" > /dev/null && break; sleep 1; done
           }
-          echo "CLS-BEGIN"
-          serve new 3100
-          node probe/cls.mjs new http://localhost:3100 || echo "cls failed"
-          cp probe/site-header.old.txt components/site-header.tsx
-          serve old 3101
-          node probe/cls.mjs old http://localhost:3101 || echo "cls failed"
-          echo "CLS-END"
+          echo "FONTS-BEGIN"
+          serve now 3100
+          grep -rhoE "\-\-font-(inter|space-grotesk):[^;}]*" .next/static | sort -u | head -6
+          grep -rhoE "@font-face\{[^}]*Fallback[^}]*\}" .next/static | sort -u | cut -c1-260 | head -6
+          echo "--- without a font called Arial"
+          fc-list | grep -ci "arial" || true
+          node probe/fonts.mjs now-no-arial http://localhost:3100 || echo "fonts failed"
+          echo "--- with one"
+          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q fonttools
+          mkdir -p ~/.local/share/fonts
+          liberation=$(dirname "$(fc-list | grep -i "LiberationSans-Regular" | head -1 | cut -d: -f1)")
+          /tmp/venv/bin/python probe/rename-font.py "$liberation/LiberationSans-Regular.ttf" ~/.local/share/fonts/Arial.ttf Arial Regular ArialMT
+          /tmp/venv/bin/python probe/rename-font.py "$liberation/LiberationSans-Bold.ttf" ~/.local/share/fonts/Arial-Bold.ttf Arial Bold Arial-BoldMT
+          fc-cache -f
+          fc-list | grep -i "arial" | head -4
+          node probe/fonts.mjs now-arial http://localhost:3100 || echo "fonts failed"
+          sed -i 's/  variable: "--font-space-grotesk",/  variable: "--font-space-grotesk",\n  adjustFontFallback: false,/' app/fonts.ts
+          grep -n "adjustFontFallback" app/fonts.ts
+          serve fixed 3101
+          grep -rhoE "\-\-font-(inter|space-grotesk):[^;}]*" .next/static | sort -u | head -6
+          node probe/fonts.mjs fixed-arial http://localhost:3101 || echo "fonts failed"
+          echo "FONTS-END"
