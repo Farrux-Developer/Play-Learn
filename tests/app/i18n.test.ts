@@ -104,6 +104,22 @@ describe("the messages of the page that replaces a failed layout", () => {
   });
 });
 
+// Chrome has no data for Uzbek. Asked to write a number, a date or a plural in it, Intl there
+// answers in the browser's own language, without a word of warning: 1250.5 comes out as
+// "1,250.5" in an English Chrome and as "1 250,5" on the server, and a date as "2026 M12 5".
+describe("the messages in Uzbek", () => {
+  it("leave nothing to Intl: a number is put in as its digits", () => {
+    const texts = Object.values(uz).flatMap(function all(value: unknown): string[] {
+      return typeof value === "string" ? [value] : Object.values(value as object).flatMap(all);
+    });
+
+    expect(texts.length).toBeGreaterThan(200);
+    expect(
+      texts.filter((text) => /\{\w+,\s*(number|date|time|plural|selectordinal)\b/.test(text)),
+    ).toEqual([]);
+  });
+});
+
 describe("the languages of the site", () => {
   it("are Uzbek first, then Russian and English, each with its messages", () => {
     expect(routing.locales).toEqual(["uz", "ru", "en"]);

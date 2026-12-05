@@ -66,6 +66,15 @@ export function placeholders(message) {
 }
 
 /**
+ * A message without the values it takes, however each is to be written.
+ * @param {string} message
+ * @returns {string}
+ */
+function words(message) {
+  return message.replace(/\{\w+(?:,\s*\w+)?\}/g, "{}");
+}
+
+/**
  * What is wrong with the files, one line each. Empty when they agree.
  * @param {Record<string, unknown>} files messages by language: { en: {…}, ru: {…}, uz: {…} }
  * @returns {string[]}
@@ -109,10 +118,11 @@ export function compareMessages(files) {
       }
     }
     const source = texts.get(SOURCE);
-    const isSameEverywhere = new Set(texts.values()).size === 1;
+    // "+{xp, number} XP" and "+{xp} XP" have the same words: one text for every language.
+    const isSameEverywhere = new Set([...texts.values()].map(words)).size === 1;
     if (source !== undefined && !isSameEverywhere) {
       for (const [locale, text] of texts) {
-        if (locale !== SOURCE && text === source) {
+        if (locale !== SOURCE && words(text) === words(source)) {
           problems.push(`${key}: ${locale} repeats ${SOURCE} word for word`);
         }
       }

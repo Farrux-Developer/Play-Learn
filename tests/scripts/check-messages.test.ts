@@ -95,6 +95,16 @@ describe("compareMessages", () => {
     expect(compareMessages({ en: same, ru: same, uz: same })).toEqual([]);
   });
 
+  it("allows a text that differs only in how a number is written", () => {
+    const files = {
+      en: { Task: { reward: "+{xp, number} XP" } },
+      ru: { Task: { reward: "+{xp, number} XP" } },
+      uz: { Task: { reward: "+{xp} XP" } },
+    };
+
+    expect(compareMessages(files)).toEqual([]);
+  });
+
   it("lets each language keep its own name in its own letters", () => {
     const names = { LocaleSwitcher: { names: { ru: "Русский" } } };
 

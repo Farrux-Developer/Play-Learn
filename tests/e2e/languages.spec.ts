@@ -332,11 +332,12 @@ test.describe("numbers", () => {
     version: 1,
   });
 
-  // 25 lessons are 1250 XP: each language groups the digits in its own way.
+  // 25 lessons are 1250 XP. English and Russian group the digits, each in its own way. Uzbek
+  // gets the digits alone: Chrome has no Uzbek data for Intl (tests/app/i18n.test.ts).
   for (const [locale, text] of [
     ["en", "1,250 XP"],
     ["ru", "1\u00a0250 XP"],
-    ["uz", "1\u00a0250 XP"],
+    ["uz", "1250 XP"],
   ] as const) {
     test(`are written the way ${locale} writes them`, async ({ page }) => {
       await page.addInitScript(
