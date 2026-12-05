@@ -52,7 +52,8 @@ test("a page that fails while rendering gives way to the error page, and can be 
   await page.goto("/");
 
   await expect(errorTitle(page)).toBeVisible();
-  await expect(page.getByRole("alert")).toContainText("Ваш прогресс сохранён");
+  // Next.js keeps an alert of its own outside <main>, to announce navigations.
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Ваш прогресс сохранён");
   // Only the page gave way: the layout around it, with the header, is still there.
   await expect(header(page)).toBeVisible();
 

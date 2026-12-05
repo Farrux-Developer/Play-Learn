@@ -55,13 +55,20 @@ jobs:
       - name: Browser tests
         run: |
           echo "E2E-BEGIN"
-          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -500 || true
+          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -400 || true
           echo "--- error contexts"
-          for file in $(find test-results -name error-context.md 2>/dev/null | sort | head -6); do echo "### $file"; head -c 7000 "$file"; echo; done
+          for file in $(find test-results -name error-context.md 2>/dev/null | sort | head -4); do echo "### $file"; head -c 5000 "$file"; echo; done
           echo "E2E-END"
-  nav:
+      - name: The same links without their fetch ahead
+        run: |
+          sed -i 's/<Link prefetch {...props} \/>/<Link {...props} \/>/' components/tracks/course-link.tsx
+          grep -n "<Link" components/tracks/course-link.tsx
+          echo "RED-BEGIN"
+          npx playwright test --project=chromium --reporter=list --retries=0 tests/e2e/loading.spec.ts 2>&1 | cut -c1-400 | grep -v "^\s*[0-9]* |\|^\s*$" | tail -70 || true
+          echo "RED-END"
+  look:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
@@ -73,37 +80,64 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Three ways to open a track and a lesson
+      - name: Build
         run: |
-          variant() {
+          echo "BUILD-BEGIN"; npm run build 2>&1 | tail -40 || true; echo "BUILD-END"
+      - name: Screenshots
+        run: |
+          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
+          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
+          tar -czf /tmp/shots.tgz shots
+          ls -la /tmp/shots.tgz
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
+  lh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Lighthouse with and without the fetch ahead
+        run: |
+          measure() {
             label="$1"; port="$2"
-            if ! npm run build > "/tmp/build-$label.log" 2>&1; then echo "$label: build failed"; tail -40 "/tmp/build-$label.log"; return 0; fi
-            grep -E "/tracks|/game|^┌|○ |◐ |● |ƒ " "/tmp/build-$label.log" | head -24
+            npm run build > "/tmp/build-$label.log" 2>&1 || { echo "$label: build failed"; tail -30 "/tmp/build-$label.log"; return 0; }
             node node_modules/next/dist/bin/next start --port "$port" > "/tmp/server-$label.log" 2>&1 &
             server=$!
             for i in $(seq 1 60); do curl -sf "http://localhost:$port/" > /dev/null && break; sleep 1; done
-            for path in /tracks/web /tracks/web/first-page; do
-              curl -s "http://localhost:$port$path" > /tmp/page.html
-              echo "-- $label: $path: $(wc -c < /tmp/page.html) bytes; templates B: $(grep -o '<template id="B:' /tmp/page.html | wc -l); hidden S: $(grep -o '<div hidden id="S:' /tmp/page.html | wc -l); skeletons: $(grep -o 'data-slot="skeleton"' /tmp/page.html | wc -l)"
-            done
-            node probe/nav.mjs "$label" "http://localhost:$port" || { echo "$label: nav failed"; tail -20 "/tmp/server-$label.log"; }
+            rm -rf .lighthouseci lighthouse-results
+            printf '%s\n' "http://localhost:$port/" "http://localhost:$port/tracks" "http://localhost:$port/tracks/web" "http://localhost:$port/tracks/web/first-page" "http://localhost:$port/game" > lighthouse-urls.txt
+            npx --yes @lhci/cli@0.15.1 collect $(sed 's/^/--url=/' lighthouse-urls.txt) > "/tmp/lhci-$label.log" 2>&1 || tail -20 "/tmp/lhci-$label.log"
+            npx --yes @lhci/cli@0.15.1 upload > /dev/null 2>&1 || true
+            echo "-- $label"
+            node -e '
+              const fs = require("fs");
+              const dir = "lighthouse-results";
+              const runs = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "manifest.json").map((f) => JSON.parse(fs.readFileSync(dir + "/" + f, "utf8"))).filter((r) => r.categories);
+              const by = {};
+              for (const r of runs) (by[new URL(r.finalDisplayedUrl || r.finalUrl).pathname] ??= []).push(r);
+              const med = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+              for (const [path, rs] of Object.entries(by)) {
+                const perf = rs.map((r) => Math.round(r.categories.performance.score * 100));
+                const a = (id) => Math.round(med(rs.map((r) => r.audits[id].numericValue)));
+                console.log(`   ${path}: perf ${perf.join(" ")} (median ${med(perf)}); a11y ${med(rs.map((r) => Math.round(r.categories.accessibility.score * 100)))}; bp ${med(rs.map((r) => Math.round(r.categories["best-practices"].score * 100)))}; seo ${med(rs.map((r) => Math.round(r.categories.seo.score * 100)))}; LCP ${a("largest-contentful-paint")} ms; TBT ${a("total-blocking-time")} ms; CLS ${med(rs.map((r) => r.audits["cumulative-layout-shift"].numericValue)).toFixed(3)}; bytes ${a("total-byte-weight")}`);
+              }
+            '
             kill "$server" 2>/dev/null || true
             sleep 2
           }
-          echo "NAV-BEGIN"
-          grep -rhoE "progressiveChunkSize[^,;]{0,60}|DEFAULT_PROGRESSIVE_CHUNK_SIZE[^,;]{0,40}" node_modules/next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js | sort | uniq -c | head -12 || true
-          grep -rlE "using deprecated parameters for the initialization function" node_modules/@dimforge node_modules/@react-three 2>/dev/null | head -5 || true
-          variant plain 3100
-          sed -i 's/className="after:absolute after:inset-0"/prefetch className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
-          variant prefetch 3101
-          sed -i 's/prefetch className="after:absolute after:inset-0"/className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
-          sed -i '/^export const instant = false;$/d' "app/tracks/[slug]/page.tsx" "app/tracks/[slug]/[lesson]/page.tsx"
-          cp probe/v1-track-loading.txt "app/tracks/[slug]/loading.tsx"
-          cp probe/v1-lesson-loading.txt "app/tracks/[slug]/[lesson]/loading.tsx"
-          variant loading 3102
-          sed -i 's/className="after:absolute after:inset-0"/prefetch className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
-          variant loading-prefetch 3103
-          echo "NAV-END"
+          echo "LH-BEGIN"
+          measure with-prefetch 3200
+          sed -i 's/<Link prefetch {...props} \/>/<Link {...props} \/>/' components/tracks/course-link.tsx
+          measure without-prefetch 3201
+          echo "LH-END"
   dev:
     runs-on: ubuntu-latest
     timeout-minutes: 20

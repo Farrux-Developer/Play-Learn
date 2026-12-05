@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <PageShell>
       <HeroSection />
-      <div className="grid items-start gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <LazyProgressScene courseXp={courseXp(tracks)} />
         <ProgressSummary />
       </div>

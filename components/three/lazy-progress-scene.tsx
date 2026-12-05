@@ -26,14 +26,19 @@ export function LazyProgressScene({ courseXp }: { courseXp: number }) {
   const showScene = canRender && outcome !== "failed";
 
   return (
-    // The fixed-height wrapper prevents a layout shift when the scene arrives.
+    // Neither the picture nor the scene is in the flow, so the card keeps its height when one
+    // gives way to the other, and beside the progress summary it can be as tall as that card.
     <div
       ref={ref}
-      className={cn(cardVariants({ padding: "none" }), "relative h-80 overflow-hidden")}
+      className={cn(cardVariants({ padding: "none" }), "relative min-h-80 overflow-hidden")}
       role="img"
       aria-label="Кристалл, который растёт по мере набора опыта"
     >
-      {!(showScene && outcome === "ready") && <CrystalIllustration progress={growth} />}
+      {!(showScene && outcome === "ready") && (
+        <div className="absolute inset-0">
+          <CrystalIllustration progress={growth} />
+        </div>
+      )}
       {showScene && (
         <SceneErrorBoundary
           onError={() => {

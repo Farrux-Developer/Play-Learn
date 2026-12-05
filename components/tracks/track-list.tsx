@@ -1,11 +1,10 @@
-import type { Route } from "next";
-import Link from "next/link";
 import { cardVariants } from "@/components/card";
+import { CourseLink } from "@/components/tracks/course-link";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { TrackProgress } from "@/components/tracks/track-progress";
 import type { Track } from "@/content/schema";
 import { plural } from "@/lib/plural";
-import { trackLessons, trackSummary } from "@/lib/tracks";
+import { trackLessons, trackPath, trackSummary } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
 function TrackCard({ track, headingLevel }: { track: Track; headingLevel: "h2" | "h3" }) {
@@ -18,9 +17,9 @@ function TrackCard({ track, headingLevel }: { track: Track; headingLevel: "h2" |
       <DifficultyBadge difficulty={track.difficulty} />
       <Heading className="text-xl">
         {/* The link covers the whole card. */}
-        <Link href={`/tracks/${track.slug}` as Route} className="after:absolute after:inset-0">
+        <CourseLink href={trackPath(track)} className="after:absolute after:inset-0">
           {track.title}
-        </Link>
+        </CourseLink>
       </Heading>
       <p className="flex-1 text-sm leading-6 text-muted-foreground">{track.description}</p>
       <p className="text-sm">

@@ -1,25 +1,27 @@
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cardVariants } from "@/components/card";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
+import { CourseLink } from "@/components/tracks/course-link";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { TrackProgress } from "@/components/tracks/track-progress";
 import { tracks } from "@/content";
 import { plural } from "@/lib/plural";
-import { findTrack, lessonRef, trackLessons } from "@/lib/tracks";
+import { findTrack, lessonPath, lessonRef, trackLessons } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
   return tracks.map((track) => ({ slug: track.slug }));
 }
 
-// A link here waits for the page and shows no shell of it first. The page reads its address, and
-// a shell is what links fetch ahead for the whole route, so the page could be in one only as a
-// skeleton, inside a <Suspense> boundary (a `loading.tsx`). React would then send every
-// prerendered track as that skeleton, with the page in a hidden block that a script reveals.
+// A link to this page shows no shell of it first, and `instant = false` says that this is meant.
+// A shell is what every address of a route shares, so the page, known only by its address, could
+// be in one only as a skeleton: inside a <Suspense> boundary, as a `loading.tsx` makes. React
+// would then send each prerendered track as that skeleton too, with the track in a hidden block
+// that a script moves in, and without JavaScript there would be nothing to read. The links fetch
+// the whole page ahead instead (components/tracks/course-link.tsx).
 export const instant = false;
 
 export async function generateMetadata({ params }: PageProps<"/tracks/[slug]">): Promise<Metadata> {
@@ -65,12 +67,12 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">)
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-base">
-                      <Link
-                        href={`/tracks/${track.slug}/${lesson.slug}` as Route}
+                      <CourseLink
+                        href={lessonPath(track, lesson)}
                         className="after:absolute after:inset-0"
                       >
                         {lesson.title}
-                      </Link>
+                      </CourseLink>
                     </h3>
                     <p className="text-sm leading-6 text-muted-foreground">{lesson.summary}</p>
                     <p className="text-xs text-muted-foreground">

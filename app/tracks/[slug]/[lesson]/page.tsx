@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { LessonCompletion } from "@/components/lesson/lesson-completion";
@@ -9,11 +8,19 @@ import { TaskCard } from "@/components/lesson/task-card";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { buttonVariants } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
+import { CourseLink } from "@/components/tracks/course-link";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { tracks } from "@/content";
 import type { Lesson, Track } from "@/content/schema";
 import { plural } from "@/lib/plural";
-import { findLesson, findTrack, lessonRef, trackLessons } from "@/lib/tracks";
+import {
+  findLesson,
+  findTrack,
+  lessonPath,
+  lessonRef,
+  trackLessons,
+  trackPath,
+} from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -22,7 +29,7 @@ export function generateStaticParams() {
   );
 }
 
-// A link here waits for the page and shows no shell of it first: see app/tracks/[slug]/page.tsx.
+// A link to this page shows no shell of it first, by choice: see app/tracks/[slug]/page.tsx.
 export const instant = false;
 
 async function find(params: PageProps<"/tracks/[slug]/[lesson]">["params"]) {
@@ -55,8 +62,8 @@ function Neighbour({
   const isNext = direction === "next";
 
   return (
-    <Link
-      href={`/tracks/${track.slug}/${lesson.slug}` as Route}
+    <CourseLink
+      href={lessonPath(track, lesson)}
       className={cn(
         buttonVariants({ variant: isNext ? "default" : "outline" }),
         "h-auto min-h-11 max-w-full flex-col items-start gap-0 px-4 py-2 whitespace-normal",
@@ -69,7 +76,7 @@ function Neighbour({
         {isNext && <ArrowRight aria-hidden="true" />}
       </span>
       <span>{lesson.title}</span>
-    </Link>
+    </CourseLink>
   );
 }
 
@@ -89,7 +96,7 @@ export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[
         <Breadcrumbs
           items={[
             { label: "Треки", href: "/tracks" },
-            { label: track.title, href: `/tracks/${track.slug}` as Route },
+            { label: track.title, href: trackPath(track) },
             { label: module.title },
           ]}
         />

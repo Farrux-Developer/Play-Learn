@@ -1,11 +1,11 @@
 "use client";
 
 import { Check, Lock } from "lucide-react";
-import Link from "next/link";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { GameStage } from "@/components/game/game-stage";
+import { CourseLink } from "@/components/tracks/course-link";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -21,6 +21,7 @@ import {
 import { levelRules } from "@/lib/game/session";
 import { plural } from "@/lib/plural";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
+import { lessonPath } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 import { useGameStore } from "@/store/game-store";
@@ -152,12 +153,12 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
               В этом треке вы ещё не прошли ни одного теста, поэтому игра задаст вопросы первого
               урока.{" "}
               {firstLesson && (
-                <Link
-                  href={`/tracks/${track.slug}/${firstLesson.slug}`}
+                <CourseLink
+                  href={lessonPath(track, firstLesson)}
                   className="text-foreground underline underline-offset-4"
                 >
                   Открыть урок «{firstLesson.title}»
-                </Link>
+                </CourseLink>
               )}
             </>
           )}
