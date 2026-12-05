@@ -1,0 +1,111 @@
+## The first real model
+
+It is time to build a model that really predicts something. We start with the simplest one that is still useful, **linear regression**. It is a task about numbers: from one value (the area of a flat, say) predict another (its price).
+
+Draw points on a sheet of paper: the area of a flat across, its price up. Most often the cloud of points stretches “up and to the right”: the larger the area, the higher the price. If you draw a straight line through the cloud, you can read off a price for a new area. That is linear regression.
+
+<Callout type="analogy">
+
+Imagine stretching a thread between pins stuck in a board. The thread does not pass through every pin, but it shows the general direction. The job of training is to stretch it as well as possible.
+
+</Callout>
+
+## The formula of a line
+
+Any straight line is written with two numbers:
+
+```
+y = w · x + b
+```
+
+- `x` is what we know (the area);
+- `y` is what we predict (the price);
+- `w` is the **slope**: how much `y` grows when `x` grows by one. If `w = 100`, every extra metre adds 100 thousand;
+- `b` is the **intercept**: the value of `y` at `x = 0`. It is the “base” price.
+
+The numbers `w` and `b` are the **parameters** of the model, which we talked about in the first lesson. In code:
+
+```javascript
+function predict(w, b, x) {
+  return w * x + b;
+}
+
+console.log(predict(100, 500, 40)); // 4500
+```
+
+## How to measure whether a line is bad or good
+
+A line can be drawn in a thousand ways. To choose the best one, a **measure of error** is needed. For every point we work out the difference between what the line predicted and what is really there:
+
+```
+error = prediction − truth
+```
+
+The errors cannot simply be added up: +5 and −5 give 0 in sum, and a bad model looks perfect. So the errors are **squared** (the sign goes, and large misses are punished harder) and averaged. The result is the **mean squared error** (MSE):
+
+```javascript
+function mse(actual, predicted) {
+  let sum = 0;
+  for (let i = 0; i < actual.length; i++) {
+    sum += (actual[i] - predicted[i]) ** 2;
+  }
+  return sum / actual.length;
+}
+
+console.log(mse([3, 5], [2, 7])); // (1² + (−2)²) / 2 = 2.5
+```
+
+The smaller the MSE, the better the line. An MSE of zero means every point lies exactly on the line. Real data is almost never like that, and that is normal: data is “noisy”.
+
+The function we try to make smaller is called the **loss function**. Training is picking the parameters at which the loss is smallest.
+
+## The best line by a formula
+
+For one feature, mathematicians found a ready formula long ago, the **method of least squares**. First we find the means of `x` and `y`, and then:
+
+```
+w = Σ((x − mx) · (y − my)) / Σ((x − mx)²)
+b = my − w · mx
+```
+
+The sign `Σ` (“sigma”) means “the sum over all points”. The sense of the formula: the top measures how much `x` and `y` change together (when `x` is above its mean, is `y` above its mean too?), and the bottom scales that by the spread of `x` itself. The second line makes the line pass through the “centre of gravity” of all the points, `(mx, my)`.
+
+```javascript
+function fitLine(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((s, x) => s + x, 0) / n;
+  const my = ys.reduce((s, y) => s + y, 0) / n;
+
+  let top = 0;
+  let bottom = 0;
+  for (let i = 0; i < n; i++) {
+    top += (xs[i] - mx) * (ys[i] - my);
+    bottom += (xs[i] - mx) ** 2;
+  }
+  const w = top / bottom;
+  return { w, b: my - w * mx };
+}
+```
+
+You have just written your first training: a function received examples and picked the parameters of a model.
+
+## Limits
+
+- **A line is only a line.** If the real link bends (the price grows faster and faster, say), a line will not catch it. Then other models are needed.
+- **Do not go beyond the data.** A line trained on flats of 30 to 80 m² knows nothing about a hundred and fifty metres. A prediction beyond the range of the data is called extrapolation, and it is often wrong.
+- **A link is not a cause.** Sales of ice cream and the number of people who drown grow together in summer, but ice cream drowns nobody: they share a cause, the heat.
+- **Outliers pull the line.** One mistaken point can change the slope a great deal.
+
+<Callout type="tip">
+
+Regression with several features is built the same way: `y = w1·x1 + w2·x2 + … + b`. The formulas are more complex, and the idea is the same. In the next lesson we will learn to find parameters in a general way, which also works for models that have no ready formula.
+
+</Callout>
+
+## Key points
+
+- Linear regression predicts a number with the line `y = w·x + b`; `w` is the slope and `b` the intercept.
+- The error is measured by the MSE: the mean of the squared differences between prediction and truth.
+- The loss function shows how bad a model is; training makes it smaller.
+- For one feature the best line is given by the method of least squares.
+- Do not trust a model beyond the data it learned from.

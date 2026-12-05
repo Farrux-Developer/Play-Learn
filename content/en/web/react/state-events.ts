@@ -4,7 +4,8 @@ export const stateEvents: Lesson = {
   id: "web-state-events",
   slug: "state-events",
   title: "State and events",
-  summary: "How to make a component remember data and change the screen in answer to what a person does.",
+  summary:
+    "How to make a component remember data and change the screen in answer to what a person does.",
   minutes: 50,
   tasks: [
     {
@@ -111,7 +112,8 @@ The field has to be **controlled**: its value comes from state.`,
         'State for the text: `const [name, setName] = useState("");`.',
         "A controlled field has two attributes: `value={name}` and `onChange={(event) => setName(event.target.value)}`.",
       ],
-      starter: 'import { useState } from "react";\n\nfunction LiveGreeting() {\n  // Your code\n}\n',
+      starter:
+        'import { useState } from "react";\n\nfunction LiveGreeting() {\n  // Your code\n}\n',
       solution: `import { useState } from "react";
 
 function LiveGreeting() {

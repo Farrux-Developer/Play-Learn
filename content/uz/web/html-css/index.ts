@@ -9,6 +9,7 @@ export const htmlCss: Module = {
   id: "web-html-css",
   slug: "html-css",
   title: "HTML va CSS",
-  description: "Veb-sahifa nimalardan iborat va uni qanday qilib chiroyli hamda qulay qilish mumkin.",
+  description:
+    "Veb-sahifa nimalardan iborat va uni qanday qilib chiroyli hamda qulay qilish mumkin.",
   lessons: [firstPage, textLinksImages, formsSemantics, cssBasics, flexboxGrid],
 };

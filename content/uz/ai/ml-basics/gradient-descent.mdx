@@ -1,0 +1,121 @@
+## Formula boʻlmaganda
+
+Bitta belgili toʻgʻri chiziq uchun tayyor formula topildi. Lekin ob-havo bashoratidan tortib neyron tarmoqlargacha boʻlgan koʻpchilik modellar uchun bunday formula yoʻq. Parametrlarni **qadam-baqadam izlashga** toʻgʻri keladi. Buning asosiy usuli **gradiyent tushish** deb ataladi va u deyarli har qanday zamonaviy neyron tarmoqni oʻqitishning negizida yotadi.
+
+<Callout type="analogy">
+
+Siz quyuq tuman ichida tepalik yon bagʻrida turibsiz va pastlikdagi koʻlga tushmoqchisiz. Xarita yoʻq, faqat oyoq ostidagi yer koʻrinadi. Nima qilish kerak? Yon bagʻir qaysi tomonga eng tik pasayishini paypaslab topish, oʻsha tomonga qadam tashlash va buni takrorlash. Ertami-kechmi pastga yetib borasiz. Gradiyent tushish — shuning oʻzi.
+
+</Callout>
+
+## Xato landshafti
+
+`y = w·x + b` modelini va MSE xatosini eslaymiz. Har bir `(w, b)` qiymatlar juftligi uchun xato oʻziga xos boʻladi. Xatoni balandlik, `w` va `b` ni esa xaritadagi koordinatalar deb tasavvur qilsak, “landshaft” hosil boʻladi: model koʻp xato qiladigan joylarda tepaliklar, bashoratlar deyarli mukammal boʻlgan joyda esa pastlik.
+
+Oʻqitish — landshaftning tasodifiy nuqtasidan pastga, eng past nuqtaga boradigan yoʻl.
+
+## Hosila va gradiyent
+
+Pastga qaysi tomonga yurishni qanday bilish mumkin? Bunga **hosila** yordam beradi — u funksiya berilgan nuqtada **qanchalik tik oʻsishini** koʻrsatadigan son.
+
+`f(x) = (x − 3)²` funksiyasi (eng past nuqtasi 3 da boʻlgan parabola) uchun hosila `2 · (x − 3)` ga teng:
+
+- `x = 7` boʻlganda hosila 8 ga teng: funksiya oʻngga tik oʻsadi, demak, chapga yurish kerak;
+- `x = 0` boʻlganda hosila −6 ga teng: funksiya oʻngga qarab kamayadi, demak, oʻngga yurish kerak;
+- `x = 3` boʻlganda hosila 0 ga teng: biz tubdamiz.
+
+Parametrlar bir nechta boʻlsa, har birining oʻz hosilasi boʻladi, hammasi birgalikda esa **gradiyentni** hosil qiladi: bu eng tez oʻsish tomonini koʻrsatadigan strelka. Qarama-qarshi tomonga yurish kerak.
+
+## Bitta qadam
+
+```javascript
+x = x - learningRate * slope;
+```
+
+- `slope` — joriy nuqtadagi hosila (qiyalik);
+- `learningRate` — **oʻqitish tezligi**: qanchalik katta qadam tashlashimiz;
+- minus — chunki gradiyentga qarshi, **pastga** yuramiz.
+
+Buni koʻp marta takrorlaymiz:
+
+```javascript
+function descend(start, learningRate, steps) {
+  let x = start;
+  for (let i = 0; i < steps; i++) {
+    const slope = 2 * (x - 3);
+    x = x - learningRate * slope;
+  }
+  return x;
+}
+
+console.log(descend(0, 0.1, 100)); // ≈ 3
+```
+
+0 dan boshlaganda qadamlar shunday chiqadi: 0 → 0.6 → 1.08 → 1.46 → … → deyarli 3. Tubga qancha yaqin boʻlsak, yon bagʻir shuncha yotiq va qadamlar shuncha qisqa boʻladi.
+
+## Oʻqitish tezligi — asosiy murvat
+
+- **Juda kichik.** Tushish ishonchli, lekin juda sekin.
+- **Mos.** Tubga tez va ravon yaqinlashamiz.
+- **Juda katta.** Qadam tubdan uchib oʻtib, boshqa yon bagʻirga, baʼzan boshlagan joyimizdan ham balandroqqa tushadi. Xato oʻsa boshlaydi, sonlar esa cheksizlikka ketadi.
+
+Algoritm emas, odam tanlaydigan bunday sozlamalar (oʻqitish tezligi, epoxalar soni) **giperparametrlar** deb ataladi. Ular xato qanday pasayayotganiga qarab, sinab koʻrish yoʻli bilan tanlanadi.
+
+## Toʻgʻri chiziq uchun gradiyent tushish
+
+Gʻoyani `y = w·x + b` modeliga qoʻllaymiz. Har bir nuqta uchun xato `err = (w·x + b) − y`. Oʻrtacha kvadratik xatoning hosilalari quyidagicha:
+
+```
+dw = (2 / n) · Σ(err · x)
+db = (2 / n) · Σ(err)
+```
+
+Kod:
+
+```javascript
+function gradients(w, b, xs, ys) {
+  const n = xs.length;
+  let sumW = 0;
+  let sumB = 0;
+  for (let i = 0; i < n; i++) {
+    const err = w * xs[i] + b - ys[i];
+    sumW += err * xs[i];
+    sumB += err;
+  }
+  return { dw: (2 / n) * sumW, db: (2 / n) * sumB };
+}
+```
+
+Oʻqitish esa — sikl:
+
+```javascript
+function trainLine(xs, ys, learningRate, epochs) {
+  let w = 0;
+  let b = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    const { dw, db } = gradients(w, b, xs, ys);
+    w -= learningRate * dw;
+    b -= learningRate * db;
+  }
+  return { w, b };
+}
+```
+
+`w = 0`, `b = 0` dan boshlaymiz (stoldek tekis chiziq) va har bir **epoxada** — barcha misollar boʻyicha toʻliq oʻtishda — chiziqni ozgina yaxshilaymiz. Bir necha ming epoxadan soʻng parametrlar aniq formula beradigan qiymatlar bilan deyarli bir xil boʻladi. Lekin bu usulning afzalligi bor: u formula yoʻq joyda ham ishlaydi.
+
+## Amalda nimalar uchraydi
+
+- **Xato kamaymayapti.** Koʻpincha tezlik juda katta. Uni 10 baravar kamaytiring.
+- **Oʻqitish juda uzoq davom etyapti.** Tezlik juda kichik yoki belgilar har xil masshtabda (oldingi darslardagi normallashtirishni eslang: u tushishni tezlashtiradi).
+- **Soxta chuqurga tushib qolish.** Murakkab modellarning landshafti notekis, unda chuqurchalar koʻp; usul sayoz chuqurda qolib ketishi mumkin. Buning uchun “impuls” kabi takomillashtirishlar bor.
+- **Mini-paketlar.** Katta maʼlumotlarda gradiyent barcha misollar boʻyicha birdaniga emas, kichik ulushlar (_batch_) boʻyicha hisoblanadi. Bu tezroq, tushish esa biroz “gandiraklab” boradi, lekin ishonchli boʻladi.
+
+Qolgan hammasi — tafsilotlar. Xato yon bagʻri boʻylab pastga tushish gʻoyasi keyingi modulda oʻrganadigan neyron tarmoqlarda ham oʻsha-oʻsha qoladi.
+
+## Eng muhimi
+
+- Parametrlar uchun formula boʻlmasa, ular gradiyent tushish bilan izlanadi: xato yon bagʻri boʻylab pastga kichik qadamlar bilan.
+- Gradiyent xato qayerga oʻsishini koʻrsatadi; u parametrdan ayiriladi.
+- Qadam oʻqitish tezligining gradiyentga koʻpaytmasiga teng.
+- Juda katta tezlik sakrab oʻtib ketishga, juda kichik tezlik esa sekin oʻqitishga olib keladi.
+- Epoxa — oʻquv maʼlumotlari boʻyicha toʻliq oʻtish.

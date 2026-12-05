@@ -205,7 +205,8 @@ export const formsSemantics: Lesson = {
       prompt: "Which tag suits a text of many lines, such as a review or a comment?",
       options: ['`<input type="text">`', "`<textarea>`", "`<select>`", "`<label>`"],
       correct: 1,
-      explanation: "An `input` of the type text is for one line, and `textarea` is for a long text.",
+      explanation:
+        "An `input` of the type text is for one line, and `textarea` is for a long text.",
     },
   ],
 };

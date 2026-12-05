@@ -4,7 +4,8 @@ export const flexboxGrid: Lesson = {
   id: "web-flexbox-grid",
   slug: "flexbox-grid",
   title: "Flexbox, Grid and responsive pages",
-  summary: "How to lay blocks out in a row and in a grid, so that a page looks good on a phone too.",
+  summary:
+    "How to lay blocks out in a row and in a grid, so that a page looks good on a phone too.",
   minutes: 45,
   tasks: [
     {

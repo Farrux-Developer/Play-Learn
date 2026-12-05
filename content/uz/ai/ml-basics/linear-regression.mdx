@@ -1,0 +1,111 @@
+## Birinchi haqiqiy model
+
+Chindan ham biror narsani bashorat qiladigan model qurish vaqti keldi. Eng sodda, shu bilan birga foydali modeldan — **chiziqli regressiyadan** boshlaymiz. Bu sonlar haqidagi masala: bitta qiymat (masalan, kvartira maydoni) asosida boshqasini (narxni) bashorat qilish.
+
+Qogʻozga nuqtalar chizing: gorizontal boʻyicha kvartira maydoni, vertikal boʻyicha uning narxi. Koʻpincha nuqtalar buluti “yuqoriga va oʻngga” choʻzilgan boʻladi: maydon qancha katta boʻlsa, narx shuncha baland. Bulut orqali toʻgʻri chiziq oʻtkazilsa, unga qarab yangi maydon uchun narxni bashorat qilish mumkin. Chiziqli regressiya shuning oʻzi.
+
+<Callout type="analogy">
+
+Taxtaga qadalgan toʻgʻnagʻichlar orasiga ip tortayotganingizni tasavvur qiling. Ip har bir toʻgʻnagʻichdan oʻtmaydi, lekin umumiy yoʻnalishni koʻrsatadi. Oʻqitishning vazifasi — uni eng yaxshi tarzda tortish.
+
+</Callout>
+
+## Toʻgʻri chiziq formulasi
+
+Har qanday toʻgʻri chiziq ikki son bilan yoziladi:
+
+```
+y = w · x + b
+```
+
+- `x` — bizga maʼlum narsa (maydon);
+- `y` — bashorat qiladigan narsamiz (narx);
+- `w` — **qiyalik**: `x` bir birlikka oshganda `y` qanchaga oʻsishi. `w = 100` boʻlsa, har bir qoʻshimcha metr narxga 100 ming qoʻshadi;
+- `b` — **siljish**: `x = 0` boʻlgandagi `y` qiymati. Bu “boshlangʻich” narx.
+
+`w` va `b` sonlari — birinchi darsda gaplashganimiz model **parametrlari**. Kodda:
+
+```javascript
+function predict(w, b, x) {
+  return w * x + b;
+}
+
+console.log(predict(100, 500, 40)); // 4500
+```
+
+## Chiziq yaxshi yoki yomonligini qanday oʻlchash mumkin
+
+Toʻgʻri chiziqni ming xil usulda oʻtkazish mumkin. Eng yaxshisini tanlash uchun **xato oʻlchovi** kerak. Har bir nuqta uchun chiziq bashorat qilgan qiymat bilan haqiqiy qiymat orasidagi ayirmani hisoblaymiz:
+
+```
+xato = bashorat − haqiqat
+```
+
+Xatolarni shunchaki qoʻshib boʻlmaydi: +5 va −5 yigʻindida 0 beradi va yomon model mukammal boʻlib koʻrinadi. Shuning uchun xatolar **kvadratga** koʻtariladi (ishora yoʻqoladi, katta xatolar esa qattiqroq jazolanadi) va oʻrtachasi olinadi. Natijada **oʻrtacha kvadratik xato** (MSE, _mean squared error_) hosil boʻladi:
+
+```javascript
+function mse(actual, predicted) {
+  let sum = 0;
+  for (let i = 0; i < actual.length; i++) {
+    sum += (actual[i] - predicted[i]) ** 2;
+  }
+  return sum / actual.length;
+}
+
+console.log(mse([3, 5], [2, 7])); // (1² + (−2)²) / 2 = 2.5
+```
+
+MSE qancha kichik boʻlsa, chiziq shuncha yaxshi. MSE nol boʻlsa — barcha nuqtalar aynan chiziq ustida yotadi. Haqiqiy maʼlumotlarda bunday deyarli boʻlmaydi va bu tabiiy hol: maʼlumotlar “shovqin” qiladi.
+
+Biz kamaytirishga intiladigan funksiya **yoʻqotish funksiyasi** (_loss_) deb ataladi. Oʻqitish — yoʻqotish eng kichik boʻladigan parametrlarni tanlash.
+
+## Formula boʻyicha eng yaxshi chiziq
+
+Bitta belgi uchun matematiklar allaqachon tayyor formulani oʻylab topishgan — bu **eng kichik kvadratlar usuli**. Avval `x` va `y` ning oʻrtachalarini topamiz, soʻng:
+
+```
+w = Σ((x − mx) · (y − my)) / Σ((x − mx)²)
+b = my − w · mx
+```
+
+`Σ` (“sigma”) belgisi “barcha nuqtalar boʻyicha yigʻindi” degani. Formulaning maʼnosi shunday: surat `x` va `y` qanchalik birga oʻzgarishini oʻlchaydi (`x` oʻrtachadan yuqori boʻlganda `y` ham yuqorimi?), maxraj esa buni `x` ning oʻz tarqoqligiga nisbatan meʼyorlaydi. Ikkinchi qator chiziqni barcha nuqtalarning “ogʻirlik markazi” `(mx, my)` dan oʻtishga majbur qiladi.
+
+```javascript
+function fitLine(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((s, x) => s + x, 0) / n;
+  const my = ys.reduce((s, y) => s + y, 0) / n;
+
+  let top = 0;
+  let bottom = 0;
+  for (let i = 0; i < n; i++) {
+    top += (xs[i] - mx) * (ys[i] - my);
+    bottom += (xs[i] - mx) ** 2;
+  }
+  const w = top / bottom;
+  return { w, b: my - w * mx };
+}
+```
+
+Siz hozirgina oʻzingizning birinchi oʻqitishingizni yozdingiz: funksiya misollarni oldi va model parametrlarini tanladi.
+
+## Cheklovlar
+
+- **Toʻgʻri chiziq — faqat toʻgʻri chiziq.** Haqiqiy bogʻlanish egilsa (masalan, narx tobora tezroq oʻssa), toʻgʻri chiziq uni ilgʻay olmaydi. Unda boshqa modellar kerak.
+- **Maʼlumotlar chegarasidan chiqmang.** 30 dan 80 m² gacha boʻlgan kvartiralarda oʻqitilgan chiziq bir yuz ellik metr haqida hech narsa bilmaydi. Maʼlumotlar oraligʻidan tashqaridagi bashorat ekstrapolyatsiya deb ataladi va koʻpincha xato boʻladi.
+- **Bogʻlanish — sabab emas.** Muzqaymoq savdosi ham, choʻkib ketganlar soni ham yozda birga oʻsadi, lekin muzqaymoq hech kimni choʻktirmaydi: sabab umumiy — jazirama.
+- **Keskin qiymatlar chiziqni tortadi.** Bitta xato nuqta qiyalikni kuchli oʻzgartirib yuborishi mumkin.
+
+<Callout type="tip">
+
+Bir necha belgili regressiya ham xuddi shunday tuzilgan: `y = w1·x1 + w2·x2 + … + b`. Formulalari murakkabroq, gʻoyasi esa oʻsha-oʻsha. Keyingi darsda parametrlarni tayyor formulasi yoʻq modellar uchun ham ishlaydigan universal usulda topishni oʻrganamiz.
+
+</Callout>
+
+## Eng muhimi
+
+- Chiziqli regressiya sonni `y = w·x + b` toʻgʻri chizigʻi bilan bashorat qiladi; `w` — qiyalik, `b` — siljish.
+- Xato MSE bilan oʻlchanadi: bashorat va haqiqat orasidagi ayirmalar kvadratlarining oʻrtachasi.
+- Yoʻqotish funksiyasi model qanchalik yomonligini koʻrsatadi; oʻqitish uni kamaytiradi.
+- Bitta belgi uchun eng yaxshi chiziqni eng kichik kvadratlar usuli beradi.
+- Modelga u oʻrgangan maʼlumotlar chegarasidan tashqarida ishonmang.

@@ -4,8 +4,7 @@ export const cssBasics: Lesson = {
   id: "web-css-basics",
   slug: "css-basics",
   title: "CSS: selektorlar, ranglar va quti modeli",
-  summary:
-    "Sahifa qanday bezatiladi: elementlarni tanlash, rang, shrift va oraliqlarni belgilash.",
+  summary: "Sahifa qanday bezatiladi: elementlarni tanlash, rang, shrift va oraliqlarni belgilash.",
   minutes: 45,
   tasks: [
     {
@@ -232,13 +231,9 @@ Oddiy xatboshi fonsiz qolishi kerak.`,
         "Qutini tasavvur qilsak, `padding` — quti ichidagi yumshoq toʻldirgich, `margin` esa javondagi quti atrofidagi boʻsh joy.",
     },
     {
-      prompt: "Ikki qoidaning kuchi teng, ular bitta rang uchun bahslashyapti. Qaysi biri ishlaydi?",
-      options: [
-        "Oldin yozilgani",
-        "Keyin yozilgani",
-        "Qisqarogʻi",
-        "Brauzer tasodifiy tanlaydi",
-      ],
+      prompt:
+        "Ikki qoidaning kuchi teng, ular bitta rang uchun bahslashyapti. Qaysi biri ishlaydi?",
+      options: ["Oldin yozilgani", "Keyin yozilgani", "Qisqarogʻi", "Brauzer tasodifiy tanlaydi"],
       correct: 1,
       explanation:
         "Aniqlik darajasi teng boʻlsa, pastda turgan qoida yutadi. CSS nomidagi “kaskad” soʻzi shundan kelib chiqqan.",

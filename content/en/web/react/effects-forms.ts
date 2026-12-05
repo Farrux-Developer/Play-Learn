@@ -201,7 +201,8 @@ function TodoApp() {
         "Every second",
       ],
       correct: 1,
-      explanation: "An effect runs after drawing, so that it does not hold up showing the interface.",
+      explanation:
+        "An effect runs after drawing, so that it does not hold up showing the interface.",
     },
     {
       prompt: "What does an empty array of dependencies mean: `useEffect(() => { … }, [])`?",

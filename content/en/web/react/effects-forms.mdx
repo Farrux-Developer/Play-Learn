@@ -27,11 +27,11 @@ function TitleSync() {
 
 The array governs when the effect runs again:
 
-| The array        | When the effect runs                                      |
-| ---------------- | --------------------------------------------------------- |
-| `[]` (empty)     | once, after the first draw                                |
-| `[count]`        | after the first draw and after every change of `count`    |
-| not given at all | after every draw (which is almost never what you need)    |
+| The array        | When the effect runs                                   |
+| ---------------- | ------------------------------------------------------ |
+| `[]` (empty)     | once, after the first draw                             |
+| `[count]`        | after the first draw and after every change of `count` |
+| not given at all | after every draw (which is almost never what you need) |
 
 The rule is simple: if the effect uses a variable from the component (state, a prop), that variable has to be listed in the dependencies.
 
