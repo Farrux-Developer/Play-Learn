@@ -1,0 +1,22 @@
+# The local Supabase that the sign-in browser tests run against (npm run test:e2e:supabase; see
+# CLAUDE.md). Written for the Supabase CLI v3. Everything not set here stays at the CLI's defaults.
+project_id = "play-learn"
+
+[auth]
+# The production build that the browser tests serve.
+site_url = "http://localhost:3100"
+# Where a magic link sends the learner back (components/progress/sync-card.tsx).
+additional_redirect_urls = ["http://localhost:3100/tracks"]
+
+[auth.rate_limit]
+# Every test that signs in sends an email: the default of two an hour would stop the third.
+email_sent = 1000
+
+[auth.email]
+# Sign-in by email creates the account on the first link. The CLI v3 still reads this key and
+# warns that v4 calls it `enabled`.
+enable_signup = true
+
+# The local mailbox (Mailpit) that catches the magic links: tests/e2e/helpers/mailbox.ts.
+[local_smtp]
+enabled = true

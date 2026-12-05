@@ -23,18 +23,19 @@ visitor shows interest. Its design is in
 Requires Node.js 22.12 or newer. Run `npm install` first, then `npx playwright install chromium`
 once per machine for the browser tests.
 
-| Command                | Purpose                                         |
-| ---------------------- | ----------------------------------------------- |
-| `npm run dev`          | Start the development server (port 3000)        |
-| `npm run build`        | Create a production build                       |
-| `npm run start`        | Serve the production build                      |
-| `npm run test`         | Run the unit tests once (Vitest)                |
-| `npm run test:e2e`     | Build, then run the browser tests (Playwright)  |
-| `npm run lint`         | Lint with the ESLint CLI; warnings fail as well |
-| `npm run format`       | Format every file with Prettier                 |
-| `npm run format:check` | Check the formatting without writing            |
-| `npm run typecheck`    | `next typegen`, then `tsc --noEmit`             |
-| `npm run analyze`      | Write bundle reports to `.next/analyze/`        |
+| Command                     | Purpose                                               |
+| --------------------------- | ----------------------------------------------------- |
+| `npm run dev`               | Start the development server (port 3000)              |
+| `npm run build`             | Create a production build                             |
+| `npm run start`             | Serve the production build                            |
+| `npm run test`              | Run the unit tests once (Vitest)                      |
+| `npm run test:e2e`          | Build, then run the browser tests (Playwright)        |
+| `npm run test:e2e:supabase` | Build, then run the sign-in tests on a local Supabase |
+| `npm run lint`              | Lint with the ESLint CLI; warnings fail as well       |
+| `npm run format`            | Format every file with Prettier                       |
+| `npm run format:check`      | Check the formatting without writing                  |
+| `npm run typecheck`         | `next typegen`, then `tsc --noEmit`                   |
+| `npm run analyze`           | Write bundle reports to `.next/analyze/`              |
 
 Run a single test:
 
@@ -51,6 +52,21 @@ Use `npm run typecheck`, not bare `tsc`: on a fresh clone, global route types su
 
 `npm run test:e2e` builds the app and serves it on port 3100. Locally it reuses a server that is
 already listening there, so stop a stale one first.
+
+The tests that sign in live in `tests/e2e/supabase/` and need a local Supabase; `npm run test:e2e`
+skips them. To run them, start Docker, then:
+
+```bash
+npx supabase start                    # auth, the database with supabase/migrations, a mailbox
+npx supabase status -o env            # API_URL, PUBLISHABLE_KEY and MAILPIT_URL
+export E2E_SUPABASE=1 NEXT_PUBLIC_SUPABASE_URL=<API_URL> \
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY> E2E_MAILBOX_URL=<MAILPIT_URL>
+npm run test:e2e:supabase
+```
+
+`supabase/config.toml` is written for the Supabase CLI v3. The tests read the magic links from the
+local mailbox (`tests/e2e/helpers/mailbox.ts`). The build takes the variables, so stop a server
+that is already listening on port 3100 first.
 
 `npm run analyze` builds with webpack, because `@next/bundle-analyzer` does not support Turbopack.
 It leaves a webpack build in `.next`: run `npm run build` again before `npm run start`.
@@ -217,6 +233,7 @@ lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
 store/              Zustand stores
+supabase/config.toml The local Supabase of the sign-in tests
 supabase/migrations/ SQL for the progress tables, policies and the stats view
 types/              Ambient type declarations
 docs/superpowers/specs/ Design documents
@@ -226,6 +243,7 @@ scripts/ci/         Helpers for CI steps
 tests/              Unit tests, grouped by the folder they cover
 tests/content/      The rules every lesson follows, and its solutions
 tests/e2e/          Browser tests (Playwright)
+tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 ```
 
 - Course material (lessons, quizzes) lives in `content/`, never hardcoded in components.
@@ -304,6 +322,8 @@ for every push to `main`. Its jobs:
 - `checks`: `typecheck`, `lint`, `format:check` and `test`. Each runs even when an earlier one
   failed, so one run shows every problem.
 - `e2e`: the Playwright suite.
+- `critical-path`: the browser tests that sign in (`tests/e2e/supabase/`), against a local
+  Supabase that the job starts with the Supabase CLI at the version pinned in the workflow.
 - `lighthouse (1)` to `lighthouse (4)`: Lighthouse CI on every page of the site, split across four
   jobs. `@lhci/cli` runs through `npx` at the version pinned in the workflow.
 

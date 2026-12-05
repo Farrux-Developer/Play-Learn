@@ -78,6 +78,56 @@ jobs:
             test-results/
           retention-days: 7
 
+  # The browser tests that sign in, against a local Supabase: auth, its database with the
+  # migrations, and the mailbox that catches the magic links.
+  critical-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-supabase-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.mdx', '**/*.css') }}
+          restore-keys: next-supabase-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+      - name: Start a local Supabase
+        run: mkdir -p ci-logs && supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta 2>&1 | tee ci-logs/supabase.log || { bash scripts/ci/explain-failure.sh supabase; exit 1; }
+      - name: Point the build and the tests at it
+        run: |
+          eval "$(supabase status -o env)"
+          key=${PUBLISHABLE_KEY:-${ANON_KEY:-}}
+          mailbox=${MAILPIT_URL:-${INBUCKET_URL:-}}
+          if [ -z "${API_URL:-}" ] || [ -z "$key" ] || [ -z "$mailbox" ]; then
+            echo "::error title=Supabase::supabase status -o env gave no API URL, key or mailbox. It printed: $(supabase status -o env | cut -d= -f1 | tr '\n' ' ')"
+            exit 1
+          fi
+          {
+            echo "E2E_SUPABASE=1"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key"
+            echo "E2E_MAILBOX_URL=$mailbox"
+          } >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Builds the app with the local Supabase and serves it on port 3100 (playwright.config.ts).
+      - name: Browser tests against Supabase
+        run: npm run test:e2e:supabase 2>&1 | tee ci-logs/critical-path.log || { bash scripts/ci/explain-failure.sh critical-path; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report-supabase
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 40
