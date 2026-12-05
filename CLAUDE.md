@@ -343,8 +343,10 @@ The Lighthouse gate:
   (`sitePaths` in `lib/tracks.ts`), so a new page joins the gate on its own.
   `scripts/lighthouse/pages.ts` fails the job when the sitemap and the pages the build prerendered
   disagree. The 404 page is not measured.
-- It measures a production build with placeholder Supabase variables. A configured site downloads
-  supabase-js and an unconfigured one does not, so this is the heavier of the two.
+- It measures a production build with placeholder Supabase variables, as a site with sign-in
+  runs: the catalog shows the sign-in form. An anonymous visit downloads no supabase-js either way.
+- The matrix's list of shards is the only place that sets their number; each job reads the total
+  from `strategy.job-total`.
 - Lighthouse keeps its default mobile settings. Each page gets five runs, and the median run must
   reach the thresholds in `lighthouserc.json`. (Three runs at first; one page's median fell from
   92 to 86 on unchanged code, so the rule below raised them to five.)

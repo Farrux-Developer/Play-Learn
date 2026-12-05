@@ -1,20 +1,16 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
-import { tabTo } from "@/tests/e2e/helpers/focus";
+import { tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
 import { magicLink } from "@/tests/e2e/helpers/mailbox";
+import {
+  expectSaved,
+  needSupabase,
+  newAddress,
+  requestLink,
+  syncCard,
+} from "@/tests/e2e/helpers/supabase";
 
-test.skip(
-  !process.env.E2E_SUPABASE,
-  "Needs a local Supabase: start Docker, run `npx supabase start`, set the variables from " +
-    "`npx supabase status -o env`, then run `npm run test:e2e:supabase` (see CLAUDE.md).",
-);
-
-// An address that no earlier run has used, so that each test gets an account of its own.
-const newAddress = () =>
-  `learner-${String(Date.now())}-${Math.random().toString(36).slice(2, 8)}@example.com`;
-
-// The sign-in card of the catalog.
-const syncCard = (page: Page) => page.locator('section[aria-labelledby="sync-title"]');
+needSupabase();
 
 test("a magic link signs the learner in", async ({ page }) => {
   const email = newAddress();
@@ -28,11 +24,7 @@ test("a magic link signs the learner in", async ({ page }) => {
 
   await page.goto(await magicLink(email));
   await expect(page).toHaveURL(/\/tracks(\?|$)/);
-  // Signing in loads supabase-js, trades the link's code for a session and syncs: give it time.
-  await expect(syncCard(page).getByRole("status")).toHaveText(
-    `Прогресс сохранён в аккаунте ${email}.`,
-    { timeout: 20_000 },
-  );
+  await expectSaved(page, email);
 });
 
 // An email client usually opens the link in a new tab, not in the one that asked for it.
@@ -43,16 +35,13 @@ test("a link opened in another tab signs in the tab that asked for it", async ({
   const email = newAddress();
   await page.goto("/tracks");
   await page.waitForLoadState("networkidle");
-  await syncCard(page).getByRole("textbox", { name: "Электронная почта" }).fill(email);
-  await syncCard(page).getByRole("button", { name: "Получить ссылку" }).click();
-  await expect(syncCard(page).getByRole("status")).toContainText(`Письмо отправлено на ${email}.`);
+  await requestLink(page, email);
 
   const other = await context.newPage();
   await other.goto(await magicLink(email));
-  const saved = `Прогресс сохранён в аккаунте ${email}.`;
-  await expect(syncCard(other).getByRole("status")).toHaveText(saved, { timeout: 20_000 });
+  await expectSaved(other, email);
 
-  await expect(syncCard(page).getByRole("status")).toHaveText(saved, { timeout: 20_000 });
+  await expectSaved(page, email);
 });
 
 test("a link that cannot be sent is reported, and the page keeps working", async ({ page }) => {
@@ -74,20 +63,34 @@ test("the sign-in form and the signed-in card have no accessibility problems", a
   const email = newAddress();
   await page.goto("/tracks");
   await page.waitForLoadState("networkidle");
-  const field = syncCard(page).getByRole("textbox", { name: "Электронная почта" });
-  await expect(field).toBeVisible();
+  await expect(syncCard(page).getByRole("textbox", { name: "Электронная почта" })).toBeVisible();
   expect(await findAccessibilityProblems(page)).toEqual([]);
 
-  await field.fill(email);
-  await syncCard(page).getByRole("button", { name: "Получить ссылку" }).click();
-  await expect(syncCard(page).getByRole("status")).toContainText("Письмо отправлено");
+  await requestLink(page, email);
   expect(await findAccessibilityProblems(page)).toEqual([]);
 
   await page.goto(await magicLink(email));
-  // Signing in loads supabase-js, trades the link's code for a session and syncs: give it time.
-  await expect(syncCard(page).getByRole("status")).toHaveText(
-    `Прогресс сохранён в аккаунте ${email}.`,
-    { timeout: 20_000 },
-  );
+  await expectSaved(page, email);
   expect(await findAccessibilityProblems(page)).toEqual([]);
+});
+
+// The e2e job walks the catalog without Supabase, where it has no sign-in form.
+test("every stop of the catalog with its sign-in form shows a focus indicator", async ({
+  page,
+}) => {
+  await page.goto("/tracks");
+  await page.waitForLoadState("networkidle");
+  await expect(syncCard(page).getByRole("textbox", { name: "Электронная почта" })).toBeVisible();
+
+  const stops = await tabWalk(page);
+
+  expect(stops.map((stop) => stop.element)).toEqual(
+    expect.arrayContaining([
+      expect.stringMatching(/^input "Электронная почта/),
+      expect.stringMatching(/^button "Получить ссылку/),
+    ]),
+  );
+  for (const stop of stops) {
+    expect(stop.contrast, stop.element).toBeGreaterThanOrEqual(3);
+  }
 });

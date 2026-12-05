@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
 import { trackLessons } from "@/lib/tracks";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 // Practices that already hold, pinned so that they keep holding.
 
@@ -44,10 +45,7 @@ test("a lesson starts its checkers only when a learner first checks", async ({ p
   // esbuild-wasm, sql.js and linkedom live in Web Workers, which start on the first check.
   expect(page.workers()).toHaveLength(0);
 
-  await page
-    .locator(`section[aria-labelledby="${task.id}-title"]`)
-    .getByRole("button", { name: "Проверить" })
-    .click();
+  await taskCard(page, task).getByRole("button", { name: "Проверить" }).click();
 
   await expect.poll(() => page.workers().length, { timeout: 30_000 }).toBeGreaterThan(0);
 });
