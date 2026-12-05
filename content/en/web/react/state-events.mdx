@@ -1,0 +1,138 @@
+## An interface that changes
+
+All the components you have written so far were “frozen”: they got data and drew it. But a real application answers actions: a button is pressed and a number changes, text is typed and a hint updates. So a component needs **memory**: a place where changing data is kept. That memory is called **state**.
+
+## Why an ordinary variable will not do
+
+Let us try to write a counter head-on:
+
+```jsx
+function Counter() {
+  let count = 0;
+
+  return (
+    <button
+      onClick={() => {
+        count = count + 1;
+      }}
+    >
+      {count}
+    </button>
+  );
+}
+```
+
+It will not work, for two reasons. First, changing an ordinary variable **does not tell** React that the picture has to be updated. Second, a component is a function that runs anew at every redraw, and `count` becomes zero again every time.
+
+## The useState hook
+
+For memory React has special functions called **hooks**. The first of them is `useState`:
+
+```jsx
+import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return <button onClick={() => setCount(count + 1)}>Pressed: {count}</button>;
+}
+```
+
+Let us take apart `const [count, setCount] = useState(0);`:
+
+- `useState(0)` asks React for a cell of memory whose starting value is 0;
+- what comes back is an **array of two elements**: the current value and a function to replace it;
+- the names are yours to choose; the custom is `[thing, setThing]`.
+
+When you call `setCount(5)`, this is what happens:
+
+1. React remembers the new value;
+2. it calls the component **again**;
+3. this time `useState` gives 5, and the screen updates.
+
+<Callout type="analogy">
+
+A component is an actor who plays the part “from a clean sheet” at every entrance. State is a note in the prompter's pocket: “last time the score was 4”. At every entrance the actor asks for the note and plays by it.
+
+</Callout>
+
+<Callout type="warning">
+
+The rule of hooks: call them only at the top level of a component, not inside conditions, loops or nested functions. React tells hooks apart by the order in which they are called, and that order has to be the same at every draw.
+
+</Callout>
+
+## Events
+
+An event handler is passed as an attribute: `onClick`, `onChange`, `onSubmit`. The name is written with a small `on` and a capital letter for the event. The value is a **function**:
+
+```jsx
+<button onClick={() => setCount(0)}>Reset</button>
+```
+
+A common mistake is to call the function instead of passing it:
+
+```jsx
+<button onClick={setCount(0)}>Reset</button>   // an error: the call happens while drawing
+<button onClick={() => setCount(0)}>Reset</button>   // right
+```
+
+If you write a call, it runs while drawing, changes the state, causes a new draw, and so on without end.
+
+### Updating from the previous value
+
+When the new value is worked out from the old one, it is safer to pass a function:
+
+```jsx
+setCount((current) => current + 1);
+```
+
+React itself puts in the freshest value. That matters when several updates come one after another.
+
+## Controlled input fields
+
+An input field can be tied to state so that the state is the single source of truth:
+
+```jsx
+function LiveGreeting() {
+  const [name, setName] = useState("");
+
+  return (
+    <div>
+      <input value={name} onChange={(event) => setName(event.target.value)} />
+      <p>{name === "" ? "Type your name" : `Hello, ${name}!`}</p>
+    </div>
+  );
+}
+```
+
+There are two attributes here, and they always come as a pair: `value={name}` means “show what is in state”, and `onChange` means “when the person types, update the state”. `event.target.value` is the current text in the field. Such a field is called **controlled**.
+
+## State cannot be changed “in place”
+
+React notices a change only when it is given a **new** value. So arrays and objects in state are not changed directly; a copy is made:
+
+```jsx
+// Before
+const [items, setItems] = useState(["bread"]);
+
+// Wrong: the old array was changed, and React will not notice
+items.push("milk");
+setItems(items);
+
+// Right: a new array
+setItems([...items, "milk"]); // add
+setItems(items.filter((item) => item !== "bread")); // remove
+setItems(items.map((item) => (item === "bread" ? "a loaf" : item))); // replace
+```
+
+The three dots, `...items`, “spill” the elements of the old array into the new one. It is the same with objects: `setUser({ ...user, age: 28 })`.
+
+## Key points
+
+- State is a component's memory: `const [value, setValue] = useState(initial)`.
+- Calling the setter remembers the value and makes React redraw the component.
+- `onClick`, `onChange` and other handlers are given a function, not a call of it.
+- An input field is tied to state with the pair `value` and `onChange`.
+- Arrays and objects in state are not changed but replaced with a copy: `[...items, added]`, `filter`, `map`.
+- Hooks are called only at the top level of a component.

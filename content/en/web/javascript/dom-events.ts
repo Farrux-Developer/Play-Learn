@@ -158,7 +158,8 @@ form.addEventListener("submit", (event) => {
         "`querySelector` takes a CSS selector. A class is written in it with a dot, as in styles.",
     },
     {
-      prompt: "How does `textContent` differ from `innerHTML` when writing text that came from a user?",
+      prompt:
+        "How does `textContent` differ from `innerHTML` when writing text that came from a user?",
       options: [
         "It does not",
         "`textContent` puts in plain text and is safe, while `innerHTML` parses the string as markup and may run someone else's code",

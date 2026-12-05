@@ -114,7 +114,8 @@ yoshni yozing va uni \`console.log\` orqali konsolga chiqaring.`,
       prompt: '`"2" + 3` ifodasining natijasi nima boʻladi?',
       options: ["`5` soni", '`"23"` satri', "Xato", "`23` soni"],
       correct: 1,
-      explanation: "Qoʻshiluvchilardan biri satr boʻlsa, `+` qiymatlarni bitta satrga yopishtiradi.",
+      explanation:
+        "Qoʻshiluvchilardan biri satr boʻlsa, `+` qiymatlarni bitta satrga yopishtiradi.",
     },
     {
       prompt:

@@ -9,6 +9,7 @@ export const javascript: Module = {
   id: "web-javascript",
   slug: "javascript",
   title: "JavaScript",
-  description: "Sahifalarni oʻylashga, hisoblashga va harakatlarga javob berishga majbur qiladigan til.",
+  description:
+    "Sahifalarni oʻylashga, hisoblashga va harakatlarga javob berishga majbur qiladigan til.",
   lessons: [variablesTypes, conditionsLoops, functions, arraysObjects, domEvents],
 };

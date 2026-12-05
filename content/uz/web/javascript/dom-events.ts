@@ -184,7 +184,8 @@ form.addEventListener("submit", (event) => {
         "Siz funksiyani oʻzingiz chaqirmaysiz, uni brauzerga topshirasiz: hodisa yuz berganda uni brauzer chaqiradi.",
     },
     {
-      prompt: "Forma yuborilishini qayta ishlovchida `event.preventDefault()` nima uchun chaqiriladi?",
+      prompt:
+        "Forma yuborilishini qayta ishlovchida `event.preventDefault()` nima uchun chaqiriladi?",
       options: [
         "Forma tezroq yuborilishi uchun",
         "Sahifa qayta yuklanmasligi va JavaScript maʼlumotlarni oʻzi qayta ishlay olishi uchun",

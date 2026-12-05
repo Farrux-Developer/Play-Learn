@@ -122,7 +122,8 @@ qiymat esa shu harf soʻzda necha marta uchragani. Masalan, “dada” soʻzi uc
         "Massivdan nusxa oladi",
       ],
       correct: 1,
-      explanation: "`list.push(5)` roʻyxat oxiriga 5 ni qoʻshadi va massivning oʻzini oʻzgartiradi.",
+      explanation:
+        "`list.push(5)` roʻyxat oxiriga 5 ni qoʻshadi va massivning oʻzini oʻzgartiradi.",
     },
     {
       prompt: "`[1, 2, 3].map((n) => n * 2)` nimani qaytaradi?",

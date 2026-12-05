@@ -178,8 +178,7 @@ export const firstPage: Lesson = {
         "`<p>strong Important /strong</p>`",
       ],
       correct: 1,
-      explanation:
-        "Elements nest like boxes inside boxes: the one opened last is closed first.",
+      explanation: "Elements nest like boxes inside boxes: the one opened last is closed first.",
     },
   ],
 };

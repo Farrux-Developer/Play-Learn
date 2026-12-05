@@ -1,0 +1,121 @@
+## Bitta komponent — koʻp qiyofa
+
+Oʻtgan darsda siz doim bir xil narsani koʻrsatadigan `Cat` komponentini yozdingiz. Lekin haqiqiy interfeys — koʻrinishi bir xil, mazmuni har xil boʻlgan yuzlab qismlar: mahsulot kartochkasi, sharh, avatar. Har bir sharh uchun alohida komponent yozib oʻtirmaymiz-ku!
+
+Yechim — **xossalar** (inglizcha _props_, _properties_ soʻzidan). Bu ota komponent bola komponentga uzatadigan maʼlumotlar. Komponent bitta boʻlib qoladi, tashqi koʻrinishi esa unga nima uzatilganiga bogʻliq.
+
+<Callout type="analogy">
+
+Komponent — pechenye qolipi, xossalar esa xamir. Qolip bitta, pechenyelar esa har xil xamirdan chiqadi: dolchinli, shokoladli, yongʻoqli.
+
+</Callout>
+
+## Qanday uzatiladi va qanday olinadi
+
+Xossalar belgilashda HTML atributlari kabi yoziladi:
+
+```jsx
+<Greeting name="Aziz" />
+<Greeting name="Lola" />
+```
+
+Komponent esa ularni **bitta obyekt** — funksiyaning birinchi argumenti sifatida oladi:
+
+```jsx
+function Greeting(props) {
+  return <h2>Salom, {props.name}!</h2>;
+}
+```
+
+Natijada “Salom, Aziz!” va “Salom, Lola!” chiqadi. Funksiya bitta, lekin har xil maʼlumot bilan ikki marta chaqirilgan.
+
+## Destrukturizatsiya
+
+Har bir xossa oldiga `props.` deb yozish zeriktiradi. JavaScriptda qiymatlarni obyektdan toʻgʻridan-toʻgʻri funksiya qavslari ichida ajratib oladigan qisqa yozuv bor:
+
+```jsx
+function Greeting({ name }) {
+  return <h2>Salom, {name}!</h2>;
+}
+```
+
+Parametrlar roʻyxatidagi jingalak qavslar “xossalar obyektidan `name` ni ol” degani. Xossalar bir nechta boʻlsa, ular vergul bilan sanab chiqiladi: `function Card({ title, price })`.
+
+## Nimalarni uzatish mumkin
+
+Satrlar qoʻshtirnoqda, qolgan hammasi jingalak qavsda yoziladi:
+
+```jsx
+<Avatar
+  name="Aziz" // satr
+  size={48} // son
+  isOnline={true} // mantiqiy qiymat
+  tags={["doʻst", "oila"]} // massiv
+  user={{ id: 7 }} // obyekt: tashqi qavslar — “JavaScriptga deraza”, ichkilari — obyektning oʻzi
+  onClick={() => console.log("bosildi")} // funksiya
+/>
+```
+
+Eʼtibor bering: `size="48"` **satr** uzatadi, `size={48}` esa **son**. Bular har xil turlar, son bilan esa hisob-kitob qilish mumkin.
+
+Yana bir qisqartma: qiymatsiz atribut `true` degani. `<Avatar isOnline />` yozuvi `isOnline={true}` bilan bir xil.
+
+## Odatiy qiymatlar
+
+Ota komponent xossani uzatmasa, u `undefined` ga teng boʻladi. Majburiy boʻlmagan xossalarga darhol zaxira qiymat berib qoʻyish qulay:
+
+```jsx
+function Button({ label = "Bosing", size = 16 }) {
+  return <button style={{ fontSize: size }}>{label}</button>;
+}
+
+<Button />                         // “Bosing”, 16
+<Button label="Sotib olish" />     // “Sotib olish”, 16
+```
+
+## children: ichki kontent
+
+Baʼzan komponentga bitta qiymat emas, belgilashning butun bir boʻlagini uzatish kerak boʻladi, xuddi oddiy teglardagidek: `<div>…</div>`. Komponentning ochuvchi va yopuvchi teglari orasiga yozilgan hamma narsa maxsus **`children`** xossasiga keladi:
+
+```jsx
+function Panel({ title, children }) {
+  return (
+    <section className="panel">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <Panel title="Yangiliklar">
+      <p>Bugun koʻrgazma ochiladi.</p>
+      <p>Kirish bepul.</p>
+    </Panel>
+  );
+}
+```
+
+Panel ichida nima boʻlishini oldindan bilmaydi, unga buning ahamiyati ham yoʻq: u shunchaki sarlavhani chizadi va `children` ni koʻrsatadi. Ramkalar, kartochkalar, modal oynalar va boshqa universal oʻramlar shunday yaratiladi.
+
+## Maʼlumot yuqoridan pastga oqadi
+
+Xossalarning asosiy qoidasi: **komponent ularni faqat oʻqiydi**. `Greeting` ichida `props.name = "Lola"` deb yozib boʻlmaydi. Nimani uzatishni ota komponent hal qiladi, bola esa olganini koʻrsatadi, xolos.
+
+Bunday tartib **bir tomonlama maʼlumot oqimi** deb ataladi. U dasturni oldindan aytib boʻladigan qiladi: ekranda biror narsa notoʻgʻri boʻlsa, maʼlumot qayerdan kelganiga qarash kifoya, chunki yoʻl har doim bitta — yuqoridan pastga. Maʼlumot vaqt oʻtishi bilan oʻzgarib turishi uchun (masalan, layklar sanagichi) nima qilish kerak? Buning uchun komponentda holat bor. U bilan keyingi darslardan birida tanishamiz.
+
+<Callout type="tip">
+
+Xossa nomi maʼnoni tushuntirishi kerak: `price` degan nom `p` dan yaxshiroq, `isOnline` esa `status` dan tushunarliroq. Mantiqiy xossalar odatga koʻra `is` yoki `has` bilan boshlanadi.
+
+</Callout>
+
+## Eng muhimi
+
+- Xossalar (props) — ota komponent bola komponentga atributlar orqali uzatadigan maʼlumotlar.
+- Komponent ularni obyekt koʻrinishida oladi; darhol qavs ichida ajratib olish qulay: `function Card({ title })`.
+- Satrlar qoʻshtirnoqda, qolgani `{ }` ichida yoziladi; `size="48"` va `size={48}` — har xil turlar.
+- Majburiy boʻlmagan xossalarga odatiy qiymat beriladi.
+- Komponent teglari orasidagi hamma narsa `children` ga keladi.
+- Xossalar faqat oʻqiladi: ularni ota komponent oʻzgartiradi.
