@@ -299,9 +299,26 @@ test.describe("the fonts", () => {
     expect(cyrillic.some((face) => face.status === "loaded")).toBe(true);
   });
 
-  test("are not asked for Cyrillic by a page in Uzbek, which has none to draw", async ({
+  // Inter's Cyrillic file is preloaded on every page (app/fonts.ts), and a preloaded face counts
+  // as loaded whether or not anything is drawn with it. So the page is served here without its
+  // font preloads, which Next.js sends twice: in the `Link` header, and as hints (`:HL[…]`) in the
+  // data that React reads when it takes the page over. What the browser fetches then is what the
+  // page's own text asks for.
+  test("draw nothing in Cyrillic on a page in Uzbek: without the preload that face is never fetched", async ({
     page,
   }) => {
+    await page.route("**/uz/tracks", async (route) => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(
+        Object.entries(response.headers()).filter(([name]) => name.toLowerCase() !== "link"),
+      );
+      const body = (await response.text()).replaceAll(
+        /:HL\[\\"[^"\\]*\.woff2\\",\\"font\\",\{[^}]*\}\]\\n/g,
+        "",
+      );
+
+      await route.fulfill({ response, headers, body });
+    });
     await page.goto("/uz/tracks");
     await page.waitForLoadState("networkidle");
     const body = await firstFamily(page.locator("body"));
