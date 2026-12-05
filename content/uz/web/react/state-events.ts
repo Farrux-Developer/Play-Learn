@@ -63,9 +63,9 @@ function Counter() {
       type: "code",
       language: "jsx",
       title: "Tugma ostidagi sir",
-      prompt: `\`Secret\` komponenti \`button\` tugmasini koʻrsatadi. Sir yashirin turganda tugmada “Koʻrsatish” deb yozilgan,
+      prompt: `\`Secret\` komponenti \`button\` tugmasini koʻrsatadi. Sir yashirin turganda tugmada “Ochish” deb yozilgan,
 sahifada esa sirli xatboshi yoʻq. Tugma bosilgach, \`secret\` klassli va “Sir: 42” matnli \`p\` xatboshisi
-paydo boʻladi, tugmadagi yozuv esa “Yashirish” ga oʻzgaradi. Yana bir marta bosilsa, sir qayta yashirinadi.`,
+paydo boʻladi, tugmadagi yozuv esa “Yopish” ga oʻzgaradi. Yana bir marta bosilsa, sir qayta yashirinadi.`,
       hints: [
         "Holat mantiqiy boʻlishi mumkin: `const [isOpen, setIsOpen] = useState(false);`.",
         "Teskarisiga almashtirish: `setIsOpen(!isOpen)`.",
@@ -79,7 +79,7 @@ function Secret() {
 
   return (
     <div>
-      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? "Yashirish" : "Koʻrsatish"}</button>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? "Yopish" : "Ochish"}</button>
       {isOpen && <p className="secret">Sir: 42</p>}
     </div>
   );
@@ -87,16 +87,16 @@ function Secret() {
 `,
       tests: [
         {
-          name: "Boshida sir yoʻq, tugmada “Koʻrsatish” yozilgan",
-          code: 'const view = await render(Secret); expect(view.findAll(".secret")).toHaveLength(0); expect(view.text("button")).toBe("Koʻrsatish");',
+          name: "Boshida sir yoʻq, tugmada “Ochish” yozilgan",
+          code: 'const view = await render(Secret); expect(view.findAll(".secret")).toHaveLength(0); expect(view.text("button")).toBe("Ochish");',
         },
         {
           name: "Bosilgandan keyin sir koʻrinadi",
-          code: 'const view = await render(Secret); await view.click("button"); expect(view.text(".secret")).toBe("Sir: 42"); expect(view.text("button")).toBe("Yashirish");',
+          code: 'const view = await render(Secret); await view.click("button"); expect(view.text(".secret")).toBe("Sir: 42"); expect(view.text("button")).toBe("Yopish");',
         },
         {
           name: "Ikkinchi bosish sirni yana yashiradi",
-          code: 'const view = await render(Secret); await view.click("button"); await view.click("button"); expect(view.findAll(".secret")).toHaveLength(0); expect(view.text("button")).toBe("Koʻrsatish");',
+          code: 'const view = await render(Secret); await view.click("button"); await view.click("button"); expect(view.findAll(".secret")).toHaveLength(0); expect(view.text("button")).toBe("Ochish");',
         },
       ],
     },

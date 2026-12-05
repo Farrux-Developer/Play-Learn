@@ -38,19 +38,19 @@ export const variablesTypes: Lesson = {
       title: "Xaridni hisoblaymiz",
       prompt: `Bitta daftarning narxi \`price\` oʻzgaruvchisida, ularning soni esa \`count\` da turibdi.
 \`total\` oʻzgaruvchisiga butun xaridning qiymatini, \`message\` ga esa
-“Toʻlov: 27000 soʻm” koʻrinishidagi satrni yozing. Satrdagi son \`total\` dan olinishi kerak.`,
+“Jami: 27000 UZS” koʻrinishidagi satrni yozing. Satrdagi son \`total\` dan olinishi kerak.`,
       hints: [
         "Koʻpaytirish yulduzcha bilan yoziladi: `const total = price * count;`.",
-        "Qiymatni satr ichiga teskari qoʻshtirnoqlar yordamida qoʻyish mumkin: `` `Toʻlov: ${total} soʻm` ``.",
+        "Qiymatni satr ichiga teskari qoʻshtirnoqlar yordamida qoʻyish mumkin: `` `Jami: ${total} UZS` ``.",
       ],
       starter: "const price = 4500;\nconst count = 6;\n\n// total va message ni eʼlon qiling\n",
       solution:
-        "const price = 4500;\nconst count = 6;\n\nconst total = price * count;\nconst message = `Toʻlov: ${total} soʻm`;\n",
+        "const price = 4500;\nconst count = 6;\n\nconst total = price * count;\nconst message = `Jami: ${total} UZS`;\n",
       tests: [
         { name: "total narxning songa koʻpaytmasiga teng", code: "expect(total).toBe(27000);" },
         {
           name: "message total asosida tuzilgan",
-          code: 'expect(message).toBe("Toʻlov: 27000 soʻm");',
+          code: 'expect(message).toBe("Jami: 27000 UZS");',
         },
       ],
     },

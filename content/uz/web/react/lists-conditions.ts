@@ -52,7 +52,7 @@ unda har bir mevaga bitta \`li\` bandi toʻgʻri keladi. Har bir bandga noyob
       language: "jsx",
       title: "Kelgan xabarlar",
       prompt: `\`Inbox\` komponenti \`messages\` satrlar massivini oladi:
-- u boʻsh boʻlsa, \`empty\` klassli va “Yangi xabarlar yoʻq” matnli \`p\` xatboshisini qaytaradi;
+- u boʻsh boʻlsa, \`empty\` klassli va “Yangi xabar kelmagan” matnli \`p\` xatboshisini qaytaradi;
 - aks holda “Xabarlar: N” matnli \`h2\` sarlavhasini (N — ularning soni) va har bir xabarga
 bitta \`li\` toʻgʻri keladigan \`ul\` roʻyxatini qaytaradi.`,
       hints: [
@@ -63,7 +63,7 @@ bitta \`li\` toʻgʻri keladigan \`ul\` roʻyxatini qaytaradi.`,
       starter: "function Inbox({ messages }) {\n  // Kodingiz\n}\n",
       solution: `function Inbox({ messages }) {
   if (messages.length === 0) {
-    return <p className="empty">Yangi xabarlar yoʻq</p>;
+    return <p className="empty">Yangi xabar kelmagan</p>;
   }
 
   return (
@@ -80,8 +80,8 @@ bitta \`li\` toʻgʻri keladigan \`ul\` roʻyxatini qaytaradi.`,
 `,
       tests: [
         {
-          name: "Boʻsh quti: “Yangi xabarlar yoʻq” xabari",
-          code: 'const view = await render(Inbox, { messages: [] }); expect(view.text("p.empty")).toBe("Yangi xabarlar yoʻq"); expect(view.findAll("ul")).toHaveLength(0);',
+          name: "Boʻsh quti: “Yangi xabar kelmagan” xabari",
+          code: 'const view = await render(Inbox, { messages: [] }); expect(view.text("p.empty")).toBe("Yangi xabar kelmagan"); expect(view.findAll("ul")).toHaveLength(0);',
         },
         {
           name: "Xabarlar bor: sarlavha va roʻyxat",

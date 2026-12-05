@@ -40,16 +40,16 @@ sarlavhasini koʻrsatadi. Masalan, \`name="Aziz"\` uchun — “Salom, Aziz!”.
       prompt: `\`title\` va \`price\` xossali \`ProductCard\` komponentini yozing. U \`product\` klassli
 \`div\` qaytaradi, uning ichida:
 - nomi yozilgan \`h3\` sarlavhasi;
-- narxi “1200 soʻm” koʻrinishida yozilgan \`p\` xatboshisi.
+- narxi “1200 UZS” koʻrinishida yozilgan \`p\` xatboshisi.
 
-Narx berilmasa, “narxi soʻrov boʻyicha” deb koʻrsating (xossaning odatiy qiymati).`,
+Narx berilmasa, “narxi kelishiladi” deb koʻrsating (xossaning odatiy qiymati).`,
       hints: [
-        'Odatiy qiymat ajratib olish paytida beriladi: `function ProductCard({ title, price = "narxi soʻrov boʻyicha" })`.',
-        "Soʻmli narx: `<p>{price} soʻm</p>`. Lekin “narxi soʻrov boʻyicha” uchun “soʻm” soʻzi kerak emas: har xil matnni qanday qaytarishni oʻylab koʻring.",
+        'Odatiy qiymat ajratib olish paytida beriladi: `function ProductCard({ title, price = "narxi kelishiladi" })`.',
+        "Valyutali narx: `<p>{price} UZS</p>`. Lekin “narxi kelishiladi” uchun “UZS” kerak emas: har xil matnni qanday qaytarishni oʻylab koʻring.",
       ],
       starter: "function ProductCard() {\n  // Kodingiz\n}\n",
       solution: `function ProductCard({ title, price }) {
-  const label = price === undefined ? "narxi soʻrov boʻyicha" : \`\${price} soʻm\`;
+  const label = price === undefined ? "narxi kelishiladi" : \`\${price} UZS\`;
 
   return (
     <div className="product">
@@ -62,11 +62,11 @@ Narx berilmasa, “narxi soʻrov boʻyicha” deb koʻrsating (xossaning odatiy 
       tests: [
         {
           name: "Nomi va narxini koʻrsatadi",
-          code: 'const view = await render(ProductCard, { title: "Choynak", price: 1200 }); expect(view.text(".product h3")).toBe("Choynak"); expect(view.text(".product p")).toBe("1200 soʻm");',
+          code: 'const view = await render(ProductCard, { title: "Choynak", price: 1200 }); expect(view.text(".product h3")).toBe("Choynak"); expect(view.text(".product p")).toBe("1200 UZS");',
         },
         {
-          name: "Narxsiz — “narxi soʻrov boʻyicha”",
-          code: 'const view = await render(ProductCard, { title: "Choynak" }); expect(view.text(".product p")).toBe("narxi soʻrov boʻyicha");',
+          name: "Narxsiz — “narxi kelishiladi”",
+          code: 'const view = await render(ProductCard, { title: "Choynak" }); expect(view.text(".product p")).toBe("narxi kelishiladi");',
         },
       ],
     },

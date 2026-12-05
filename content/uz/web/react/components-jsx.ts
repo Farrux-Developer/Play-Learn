@@ -33,7 +33,7 @@ export const componentsJsx: Lesson = {
       type: "code",
       language: "jsx",
       title: "Belgilash ichidagi qiymatlar",
-      prompt: `\`Receipt\` komponenti “Jami: 360 soʻm” matnli xatboshini koʻrsatishi kerak.
+      prompt: `\`Receipt\` komponenti “Jami: 360 UZS” matnli xatboshini koʻrsatishi kerak.
 Summani \`price\` va \`count\` oʻzgaruvchilaridan toʻgʻridan-toʻgʻri komponent ichida hisoblang va
 belgilashga jingalak qavslar yordamida qoʻying.`,
       hints: [
@@ -42,11 +42,11 @@ belgilashga jingalak qavslar yordamida qoʻying.`,
       ],
       starter: "const price = 120;\nconst count = 3;\n\nfunction Receipt() {\n  // Kodingiz\n}\n",
       solution:
-        "const price = 120;\nconst count = 3;\n\nfunction Receipt() {\n  const total = price * count;\n\n  return <p>Jami: {total} soʻm</p>;\n}\n",
+        "const price = 120;\nconst count = 3;\n\nfunction Receipt() {\n  const total = price * count;\n\n  return <p>Jami: {total} UZS</p>;\n}\n",
       tests: [
         {
-          name: "“Jami: 360 soʻm” summasi koʻrsatilgan",
-          code: 'const view = await render(Receipt); expect(view.text("p")).toBe("Jami: 360 soʻm");',
+          name: "“Jami: 360 UZS” summasi koʻrsatilgan",
+          code: 'const view = await render(Receipt); expect(view.text("p")).toBe("Jami: 360 UZS");',
         },
       ],
     },

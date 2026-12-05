@@ -36,20 +36,20 @@ yuzini, yaʼni ularning koʻpaytmasini **qaytaradi**.`,
       language: "javascript",
       title: "Zaxira ismli salomlashuv",
       prompt: `\`greet(name)\` funksiyasi “Salom, <ism>!” satrini qaytaradi.
-Ism berilmasa, uning oʻrniga “doʻst” soʻzi qoʻyilsin: \`greet()\` chaqiruvi “Salom, doʻst!” ni qaytaradi.
+Ism berilmasa, uning oʻrniga “mehmon” soʻzi qoʻyilsin: \`greet()\` chaqiruvi “Salom, mehmon!” ni qaytaradi.
 Buning uchun parametrga odatiy qiymat bering.`,
       hints: [
         "Odatiy qiymat funksiya qavslari ichida yoziladi: `function f(x = 5) { … }`.",
         "Satrni shablon bilan yigʻish qulay: `` `Salom, ${name}!` ``.",
       ],
       starter: "function greet(name) {\n  return `Salom, ${name}!`;\n}\n",
-      solution: 'function greet(name = "doʻst") {\n  return `Salom, ${name}!`;\n}\n',
+      solution: 'function greet(name = "mehmon") {\n  return `Salom, ${name}!`;\n}\n',
       tests: [
         {
           name: 'greet("Aziz") Aziz bilan salomlashadi',
           code: 'expect(greet("Aziz")).toBe("Salom, Aziz!");',
         },
-        { name: "greet() doʻstga murojaat qiladi", code: 'expect(greet()).toBe("Salom, doʻst!");' },
+        { name: "greet() mehmonga murojaat qiladi", code: 'expect(greet()).toBe("Salom, mehmon!");' },
       ],
     },
     {
