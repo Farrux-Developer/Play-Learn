@@ -59,6 +59,17 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
     await page.addScriptTag({ path: axeSource });
   }
   const glow = await page.addStyleTag({ content: glowAsSolid });
+  // Colours that are still changing are judged once they settle, as a person ends up seeing them.
+  // An endless animation is not waited for, and nothing longer than two seconds.
+  await page.evaluate(async () => {
+    const running = document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+    await Promise.race([
+      Promise.all(running.map((animation) => animation.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]);
+  });
 
   const { standard, enhanced, unjudged } = await page.evaluate(
     async ({ tags, handChecked }) => {
