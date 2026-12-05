@@ -36,14 +36,15 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
               >
                 Попробовать снова
               </Button>
+              {/* A fresh copy of the page and its scripts, in case the ones here are what failed. */}
               <Button
                 variant="outline"
                 size="touch"
                 onClick={() => {
-                  window.location.assign("/");
+                  window.location.reload();
                 }}
               >
-                На главную
+                Обновить страницу
               </Button>
             </>
           }

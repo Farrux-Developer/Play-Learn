@@ -29,8 +29,7 @@ export function signInProblem(error: unknown): SignInProblem {
 
 export type LinkProblem =
   // The link was used already, or is too old.
-  | "expired"
-  | "failed";
+  "expired" | "failed";
 
 // What a magic link that could not sign the learner in left in the page's address. Supabase puts
 // `error`, `error_code` and `error_description` in the query or after the `#`.

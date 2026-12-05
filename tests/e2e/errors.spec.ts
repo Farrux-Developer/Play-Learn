@@ -23,10 +23,7 @@ for (const path of ["/tracks/no-such-track", "/tracks/web/no-such-lesson"]) {
     await page.goto(path);
 
     await expect(page.getByRole("heading", { level: 1, name: "Такой страницы нет" })).toBeVisible();
-    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-      "content",
-      /noindex/,
-    );
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
     await expect(header(page)).toBeVisible();
   });
 }

@@ -55,40 +55,13 @@ jobs:
       - name: Browser tests
         run: |
           echo "E2E-BEGIN"
-          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | tail -400 || true
+          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -500 || true
+          echo "--- error contexts"
+          for file in $(find test-results -name error-context.md 2>/dev/null | sort | head -6); do echo "### $file"; head -c 7000 "$file"; echo; done
           echo "E2E-END"
-  supabase:
+  nav:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    steps:
-      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - uses: supabase/setup-cli@v3
-        with:
-          version: 3.5.0
-      - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta > /tmp/supabase.log 2>&1 || { tail -30 /tmp/supabase.log; exit 1; }
-      - run: |
-          eval "$(supabase status -o env)"
-          {
-            echo "E2E_SUPABASE=1"
-            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
-            echo "E2E_MAILBOX_URL=${MAILPIT_URL:-${INBUCKET_URL:-}}"
-          } >> "$GITHUB_ENV"
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Browser tests against Supabase
-        run: |
-          echo "SUPA-BEGIN"
-          npx playwright test --project=supabase --reporter=list 2>&1 | tail -300 || true
-          echo "SUPA-END"
-  look:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
@@ -100,26 +73,37 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Build
+      - name: Three ways to open a track and a lesson
         run: |
-          echo "BUILD-BEGIN"; npm run build 2>&1 | tail -60 || true; echo "BUILD-END"
-      - name: What the server sends
-        run: |
-          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          echo "HTML-BEGIN"
-          grep -rn "progressiveChunkSize" node_modules/next/dist/server/app-render/*.js | cut -c1-300 | head -10 || true
-          for path in /tracks/web /tracks/web/first-page /game /; do
-            curl -s "http://localhost:3100$path" > /tmp/page.html
-            echo "$path: $(wc -c < /tmp/page.html) bytes; templates B: $(grep -o '<template id="B:' /tmp/page.html | wc -l); hidden S: $(grep -o '<div hidden id="S:' /tmp/page.html | wc -l); loading text: $(grep -c 'Загружаю' /tmp/page.html); skeletons: $(grep -o 'data-slot="skeleton"' /tmp/page.html | wc -l); h1 at byte $(grep -bo '<h1' /tmp/page.html | head -1 | cut -d: -f1)"
-          done
-          echo "HTML-END"
-      - name: Screenshots
-        run: |
-          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
-          tar -czf /tmp/shots.tgz shots
-          ls -la /tmp/shots.tgz
-          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
+          variant() {
+            label="$1"; port="$2"
+            if ! npm run build > "/tmp/build-$label.log" 2>&1; then echo "$label: build failed"; tail -40 "/tmp/build-$label.log"; return 0; fi
+            grep -E "/tracks|/game|^┌|○ |◐ |● |ƒ " "/tmp/build-$label.log" | head -24
+            node node_modules/next/dist/bin/next start --port "$port" > "/tmp/server-$label.log" 2>&1 &
+            server=$!
+            for i in $(seq 1 60); do curl -sf "http://localhost:$port/" > /dev/null && break; sleep 1; done
+            for path in /tracks/web /tracks/web/first-page; do
+              curl -s "http://localhost:$port$path" > /tmp/page.html
+              echo "-- $label: $path: $(wc -c < /tmp/page.html) bytes; templates B: $(grep -o '<template id="B:' /tmp/page.html | wc -l); hidden S: $(grep -o '<div hidden id="S:' /tmp/page.html | wc -l); skeletons: $(grep -o 'data-slot="skeleton"' /tmp/page.html | wc -l)"
+            done
+            node probe/nav.mjs "$label" "http://localhost:$port" || { echo "$label: nav failed"; tail -20 "/tmp/server-$label.log"; }
+            kill "$server" 2>/dev/null || true
+            sleep 2
+          }
+          echo "NAV-BEGIN"
+          grep -rhoE "progressiveChunkSize[^,;]{0,60}|DEFAULT_PROGRESSIVE_CHUNK_SIZE[^,;]{0,40}" node_modules/next/dist/compiled/react-dom/cjs/react-dom-server.node.production.js | sort | uniq -c | head -12 || true
+          grep -rlE "using deprecated parameters for the initialization function" node_modules/@dimforge node_modules/@react-three 2>/dev/null | head -5 || true
+          variant plain 3100
+          sed -i 's/className="after:absolute after:inset-0"/prefetch className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
+          variant prefetch 3101
+          sed -i 's/prefetch className="after:absolute after:inset-0"/className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
+          sed -i '/^export const instant = false;$/d' "app/tracks/[slug]/page.tsx" "app/tracks/[slug]/[lesson]/page.tsx"
+          cp probe/v1-track-loading.txt "app/tracks/[slug]/loading.tsx"
+          cp probe/v1-lesson-loading.txt "app/tracks/[slug]/[lesson]/loading.tsx"
+          variant loading 3102
+          sed -i 's/className="after:absolute after:inset-0"/prefetch className="after:absolute after:inset-0"/' components/tracks/track-list.tsx "app/tracks/[slug]/page.tsx"
+          variant loading-prefetch 3103
+          echo "NAV-END"
   dev:
     runs-on: ubuntu-latest
     timeout-minutes: 20

@@ -27,9 +27,7 @@ const pages = [
 
 // How far the page can be scrolled sideways.
 const sidewaysScroll = (page: Page) =>
-  page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // Scrolls to the bottom and back, so that what is drawn only near the screen is drawn.
 async function walkDown(page: Page): Promise<void> {

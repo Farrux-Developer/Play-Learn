@@ -46,9 +46,9 @@ describe("the design system", () => {
     const shadows = where((name) => /^(drop-)?shadow(-|$)/.test(name));
 
     expect(shadows.length).toBeGreaterThan(0);
-    expect(shadows.filter((use) => !use.startsWith("components/hero/start-learning-button.tsx"))).toEqual(
-      [],
-    );
+    expect(
+      shadows.filter((use) => !use.startsWith("components/hero/start-learning-button.tsx")),
+    ).toEqual([]);
   });
 
   it("builds every card with cardVariants", () => {

@@ -30,9 +30,7 @@ function json(body: unknown, status = 200): Response {
 
 describe("fetchAccountStats", () => {
   it("reads the account's numbers from the stats view", async () => {
-    const { client, asked } = clientWith(() =>
-      json([{ xp: 180, level: 1, longest_streak: 3 }]),
-    );
+    const { client, asked } = clientWith(() => json([{ xp: 180, level: 1, longest_streak: 3 }]));
 
     expect(await fetchAccountStats(client)).toEqual({ xp: 180, level: 1, longestStreak: 3 });
     expect(asked.map((url) => url.pathname)).toEqual(["/rest/v1/progress_stats"]);

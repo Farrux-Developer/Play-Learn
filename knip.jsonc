@@ -2,5 +2,5 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // The lesson page imports each lesson's theory by a path it builds from the address
   // (app/tracks/[slug]/[lesson]/page.tsx), which static analysis cannot follow.
-  "ignore": ["content/tracks/**/*.mdx"]
+  "ignore": ["content/tracks/**/*.mdx"],
 }

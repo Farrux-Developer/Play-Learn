@@ -16,6 +16,12 @@ export function generateStaticParams() {
   return tracks.map((track) => ({ slug: track.slug }));
 }
 
+// A link here waits for the page and shows no shell of it first. The page reads its address, and
+// a shell is what links fetch ahead for the whole route, so the page could be in one only as a
+// skeleton, inside a <Suspense> boundary (a `loading.tsx`). React would then send every
+// prerendered track as that skeleton, with the page in a hidden block that a script reveals.
+export const instant = false;
+
 export async function generateMetadata({ params }: PageProps<"/tracks/[slug]">): Promise<Metadata> {
   const track = findTrack(tracks, (await params).slug);
 

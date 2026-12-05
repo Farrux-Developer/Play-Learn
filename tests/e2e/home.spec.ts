@@ -44,8 +44,13 @@ test.describe("home page", () => {
   });
 
   test("starts with no experience", async ({ page }) => {
-    await expect(page.getByText("Уровень", { exact: true }).locator("xpath=..")).toContainText("0");
-    await expect(page.getByText("0 XP", { exact: true }).first()).toBeVisible();
+    // The header's badge counts the same level and XP: these are the figures of the summary.
+    const progress = page.getByRole("region", { name: "Ваш прогресс" });
+
+    await expect(progress.getByText("Уровень", { exact: true }).locator("xpath=..")).toContainText(
+      "0",
+    );
+    await expect(progress.getByText("0 XP", { exact: true })).toBeVisible();
   });
 
   test("is dark by default", async ({ page }) => {

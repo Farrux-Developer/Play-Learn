@@ -34,7 +34,8 @@ describe("signInProblem", () => {
 });
 
 describe("linkProblem", () => {
-  const expired = "error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid";
+  const expired =
+    "error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid";
 
   it("finds nothing in an ordinary address, or in one a good link came back to", () => {
     expect(linkProblem("https://play-learn.test/tracks")).toBeNull();

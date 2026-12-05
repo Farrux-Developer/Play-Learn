@@ -22,6 +22,9 @@ export function generateStaticParams() {
   );
 }
 
+// A link here waits for the page and shows no shell of it first: see app/tracks/[slug]/page.tsx.
+export const instant = false;
+
 async function find(params: PageProps<"/tracks/[slug]/[lesson]">["params"]) {
   const { slug, lesson } = await params;
   const track = findTrack(tracks, slug);

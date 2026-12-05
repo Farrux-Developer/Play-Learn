@@ -139,7 +139,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
             ))}
           </div>
         ) : (
-          <ChoicesSkeleton rows={tracks.length} className="grid gap-2 sm:grid-cols-2 *:h-11" />
+          <ChoicesSkeleton rows={tracks.length} className="grid gap-2 *:h-11 sm:grid-cols-2" />
         )}
         {/* Tall enough for the longest of its texts, so that nothing below moves when it arrives. */}
         <p className="min-h-15 text-sm text-muted-foreground sm:min-h-10">
@@ -212,7 +212,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
             })}
           </div>
         ) : (
-          <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 sm:grid-cols-3 *:h-15" />
+          <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 *:h-15 sm:grid-cols-3" />
         )}
         <p className="text-sm text-muted-foreground">
           За первое прохождение каждого уровня — {GAME_LEVEL_XP} XP. Повторять уровни можно сколько

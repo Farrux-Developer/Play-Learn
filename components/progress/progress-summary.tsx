@@ -39,10 +39,7 @@ export function ProgressSummary() {
   const streakAtRisk = stats !== undefined && stats.streak.current > 0 && !stats.streak.activeToday;
 
   return (
-    <section
-      aria-labelledby="progress-title"
-      className={cn(cardVariants(), "flex flex-col gap-4")}
-    >
+    <section aria-labelledby="progress-title" className={cn(cardVariants(), "flex flex-col gap-4")}>
       <h2 id="progress-title" className="text-lg">
         Ваш прогресс
       </h2>

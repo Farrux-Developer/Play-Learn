@@ -1,83 +1,40 @@
 import { type Page, expect, test } from "@playwright/test";
 import { tracks } from "@/content";
-import { trackLessons } from "@/lib/tracks";
+import { sitePaths } from "@/lib/tracks";
 
-const web = tracks.find((track) => track.slug === "web");
-const firstLesson = web ? trackLessons(web).at(0) : undefined;
 const skeletons = (page: Page) => page.locator('main [data-slot="skeleton"]');
 
-// Holds back every request for `path` until the returned function is called. What the page
-// fetched ahead of the click is already there: only what the click itself asks for waits.
-async function holdBack(page: Page, path: string): Promise<() => void> {
-  let release: () => void = () => undefined;
-  const held = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(`**${path}**`, async (route) => {
-    await held;
-    await route.continue();
-  });
-
-  return release;
-}
-
-test("a track opened from the catalog shows its skeleton at once, then its lessons", async ({
-  page,
+// No page waits for the server: each is prerendered, and arrives complete. A `loading.tsx` or a
+// <Suspense> boundary around a page would change that: React sends the fallback in the page's
+// place, and the page itself in a hidden block that a script moves in.
+test("every page is served whole: no part of it waits for a script to be shown", async ({
+  request,
 }) => {
-  if (!web) throw new Error("The course should have a Web track.");
-  await page.goto("/tracks");
-  await page.waitForLoadState("networkidle");
-  const release = await holdBack(page, "/tracks/web");
-
-  await page.locator('main a[href="/tracks/web"]').click();
-
-  await expect(page.getByText("Загружаю трек…")).toBeAttached();
-  await expect(skeletons(page).first()).toBeVisible();
-  // The layout stays as it was: only the page is waited for.
-  await expect(page.getByRole("navigation", { name: "Основная навигация" })).toBeVisible();
-
-  release();
-  await expect(page.getByRole("heading", { level: 1, name: web.title })).toBeVisible();
-  await expect(page.getByText("Загружаю трек…")).toHaveCount(0);
-});
-
-test("a lesson opened from its track shows its skeleton at once, then the lesson", async ({
-  page,
-}) => {
-  if (!web || !firstLesson) throw new Error("The Web track should have a first lesson.");
-  const path = `/tracks/web/${firstLesson.slug}`;
-  await page.goto("/tracks/web");
-  await page.waitForLoadState("networkidle");
-  const release = await holdBack(page, path);
-
-  await page.locator(`main a[href="${path}"]`).click();
-
-  await expect(page.getByText("Загружаю урок…")).toBeAttached();
-  await expect(skeletons(page).first()).toBeVisible();
-
-  release();
-  await expect(page.getByRole("heading", { level: 1, name: firstLesson.title })).toBeVisible();
-  await expect(page.getByText("Загружаю урок…")).toHaveCount(0);
-});
-
-// The skeletons belong to navigation. A direct visit gets the page prerendered whole: the
-// skeleton is not in its HTML, and the content is not waiting in a hidden block for a script.
-for (const [path, text, loading] of [
-  ["/tracks/web", "Модуль 1", "Загружаю трек"],
-  ["/tracks/web/first-page", "Практика", "Загружаю урок"],
-] as const) {
-  test(`${path} is served whole, without its skeleton`, async ({ request }) => {
+  const waiting: string[] = [];
+  for (const path of sitePaths(tracks)) {
     const html = await (await request.get(path)).text();
+    if (/<template id="B:|<div hidden[^>]*id="S:/.test(html)) waiting.push(path);
+  }
 
-    expect(html).toContain(text);
-    expect(html).not.toContain(loading);
-    expect(html).not.toMatch(/<div hidden[^>]*id="S:/);
-  });
-}
+  expect(waiting).toEqual([]);
+});
 
-test.describe("before saved progress is read", () => {
+test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("a lesson can be read: its theory, tasks and quiz are in the page", async ({ page }) => {
+    await page.goto("/tracks/web/first-page");
+
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("article", { name: "Теория" }).getByRole("heading").first(),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Практика" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Тест" })).toBeVisible();
+  });
+
+  // What is not known until the browser reads saved progress keeps its place as a skeleton, so
+  // that nothing shows a zero first and nothing jumps when the figures come.
   test("the game's lobby keeps the places of its choices, and offers no game yet", async ({
     page,
   }) => {
@@ -89,12 +46,12 @@ test.describe("before saved progress is read", () => {
     await expect(page.getByRole("button", { name: "Играть" })).toBeDisabled();
   });
 
-  test("the progress summary and the header keep the places of their figures", async ({
-    page,
-  }) => {
+  test("the progress summary and the header keep the places of their figures", async ({ page }) => {
     await page.goto("/tracks");
 
-    await expect(page.locator('section[aria-labelledby="progress-title"] [data-slot="skeleton"]')).toHaveCount(4);
+    await expect(
+      page.locator('section[aria-labelledby="progress-title"] [data-slot="skeleton"]'),
+    ).toHaveCount(4);
     await expect(page.getByRole("banner").locator('[data-slot="skeleton"]')).toHaveCount(1);
   });
 });
