@@ -41,9 +41,9 @@ jobs:
           npx prettier --write . > /dev/null || true
           git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
           echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
-  lhshift:
+  cls:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
@@ -54,36 +54,18 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: What Lighthouse sees move
+      - run: npx playwright install --with-deps chromium
+      - name: What moves while a page loads, with its fonts late
         run: |
-          measure() {
-            label="$1"; port="$2"
-            npm run build > "/tmp/build-$label.log" 2>&1 || { echo "$label: build failed"; tail -30 "/tmp/build-$label.log"; return 0; }
-            node node_modules/next/dist/bin/next start --port "$port" > "/tmp/server-$label.log" 2>&1 &
-            for i in $(seq 1 60); do curl -sf "http://localhost:$port/" > /dev/null && break; sleep 1; done
-            rm -rf .lighthouseci lighthouse-results
-            npx --yes @lhci/cli@0.15.1 collect --numberOfRuns=2 "--url=http://localhost:$port/tracks" "--url=http://localhost:$port/" "--url=http://localhost:$port/tracks/web/first-page" > "/tmp/lhci-$label.log" 2>&1 || tail -20 "/tmp/lhci-$label.log"
-            npx --yes @lhci/cli@0.15.1 upload > /dev/null 2>&1 || true
-            echo "-- $label"
-            node -e '
-              const fs = require("fs");
-              const dir = "lighthouse-results";
-              for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "manifest.json")) {
-                const r = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8"));
-                if (!r.categories) continue;
-                const items = (r.audits["layout-shifts"]?.details?.items ?? []).map((item) => ({
-                  score: item.score,
-                  node: item.node?.selector,
-                  label: (item.node?.nodeLabel ?? "").slice(0, 60),
-                  rect: item.node?.boundingRect && [item.node.boundingRect.top, item.node.boundingRect.height],
-                  causes: (item.subItems?.items ?? []).map((sub) => (sub.cause ?? "") + " " + (sub.extra?.value?.selector ?? sub.extra?.value?.url ?? "")),
-                }));
-                console.log(`   ${new URL(r.finalDisplayedUrl).pathname}: CLS ${r.audits["cumulative-layout-shift"].numericValue.toFixed(4)}; perf ${Math.round(r.categories.performance.score * 100)}; shifts ${JSON.stringify(items)}`);
-              }
-            '
+          serve() {
+            npm run build > "/tmp/build-$1.log" 2>&1 || { echo "$1: build failed"; tail -30 "/tmp/build-$1.log"; }
+            node node_modules/next/dist/bin/next start --port "$2" > "/tmp/server-$1.log" 2>&1 &
+            for i in $(seq 1 60); do curl -sf "http://localhost:$2/" > /dev/null && break; sleep 1; done
           }
-          echo "LHSHIFT-BEGIN"
-          measure new 3200
+          echo "CLS-BEGIN"
+          serve new 3100
+          node probe/cls.mjs new http://localhost:3100 || echo "cls failed"
           cp probe/site-header.old.txt components/site-header.tsx
-          measure old 3201
-          echo "LHSHIFT-END"
+          serve old 3101
+          node probe/cls.mjs old http://localhost:3101 || echo "cls failed"
+          echo "CLS-END"

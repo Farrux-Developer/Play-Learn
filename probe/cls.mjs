@@ -6,6 +6,11 @@ const browser = await chromium.launch();
 for (const width of [360, 375, 390, 412, 430]) {
   const context = await browser.newContext({ viewport: { width, height: 823 } });
   const page = await context.newPage();
+  // The fonts arrive after the page is first drawn, as they do on a slow connection.
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
   await page.addInitScript(() => {
     window.moved = [];
     new PerformanceObserver((list) => {
@@ -25,7 +30,7 @@ for (const width of [360, 375, 390, 412, 430]) {
       }
     }).observe({ type: "layout-shift", buffered: true });
   });
-  for (const path of ["/tracks", "/"]) {
+  for (const path of ["/tracks", "/", "/tracks/web", "/tracks/web/first-page", "/game", "/nope"]) {
     await page.goto(base + path, { waitUntil: "networkidle" });
     await page.waitForTimeout(1500);
     const header = await page.evaluate(() => {
