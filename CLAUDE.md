@@ -249,6 +249,9 @@ tests/e2e/          Browser tests (Playwright)
   `.mdx` fails `npm run build`.
 - Write for a reader who has never coded: define every term at its first use, and start with an
   everyday analogy.
+- Write currency in words («руб.»), and keep Latin letters within Latin-1. One ₽, or a letter
+  such as ā, makes the page download Inter's latin-ext font (85 KB); `tests/content/fonts.test.ts`
+  enforces it.
 - Each lesson has three or more tasks and exactly five quiz questions. Every `code` and `sql`
   task has a starter and a solution, and `tests/content/solutions.test.ts` runs them in Node with
   the real esbuild, sql.js, linkedom, React and three: the solution must pass every test and the
