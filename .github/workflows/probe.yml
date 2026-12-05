@@ -41,9 +41,9 @@ jobs:
           npx prettier --write . > /dev/null || true
           git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
           echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
-  readme:
+  click:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
@@ -55,14 +55,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Screenshots for the README
+      - name: What a click fetches
         run: |
           npm run build > /tmp/build.log 2>&1 || tail -30 /tmp/build.log
           npm run start -- --port 3100 > /tmp/server.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          echo "README-BEGIN"
-          node probe/readme-shots.mjs none || { echo "shots failed"; tail -50 /tmp/server.log; }
-          echo "README-END"
-          tar -czf /tmp/shots.tgz shots
-          ls -la /tmp/shots.tgz shots
-          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
+          echo "CLICK-BEGIN"
+          node probe/click.mjs || echo "click failed"
+          echo "CLICK-END"

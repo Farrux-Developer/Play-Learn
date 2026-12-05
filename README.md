@@ -25,12 +25,12 @@ lessons they have finished. The course is in Russian and written for someone who
 
 ## Screenshots
 
-| A lesson: the task, an editor, a live preview and the checks | Code Quest: a fragment asks a question from a finished lesson |
-| ------------------------------------------------------------- | -------------------------------------------------------------- |
+| A lesson: the task, an editor, a live preview and the checks        | Code Quest: a fragment asks a question from a finished lesson            |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![A question over the game's stage](docs/screenshots/game-question.webp) |
 
-| A track with three lessons passed | The game's second level |
-| --------------------------------- | ----------------------- |
+| A track with three lessons passed                    | The game's second level                                          |
+| ---------------------------------------------------- | ---------------------------------------------------------------- |
 | ![The Web track's page](docs/screenshots/track.webp) | ![Platforms, fragments and a portal](docs/screenshots/game.webp) |
 
 ![On a phone: the catalog, a quiz, and the game with its touch controls](docs/screenshots/phones.webp)
@@ -61,19 +61,19 @@ browser and hides nothing else.
 
 ### Commands
 
-| Command                     | What it does                                             |
-| --------------------------- | -------------------------------------------------------- |
-| `npm run dev`               | Development server on port 3000                          |
-| `npm run build`             | Production build                                         |
-| `npm run start`             | Serve the production build                               |
-| `npm run typecheck`         | Generate route types, then `tsc --noEmit`                |
-| `npm run lint`              | ESLint; a warning fails too                              |
-| `npm run format:check`      | Prettier, without writing                                |
-| `npm run knip`              | Unused files, exports and dependencies                   |
-| `npm run test`              | Unit tests (Vitest)                                      |
-| `npm run test:e2e`          | Build, then the browser tests (Playwright)               |
-| `npm run test:e2e:supabase` | The sign-in tests, against a local Supabase (see below)  |
-| `npm run analyze`           | Bundle reports in `.next/analyze/`                       |
+| Command                     | What it does                                            |
+| --------------------------- | ------------------------------------------------------- |
+| `npm run dev`               | Development server on port 3000                         |
+| `npm run build`             | Production build                                        |
+| `npm run start`             | Serve the production build                              |
+| `npm run typecheck`         | Generate route types, then `tsc --noEmit`               |
+| `npm run lint`              | ESLint; a warning fails too                             |
+| `npm run format:check`      | Prettier, without writing                               |
+| `npm run knip`              | Unused files, exports and dependencies                  |
+| `npm run test`              | Unit tests (Vitest)                                     |
+| `npm run test:e2e`          | Build, then the browser tests (Playwright)              |
+| `npm run test:e2e:supabase` | The sign-in tests, against a local Supabase (see below) |
+| `npm run analyze`           | Bundle reports in `.next/analyze/`                      |
 
 The browser tests need Chromium once per machine: `npx playwright install chromium`.
 
@@ -159,22 +159,40 @@ turned down and why.
 
 ## Why these technologies
 
-| Choice | Why it is here |
-| ------ | -------------- |
-| **Next.js 16** (App Router, Cache Components) | The course is static data, so the right output is prerendered HTML with a little client code on top. Server Components keep everything that is not interactive out of the bundle, and each route ships only its own code. |
-| **TypeScript**, strict, with typescript-eslint's `strictTypeChecked` | Sixty lessons are typed data. A task with a missing solution or a quiz with four questions is a compile error or a failed test, not a broken page. No `any` anywhere. |
-| **MDX** | Theory is prose with a few components (callouts, tables, code). It compiles at build time, so a lesson's text costs the reader no JavaScript. |
-| **Tailwind CSS 4 + shadcn/ui** (on Base UI) | One set of design tokens as CSS variables, used by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into the repository, so there is no component library to fight or to ship whole. |
-| **Zustand** | Progress has to be read outside React's render cycle (the 3D scenes read it every frame) and persisted to `localStorage`. A small store does both; a context would re-render the tree. |
-| **Supabase** | Sign-in by magic link means no passwords to keep. Postgres with Row Level Security lets the browser talk to the database directly, so the app has no API layer to write, host or secure. |
-| **TanStack Query** | For the one piece of server state, the account's numbers in the sign-in card. It is mounted there only, in a chunk that anonymous visitors never download. |
-| **esbuild-wasm, sql.js, linkedom** | They make checking possible without a server: no queue, no cost per run, no latency, and nothing to abuse. Each loads inside a worker on first use. |
-| **React Three Fiber + three.js** | Scenes are components that share state with the rest of the UI. All geometry is procedural: there is not one model file to download. |
-| **Rapier** (`@react-three/rapier`) | A platformer needs real collisions. It runs at a fixed step of 1/60 s, so a slow frame cannot change a level. |
-| **Vitest** | Fast unit tests in Node, including the run of every reference solution with the real compilers. |
-| **Playwright + axe-core** | The browser tests run against a production build: the flows, the keyboard, the accessibility rules on every page, three screen sizes, and sign-in against a local Supabase. |
-| **Lighthouse CI** | A budget is kept only if a machine enforces it. Every page of the site is measured on every pull request, five runs each, and the median has to pass. |
-| **knip, ESLint, Prettier, husky** | Nothing unused, nothing unformatted, checked before a commit and again in CI. |
+- **Next.js 16** (App Router, Cache Components). The course is static data, so the right output
+  is prerendered HTML with a little client code on top. Server Components keep everything that is
+  not interactive out of the bundle, and each route ships only its own code.
+- **TypeScript**, strict, with typescript-eslint's `strictTypeChecked`. Sixty lessons are typed
+  data. A task with a missing solution or a quiz with four questions is a compile error or a
+  failed test, not a broken page. There is no `any` anywhere.
+- **MDX.** Theory is prose with a few components (callouts, tables, code). It compiles at build
+  time, so a lesson's text costs the reader no JavaScript.
+- **Tailwind CSS 4 and shadcn/ui** (on Base UI). One set of design tokens as CSS variables, used
+  by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into
+  the repository, so there is no component library to fight or to ship whole.
+- **Zustand.** Progress has to be read outside React's render cycle (the 3D scenes read it every
+  frame) and persisted to `localStorage`. A small store does both; a context would re-render the
+  tree.
+- **Supabase.** Sign-in by magic link means no passwords to keep. Postgres with Row Level
+  Security lets the browser talk to the database directly, so the app has no API layer to write,
+  host or secure.
+- **TanStack Query.** For the one piece of server state, the account's numbers in the sign-in
+  card. It is mounted there only, in a chunk that anonymous visitors never download.
+- **esbuild-wasm, sql.js and linkedom.** They make checking possible without a server: no queue,
+  no cost per run, no round trip, and nothing to abuse. Each loads inside a worker on first use.
+- **React Three Fiber and three.js.** Scenes are components that share state with the rest of the
+  UI. All geometry is procedural: there is not one model file to download.
+- **Rapier** (`@react-three/rapier`). A platformer needs real collisions. It runs at a fixed step
+  of 1/60 s, so a slow frame cannot change a level.
+- **Vitest.** Fast unit tests in Node, including the run of every reference solution with the
+  real compilers.
+- **Playwright and axe-core.** The browser tests run against a production build: the flows, the
+  keyboard, the accessibility rules on every page, three screen sizes, and sign-in against a
+  local Supabase.
+- **Lighthouse CI.** A budget is kept only if a machine enforces it. Every page of the site is
+  measured on every pull request, five runs each, and the median has to pass.
+- **knip, ESLint, Prettier and husky.** Nothing unused, nothing unformatted, checked before a
+  commit and again in CI.
 
 ## Quality gates
 

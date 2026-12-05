@@ -68,9 +68,11 @@ test.describe("home page", () => {
   });
 
   test("sets headings in Space Grotesk, and their Cyrillic in Inter", async ({ page }) => {
-    const families = await page
-      .getByRole("heading", { level: 1 })
-      .evaluate((heading) => getComputedStyle(heading).fontFamily.split(",").map((name) => name.trim()));
+    const families = await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
+      getComputedStyle(heading)
+        .fontFamily.split(",")
+        .map((name) => name.trim()),
+    );
 
     // Space Grotesk has no Cyrillic, so a letter it lacks goes to the next font in the list, and
     // that has to be Inter. A stand-in for Space Grotesk made of a local font, which next/font
