@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyProgress } from "@/lib/progress/data";
 import {
+  GAME_LEVEL_XP,
   LESSON_XP,
   PERFECT_QUIZ_BONUS,
   TASK_XP,
@@ -31,6 +32,16 @@ describe("XP rules", () => {
     };
 
     expect(totalXp(data)).toBe(50 + 3 * 20 + 30);
+  });
+
+  it("gives 40 XP for each level of the game", () => {
+    const data = {
+      ...emptyProgress(),
+      completedGameLevels: { "quest-web-1": time, "quest-web-2": time },
+    };
+
+    expect(GAME_LEVEL_XP).toBe(40);
+    expect(totalXp(data)).toBe(80);
   });
 
   it("gives nothing for merely passing a quiz", () => {
