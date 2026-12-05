@@ -113,7 +113,16 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+
+  /* One focus indicator for everything that takes focus from the keyboard: a solid ring in the
+     light tint of the primary, far above 3:1 on every surface. A task's preview gets it while
+     focus is inside the frame, which no selector can see (hooks/use-frame-focus.ts). */
+  :focus-visible,
+  iframe[data-focused] {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   html {

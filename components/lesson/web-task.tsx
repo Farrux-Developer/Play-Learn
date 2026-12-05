@@ -7,6 +7,7 @@ import { CodeEditor } from "@/components/lesson/code-editor";
 import { Help } from "@/components/lesson/help";
 import { useCheck } from "@/components/lesson/use-check";
 import type { WebTask } from "@/content/schema";
+import { useFrameFocus } from "@/hooks/use-frame-focus";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { buildWebDocument, checkWebTask } from "@/lib/checks/web";
 import { useDraftStore } from "@/store/draft-store";
@@ -43,6 +44,8 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
   const preview = usePaused(buildWebDocument({ html, css }), 400);
   const previewArea = useRef<HTMLDivElement>(null);
   const isPreviewNear = useNearViewport(previewArea);
+  const previewFrame = useRef<HTMLIFrameElement>(null);
+  useFrameFocus(previewFrame);
 
   const run = () => {
     void check(() => checkWebTask({ html, css }, task.checks));
@@ -78,6 +81,7 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
           {isPreviewNear ? (
             // An empty sandbox: no scripts, and no access to this page.
             <iframe
+              ref={previewFrame}
               title={`Предпросмотр: ${task.title}`}
               sandbox=""
               srcDoc={preview}
