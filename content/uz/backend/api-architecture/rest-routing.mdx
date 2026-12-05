@@ -1,0 +1,123 @@
+## API — dasturlar orasidagi suhbat
+
+**API** (_Application Programming Interface_) — bir dastur boshqasidan nimadir soʻraydigan “rozetkalar” toʻplami. Mobil ilova lentangizni koʻrsatayotganda serverning APIsiga murojaat qiladi: “42-foydalanuvchining oxirgi postlarini ber”. Server esa JSON formatidagi maʼlumotlar bilan javob beradi.
+
+Bunday APIlarning eng keng tarqalgan uslubi **REST** (_Representational State Transfer_) deb ataladi. Bu texnologiya emas, API tushunarli va oldindan bilsa boʻladigan boʻlishi uchun manzillarni qanday qurish va HTTP metodlaridan qanday foydalanish haqidagi kelishuvlar toʻplami. Notanish REST APIni uchratsangiz, u qanday tuzilganini allaqachon taxmin qila olasiz.
+
+## REST tamoyillari
+
+### 1. Hamma narsa — resurslar
+
+**Resurs** — API gapiradigan har qanday obyekt: foydalanuvchi, buyurtma, izoh. Har bir resursning **manzili** bor va unda **koʻplikdagi ot** yoziladi:
+
+```
+/users            — foydalanuvchilar toʻplami
+/users/42         — bitta foydalanuvchi
+/users/42/orders  — 42-foydalanuvchining buyurtmalari
+```
+
+### 2. Amal — bu HTTP metodi
+
+Manzilga feʼl qoʻshilmaydi. Resurs bilan nima qilish kerakligini metod aytadi:
+
+| Soʻrov | Nima qiladi | Muvaffaqiyatli javob |
+| ------------------ | --------------------- | ----------------- |
+| `GET /users` | foydalanuvchilar roʻyxati | `200` + massiv |
+| `GET /users/42` | bitta foydalanuvchi | `200` + obyekt |
+| `POST /users` | foydalanuvchi yaratish | `201` + yaratilgani |
+| `PUT /users/42` | foydalanuvchini almashtirish | `200` |
+| `PATCH /users/42` | maydonlarning bir qismini oʻzgartirish | `200` |
+| `DELETE /users/42` | oʻchirish | tanasiz `204` |
+
+Solishtiring: `POST /createUser` va `GET /getUser?id=42` — qoʻpol. RESTda xuddi shu narsa ortiqcha soʻzlarsiz ifodalanadi: `POST /users` va `GET /users/42`.
+
+### 3. Oldindan bilsa boʻladigan javoblar
+
+Turli natijalar uchun — turli kodlar: yaratilgandan keyin `201`, oʻchirilgandan keyin `204`, resurs boʻlmasa `404`, soʻrov notoʻgʻri tuzilgan boʻlsa `400`, ziddiyatda (masalan, pochta band) `409`. Xato tanasi ham bir xil shaklda qilinadi: `{ "error": "User not found" }`.
+
+### 4. Filtrlar — soʻrov parametrlarida
+
+Tanlashning har bir varianti uchun alohida manzil yaratmang. `?` dan keyingi parametrlardan foydalaning:
+
+```
+GET /users?active=true&sort=name&page=2&pageSize=20
+```
+
+### 5. Holatsiz
+
+Har bir soʻrov oʻz-oʻzicha yetarli: server oldingisini “eslab qolishi” shart emas. Kerakli hamma narsa (masalan, kimligingiz) soʻrov bilan birga keladi. Bu masshtablashni osonlashtiradi: oʻnta serverdan istalgani istalgan soʻrovga javob bera oladi.
+
+### 6. Versiyalar
+
+API nomuvofiq tarzda oʻzgarganda, uning versiyasi manzilga chiqariladi: `/v1/users`, `/v2/users`. Eski mijozlar birinchi versiya bilan ishlashda davom etadi.
+
+## Marshrutlash: qaysi kodni bajarish kerak
+
+Server soʻrov oladi: `GET /users/42`. U qaysi funksiyani chaqirishni qayerdan biladi? Buning uchun **marshrutizator** (_router_) bor: “metod + manzil qolipi → qayta ishlovchi” jadvali.
+
+```javascript
+router.add("GET", "/users", listUsers);
+router.add("POST", "/users", createUser);
+router.add("GET", "/users/:id", getUser);
+router.add("DELETE", "/users/:id", deleteUser);
+```
+
+`/users/:id` qolipidagi ikki nuqtali qism — **parametr**: uning oʻrniga istalgan qiymat qoʻyiladi, qayta ishlovchi esa uni nomi boʻyicha oladi. `GET /users/42` uchun solishtirish `{ id: "42" }` ni beradi.
+
+Manzilni qolip bilan solishtirish — murakkab boʻlmagan algoritm: ikkala satrni “/” boʻyicha boʻlib, juft-juft solishtirish: oddiy qism mos kelishi kerak, ikki nuqtali qism esa parametr sifatida olinadi.
+
+```javascript
+function matchRoute(pattern, path) {
+  const patternParts = pattern.split("/").filter(Boolean);
+  const pathParts = path.split("/").filter(Boolean);
+  if (patternParts.length !== pathParts.length) return null;
+
+  const params = {};
+  for (let i = 0; i < patternParts.length; i++) {
+    const expected = patternParts[i];
+    const actual = pathParts[i];
+    if (expected.startsWith(":")) params[expected.slice(1)] = decodeURIComponent(actual);
+    else if (expected !== actual) return null;
+  }
+  return params;
+}
+```
+
+Marshrutizator oʻz marshrutlarini koʻrib chiqadi, mosini topadi va uning qayta ishlovchisini chaqiradi. Hech narsa mos kelmasa-chi:
+
+- **manzil umuman yoʻq** — javob `404 Not Found`;
+- **manzil bor, lekin metod boshqa** — javob `405 Method Not Allowed`.
+
+## Qayta ishlovchilar
+
+Qayta ishlovchi — soʻrov maʼlumotlarini (manzildagi parametrlar, tana) olib, javob qaytaradigan funksiya: holat kodi va tana.
+
+```javascript
+router.add("GET", "/users/:id", ({ params }) => {
+  const user = users.find((item) => item.id === Number(params.id));
+  return user ? { status: 200, body: user } : { status: 404, body: { error: "User not found" } };
+});
+```
+
+Eʼtibor bering: manzildagi parametr — doim **satr** (`"42"`), shuning uchun son bilan solishtirish uchun u `Number` orqali aylantiriladi.
+
+Toʻrtala qayta ishlovchini (roʻyxat, yaratish, oʻqish, oʻchirish) bitta ombor atrofida yigʻib, haqiqiy mini-API olasiz. Haqiqiy loyihalarda buni kutubxonalar qiladi: Express, Fastify, Hono, Next.jsda esa (Play-Learn shunda yozilgan) papkalar ichidagi `route.ts` fayllarining oʻzi marshrutga aylanadi. Lekin tamoyil oʻsha: metod va manzil qayta ishlovchini tanlaydi.
+
+## API qanday tasvirlanadi
+
+Mijoz dasturchilari APIdan qanday foydalanishni bilishi uchun u hujjat bilan tasvirlanadi. Eng ommabop format **OpenAPI** deb ataladi: unda manzillar, metodlar, parametrlar va javob namunalari sanab oʻtilgan, bunday tavsif boʻyicha esa interaktiv hujjatlar avtomatik quriladi. APIni hujjatlashtirish odati undan foydalanadiganlarning (va yarim yildan keyin oʻzingizning) soatlab vaqtini tejaydi.
+
+<Callout type="tip">
+
+API loyihalayotganda oʻzingizni uning foydalanuvchisi oʻrniga qoʻying. Manzillarni har xil nomlash mumkin, lekin eng tushunarlisi — hujjatsiz ham taxmin qilsa boʻladigani: `GET /orders/17/items` — “17-buyurtmaning mahsulotlari”.
+
+</Callout>
+
+## Eng muhimi
+
+- REST — API uchun kelishuvlar: manzillar resurslarni otlar bilan nomlaydi, amalni esa HTTP metodi ifodalaydi.
+- `GET` oʻqiydi, `POST` yaratadi (`201`), `PUT` va `PATCH` oʻzgartiradi, `DELETE` oʻchiradi (`204`).
+- Filtrlar, saralash va sahifalar soʻrov parametrlari bilan uzatiladi (`?page=2`).
+- Marshrutizator metod va manzil qolipini qayta ishlovchi bilan moslashtiradi; `:id` koʻrinishidagi qismlar — parametrlar (satrlar).
+- Manzil yoʻq — `404`, manzil bor, lekin metod ruxsat etilmagan — `405`.
+- Javoblar bir xil shaklda: tushunarli kodlar va xatolarning yagona formati.

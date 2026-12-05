@@ -14,11 +14,11 @@ Maʼlumotlar bazasi — benuqson arxivchisi bor kartoteka. Siz tortmalarni oʻzi
 
 Relyatsion baza **jadvallardan** iborat. `books` jadvali:
 
-| id  | title              | author       | year | pages |
-| --- | ------------------ | ------------ | ---- | ----- |
-| 1 | Bogʻdorchilik asoslari | Iroda Latipova | 2019 | 220 |
-| 2 | Boshimiz uzra yulduzlar | Parviz Orolov | 2021 | 340 |
-| 3 | Oʻz qoʻling bilan non | Nigora Gafurova | 2016 | 180 |
+| id  | title                   | author          | year | pages |
+| --- | ----------------------- | --------------- | ---- | ----- |
+| 1   | Bogʻdorchilik asoslari  | Iroda Latipova  | 2019 | 220   |
+| 2   | Boshimiz uzra yulduzlar | Parviz Orolov   | 2021 | 340   |
+| 3   | Oʻz qoʻling bilan non   | Nigora Gafurova | 2016 | 180   |
 
 - **Ustun** — bir turdagi maʼlumot: nom, muallif, yil. Uning nomi va turi bor.
 - **Satr** (yozuv) — bitta obyekt haqidagi hamma narsa: bitta kitob haqida.
@@ -74,12 +74,12 @@ FROM books
 WHERE pages > 200;
 ```
 
-| Belgi | Maʼnosi |
-| ------------- | -------------------- |
-| `=` | teng |
-| `<>` yoki `!=` | teng emas |
-| `>` `<` | katta, kichik |
-| `>=` `<=` | kichik emas, katta emas |
+| Belgi          | Maʼnosi                 |
+| -------------- | ----------------------- |
+| `=`            | teng                    |
+| `<>` yoki `!=` | teng emas               |
+| `>` `<`        | katta, kichik           |
+| `>=` `<=`      | kichik emas, katta emas |
 
 SQLda matn **bittalik tirnoqlarga** olinadi:
 

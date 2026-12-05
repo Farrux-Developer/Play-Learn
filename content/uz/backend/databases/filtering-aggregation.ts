@@ -28,7 +28,8 @@ export const filteringAggregation: Lesson = {
   id: "backend-filtering-aggregation",
   slug: "filtering-aggregation",
   title: "Filtrlash, saralash va agregatlar",
-  summary: "Kerakli satrlarni qanday saralab olish, ularni tartiblash va guruhlar boʻyicha yakunlarni hisoblash mumkin.",
+  summary:
+    "Kerakli satrlarni qanday saralab olish, ularni tartiblash va guruhlar boʻyicha yakunlarni hisoblash mumkin.",
   minutes: 50,
   tasks: [
     {
@@ -104,7 +105,8 @@ Avval soni eng koʻp toifalar. Guruh yakuniga qoʻyiladigan shart \`WHERE\` da e
         "Narxlarni 100 dan 200 gacha saralaydi",
       ],
       correct: 0,
-      explanation: "`BETWEEN` ikkala chegarani ham oʻz ichiga oladi: 100 va 200 narxlari ham mos keladi.",
+      explanation:
+        "`BETWEEN` ikkala chegarani ham oʻz ichiga oladi: 100 va 200 narxlari ham mos keladi.",
     },
     {
       prompt: "Qaysi shart narxi toʻldirilmagan (qiymati NULL) mahsulotlarni topadi?",

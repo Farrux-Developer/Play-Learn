@@ -144,7 +144,8 @@ INSERT INTO loans (book_id, reader, borrowed_on) VALUES
         "Birlamchi kalit taʼrifiga koʻra takrorlanmas: ikkita bir xil qiymat boʻlishi mumkin emas. Qoidaning buzilishi amalni toʻxtatadi.",
     },
     {
-      prompt: "Berilgan kitoblar jadvalidagi `REFERENCES books (id)` tashqi kaliti nimani taʼminlaydi?",
+      prompt:
+        "Berilgan kitoblar jadvalidagi `REFERENCES books (id)` tashqi kaliti nimani taʼminlaydi?",
       options: [
         "Mavjud boʻlmagan kitobning berilganini yozib boʻlmaydi",
         "Yozuvlar avtomatik saralanadi",

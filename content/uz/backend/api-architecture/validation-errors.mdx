@@ -1,0 +1,146 @@
+## Server dasturchisining birinchi qoidasi
+
+**Tashqaridan kelgan narsaga hech qachon ishonmang.** Foydalanuvchi, ilova yoki boshqa xizmatdan kelgan har qanday maʼlumot beparvolik tufayli yoki ataylab notoʻgʻri boʻlishi mumkin: boʻsh ism, “−5” yosh, “@” siz pochta, rasm oʻrniga ulkan fayl, bazaga soʻrovni buzadigan maxsus tuzilgan satr. Serveringizga butun internet, demak, har qanday yovuz niyatli odam ham kira oladi.
+
+<Callout type="analogy">
+
+Kirishdagi qoʻriqchi doʻstingizdan taklifnoma bilan kelgan boʻlsangiz ham hujjatlarni tekshiradi: taklifnoma soxta boʻlishi mumkin. Server ham shunday — “saytimizdagi forma hammasini tekshiradi” deyilsa ham, **har bir** soʻrovni tekshiradi. Formani chetlab oʻtish mumkin: soʻrovni istalgan dasturdan yuborish kifoya.
+
+</Callout>
+
+## Validatsiya: maʼlumotlarni tekshiramiz
+
+**Validatsiya** — maʼlumotlar bilan biror ish qilishdan oldin ularning maqbul koʻrinishda ekanini tekshirish. Odatda nimalar tekshiriladi:
+
+- **mavjudligi**: majburiy maydon tushirib qoldirilmagan;
+- **turi**: son — son, satr — satr, massiv emas;
+- **oraliq va uzunlik**: yosh 0 dan 120 gacha, ism 100 belgidan uzun emas;
+- **format**: pochta manzili, telefon, sana;
+- **maʼno**: biznes-qoidalar (omborda bor miqdordan koʻp sotib olib boʻlmaydi).
+
+```javascript
+function validateUser(data) {
+  const errors = [];
+
+  if (typeof data.name !== "string" || data.name.trim().length < 2) {
+    errors.push({ field: "name", message: "Ism kamida 2 ta belgidan iborat boʻlishi kerak" });
+  }
+  if (typeof data.email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
+    errors.push({ field: "email", message: "Pochta manzili notoʻgʻri" });
+  }
+  return errors;
+}
+```
+
+Ikki usulga eʼtibor bering. Birinchidan, funksiya birinchi xatoda toʻxtamay, **barcha** xatolarni yigʻadi: odamga hammasini birdaniga tuzatish qulayroq. Ikkinchidan, xato **maydonni** nomlaydi va nima notoʻgʻri ekanini tushuntiradi. “Maʼlumotlar notoʻgʻri” koʻrinishidagi javob foydasiz.
+
+Formatni tekshirish uchun **regulyar ifodalardan** — matn qoliplaridan foydalaniladi. `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` ifodasi shuni bildiradi: “boʻshliq ham, @ ham boʻlmagan belgilar, soʻng @, soʻng yana boʻshliq ham, @ ham boʻlmagan belgilar, nuqta va yana belgilar”. Bu soddalashtirilgan tekshiruv. Pochta haqiqatan ham mavjudligini faqat havolali xat yuborib tasdiqlash mumkin.
+
+Amalda tekshiruv bilan kutubxonalar shugʻullanadi (Zod, Valibot, Joi): siz maʼlumotlarning “shaklini” tasvirlaysiz, kutubxona esa tekshirib, xatolar roʻyxatini chiqaradi.
+
+## Xato boʻlgandagi javob
+
+Tekshiruvdan oʻtmasa, server **400 Bad Request** (baʼzan **422 Unprocessable Content**) kodi va xatolar yozilgan tana bilan javob beradi:
+
+```json
+{ "errors": [{ "field": "email", "message": "Pochta manzili notoʻgʻri" }] }
+```
+
+Doim toʻgʻri kodni tanlang: `4xx` mijozga muammo soʻrovda ekanini va uni shu koʻrinishda takrorlash befoyda ekanini, `5xx` esa serverda nimadir buzilganini aytadi.
+
+## SQL-inyeksiyalar: maʼlumot buyruqqa aylanganda
+
+Eng mashhur hujum — **SQL-inyeksiya**. Aytaylik, server soʻrovni satrlarni ulab tuzadi:
+
+```javascript
+db.query("SELECT * FROM users WHERE email = '" + email + "'");
+```
+
+Foydalanuvchi pochta sifatida `x' OR '1'='1` ni yuborsa, `… WHERE email = 'x' OR '1'='1'` soʻrovi hosil boʻladi; uning sharti doim rost va baza barcha foydalanuvchilarni chiqarib beradi. `'; DROP TABLE users; --` satri esa jadvalni butunlay oʻchirib yuborishi mumkin.
+
+Himoya bitta va ishonchli: **parametrlangan soʻrovlar**. Qiymatlar soʻrov matnidan alohida uzatiladi va baza ularni hech qachon buyruq deb qabul qilmaydi:
+
+```javascript
+db.query("SELECT * FROM users WHERE email = ?", [email]);
+```
+
+Foydalanuvchi maʼlumotlarini hech qachon SQL satriga ulamang, hatto “koʻrinishidan xavfsiz” boʻlsa ham.
+
+## Middleware: boʻgʻinlar zanjiri
+
+Qayta ishlovchi foydali ishni bajarishidan oldin soʻrov bilan umumiy ishlarni qilish kerak: jurnalga yozish, JSON ni tahlil qilish, odam tizimga kirganini tekshirish, vaqtni oʻlchash. Ularni har bir qayta ishlovchida yozish — nusxa koʻchirish demak. Boshqa yoʻl oʻylab topilgan: **boʻgʻinlar zanjirini** — **middleware** ni tuzish. Har bir boʻgʻin soʻrovni va `next` funksiyasini oladi, oʻz ishini qiladi va `next()` ni chaqirib, boshqaruvni keyinga uzatadi:
+
+```javascript
+async function logger(ctx, next) {
+  const start = Date.now();
+  await next(); // zanjirning qolgan qismi bajariladi
+  console.log(ctx.path, Date.now() - start, "ms"); // bu — “qaytish yoʻlida”
+}
+
+async function requireLogin(ctx, next) {
+  if (!ctx.user) {
+    ctx.response = { status: 401, body: { error: "Tizimga kirish kerak" } };
+    return; // next chaqirilmadi: zanjir toʻxtatildi
+  }
+  await next();
+}
+```
+
+Boʻgʻin quyidagilarni qila oladi:
+
+- qayta ishlovchidan **oldin** nimadir qilish (tekshirish, tahlil);
+- undan **keyin** nimadir qilish (jurnalga yozish, vaqtni oʻlchash, sarlavhalar);
+- `next` ni chaqirmay, zanjirni **toʻxtatish** (masalan, `401` deb javob berish).
+
+Bajarilish tartibi piyoz yoki matryoshkani eslatadi: birinchisiga kirish, ikkinchisiga kirish, markazda qayta ishlovchi, soʻng ikkinchisidan chiqish, birinchisidan chiqish. Zanjirni dasturning oʻzi mana bunday ishga tushiradi:
+
+```javascript
+async function runMiddleware(middlewares, ctx) {
+  async function dispatch(index) {
+    if (index >= middlewares.length) return;
+    await middlewares[index](ctx, () => dispatch(index + 1));
+  }
+  return dispatch(0);
+}
+```
+
+Express, Koa, Hono va Next.jsdagi middleware aynan shunday tuzilgan. Boʻgʻinlar umumiy `ctx` obyekti (soʻrov konteksti) orqali maʼlumot almashadi: masalan, kirish boʻgʻini unga `ctx.user` ni yozib qoʻyadi.
+
+## Xatolar: nimani koʻrsatish, nimani yashirish kerak
+
+Qayta ishlovchida nimadir buzilsa nima qilish kerak: baza ishlamayapti, kodda xato bor? Server butunlay ishdan chiqmasligi kerak, axir u qolganlarga ham xizmat qiladi. Shuning uchun xatolarni qayta ishlash istisnolarni tutib oladigan alohida boʻgʻinga chiqariladi:
+
+```javascript
+function safeHandler(handler) {
+  return async (request) => {
+    try {
+      return await handler(request);
+    } catch (error) {
+      if (error instanceof ValidationError) {
+        return { status: 400, body: { errors: error.errors } };
+      }
+      console.error(error); // jurnalga: batafsil
+      return { status: 500, body: { error: "Internal Server Error" } }; // mijozga: qisqa
+    }
+  };
+}
+```
+
+Asosiy tamoyil: **xato tafsilotlarini dasturchi koʻradi (jurnalda), mijoz esa umumiy javob oladi**. Istisno matnida koʻpincha fayllarga yoʻl, jadval nomlari, soʻrov boʻlaklari boʻladi, bular esa hujum uchun ishoralardir.
+
+Jurnal (**log**) shunday yoziladiki, yozuvga qarab nima boʻlganini tiklash mumkin boʻlsin: vaqt, manzil, javob kodi, soʻrov identifikatori, xato matni. Lekin **parollar va tokenlar logga tushmaydi**.
+
+<Callout type="warning">
+
+Xatolarni oʻylab tutish kerak. Ularni indamay yutib yubormang (`catch {}`): nimadir buzilganini hech qachon bilmay qolasiz. Yo qayta ishlang (va mijozga javob bering), yo jurnalga yozing, yaxshisi — ikkalasini ham qiling.
+
+</Callout>
+
+## Eng muhimi
+
+- Server kiruvchi maʼlumotlarga ishonmaydi: brauzerdagi tekshiruv — qulaylik, serverdagi tekshiruv — himoya.
+- Validatsiya mavjudlik, tur, oraliq, format va maʼnoni tekshiradi; barcha xatolarni yigʻing va maydonni nomlang.
+- Maʼlumotlar notoʻgʻri boʻlsa, `500` emas, xatolar roʻyxati bilan `400` (yoki `422`) deb javob bering.
+- Foydalanuvchi maʼlumotlarini hech qachon SQLga ulamang: parametrlangan soʻrovlardan foydalaning.
+- Middleware — `next()` li boʻgʻinlar zanjiri: ular qayta ishlovchidan oldin va keyin umumiy ishni bajaradi yoki zanjirni toʻxtatadi.
+- Ichki xatolarning tafsilotlarini jurnalga yozing, mijozga esa qisqa `500` ni bering.

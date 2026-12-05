@@ -1,0 +1,154 @@
+## When an application grows
+
+A small application can be written in one file: take a request, go to the database, answer. But when ten people work on the project and there are a million users, **order** and **a margin of safety** are needed. These two topics, how to organise the code and how to stand up to load, make up the architecture of a server application.
+
+## The layers of an application
+
+If everything is dumped into one function (parsing the request, checking the data, business rules, SQL), changing anything is frightening: you will touch the wrong thing. The way out is to split the code into **layers**, each with its own responsibility.
+
+| Layer | What it does |
+| ----------------- | --------------------------------------------------- |
+| **The router** | chooses a handler by the method and the address |
+| **The controller** | parses the request, checks the data, builds the response |
+| **The service** | business logic: the rules of the subject area |
+| **The repository** | reads and writes data, and knows about the database |
+| **The database** | stores |
+
+A request moves from top to bottom, and the response goes back:
+
+```
+Client → Router → Controller → Service → Repository → Database
+```
+
+An example: “place an order”. The controller checks that the request has items in it. The service decides by the rules of the shop: is there enough stock, does a discount apply. The repository writes the order into a table. The service layer knows nothing about HTTP or about SQL: it works with ordinary objects. So it is easy to **test**, and the database can be replaced without rewriting the rules.
+
+<Callout type="analogy">
+
+A restaurant: the waiter (the controller) takes the order and brings the dish, the chef (the service) knows how to cook, and the storekeeper (the repository) fetches the food from the store. The waiter does not have to be able to cook, nor the chef to go to the store. Each is busy with their own job, and the restaurant can be rebuilt part by part.
+
+</Callout>
+
+The main rule of layers: **every layer talks only to its neighbour**, and the dependencies go one way. The controller calls the service, but the service does not call the controller.
+
+## Load and scaling
+
+What do you do when the server can no longer cope? There are two ways.
+
+- **Vertical scaling** is buying a more powerful server. It is simple, but it soon hits a limit and costs more and more.
+- **Horizontal scaling** is putting several identical servers side by side, with a **load balancer** between the clients and them that hands out the requests in turn. The possibilities are almost unlimited.
+
+For horizontal scaling the servers have to be **stateless**: nothing important about a client may be kept in the memory of one particular server. Otherwise, if a user's request lands on another machine, that machine will “not recognise” the user. So the state (sessions, data) is moved to shared storage: a database, a cache.
+
+## Caching
+
+The most common requests repeat: the home page, the catalogue, the profile of a celebrity. There is no need to work things out again and go to the database every time. The result is remembered in fast memory, a **cache**.
+
+- A **hit**: the data was found in the cache, and the answer is instant.
+- A **miss**: it was not found, so we go to the database and put the result in the cache for the future.
+
+Reading from memory is thousands of times faster than a query to a database. But a cache brings two worries.
+
+**1. It is limited.** When the memory is full, something has to be thrown out. A popular rule is **LRU** (_least recently used_): what is thrown out is whatever has not been used for the longest time. It is written with a `Map`, which remembers the order of insertion:
+
+```javascript
+class LruCache {
+  #capacity;
+  #map = new Map();
+
+  constructor(capacity) {
+    this.#capacity = capacity;
+  }
+
+  get(key) {
+    if (!this.#map.has(key)) return undefined;
+    const value = this.#map.get(key);
+    this.#map.delete(key); // we “refresh” it: the key goes to the end of the order
+    this.#map.set(key, value);
+    return value;
+  }
+
+  set(key, value) {
+    this.#map.delete(key);
+    this.#map.set(key, value);
+    if (this.#map.size > this.#capacity) {
+      this.#map.delete(this.#map.keys().next().value); // the first key is the oldest
+    }
+  }
+}
+```
+
+**2. Data goes stale.** It has changed in the database, and the old value is still in the cache. So records have a **time to live** (_TTL_): when it runs out the record is deleted, and when the data changes the cache is **cleared**. No wonder there is a joke: “there are two hard things in computer science: cache invalidation and naming things”.
+
+Caching happens not only on the server: browsers do it (the header `Cache-Control`), and so do **CDNs**, networks of servers all over the world that keep copies of pictures and scripts closer to the users.
+
+## Protection from overload
+
+Even the fastest server can be swamped with requests: on purpose (an attack) or by accident (a bug in a client that sends a thousand requests a second). So **rate limiting** is brought in: every client is allowed no more than N requests in a period. The extra ones are rejected with the code `429 Too Many Requests`.
+
+The simplest way is a **fixed window**: we remember when the window started and how many requests the client has made; when the window is over, the count goes back to zero.
+
+```javascript
+function createRateLimiter(limit, windowMs) {
+  const clients = new Map();
+  return {
+    allow(clientId, now) {
+      let entry = clients.get(clientId);
+      if (!entry || now - entry.start >= windowMs) {
+        entry = { start: now, count: 0 };
+        clients.set(clientId, entry);
+      }
+      entry.count += 1;
+      return entry.count <= limit;
+    },
+  };
+}
+```
+
+The time `now` is passed as an argument, so the function is easy to check with tests. The same protection is useful against guessing passwords: after five failed sign-in attempts in a minute, a refusal.
+
+## Paging
+
+A million records must not be given to a client in one response: it is slow, costly and useless. Data is handed out in **pages**:
+
+```
+GET /users?page=3&pageSize=20
+```
+
+The response holds the records of the page and information about its neighbours: how many records and pages there are in all, and whether there is a next one. The start of a page is worked out by the formula `(page − 1) · pageSize`.
+
+For very large and changing data **cursors** are used: instead of a page number the client sends “the last record I saw”, and the server gives the ones after it. This does not “break” when new records are added at the start while you are leafing through.
+
+## Background tasks and queues
+
+Some operations take a long time: sending a letter, processing a video, building a report. The client cannot be kept waiting. The solution: the server puts a **job in a queue** and answers “accepted” at once (`202 Accepted`), and a **background worker** takes the jobs and does them without hurry. A queue smooths out the peaks of load and does not lose requests if the workers fall behind for a while.
+
+## Keeping an eye on the work
+
+A running system has to be **observed**:
+
+- **logs**: what happened and what errors there were;
+- **metrics**: numbers over time: requests a second, response time, the share of errors, memory in use;
+- **tracing**: the path of one request through all the services;
+- **alerts**: when the figures go out of the normal range, the person on duty gets a message.
+
+Without this you will learn about a breakdown from angry users.
+
+## A monolith or microservices
+
+An application can be kept as one whole (a **monolith**) or broken up into tens of small services (**microservices**), each with its own database and team. Microservices have advantages (independent releases, scaling part by part) but a huge price: debugging is harder, the network fails, the data has to be kept consistent. **Start with a tidy monolith split into layers.** Services are worth separating out when there is a real reason, such as different loads or independent teams.
+
+<Callout type="tip">
+
+A bad architecture is not “too few fashionable technologies” but a situation where changing one small piece breaks five others. A good one is when you can explain to a newcomer in five minutes where everything is and why.
+
+</Callout>
+
+## Key points
+
+- An application is split into layers: router, controller, service, repository, database; each has its own responsibility.
+- Vertical scaling is a more powerful server, and horizontal scaling is more servers behind a balancer; it needs stateless servers.
+- A cache speeds up repeated requests; it has a limited size (LRU eviction) and a time to live (TTL).
+- Rate limiting (`429`) protects against overload and against guessing passwords.
+- Large lists are given in pages or by a cursor; long tasks go into a queue.
+- Logs, metrics and alerts are needed to learn about problems before the users do.
+- Start with a monolith in layers, not with microservices.

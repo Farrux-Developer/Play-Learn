@@ -14,11 +14,11 @@ A database is a card index with a flawless archivist. You do not rummage in the 
 
 A relational database is made of **tables**. The table `books`:
 
-| id  | title              | author       | year | pages |
-| --- | ------------------ | ------------ | ---- | ----- |
-| 1 | Gardening Basics | Irina Lipina | 2019 | 220 |
-| 2 | Stars Overhead | Pavel Orlov | 2021 | 340 |
-| 3 | Bread by Hand | Nina Grossu | 2016 | 180 |
+| id  | title            | author       | year | pages |
+| --- | ---------------- | ------------ | ---- | ----- |
+| 1   | Gardening Basics | Irina Lipina | 2019 | 220   |
+| 2   | Stars Overhead   | Pavel Orlov  | 2021 | 340   |
+| 3   | Bread by Hand    | Nina Grossu  | 2016 | 180   |
 
 - A **column** is one kind of information: the title, the author, the year. It has a name and a type.
 - A **row** (a record) is everything about one object: about one book.
@@ -74,12 +74,12 @@ FROM books
 WHERE pages > 200;
 ```
 
-| Sign | Meaning |
-| ------------- | -------------------- |
-| `=` | equal |
-| `<>` or `!=` | not equal |
-| `>` `<` | greater, less |
-| `>=` `<=` | not less, not greater |
+| Sign         | Meaning               |
+| ------------ | --------------------- |
+| `=`          | equal                 |
+| `<>` or `!=` | not equal             |
+| `>` `<`      | greater, less         |
+| `>=` `<=`    | not less, not greater |
 
 Text in SQL is put in **single quotes**:
 

@@ -2,11 +2,11 @@
 
 Suppose an online shop keeps a single table of orders:
 
-| order | customer | city | item | amount |
-| ----- | ---------- | ------ | ------ | ----- |
-| 1 | Anna | Leeds | Kettle | 1500 |
-| 2 | Anna | Leeds | Mug | 300 |
-| 3 | Vera | Leeds | Tea | 250 |
+| order | customer | city  | item   | amount |
+| ----- | -------- | ----- | ------ | ------ |
+| 1     | Anna     | Leeds | Kettle | 1500   |
+| 2     | Anna     | Leeds | Mug    | 300    |
+| 3     | Vera     | Leeds | Tea    | 250    |
 
 Anna has two orders, and her name and city are repeated in every row. And now Anna has moved to York. **All** her rows have to be found and corrected; miss one, and the database has one Anna with two cities. Contradictions like this are called **anomalies**.
 

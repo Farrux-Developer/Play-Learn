@@ -4,12 +4,12 @@ In the last lesson you learnt to show a whole table. But a real database has mil
 
 We will work with a small table of the sales of a tea and coffee shop:
 
-| id  | product        | category | city   | price | quantity | sold_on    |
-| --- | -------------- | -------- | ------ | ----- | -------- | ---------- |
-| 1 | Green tea | tea | Leeds | 250 | 4 | 2026-03-02 |
-| 2 | Black tea | tea | York | 180 | 10 | 2026-03-02 |
-| 3 | Espresso blend | coffee | Leeds | 620 | 2 | 2026-03-03 |
-| …   | …              | …        | …      | …     | …        | …          |
+| id  | product        | category | city  | price | quantity | sold_on    |
+| --- | -------------- | -------- | ----- | ----- | -------- | ---------- |
+| 1   | Green tea      | tea      | Leeds | 250   | 4        | 2026-03-02 |
+| 2   | Black tea      | tea      | York  | 180   | 10       | 2026-03-02 |
+| 3   | Espresso blend | coffee   | Leeds | 620   | 2        | 2026-03-03 |
+| …   | …              | …        | …     | …     | …        | …          |
 
 ## Picking rows: WHERE
 
@@ -23,15 +23,15 @@ WHERE category = 'tea';
 
 Conditions can be combined:
 
-| Word | Meaning | Example |
-| ----------------- | --------------------------- | --------------------------------- |
-| `AND` | both the one and the other | `price > 200 AND city = 'York'` |
-| `OR` | at least one | `city = 'York' OR city = 'Bath'` |
-| `NOT` | negation | `NOT category = 'tea'` |
-| `IN (…)` | a value from a list | `city IN ('York', 'Bath')` |
-| `BETWEEN a AND b` | from `a` to `b` inclusive | `price BETWEEN 200 AND 400` |
-| `LIKE` | a pattern: `%` is any characters | `product LIKE 'Green%'` |
-| `IS NULL` | the value is missing | `price IS NULL` |
+| Word              | Meaning                          | Example                          |
+| ----------------- | -------------------------------- | -------------------------------- |
+| `AND`             | both the one and the other       | `price > 200 AND city = 'York'`  |
+| `OR`              | at least one                     | `city = 'York' OR city = 'Bath'` |
+| `NOT`             | negation                         | `NOT category = 'tea'`           |
+| `IN (…)`          | a value from a list              | `city IN ('York', 'Bath')`       |
+| `BETWEEN a AND b` | from `a` to `b` inclusive        | `price BETWEEN 200 AND 400`      |
+| `LIKE`            | a pattern: `%` is any characters | `product LIKE 'Green%'`          |
+| `IS NULL`         | the value is missing             | `price IS NULL`                  |
 
 If you mix `AND` and `OR`, use brackets: `AND` binds more tightly, and without brackets the result may surprise you.
 
@@ -65,11 +65,11 @@ Another useful word is `DISTINCT`, which removes repeats: `SELECT DISTINCT city 
 
 Often it is not a list that is needed but a number: how many, how much, which is the largest. That is what **aggregate functions** are for: they “fold” many rows into one value.
 
-| Function | What it counts |
-| ------------------ | ----------------------- |
-| `COUNT(*)` | how many rows there are |
-| `SUM(x)` | the sum of the values of `x` |
-| `AVG(x)` | the average value |
+| Function           | What it counts               |
+| ------------------ | ---------------------------- |
+| `COUNT(*)`         | how many rows there are      |
+| `SUM(x)`           | the sum of the values of `x` |
+| `AVG(x)`           | the average value            |
 | `MIN(x)`, `MAX(x)` | the smallest and the largest |
 
 ```sql

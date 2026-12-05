@@ -4,12 +4,12 @@ Oldingi darsda jadvalni toʻliq chiqarishni oʻrgandingiz. Lekin haqiqiy bazada 
 
 Choy va qahva doʻkonining kichik savdolar jadvali bilan ishlaymiz:
 
-| id  | product        | category | city   | price | quantity | sold_on    |
-| --- | -------------- | -------- | ------ | ----- | -------- | ---------- |
-| 1 | Koʻk choy | choy | Toshkent | 250 | 4 | 2026-03-02 |
-| 2 | Qora choy | choy | Buxoro | 180 | 10 | 2026-03-02 |
-| 3 | Espresso aralashmasi | qahva | Toshkent | 620 | 2 | 2026-03-03 |
-| …   | …              | …        | …      | …     | …        | …          |
+| id  | product              | category | city     | price | quantity | sold_on    |
+| --- | -------------------- | -------- | -------- | ----- | -------- | ---------- |
+| 1   | Koʻk choy            | choy     | Toshkent | 250   | 4        | 2026-03-02 |
+| 2   | Qora choy            | choy     | Buxoro   | 180   | 10       | 2026-03-02 |
+| 3   | Espresso aralashmasi | qahva    | Toshkent | 620   | 2        | 2026-03-03 |
+| …   | …                    | …        | …        | …     | …        | …          |
 
 ## Satrlarni saralab olish: WHERE
 
@@ -23,15 +23,15 @@ WHERE category = 'choy';
 
 Shartlarni birlashtirish mumkin:
 
-| Soʻz | Maʼnosi | Misol |
-| ----------------- | --------------------------- | --------------------------------- |
-| `AND` | unisi ham, bunisi ham | `price > 200 AND city = 'Buxoro'` |
-| `OR` | kamida bittasi | `city = 'Buxoro' OR city = 'Xiva'` |
-| `NOT` | inkor | `NOT category = 'choy'` |
-| `IN (…)` | roʻyxatdagi qiymat | `city IN ('Buxoro', 'Xiva')` |
-| `BETWEEN a AND b` | `a` dan `b` gacha, ikkalasi ham kiradi | `price BETWEEN 200 AND 400` |
-| `LIKE` | qolip: `%` — istalgan belgilar | `product LIKE 'Koʻk%'` |
-| `IS NULL` | qiymat yoʻq | `price IS NULL` |
+| Soʻz              | Maʼnosi                                | Misol                              |
+| ----------------- | -------------------------------------- | ---------------------------------- |
+| `AND`             | unisi ham, bunisi ham                  | `price > 200 AND city = 'Buxoro'`  |
+| `OR`              | kamida bittasi                         | `city = 'Buxoro' OR city = 'Xiva'` |
+| `NOT`             | inkor                                  | `NOT category = 'choy'`            |
+| `IN (…)`          | roʻyxatdagi qiymat                     | `city IN ('Buxoro', 'Xiva')`       |
+| `BETWEEN a AND b` | `a` dan `b` gacha, ikkalasi ham kiradi | `price BETWEEN 200 AND 400`        |
+| `LIKE`            | qolip: `%` — istalgan belgilar         | `product LIKE 'Koʻk%'`             |
+| `IS NULL`         | qiymat yoʻq                            | `price IS NULL`                    |
 
 `AND` bilan `OR` ni aralashtirsangiz, qavs qoʻying: `AND` ning ustuvorligi yuqoriroq va qavssiz natija hayron qoldirishi mumkin.
 
@@ -65,12 +65,12 @@ Yana bir foydali soʻz — `DISTINCT`, u takrorlarni olib tashlaydi: `SELECT DIS
 
 Koʻpincha roʻyxat emas, son kerak boʻladi: nechta, qanchaga, eng kattasi qaysi. Buning uchun **agregat funksiyalar** xizmat qiladi: ular koʻp satrni bitta qiymatga “yigʻadi”.
 
-| Funksiya | Nimani hisoblaydi |
-| ------------------ | ----------------------- |
-| `COUNT(*)` | nechta satr borligini |
-| `SUM(x)` | `x` qiymatlarining yigʻindisini |
-| `AVG(x)` | oʻrtacha qiymatni |
-| `MIN(x)`, `MAX(x)` | eng kichik va eng kattasini |
+| Funksiya           | Nimani hisoblaydi               |
+| ------------------ | ------------------------------- |
+| `COUNT(*)`         | nechta satr borligini           |
+| `SUM(x)`           | `x` qiymatlarining yigʻindisini |
+| `AVG(x)`           | oʻrtacha qiymatni               |
+| `MIN(x)`, `MAX(x)` | eng kichik va eng kattasini     |
 
 ```sql
 SELECT COUNT(*) AS sales_count,

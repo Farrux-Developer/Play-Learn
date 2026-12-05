@@ -89,12 +89,12 @@ ROLLBACK;   -- account 1 is as it was
 
 The properties of reliable transactions are remembered by the abbreviation **ACID**:
 
-| Letter | Property | Meaning |
-| ----- | ----------------------------- | ---------------------------------------------------- |
-| **A** | Atomicity | all or nothing |
-| **C** | Consistency | after a transaction all the rules (constraints) hold |
-| **I** | Isolation | transactions running in parallel do not get in each other's way |
-| **D** | Durability | what was committed is not lost even on a failure |
+| Letter | Property    | Meaning                                                         |
+| ------ | ----------- | --------------------------------------------------------------- |
+| **A**  | Atomicity   | all or nothing                                                  |
+| **C**  | Consistency | after a transaction all the rules (constraints) hold            |
+| **I**  | Isolation   | transactions running in parallel do not get in each other's way |
+| **D**  | Durability  | what was committed is not lost even on a failure                |
 
 Isolation is especially interesting. If two people buy the last ticket at the same moment, without isolation both would get it. The database arranges such operations so that the result is the same as if they had run one after the other. The level of isolation can be tuned: the stricter it is, the safer and the slower.
 

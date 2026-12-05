@@ -21,7 +21,8 @@ export const tablesSelect: Lesson = {
   id: "backend-tables-select",
   slug: "tables-select",
   title: "Jadvallar va SELECT soʻrovi",
-  summary: "Maʼlumotlar bazasi axborotni qanday saqlaydi va undan keraklisini qanday soʻrash mumkin.",
+  summary:
+    "Maʼlumotlar bazasi axborotni qanday saqlaydi va undan keraklisini qanday soʻrash mumkin.",
   minutes: 40,
   tasks: [
     {
@@ -29,7 +30,10 @@ export const tablesSelect: Lesson = {
       type: "sql",
       title: "Butun kutubxona",
       prompt: "`books` jadvalining barcha ustunlari va barcha satrlarini chiqaring.",
-      hints: ["`SELECT` dan keyingi yulduzcha “barcha ustunlar” degani.", "`SELECT * FROM jadval_nomi;`"],
+      hints: [
+        "`SELECT` dan keyingi yulduzcha “barcha ustunlar” degani.",
+        "`SELECT * FROM jadval_nomi;`",
+      ],
       setup: library,
       starter: "-- Soʻrovni yozing\n",
       solution: "SELECT * FROM books;",
@@ -50,7 +54,10 @@ export const tablesSelect: Lesson = {
       title: "2021-yildan boshlab chiqqan kitoblar",
       prompt:
         "2021-yilda yoki undan keyin nashr etilgan kitoblarning nomi va yilini chiqaring. Ustunlar: `title`, `year`.",
-      hints: ["Saralab olish sharti `WHERE` dan keyin yoziladi.", "“Kichik emas” `>=` koʻrinishida yoziladi."],
+      hints: [
+        "Saralab olish sharti `WHERE` dan keyin yoziladi.",
+        "“Kichik emas” `>=` koʻrinishida yoziladi.",
+      ],
       setup: library,
       starter: "SELECT title, year\nFROM books\n",
       solution: "SELECT title, year FROM books WHERE year >= 2021;",

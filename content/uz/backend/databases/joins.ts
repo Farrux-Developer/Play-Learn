@@ -30,7 +30,8 @@ export const joins: Lesson = {
   id: "backend-joins",
   slug: "joins",
   title: "Jadvallar orasidagi aloqalar va JOIN",
-  summary: "Maʼlumotlar nega jadvallarga taqsimlanadi va ular soʻrov bilan qanday qayta birlashtiriladi.",
+  summary:
+    "Maʼlumotlar nega jadvallarga taqsimlanadi va ular soʻrov bilan qanday qayta birlashtiriladi.",
   minutes: 55,
   tasks: [
     {

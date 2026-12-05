@@ -50,7 +50,10 @@ export const tablesSelect: Lesson = {
       title: "Books from 2021 on",
       prompt:
         "Show the title and the year of the books published in 2021 or later. The columns: `title`, `year`.",
-      hints: ["The condition for picking rows is written after `WHERE`.", "“Not less than” is written `>=`."],
+      hints: [
+        "The condition for picking rows is written after `WHERE`.",
+        "“Not less than” is written `>=`.",
+      ],
       setup: library,
       starter: "SELECT title, year\nFROM books\n",
       solution: "SELECT title, year FROM books WHERE year >= 2021;",

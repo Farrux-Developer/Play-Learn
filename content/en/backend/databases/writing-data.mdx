@@ -66,14 +66,14 @@ It deletes the rows that fit the condition. Without `WHERE`, all the rows of the
 
 A good table does not trust programs. It checks the data itself and refuses to write it if it breaks the rules. The rules are called **constraints**.
 
-| Constraint | What it forbids |
-| --------------------------- | ------------------------------------------------------------ |
-| `PRIMARY KEY` | repeats and emptiness: every row is named without any doubt |
-| `NOT NULL` | an empty value |
-| `UNIQUE` | repeated values (the email of two users, for example) |
-| `DEFAULT x` | not a ban but a default value |
-| `CHECK (condition)` | values for which the condition is false: `CHECK (copies >= 0)` |
-| `REFERENCES` (a foreign key) | a reference to a row of another table that does not exist |
+| Constraint                   | What it forbids                                                |
+| ---------------------------- | -------------------------------------------------------------- |
+| `PRIMARY KEY`                | repeats and emptiness: every row is named without any doubt    |
+| `NOT NULL`                   | an empty value                                                 |
+| `UNIQUE`                     | repeated values (the email of two users, for example)          |
+| `DEFAULT x`                  | not a ban but a default value                                  |
+| `CHECK (condition)`          | values for which the condition is false: `CHECK (copies >= 0)` |
+| `REFERENCES` (a foreign key) | a reference to a row of another table that does not exist      |
 
 An example of a table with rules:
 

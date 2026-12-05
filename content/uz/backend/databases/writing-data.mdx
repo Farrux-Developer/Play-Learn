@@ -66,14 +66,14 @@ Shartga mos satrlarni oʻchiradi. `WHERE` siz — jadvalning barcha satrlarini (
 
 Yaxshi jadval dasturlarga ishonmaydi. U maʼlumotlarni oʻzi tekshiradi va ular qoidalarni buzsa, yozishdan bosh tortadi. Bu qoidalar **cheklovlar** (_constraints_) deb ataladi.
 
-| Cheklov | Nimani taqiqlaydi |
-| --------------------------- | ------------------------------------------------------------ |
-| `PRIMARY KEY` | takrorlar va boʻshliqni: har bir satr bir maʼnoli nomlangan |
-| `NOT NULL` | boʻsh qiymatni |
-| `UNIQUE` | takrorlanuvchi qiymatlarni (masalan, ikki foydalanuvchining bir xil pochtasini) |
-| `DEFAULT x` | taqiq emas, standart qiymat |
-| `CHECK (shart)` | shart notoʻgʻri boʻladigan qiymatlarni: `CHECK (copies >= 0)` |
-| `REFERENCES` (tashqi kalit) | boshqa jadvalning mavjud boʻlmagan satriga havolani |
+| Cheklov                     | Nimani taqiqlaydi                                                               |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `PRIMARY KEY`               | takrorlar va boʻshliqni: har bir satr bir maʼnoli nomlangan                     |
+| `NOT NULL`                  | boʻsh qiymatni                                                                  |
+| `UNIQUE`                    | takrorlanuvchi qiymatlarni (masalan, ikki foydalanuvchining bir xil pochtasini) |
+| `DEFAULT x`                 | taqiq emas, standart qiymat                                                     |
+| `CHECK (shart)`             | shart notoʻgʻri boʻladigan qiymatlarni: `CHECK (copies >= 0)`                   |
+| `REFERENCES` (tashqi kalit) | boshqa jadvalning mavjud boʻlmagan satriga havolani                             |
 
 Qoidali jadval misoli:
 

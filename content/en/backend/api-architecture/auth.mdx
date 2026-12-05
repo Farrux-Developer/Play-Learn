@@ -1,0 +1,142 @@
+## Who you are and what you may do
+
+When you open a messenger, it has to understand two things: **who you are** (to show your conversations and not somebody else's) and **what you may do** (read your own messages, but not delete other people's). These are two different questions:
+
+- **Authentication** is finding out who has come. You prove that you are you: with a password, a code from a text message, a fingerprint.
+- **Authorisation** is deciding what this person is **allowed** to do.
+
+<Callout type="analogy">
+
+At the entrance to an office the guard looks at your passport: that is authentication. And a pass opens not every door but only your floor and your office: that is authorisation. The passport answers the question “who are you?”, and the pass “where may you go?”.
+
+</Callout>
+
+Mixing them up leads to the most serious holes in security, so tell them apart from the first day.
+
+## Passwords: how to keep them
+
+A user has made up a password, and the server has to be able to check it. The most naive solution is to write the password into the database. It is the worst mistake of all: databases get stolen. If passwords kept in the open are stolen, the attacker walks straight into the accounts, and since many people use one password everywhere, into accounts on other sites too.
+
+### The hash
+
+The right solution is to keep not the password but its **hash**. A **hash function** turns any text into a string of a fixed length in such a way that:
+
+- the same text always gives the **same** result;
+- the slightest change to the text **changes** the result **completely**;
+- the original text **cannot be restored** from the result.
+
+```javascript
+fnv1a("password1"); // for example "3f5e21a7"
+fnv1a("password2"); // a completely different value
+```
+
+A sign-in is checked like this: the user enters a password, and the server works out its hash and compares it with the saved one. The password itself lies nowhere. If the database is stolen, the attacker gets only hashes.
+
+### Salt
+
+But hashes have a weakness. Equal passwords give equal hashes, and attackers long ago made huge tables of the hashes of popular passwords (“123456”, “qwerty”). It is enough to compare the hashes from the database with the table.
+
+The protection is **salt**: a random string, a different one for every user. What is hashed is not the password but “salt + password”; the salt is kept next to the hash (it is not a secret).
+
+```javascript
+function hashPassword(password, salt) {
+  return fnv1a(salt + ":" + password);
+}
+
+function verifyPassword(password, salt, hash) {
+  return hashPassword(password, salt) === hash;
+}
+```
+
+Now two people with the password “qwerty” have different hashes, and ready tables are useless.
+
+<Callout type="warning">
+
+**The FNV-1a function of this lesson is for learning.** It is there to show the idea of a hash, but passwords must not be protected with it: it is too fast, and a password can be found by trying them all in seconds. For real passwords special **slow** algorithms are used, **Argon2**, **scrypt**, **bcrypt**: they take time and memory on purpose, to make trying them all ruinously expensive. And the main rule: **do not invent cryptography yourself**. Use proven libraries or ready sign-in services. In the Play-Learn project Supabase Auth does this.
+
+</Callout>
+
+## How a server remembers that you have signed in
+
+HTTP “does not remember” earlier requests, and a password cannot be entered at every click. So after sign-in the server gives the client a “pass”, and the client shows it with every request. There are two main ways.
+
+**A session.** The server creates a record “session abc123 belongs to user 7” and gives the client only the number, usually in a **cookie**. With every request the browser sends the cookie by itself, and the server finds who it is by the number. The advantage: a session is easy to revoke. The drawback: the server has to store the sessions.
+
+**A token.** The server issues a self-sufficient document that says who you are, and **signs** it with a secret key. Nothing has to be stored: it is enough to check the signature. The best-known format is the **JWT** (_JSON Web Token_).
+
+### How a signed token is built
+
+A token is two or three parts joined by dots: the **data** and the **signature**.
+
+```
+data.signature
+```
+
+```javascript
+function createToken(payload, secret) {
+  const data = encode(payload); // for example { userId: 7, exp: 1700000000 }
+  return data + "." + fnv1a(data + secret); // the signature depends on the secret
+}
+```
+
+The signature is worked out from the data and from **a secret that only the server knows**. The client can read the data, but if it changes a single letter (say, the role `member` to `admin`), the signature stops matching, and a new one cannot be forged without the secret. To check, the server works the signature out again and compares.
+
+```javascript
+function verifyToken(token, secret, now) {
+  const [data, signature] = token.split(".");
+  if (fnv1a(data + secret) !== signature) return null; // forged
+  const payload = decode(data);
+  if (payload.exp <= now) return null; // expired
+  return payload;
+}
+```
+
+Notice the field **`exp`**, the expiry time: a token has to “go off”, so that a stolen token cannot be used for ever. A short life (minutes, hours) and a way to renew it are the standard.
+
+<Callout type="warning">
+
+The data of a token is **not encrypted**, only encoded and signed: anybody can read it. Never put passwords and secrets into a token. A signature protects against forgery, but not against reading.
+
+</Callout>
+
+## Authorisation: what is allowed
+
+Once the server knows who you are, it decides what you may do. Most often rights are built on **roles** (_RBAC_, _role-based access control_): every user is given a role, and a role has a set of permissions.
+
+| Role | Read | Edit | Delete |
+| ------------- | --------------------- | ------- | ------- |
+| guest | what is published | no | no |
+| member | what is published, and their own | their own | their own |
+| editor | everything | everything | their own |
+| administrator | everything | everything | everything |
+
+```javascript
+function canAccess(user, action, post) {
+  if (user === null) return action === "read" && post.published;
+  if (user.role === "admin") return true;
+  // … the rules of the other roles
+}
+```
+
+The principles of sound authorisation:
+
+- **The least privilege.** Give a person exactly as much as the work needs, and no more.
+- **A check on the server.** Hiding the “Delete” button in the interface is not enough: a request can be sent directly. The server checks rights at **every** action.
+- **Deny by default.** If a rule is not described, forbid.
+- **Response codes.** Not signed in is `401`, and signed in without rights is `403`.
+
+## Threats you need to know about
+
+- **Guessing passwords (brute force).** The protection: a limit on the number of attempts (more about it in the next lesson), blocking, strong passwords.
+- **Phishing.** A fake site tricks a password out of a person. Two-factor authentication helps: even knowing the password, the attacker will not get the code.
+- **Theft of a token.** Tokens are sent only over HTTPS; keep them carefully and make them short-lived.
+- **XSS and CSRF.** Attacks that use the victim's browser. The protection: escaping what is output, the attributes of safe cookies (`HttpOnly`, `Secure`, `SameSite`), checking where requests come from.
+- **Weak passwords and leaks.** Ask for a password to be changed after a leak, and do not allow the simplest ones (“123456”).
+
+## Key points
+
+- Authentication answers “who are you?”, and authorisation “what may you do?”; do not mix them up, nor the codes `401` and `403`.
+- Passwords are kept only as a hash with salt, and made with a real slow algorithm (Argon2, scrypt, bcrypt).
+- Do not write cryptography yourself: take proven libraries and sign-in services.
+- After sign-in the client shows a session (a cookie) or a signed token; a token is signed but not encrypted, and it has an expiry time.
+- Rights are built on roles, checked on the server at every action, and denied by default.

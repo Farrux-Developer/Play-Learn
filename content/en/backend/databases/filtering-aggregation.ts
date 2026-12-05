@@ -107,7 +107,8 @@ The categories with the largest number come first. A condition on the total of a
       explanation: "`BETWEEN` includes both bounds: the prices 100 and 200 fit too.",
     },
     {
-      prompt: "Which condition finds the products whose price is not filled in (the value is NULL)?",
+      prompt:
+        "Which condition finds the products whose price is not filled in (the value is NULL)?",
       options: [
         "`WHERE price IS NULL`",
         "`WHERE price = NULL`",
