@@ -1,0 +1,121 @@
+## Kompyuter qanday “koʻradi”
+
+“7” raqamiga qaraganingizda uni bir zumda taniysiz. Kompyuter uchun bu ancha qiyin masala: u na chiziqlarni, na maʼnoni koʻradi. Unga faqat **sonlar** maʼlum.
+
+Har qanday tasvir **piksellardan** — mitti nuqtalardan iborat va har birining yorqinligi bor. Oq-qora surat — shunchaki katta sonlar jadvali, masalan, 0 dan (qora) 255 gacha (oq). Telefondagi surat — bir necha million katakli jadval, bunda har bir katakka uchta son toʻgʻri keladi: rangning qizil, yashil va koʻk tashkil etuvchilari.
+
+Yaxshi xabar: rasm sonlardan iborat ekan, unga biz oʻrgangan barcha algoritmlarni qoʻllash mumkin. Bugun dasturga raqamlarni tanishni oʻrgatish uchun eng yaqin qoʻshni gʻoyasini qoʻllaymiz.
+
+## Bizning rasm: 5×5 toʻr
+
+Juda mitti “ekran” olamiz: 5 tadan katakli 5 qator. Boʻyalgan pikselni `#` bilan, boʻshini `.` bilan belgilaymiz. Mana 0 raqami:
+
+```
+.###.
+#...#
+#...#
+#...#
+.###.
+```
+
+Mana bu esa 1 va 7:
+
+```
+..#..        #####
+.##..        ....#
+..#..        ...#.
+..#..        ..#..
+.###.        ..#..
+```
+
+Bunday rasm bilan ishlash uchun uni 25 ta sondan iborat vektorga aylantiramiz: qatorlar boʻylab yurib, `#` uchun 1, `.` uchun 0 yozamiz:
+
+```javascript
+function toVector(bitmap) {
+  return bitmap
+    .join("")
+    .split("")
+    .map((symbol) => (symbol === "#" ? 1 : 0));
+}
+
+console.log(toVector(["#.#", ".#.", "#.#"])); // [1, 0, 1, 0, 1, 0, 1, 0, 1]
+```
+
+Barcha satrlarni bittaga ulaymiz (`join`), belgilarga kesamiz (`split`), har birini songa almashtiramiz (`map`). Shu tariqa ikki oʻlchovli rasm bitta chiziqqa “choʻziladi” va uni istalgan algoritmga berish mumkin. Neyron tarmoqlar ham shunday ishlaydi: rasm piksellarini kirish sifatida oladi.
+
+## Oʻxshash rasmlar — yaqin vektorlar
+
+Endi bizda solishtirish usuli bor. Ikki rasm oʻxshash boʻlsa, ular koʻpchilik piksellarda mos keladi va faqat bir nechtasida farq qiladi. Farq qiladigan oʻrinlar soni **Xemming masofasi** deb ataladi (matematik Richard Xemming nomidan):
+
+```javascript
+function hammingDistance(a, b) {
+  let different = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) different += 1;
+  }
+  return different;
+}
+```
+
+Mukammal nusxalar 0 ta pikselda farq qiladi, umuman umumiyligi boʻlmagan rasmlar esa — koʻp pikselda.
+
+## Raqamni taniymiz
+
+“Eng yaqin qoʻshni” gʻoyasi oddiy: bizda **etalonlar** — har bir raqamning bittadan chiroyli rasmi bor. Yangi rasm kelganda uni har bir etalon bilan solishtiramiz va u eng kam farq qiladiganini tanlaymiz.
+
+```javascript
+function recognize(templates, bitmap) {
+  const drawing = toVector(bitmap);
+  let best;
+  let bestDistance = Infinity;
+
+  for (const [digit, template] of Object.entries(templates)) {
+    const distance = hammingDistance(toVector(template), drawing);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = digit;
+    }
+  }
+  return best;
+}
+```
+
+Nol chizib, bitta pikselni “unutib” koʻring — dastur baribir “0” deb javob beradi: u noldan bitta pikselga, bir va yettidan esa koʻp pikselga farq qiladi. Tanish kichik shovqinga chidamli.
+
+Tasniflagich — shuning oʻzi. Bu yerda “oʻqitish” vazifasini etalonlarni shunchaki saqlash bajaradi, xuddi `k = 1` boʻlgan k-NN dagidek. Har bir raqamning misollari toʻplami katta boʻlsa (haqiqiy tizimlarda — turli odamlar yozgan oʻn minglab misol), ishonchlilik oshadi.
+
+## Bu yondashuv qayerda ishlamay qoladi
+
+Raqamni bir piksel oʻngga surib koʻring. Barcha boʻyalgan kataklar etalondagi joyidan boshqa yerga tushadi va **har qanday** etalongacha masofa katta boʻlib qoladi. Odam oʻsha raqamni koʻrib turgan boʻlsa-da, dastur xato qiladi. Pikselma-piksel solishtirish moʻrt: uni quyidagilar chalgʻitadi:
+
+- **surilish** va **masshtab** (raqam kattaroq yoki kichikroq);
+- yozuvning **burilishi** va **ogʻishi**;
+- chiziqning **qalinligi**;
+- **shovqin** va dogʻlar.
+
+“Qaysi piksel boʻyalgan”ini emas, “rasmda qanday naqshlar bor”ligini — tik tayoqcha, tepadagi yoy, halqa kabilarni — tushunadigan model kerak. Bunday modellar — **konvolyutsion neyron tarmoqlar**. Ular rasm boʻylab kichik “darchalarni” yurgizadi, har bir darcha muayyan naqshni izlaydi va shuning uchun uni istalgan joydan topadi. Dastlabki qatlamlar oddiy naqshlardan murakkabroqlarini yigʻadi: chiziqlar → burchaklar → raqam qismlari → raqamlar.
+
+## Mashhur maʼlumotlar toʻplami
+
+Koʻpchilik kompyuter koʻrishini oʻrganishni **MNIST** toʻplamidan boshlaydi: 28×28 piksel oʻlchamli yetmish mingta qoʻlyozma raqam rasmi. Oddiy tarmoq unda 97% dan yuqori, konvolyutsion tarmoq esa 99% dan yuqori toʻgʻrilikka erishadi. Davom ettirmoqchi boʻlsangiz, bu ajoyib keyingi mashq: 28×28 rasm — oʻsha 784 ta son va siz ularni tarmoqqa qanday berishni allaqachon bilasiz.
+
+## Tanishni qanday yaxshilash mumkin
+
+- **Koʻproq va xilma-xilroq maʼlumot.** Koʻp yozuv uslubi, oʻlcham, qalinlik.
+- **Augmentatsiya.** Har bir rasmdan oʻnlab yangisi olinadi: suriladi, biroz buriladi, shovqin qoʻshiladi. Model asosiy narsani tasodifiydan ajratishni oʻrganadi.
+- **Normallashtirish.** Rasmlar yagona oʻlcham va yorqinlikka keltiriladi.
+- **Toʻgʻri metrika.** “1” yozilgan joyda “7” ni tanish javob berishdan bosh tortishdan yomonroq: baʼzan “bilmayman” sinfini qoʻshgan maʼqul.
+
+<Callout type="tip">
+
+Rasmlarni tanish — chuqur oʻqitish qoʻlda dasturlashdan keskin oʻzib ketgan masalalardan biri. Ilgari odamlar qoidalar toʻqishardi (“tik chiziq va tepada halqa boʻlsa…”) va ular har bir gʻayrioddiy yozuvda ishlamay qolardi. Tarmoq kerakli belgilarni oʻzi topadi.
+
+</Callout>
+
+## Eng muhimi
+
+- Rasm — sonlar jadvali; piksellar vektorga “choʻziladi”.
+- Xemming masofasi — farq qiladigan oʻrinlar soni; u qancha kichik boʻlsa, rasmlar shuncha oʻxshash.
+- Etalonlar usuli masofa boʻyicha eng yaqinini tanlaydi: bu `k = 1` boʻlgan k-NN.
+- Pikselma-piksel solishtirish moʻrt: surilish, burilish va yozuv uslubi uni chalgʻitadi.
+- Konvolyutsion tarmoqlar naqshlarni joyidan qatʼi nazar izlaydi; augmentatsiya ularga koʻproq xilma-xillik beradi.

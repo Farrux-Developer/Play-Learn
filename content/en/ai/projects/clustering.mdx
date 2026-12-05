@@ -1,0 +1,116 @@
+## When there are no answers
+
+So far we have always known the “right answers”: a letter is spam or not, a digit is this one or that. The model learnt from examples with answers. But often nobody knows the answers. A shop has the purchase history of a million people, but nobody has labelled them beforehand as “types of customer”. A biologist has measurements of thousands of flowers, but it is not known how many species to divide them into.
+
+In such cases **unsupervised learning** is used, and its best-known task is **clustering**: finding **groups of similar objects** in the data, the clusters.
+
+<Callout type="analogy">
+
+You have tipped a box of buttons out on the floor and sorted them into heaps: large black ones, small white ones, golden ones. Nobody told you what heaps there should be; you noticed yourself that some buttons are more like each other than like the rest. That is clustering.
+
+</Callout>
+
+## The k-means algorithm
+
+The most popular way is **k-means**. We say beforehand how many groups we want to find (the number `k`), and the algorithm finds where they are by itself.
+
+Every cluster is represented by its **centre** (centroid): a point in the middle of the group. The algorithm:
+
+1. Put `k` centres in random places (or at the first points).
+2. **Assign.** Give every point to the nearest centre.
+3. **Move.** Move every centre to the average position of all its points.
+4. Repeat steps 2 and 3 until the centres stop moving (or `iterations` times).
+
+That is all. Little by little the centres “settle” in the middle of the crowds of points, like marbles rolling into hollows.
+
+## Writing it step by step
+
+We need a distance, which you already know:
+
+```javascript
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += (a[i] - b[i]) ** 2;
+  }
+  return Math.sqrt(sum);
+}
+```
+
+**The “assign” step** is finding the nearest centre:
+
+```javascript
+function nearestCentroid(point, centroids) {
+  let best = 0;
+  for (let i = 1; i < centroids.length; i++) {
+    if (distance(point, centroids[i]) < distance(point, centroids[best])) best = i;
+  }
+  return best;
+}
+```
+
+The function returns not the centre itself but its **number**: that makes it easier to write down “point 3 belongs to cluster 1”.
+
+**The “move” step** is working out the average position of the points of every cluster. The average is taken for every coordinate separately:
+
+```javascript
+function moveCentroids(points, assignments, centroids) {
+  return centroids.map((old, index) => {
+    const members = points.filter((_, i) => assignments[i] === index);
+    if (members.length === 0) return old;
+
+    return old.map(
+      (_, dimension) => members.reduce((sum, point) => sum + point[dimension], 0) / members.length,
+    );
+  });
+}
+```
+
+Notice the check: if a cluster has no points left, we cannot divide by zero, and the centre stays where it is.
+
+**The whole algorithm:**
+
+```javascript
+function kMeans(points, centroids, iterations) {
+  let current = centroids;
+  for (let step = 0; step < iterations; step++) {
+    const assignments = points.map((point) => nearestCentroid(point, current));
+    current = moveCentroids(points, assignments, current);
+  }
+  return {
+    centroids: current,
+    assignments: points.map((point) => nearestCentroid(point, current)),
+  };
+}
+```
+
+An example: six points make two groups, near (1, 1) and near (9, 9). Starting from the centres `(0, 0)` and `(10, 10)`, the algorithm finds centres near `(1.17, 1.17)` and `(8.5, 8.5)` in one or two steps.
+
+## The limits of k-means
+
+- **A person chooses the number k.** If you ask for 5 groups where there are three, the algorithm will obediently cut the natural groups up. Different `k` are tried to see where the quality stops getting noticeably better (the “elbow” method).
+- **The result depends on the starting centres.** An unlucky start gives a poor picture. So the algorithm is run several times and the best result is chosen; there are also clever ways of choosing the starting centres.
+- **The features need the same scale.** The algorithm uses distances: an age in years and an income in pounds have to be brought to one scale (remember normalisation).
+- **Only “round” groups.** k-means is good at finding compact crowds, while long shapes and shapes nested in each other are beyond it. There are other algorithms for those (DBSCAN, for example).
+- **The groups still have to be made sense of.** The algorithm says “here is group A and group B”, but it is a person who names them, looking at what is inside: “night shoppers”, “lovers of discounts”.
+
+## Where it is used
+
+- **Segmenting customers** for personal promotions.
+- **Compressing pictures:** the colours of a picture are grouped into 16 clusters, and every colour is replaced with the centre of its cluster.
+- **Grouping news** by topic and documents by meaning.
+- **Looking for anomalies:** a point far from all the centres is suspicious.
+- **A first look at the data:** understanding what structure it has before building complex models.
+
+<Callout type="warning">
+
+Clusters are only a pattern in the numbers, not a proven fact. The algorithm will find groups even in random data. Always check whether the groups you got make sense and whether they can be reproduced on new data.
+
+</Callout>
+
+## Key points
+
+- Clustering is unsupervised learning: looking for groups of similar objects without ready answers.
+- k-means repeats two steps: assigning the points to the nearest centres and moving the centres to the average positions of their points.
+- A person sets the number of clusters `k`; the result depends on the starting centres and the scale of the features.
+- It is a person, not the algorithm, who gives the clusters their meaning.

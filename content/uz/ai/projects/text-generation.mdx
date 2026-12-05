@@ -1,0 +1,125 @@
+## Mashina matnni qanday yozadi
+
+Chat-bot sheʼr toʻqishini, masalani tushuntirishini yoki kod yozishini koʻrgan boʻlsangiz kerak. Buning ortida qandaydir tushunish turgandek tuyuladi. Lekin hammasi qurilgan tamoyil hayratlanarli darajada oddiy: **model keyin qaysi soʻz (aniqrogʻi, token) kelishini bashorat qiladi**. Bashorat qildi, matnga qoʻshib yozdi, yana bashorat qildi. Butun javob soʻzma-soʻz quriladi.
+
+Bu gʻoyani oʻz qoʻlimiz bilan his qilish uchun mittigina matn generatorini yozamiz.
+
+## Gʻoya: soʻzdan keyin odatda nima keladi
+
+Qisqa matn olamiz: “salom aziz doʻst salom aziz mehmon salom aziz ustoz”. **Har bir soʻzdan keyin** nima kelishiga qaraymiz:
+
+| Soʻz   | Undan keyin nima kelgan |
+| ------ | ----------------------- |
+| salom  | aziz, aziz, aziz        |
+| aziz   | doʻst, mehmon, ustoz    |
+| doʻst  | salom                   |
+| mehmon | salom                   |
+| ustoz  | — (matn tugadi)         |
+
+Bunday jadval — eng oddiy **til modeli**. U **soʻz juftliklari modeli** (bigrammalar) deb ataladi: har bir soʻz oʻzidan keyin kelgan soʻzlar bilan bogʻlanadi. Uni qurish uchun matn boʻylab yurib, juftliklarni eslab qolish kifoya:
+
+```javascript
+function buildBigrams(words) {
+  const bigrams = {};
+  for (let i = 0; i < words.length - 1; i++) {
+    const word = words[i];
+    bigrams[word] = bigrams[word] ?? [];
+    bigrams[word].push(words[i + 1]);
+  }
+  return bigrams;
+}
+```
+
+Takrorlarni ataylab olib tashlamaymiz: “aziz” dan keyin uch marta “doʻst” va bir marta “mehmon” kelgan boʻlsa, “doʻst” uch baravar koʻproq tanlanishi kerak. Uchrash chastotasi — ehtimollikning oʻzi.
+
+## Keyingi soʻzni tanlash
+
+Endi davomni tanlash kerak. Joriy soʻzdan keyin kelgan soʻzlar roʻyxatini olamiz va undan **tasodifiy** bittasini tanlaymiz. Dasturlarda tasodifiylikni `Math.random()` funksiyasi beradi: u 0 dan 1 gacha boʻlgan son qaytaradi. Raqamni olish uchun uni roʻyxat uzunligiga koʻpaytirib, kasr qismini tashlab yuboramiz:
+
+```javascript
+function nextWord(bigrams, word, random) {
+  const options = bigrams[word];
+  if (!options || options.length === 0) return undefined;
+  return options[Math.floor(random() * options.length)];
+}
+```
+
+`random` funksiyasini `Math.random` ni toʻgʻridan toʻgʻri chaqirmasdan, argument sifatida uzatamiz. Bu qulay usul: testlarda oldindan maʼlum “tasodifiylik”ni (`() => 0`), hayotda esa haqiqiy `Math.random` ni qoʻyish mumkin.
+
+## Generatsiya
+
+Matn yetarlicha uzun boʻlguncha yoki davomlar tugaguncha tanlashni takrorlash qoladi, xolos:
+
+```javascript
+function generate(bigrams, start, length, random) {
+  const result = [start];
+  let current = start;
+
+  while (result.length < length) {
+    const next = nextWord(bigrams, current, random);
+    if (next === undefined) break;
+    result.push(next);
+    current = next;
+  }
+  return result.join(" ");
+}
+
+console.log(generate(bigrams, "salom", 5, Math.random));
+// masalan: “salom aziz mehmon salom aziz”
+```
+
+Har bir ishga tushirish yangi ibora beradi. Modelni butun bir kitob yoki minglab maqolalar asosida qursak, bunday generator haqiqiysiga oʻxshash, lekin maʼnosiz gaplar yozadi. Nega maʼnosiz? Chunki u faqat **bitta oldingi soʻzni** eslab qoladi: “mehmon salom aziz doʻst salom” — har bir juftlik haqiqatga oʻxshaydi, lekin butuni maʼnoga ega emas.
+
+## Katta til modellari qanday ishlaydi
+
+ChatGPT kabi zamonaviy tizimlar **katta til modellari** (_LLM_, _large language model_) deb ataladi. Ularning gʻoyasi oʻsha — keyingi tokenni bashorat qilish, lekin amalga oshirilishi uchta muhim jihatda boshqacha.
+
+**1. Soʻzlar oʻrniga tokenlar.** Matn boʻlakchalarga — tokenlarga kesiladi: tez-tez uchraydigan soʻz — bitta token, kam uchraydigani bir necha qismga boʻlinadi. Shu tariqa lugʻat cheklangan boʻlib qoladi, model esa har qanday soʻzni uddalaydi.
+
+**2. Jadval oʻrniga neyron tarmoq.** Juftliklar jadvali oʻrniga yuzlab milliard parametrli ulkan neyron tarmoq (**transformer**) ishlatiladi. U bitta soʻzni emas, oldingi **butun** matnni (minglab tokenlarni) oladi va har bir mumkin boʻlgan keyingi token uchun ehtimolliklarni chiqaradi. Asosiy mexanizm — **diqqat**: tarmoq har bir soʻz uchun matndagi boshqa qaysi soʻzlarga qarash kerakligini hisoblaydi. Masalan, “Mushuk eshikdan sigʻmadi, chunki u juda semiz edi” gapida “u” soʻzi “eshik” bilan emas, “mushuk” bilan bogʻlanadi.
+
+**3. Ulkan maʼlumotlarda oʻqitish.** Model bahaybat matn massivlarida — kitoblar, maqolalar, kodda — bitta usul bilan oʻrganadi: keyingi tokenni yashiramiz, bashorat qilishni soʻraymiz, haqiqiysi bilan solishtiramiz, parametrlarni gradiyent tushish bilan tuzatamiz. “Javob → xato → tuzatish” gʻoyasini siz allaqachon bilasiz. Javob bittadan token bilan quriladi: bashorat qilindi, matnga qoʻshildi, yana bashorat qilindi.
+
+Oldindan oʻqitilgach, model foydali, xushmuomala va xavfsiz javob berishi uchun yaxshi suhbatlar misollarida va odamlarning baholarida qoʻshimcha oʻqitiladi.
+
+## Harorat: tasodifiylikni boshqaramiz
+
+Neyron tarmoq har bir tokenning ehtimolligini chiqaradi. Qanday tanlash kerak? Doim ehtimoli eng yuqorisi olinsa — javoblar oldindan maʼlum va zerikarli chiqadi. Ehtimolliklar boʻyicha tasodifiy olinsa — xilma-xilroq boʻladi. Buni **harorat** parametri tartibga soladi:
+
+- past (0 atrofida): deyarli doim ehtimoli eng yuqori token: aniq, lekin bir xil;
+- yuqori: ehtimoli kamroq tokenlar tez-tez tanlanadi: ijodiy, lekin bemaʼnilik xavfi koʻproq.
+
+Bizning generatorda harorat vazifasini `random` funksiyasi bajaradi: `() => 0` qoʻyilsa, doim birinchi variant chiqadi.
+
+## Til modellari nimalarni uddalay olmaydi
+
+- **Gallyutsinatsiyalar.** Model faktlarni tekshirmaydi, balki haqiqatga oʻxshash davomni tanlaydi. U iqtibosni, havolani yoki voqeani ishonch bilan oʻylab topishi mumkin. Muhim narsalarni doim qayta tekshiring.
+- **Bilim oʻqitish bilan cheklangan.** Model maʼlum bir paytgacha maʼlumotlarda boʻlgan narsani biladi, yangi voqealarni esa tashqi manbalarsiz bilmaydi.
+- **Oʻz niyatlari yoʻq.** U insoniy maʼnoda “xohlamaydi” va “tushunmaydi”: bu juda katta miqyosdagi statistika.
+- **Maʼlumotlardagi xurofotlarni oʻzlashtiradi.** Matnlarda nima boʻlgan boʻlsa, javoblarda ham oʻsha chiqishi mumkin.
+
+<Callout type="tip">
+
+Bunday modellardan oqilona foydalanish yoʻli: vazifani aniq qoʻying (kontekst, format, cheklovlar), mulohazalarni tushuntirishni soʻrang, ishonchli ohangga ishonmay, faktlar va sonlarni tekshiring. Model — kuchli yordamchi, lekin obroʻli manba emas.
+
+</Callout>
+
+## Bundan keyin qayoqqa yurish kerak
+
+Siz oʻrta arifmetikdan katta modellarning ishlash tamoyiligacha boʻlgan yoʻlni bosib oʻtdingiz. Har bir mavzuni chuqurlashtirish mumkin:
+
+- **Python va kutubxonalar** — NumPy, scikit-learn, PyTorch: haqiqiy loyihalar shularda yoziladi;
+- **Kompyuter koʻrishi** — konvolyutsion tarmoqlar, obyektlarni aniqlash;
+- **Matnlarni qayta ishlash** — soʻzlarning vektor koʻrinishlari, transformerlar;
+- **Mustahkamlash orqali oʻqitish** — dasturlar oʻynashni va robotlarni boshqarishni qanday oʻrganadi;
+- **SI etikasi va xavfsizligi** — modellarning adolatliligi, maʼlumotlar maxfiyligi, qarorlar uchun javobgarlik.
+
+Va, har doimgidek, oʻrganishning eng yaxshi usuli — oʻzingizning kichik loyihangizni oʻylab topib, uni oxiriga yetkazish.
+
+## Eng muhimi
+
+- Til modeli oldingi soʻzlar boʻyicha keyingi soʻzni (tokenni) bashorat qiladi; matn qadam-baqadam quriladi.
+- Eng oddiy model — “soʻz → undan keyin kelgan soʻzlar” jadvali; takrorlar chastotasi ehtimollikni belgilaydi.
+- Katta modellar (LLM) tokenlardan, diqqat mexanizmli transformerlardan foydalanadi va ulkan matnlarda oʻqitiladi.
+- Harorat tanlovning tasodifiyligini tartibga soladi: past boʻlsa — oldindan maʼlum, yuqori boʻlsa — xilma-xil.
+- Modellar gallyutsinatsiya qilishi mumkin: faktlarni tekshirish kerak.

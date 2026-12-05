@@ -1,0 +1,116 @@
+## Javoblar boʻlmaganda
+
+Shu paytgacha biz “toʻgʻri javoblarni” doim bilardik: xat spammi yoki yoʻqmi, raqam aynan qaysi. Model javobli misollardan oʻrganardi. Lekin koʻpincha javoblarni hech kim bilmaydi. Doʻkonda million kishining xaridlar tarixi bor, lekin ularni hech kim oldindan “xaridor turlari”ga ajratib chiqmagan. Biologda minglab gullarning oʻlchovlari bor, lekin ularni nechta turga boʻlish kerakligi nomaʼlum.
+
+Bunday hollarda **oʻqituvchisiz oʻqitish** qoʻllanadi va uning eng mashhur masalasi — **klasterlash**: maʼlumotlardan **oʻxshash obyektlar guruhlarini** — klasterlarni topish.
+
+<Callout type="analogy">
+
+Siz bir quti tugmani polga toʻkib, ularni uyumlarga ajratdingiz: katta qoralar, kichik oqlar, tillarang tugmalar. Qanday uyumlar chiqishi kerakligini sizga hech kim aytmagan, ayrim tugmalar bir-biriga qolganlaridan koʻra koʻproq oʻxshashini oʻzingiz payqadingiz. Klasterlash — shuning oʻzi.
+
+</Callout>
+
+## k-oʻrtachalar algoritmi
+
+Eng ommabop usul — **k-oʻrtachalar** (_k-means_). Nechta guruh topmoqchi ekanimizni (`k` soni) oldindan aytamiz, ular qayerdaligini esa algoritm oʻzi topadi.
+
+Har bir klasterni uning **markazi** (sentroid) ifodalaydi: guruh oʻrtasidagi nuqta. Algoritm:
+
+1. `k` ta markazni tasodifiy joylarga (yoki dastlabki nuqtalarga) qoʻyish.
+2. **Taqsimlash.** Har bir nuqtani eng yaqin markazga biriktirish.
+3. **Surish.** Har bir markazni oʻzining barcha nuqtalarining oʻrtacha oʻrniga koʻchirish.
+4. 2- va 3-qadamlarni markazlar qimirlamay qolguncha (yoki `iterations` marta) takrorlash.
+
+Tamom. Markazlar chuqurchalarga dumalab tushayotgan sharchalar kabi asta-sekin nuqtalar toʻplamlarining oʻrtasiga “choʻkadi”.
+
+## Qadam-baqadam amalga oshirish
+
+Bizga oʻzingizga tanish boʻlgan masofa kerak:
+
+```javascript
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += (a[i] - b[i]) ** 2;
+  }
+  return Math.sqrt(sum);
+}
+```
+
+**“Taqsimlash” qadami** — eng yaqin markazni topish:
+
+```javascript
+function nearestCentroid(point, centroids) {
+  let best = 0;
+  for (let i = 1; i < centroids.length; i++) {
+    if (distance(point, centroids[i]) < distance(point, centroids[best])) best = i;
+  }
+  return best;
+}
+```
+
+Funksiya markazning oʻzini emas, uning **raqamini** qaytaradi: shunda “3-nuqta 1-klasterga tegishli” deb yozish osonroq.
+
+**“Surish” qadami** — har bir klaster nuqtalarining oʻrtacha oʻrnini hisoblash. Oʻrtacha har bir koordinata boʻyicha alohida hisoblanadi:
+
+```javascript
+function moveCentroids(points, assignments, centroids) {
+  return centroids.map((old, index) => {
+    const members = points.filter((_, i) => assignments[i] === index);
+    if (members.length === 0) return old;
+
+    return old.map(
+      (_, dimension) => members.reduce((sum, point) => sum + point[dimension], 0) / members.length,
+    );
+  });
+}
+```
+
+Tekshiruvga eʼtibor bering: klasterda birorta ham nuqta qolmagan boʻlsa, nolga boʻlib boʻlmaydi va markaz joyida qoladi.
+
+**Algoritm toʻliq holda:**
+
+```javascript
+function kMeans(points, centroids, iterations) {
+  let current = centroids;
+  for (let step = 0; step < iterations; step++) {
+    const assignments = points.map((point) => nearestCentroid(point, current));
+    current = moveCentroids(points, assignments, current);
+  }
+  return {
+    centroids: current,
+    assignments: points.map((point) => nearestCentroid(point, current)),
+  };
+}
+```
+
+Misol: oltita nuqta ikki guruh hosil qiladi — (1, 1) atrofida va (9, 9) atrofida. `(0, 0)` va `(10, 10)` markazlaridan boshlab, algoritm bir-ikki qadamda `(1.17, 1.17)` va `(8.5, 8.5)` atrofidagi markazlarni topadi.
+
+## k-oʻrtachalarning cheklovlari
+
+- **k sonini odam tanlaydi.** Uchta guruh bor joyda 5 ta guruh soʻralsa, algoritm itoatkorlik bilan tabiiy guruhlarni kesib tashlaydi. Turli `k` lar sinab koʻriladi va sifat qayerda sezilarli yaxshilanmay qolishiga qaraladi (“tirsak” usuli).
+- **Natija boshlangʻich markazlarga bogʻliq.** Omadsiz boshlanish yomon manzara beradi. Shuning uchun algoritm bir necha marta ishga tushiriladi va eng yaxshi natija tanlanadi; boshlangʻich markazlarni tanlashning aqlli usullari ham bor.
+- **Belgilar bir xil masshtabda boʻlishi kerak.** Algoritm masofalardan foydalanadi: yillardagi yosh va soʻmdagi daromadni bitta shkalaga keltirish kerak (normallashtirishni eslang).
+- **Faqat “dumaloq” guruhlar.** k-oʻrtachalar ixcham toʻplamlarni yaxshi topadi, choʻziq va bir-birining ichiga joylashgan shakllarni esa uddalay olmaydi. Ular uchun boshqa algoritmlar bor (masalan, DBSCAN).
+- **Guruhlarni hali anglab olish kerak.** Algoritm “mana A guruh va B guruh” deydi, lekin ularga nomni ichidagiga qarab odam qoʻyadi: “tungi xaridorlar”, “chegirma ishqibozlari”.
+
+## Qayerda qoʻllanadi
+
+- Shaxsiy aksiyalar uchun **xaridorlarni segmentlash**.
+- **Rasmlarni siqish:** rasmning ranglari 16 ta klasterga guruhlanadi va har bir rang oʻz klasterining markazi bilan almashtiriladi.
+- **Yangiliklarni** mavzular boʻyicha, hujjatlarni esa maʼnosi boʻyicha **guruhlash**.
+- **Anomaliyalarni izlash:** barcha markazlardan uzoqdagi nuqta — shubhali.
+- **Maʼlumotlarga ilk nazar:** murakkab modellar qurishdan oldin ularda qanday tuzilma borligini tushunish.
+
+<Callout type="warning">
+
+Klasterlar — isbotlangan fakt emas, faqat sonlardagi qonuniyat. Algoritm hatto tasodifiy maʼlumotlardan ham guruhlar topadi. Hosil boʻlgan guruhlarning maʼnosi bor-yoʻqligini va ularni yangi maʼlumotlarda takrorlash mumkinligini doim tekshiring.
+
+</Callout>
+
+## Eng muhimi
+
+- Klasterlash — oʻqituvchisiz oʻqitish: tayyor javoblarsiz oʻxshash obyektlar guruhlarini izlash.
+- k-oʻrtachalar ikki qadamni takrorlaydi: nuqtalarni eng yaqin markazlarga biriktirish va markazlarni oʻz nuqtalarining oʻrtacha oʻrniga surish.
+- Klasterlar soni `k` ni odam belgilaydi; natija boshlangʻich markazlarga va belgilarning masshtabiga bogʻliq.
+- Klasterlarga maʼnoni algoritm emas, odam beradi.
