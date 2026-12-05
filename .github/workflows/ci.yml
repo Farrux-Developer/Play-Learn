@@ -10,6 +10,12 @@ on:
 permissions:
   contents: read
 
+# Bash with pipefail. Without a `shell`, a step runs `bash -e`, so `command | tee log` reports
+# tee's success even when the command failed.
+defaults:
+  run:
+    shell: bash
+
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -151,6 +157,7 @@ jobs:
               mainThread: items("mainthread-work-breakdown").map((item) => `${item.group} ${Math.round(item.duration)}`),
               longTasks: items("long-tasks").slice(0, 8).map((item) => `${file(item.url)} @${Math.round(item.startTime)} +${Math.round(item.duration)}`),
               fonts: items("network-requests").filter((item) => item.resourceType === "Font").map((item) => `${file(item.url)} ${item.transferSize}B`),
+              scripts: items("network-requests").filter((item) => item.resourceType === "Script").map((item) => `${file(item.url)} ${item.transferSize}B @${Math.round(item.networkRequestTime ?? item.startTime ?? 0)}`),
               requests: diagnostics.numRequests,
               bytes: diagnostics.totalByteWeight,
               documentBytes: diagnostics.mainDocumentTransferSize,
