@@ -80,13 +80,7 @@ jobs:
           curl -s http://localhost:3100/ru/tracks/web > /tmp/p.html
           grep -o -E 'href="/(uz|ru|en)[^"]*"' /tmp/p.html | tr '\n' ' ' | head -c 1500; echo
           grep -o -E '<template id="[^"]*"|<div hidden[^>]*>|\$RC\("[^)]*\)|\$RS\("[^)]*\)' /tmp/p.html | head -20
-          python3 - <<'PY'
-import re
-h=open('/tmp/p.html',encoding='utf-8').read()
-for m in re.finditer(r'role="group"', h):
-    print(m.start(), repr(h[max(0,m.start()-160):m.start()+60]))
-print('len', len(h))
-PY
+          python3 probe/structure.py /tmp/p.html
           for u in /uz/nope /uz/tracks/nope /foo.bar; do echo "### body of $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<body[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>|<header' /tmp/n.html | head -8; done
           echo "### start log"; tail -20 /tmp/start.log
           echo "SMOKE-END"
