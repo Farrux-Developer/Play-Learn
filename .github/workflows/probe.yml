@@ -9,7 +9,7 @@ defaults:
   run:
     shell: bash
 jobs:
-  docs-and-knip:
+  setup:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,29 +19,25 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Docs and type declarations
+      - name: shadcn's stylesheet
         run: |
-          tar -czf /tmp/docs.tgz \
-            node_modules/next/dist/docs \
-            node_modules/@supabase/auth-js/dist/module/lib/errors.d.ts \
-            node_modules/@supabase/auth-js/dist/module/lib/error-codes.d.ts \
-            node_modules/@tanstack/react-query/build/modern/index.d.ts \
-            node_modules/@tanstack/query-core/build/modern/index.d.ts \
-            node_modules/cn/package.json node_modules/cn/README.md \
-            node_modules/next/package.json || true
-          ls -la /tmp/docs.tgz
-          echo "DOCS-BEGIN"; base64 -w 200 /tmp/docs.tgz; echo "DOCS-END"
-      - name: knip
+          echo "SHADCNCSS-BEGIN"; cat node_modules/shadcn/dist/tailwind.css; echo; echo "SHADCNCSS-END"
+      - name: The skeleton, as the shadcn CLI writes it
         run: |
-          npx --yes knip --version
-          echo "KNIP-DEFAULT-BEGIN"; npx --yes knip --no-progress || true; echo "KNIP-DEFAULT-END"
-          echo "KNIP-PROD-BEGIN"; npx --yes knip --production --no-progress || true; echo "KNIP-PROD-END"
-  shots:
+          npx shadcn add skeleton --yes || true
+          npx prettier --write components/ui/skeleton.tsx || true
+          echo "SKELETON-BEGIN"; cat components/ui/skeleton.tsx; echo "SKELETON-END"
+          git status --short | head -20
+          git checkout -- . ; git clean -fdq components
+      - name: Lockfile for knip in, tw-animate-css out
+        run: |
+          npm install --package-lock-only --ignore-scripts -D knip@^6.51.1
+          npm uninstall --package-lock-only --ignore-scripts tw-animate-css
+          git diff package.json package-lock.json | gzip -9 > /tmp/lock.diff.gz
+          echo "LOCKDIFF-BEGIN"; base64 -w 200 /tmp/lock.diff.gz; echo "LOCKDIFF-END"
+  dev:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,13 +46,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Screenshots
+      - name: What the development server says about each page
         run: |
-          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
-          ls -la shots | head -80
-          tar -czf /tmp/shots.tgz shots
-          ls -la /tmp/shots.tgz
-          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
+          npm run dev > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
+          echo "DEV-BEGIN"
+          node probe/dev.mjs || echo "dev probe failed"
+          echo "--- server log"
+          tail -120 /tmp/dev.log
+          echo "DEV-END"
