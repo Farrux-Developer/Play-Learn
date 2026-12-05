@@ -1,0 +1,136 @@
+## How the browser lays elements out
+
+Left to itself, the browser puts blocks one under another, like lines in a notebook, and the words of a text one after another. But real pages need more: a menu in a row, a gallery of several columns, a side panel next to the text.
+
+CSS has two modern tools for that:
+
+- **Flexbox** lays elements out along **one line**: a row or a column;
+- **Grid** lays elements out on a **grid** of rows and columns.
+
+<Callout type="analogy">
+
+Flexbox is a shelf where the books stand in a row and you decide how to share out the free space. Grid is a cabinet of pigeonholes, where every thing has its own place in the table.
+
+</Callout>
+
+## Flexbox
+
+To switch it on, give the **parent** the property `display: flex`. Its children at once become flex items and stand in a row.
+
+```css
+.menu {
+  display: flex;
+  gap: 16px;
+}
+```
+
+```html
+<nav class="menu">
+  <a href="#">Home</a>
+  <a href="#">Catalogue</a>
+  <a href="#">Contacts</a>
+</nav>
+```
+
+A flex container has two axes:
+
+- the **main axis**, along which the items go (from left to right by default);
+- the **cross axis**, at a right angle to it.
+
+| Property          | What it does                                                        |
+| ----------------- | ------------------------------------------------------------------- |
+| `flex-direction`  | the direction of the main axis: `row` or `column`                   |
+| `justify-content` | how to share out the free space **along the main axis**             |
+| `align-items`     | how to align the items **across** it: `start`, `center`, `end`      |
+| `gap`             | the gap between items                                               |
+| `flex-wrap`       | whether items move to a new line when they do not fit               |
+
+The values of `justify-content`: `flex-start`, `center`, `flex-end`, `space-between` (equal space between the items, with the outer ones pressed to the edges), `space-around`.
+
+A classic problem is putting an element exactly in the centre:
+
+```css
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+```
+
+## Grid
+
+When you need a table of columns and rows, take `display: grid` and list the widths of the columns:
+
+```css
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+```
+
+`fr` is a share of the free space. `1fr 1fr 1fr` is three equal columns, `1fr 2fr` makes the second twice as wide as the first, and `200px 1fr` fixes the left column while the right one takes all the rest. The short form is `repeat(3, 1fr)`.
+
+The items fill the cells in order: from left to right, and when a row is full they move on to the next.
+
+**Which one to choose?** When one line matters, as in a menu, a row of buttons or centring, take flexbox. When a grid matters, as in cards, a gallery or the layout of a page, take grid. They are often combined: a grid of cards, and flex inside every card.
+
+## Responsive pages: one page, any screen
+
+A page is opened on a phone 360 pixels wide and on a monitor of 1920. A good site looks right everywhere. That is called **responsive layout**.
+
+### Step one: the viewport meta tag
+
+A line is added to `head`; without it a phone shows a shrunken “copy” of the site made for a desktop:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+### Step two: flexible sizes
+
+Do not set a rigid width in pixels where a block could stretch. For pictures this rule is useful:
+
+```css
+img {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+A picture will never be wider than its container, yet it will not stretch beyond its own size either.
+
+### Step three: media queries
+
+A **media query** is a rule with a condition. Everything inside `@media` applies only on screens that fit:
+
+```css
+.cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr; /* a phone: one column */
+}
+
+@media (min-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr 1fr; /* from 700px: two columns */
+  }
+}
+```
+
+The condition `min-width: 700px` reads “if the window is at least 700 pixels wide”. The approach of writing the styles for a phone first and then adding `min-width` queries for larger screens is called **mobile first**. It is simpler, because the phone version is the simplest one.
+
+<Callout type="tip">
+
+The developer tools (F12) have a device mode: the window narrows to the size of a phone. Check both views after every change.
+
+</Callout>
+
+## Key points
+
+- Flexbox lays elements out in a line: `display: flex`, `justify-content`, `align-items`, `gap`.
+- Grid lays them out on a grid: `display: grid`, `grid-template-columns`, shares in `fr`.
+- Both are switched on at the **parent**, and it is the children that get laid out.
+- A responsive page needs the `viewport` meta tag, flexible sizes and media queries.
+- It is best to start with a narrow screen and add rules through `@media (min-width: …)`.

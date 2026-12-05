@@ -1,0 +1,125 @@
+## Kod boshqaradigan sahifa
+
+Hozirgacha JavaScript kodingiz faqat konsol bilan gaplashdi. Lekin bu tilning brauzerdagi asl vazifasi — **sahifaning oʻzini oʻzgartirish**: maʼlumotlarni joyiga qoʻyish, bloklarni koʻrsatish va yashirish, bosishlarga javob berish. Buning uchun brauzer HTMLni dasturlarga qulay tuzilmaga aylantiradi, u **DOM** deb ataladi (_Document Object Model_, “hujjatning obyekt modeli”).
+
+<Callout type="analogy">
+
+HTML-fayl — uyning chizmasi. DOM — uyning oʻzi: unga kirib, mebelni boshqa joyga qoʻyish mumkin. DOMni oʻzgartirsangiz, tashrif buyuruvchi koʻradigan narsa oʻzgaradi, chizma yozilgan fayl esa avvalgidek qoladi.
+
+</Callout>
+
+Har bir teg daraxtning **tuguniga** aylanadi. Ichma-ich teglar oila shajarasidagi kabi “bolalar” boʻladi:
+
+```html
+<body>
+  <h1>Sarlavha</h1>
+  <ul>
+    <li>Bir</li>
+    <li>Ikki</li>
+  </ul>
+</body>
+```
+
+Bu yerda `body` — ota, `h1` va `ul` — uning bolalari; `li` esa `ul` ning bolalari. Butun sahifaga `document` oʻzgaruvchisi orqali kirish mumkin.
+
+## Elementlarni topamiz
+
+Biror narsani oʻzgartirish uchun avval elementni topish kerak. Buning uchun CSS-selektorlar ishlatiladi — uslublardagining oʻzi:
+
+```javascript
+const title = document.querySelector("#title"); // id="title" boʻlgan birinchi element
+const first = document.querySelector(".card"); // card klassli birinchi element
+const items = document.querySelectorAll("ul li"); // mos keladiganlarning hammasi
+```
+
+`querySelector` bitta elementni qaytaradi (hech narsa topilmasa — `null`), `querySelectorAll` esa hammasining roʻyxatini. Roʻyxatni `for…of` bilan aylanib chiqish mumkin.
+
+## Elementlarni oʻzgartiramiz
+
+Topilgan element — xossa va metodlari bor obyekt.
+
+```javascript
+title.textContent = "Salom!"; // matnni almashtirish
+title.classList.add("active"); // klass qoʻshish
+title.classList.remove("active"); // klassni olib tashlash
+title.classList.toggle("hidden"); // klassni yoqib-oʻchirish
+title.setAttribute("title", "Izoh"); // atributni oʻzgartirish
+title.style.color = "tomato"; // uslubni toʻgʻridan-toʻgʻri oʻzgartirish
+```
+
+Klasslar uslublardan qulayroq: bezak CSSda qoladi, JavaScript esa uni faqat yoqadi va oʻchiradi.
+
+### Yangi elementlar yaratamiz
+
+```javascript
+const item = document.createElement("li"); // yaratildi, lekin hali hech qayerda yoʻq
+item.textContent = "Uch";
+document.querySelector("ul").append(item); // roʻyxat oxiriga qoʻshildi
+```
+
+Element sahifada faqat `append` (oxiriga) yoki `prepend` (boshiga) chaqirilgandan keyingina paydo boʻladi. Elementni `remove()` metodi bilan olib tashlash mumkin.
+
+<Callout type="warning">
+
+Begona matnni `innerHTML` orqali qoʻymang. Bu yozuv satrni belgilash sifatida tahlil qiladi, demak, foydalanuvchi zararli kodni bajaradigan tegni kiritib yuborishi mumkin. Oddiy matn uchun har doim `textContent` ni oling: u satrni oʻz holicha qoʻyadi.
+
+</Callout>
+
+## Hodisalar
+
+Sahifa hodisalar bilan yashaydi: bosish, matn kiritish, formani yuborish, yuklanish. **Hodisa** — “nimadir yuz berdi” degan xabar. Siz brauzerga oldindan tushuntirib qoʻyasiz: “shu narsa sodir boʻlganda mening funksiyamni chaqir”. Bunday funksiya **qayta ishlovchi** deb ataladi.
+
+```javascript
+const button = document.querySelector("#plus");
+let count = 0;
+
+button.addEventListener("click", () => {
+  count += 1;
+  document.querySelector("#count").textContent = count;
+});
+```
+
+`addEventListener` ikkita argument oladi: hodisa nomi (`"click"`) va funksiya. Siz funksiyani oʻzingiz chaqirmaysiz — uni **uzatasiz**, har bir bosishda esa brauzer chaqiradi. Funksiya nomidan keyin chaqiruv qavslari yoʻqligining sababi shu.
+
+Koʻp uchraydigan hodisalar:
+
+| Hodisa    | Qachon yuz beradi                   |
+| --------- | ----------------------------------- |
+| `click`   | sichqoncha yoki barmoq bilan bosish |
+| `input`   | maydondagi matn oʻzgardi            |
+| `submit`  | forma yuborilmoqda                  |
+| `keydown` | klavish bosildi                     |
+
+Qayta ishlovchi hodisa obyektini oladi — unda tafsilotlar bor: `event.target` (kim chaqirgani), `event.key` (qaysi klavish).
+
+## Qayta yuklanmaydigan formalar
+
+Forma yuborilganda brauzer odatda boshqa sahifaga oʻtib ketadi. Lekin maʼlumotlarni oʻzimiz qayta ishlamoqchi boʻlsak, bu xatti-harakat bekor qilinadi:
+
+```javascript
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // sahifani qayta yuklamaslik
+  const text = input.value.trim(); // maydondagi matn, chetidagi boʻsh joylarsiz
+  if (text === "") return; // boʻshini qoʻshmaymiz
+  // ... text bilan biror ish qilamiz
+  input.value = ""; // maydonni tozalaymiz
+});
+```
+
+Maydon qiymati `input.value` dan oʻqiladi, `trim()` esa boshidagi va oxiridagi boʻsh joylarni olib tashlaydi.
+
+## Hech narsa sodir boʻlmaganda
+
+- **Element oʻrniga `null`.** Selektor elementni topmadi: imlo xatolarini tekshiring (id uchun `#`, klass uchun `.`).
+- **Skript sahifa yuklanishidan oldin bajarilyapti.** Skript `head` boshida ulansa, elementlar hali yoʻq boʻladi. Odatda skript `body` oxiriga qoʻyiladi yoki unga `defer` atributi qoʻshiladi.
+- **Qayta ishlovchidan keyingi qavslar.** `addEventListener("click", sayHi())` yozuvi `sayHi` ni darhol chaqirib yuboradi. `addEventListener("click", sayHi)` deb yozish kerak.
+
+Brauzer konsolini oching (F12): unda xatolar koʻrinadi va `document.querySelector("h1")` kabi buyruqlarni toʻgʻridan-toʻgʻri sahifada sinab koʻrish mumkin.
+
+## Eng muhimi
+
+- DOM — `document` orqali ochiladigan daraxt koʻrinishidagi sahifa.
+- Elementlar `querySelector` va `querySelectorAll` orqali topiladi.
+- Matn `textContent` orqali, bezak `classList` orqali oʻzgartiriladi, yangi elementlar `createElement` bilan yaratilib, `append` bilan qoʻshiladi.
+- Hodisalar `addEventListener("hodisa", funksiya)` orqali qayta ishlanadi.
+- Forma yuborilishini qayta ishlovchida sahifa qayta yuklanmasligi uchun `event.preventDefault()` chaqiriladi.

@@ -1,0 +1,143 @@
+## What functions are for
+
+Think of the recipe called “pancakes”. A cook does not explain every time how to whisk the batter: “pancakes” is a ready name for a long sequence of actions. Programming works the same way: instead of copying the same code into ten places, you make it a **function**, give it a name, and simply call it.
+
+You have already used one function: `console.log("Hello")`. That is a call of the ready-made function `log`. Now we will learn to write our own.
+
+## Declaring and calling
+
+```javascript
+function sayHello() {
+  console.log("Hello!");
+}
+
+sayHello(); // Hello!
+sayHello(); // Hello!
+```
+
+- `function` is a keyword: “I am about to describe a function”;
+- `sayHello` is the name; choose one that makes clear what the function does (usually a verb);
+- `()` are the brackets for parameters, empty for now;
+- in the curly braces is the **body**: the instructions that run when the function is called.
+
+Describing a function does nothing by itself. The code inside runs only when the function is **called**: its name and round brackets.
+
+## Parameters and arguments
+
+So that a function can work with different data, values are passed to it.
+
+```javascript
+function greet(name) {
+  console.log("Hello, " + name + "!");
+}
+
+greet("Anna"); // Hello, Anna!
+greet("Leo"); // Hello, Leo!
+```
+
+`name` is a **parameter**: a variable inside the function. `"Anna"` is an **argument**: the value put in its place at the call. There can be several parameters: `function add(a, b)`.
+
+A parameter can be given a **default value**, which is used when no argument is passed:
+
+```javascript
+function greet(name = "friend") {
+  console.log(`Hello, ${name}!`);
+}
+
+greet(); // Hello, friend!
+greet("Anna"); // Hello, Anna!
+```
+
+## The result: `return`
+
+Often a function should not print a value but **return** it, so that it can be used further. That is what `return` is for:
+
+```javascript
+function add(a, b) {
+  return a + b;
+}
+
+const sum = add(2, 3);
+console.log(sum); // 5
+console.log(add(add(1, 2), 4)); // 7
+```
+
+The word `return` does two things: it hands the value back and **ends the function at once**. Nothing written after it will run. Without a `return`, a function returns `undefined`, that is, “nothing”.
+
+<Callout type="analogy">
+
+A function is a drinks machine. You drop in a coin (the argument), the machine does something inside, and then it gives you a drink (`return`). You do not need to know how it is built, only what to put in and what comes out.
+
+</Callout>
+
+<Callout type="warning">
+
+`console.log` and `return` are not the same thing. `console.log` only shows a value to a person, while `return` gives it to the program. If you need to go on calculating with the result, return it, do not print it.
+
+</Callout>
+
+## Scope
+
+Variables declared inside a function live only inside it:
+
+```javascript
+function f() {
+  const secret = 5;
+  console.log(secret); // 5
+}
+
+f();
+console.log(secret); // an error: the name secret was not found
+```
+
+That is not a flaw but a protection: every function has its own “private” variables, and they do not get in each other's way. A function does see the variables declared outside it, though:
+
+```javascript
+const tax = 0.2;
+
+function withTax(price) {
+  return price + price * tax;
+}
+```
+
+## Arrow functions
+
+There is a short form that you will meet all the time:
+
+```javascript
+const double = (n) => n * 2;
+
+console.log(double(4)); // 8
+```
+
+It reads: “the parameter `n` → the result `n * 2`”. When the body is one expression, neither `return` nor curly braces are needed. When there are several instructions, the braces come back:
+
+```javascript
+const describe = (age) => {
+  if (age >= 18) return "an adult";
+  return "a child";
+};
+```
+
+## Functions as values
+
+In JavaScript a function can be put into a variable, passed to another function, and returned from a function. It is a very powerful idea: you pass along not data but an **action**.
+
+```javascript
+function applyTwice(fn, value) {
+  return fn(fn(value));
+}
+
+console.log(applyTwice((x) => x * 2, 3)); // 12: first 6, then 12
+```
+
+A function that is passed to another function is called a **callback**. From here on you will use callbacks all the time: “when the user presses the button, call this function”.
+
+## Key points
+
+- A function is a named block of code: declared once, called as often as needed.
+- Parameters are variables inside the function; arguments are the values at the call.
+- `return` hands back the result and ends the function; without it the result is `undefined`.
+- A parameter can have a default value.
+- Variables inside a function cannot be seen from outside.
+- The arrow form `(a, b) => a + b` is a short way to write a function, and a function itself can be passed as a value.

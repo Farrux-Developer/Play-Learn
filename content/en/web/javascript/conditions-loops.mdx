@@ -1,0 +1,152 @@
+## A program that thinks
+
+So far your code has gone strictly in order: from top to bottom, reacting to nothing. But real programs make decisions (“if the password is wrong, show an error”) and repeat actions (“check each of a thousand users”). That is the job of **conditions** and **loops**.
+
+## Comparisons: questions with the answer “yes” or “no”
+
+Every decision starts with a question. In JavaScript a question is a comparison, and its answer is a value of the type `boolean`: `true` (“yes”) or `false` (“no”).
+
+| Notation           | The question                     |
+| ------------------ | -------------------------------- |
+| `a === b`          | are `a` and `b` equal?           |
+| `a !== b`          | are they not equal?              |
+| `a > b`, `a < b`   | greater, less?                   |
+| `a >= b`, `a <= b` | not less, not greater?           |
+
+```javascript
+console.log(7 > 3); // true
+console.log(7 === 8); // false
+console.log("cat" === "cat"); // true
+```
+
+<Callout type="warning">
+
+Do not mix up `=` and `===`. One equals sign **puts a value** into a variable: `age = 18`. Three signs **compare**: `age === 18`. There is also `==`, but it is not strict and unexpectedly treats different things as equal (`5 == "5"`). Always write three signs.
+
+</Callout>
+
+Questions can be joined:
+
+| Notation   | Meaning                           |
+| ---------- | --------------------------------- |
+| `a && b`   | “and”: both the one and the other |
+| `a \|\| b` | “or”: at least one is true        |
+| `!a`       | “not”: flips the answer           |
+
+```javascript
+const age = 20;
+const hasTicket = true;
+console.log(age >= 18 && hasTicket); // true
+console.log(!hasTicket); // false
+```
+
+## The `if` condition
+
+The `if` construct runs a block of code only when the answer to the question is “yes”:
+
+```javascript
+const temperature = 4;
+
+if (temperature < 10) {
+  console.log("Put on a jacket");
+}
+```
+
+Fallbacks can be added to an `if`:
+
+```javascript
+if (temperature < 10) {
+  console.log("Cold");
+} else if (temperature <= 25) {
+  console.log("Warm");
+} else {
+  console.log("Hot");
+}
+```
+
+JavaScript checks the conditions from top to bottom and runs the **first** block that fits, skipping the rest. So conditions like “less than 10” and “no more than 25” do not overlap: the second is checked only if the first did not fire.
+
+Inside a function, `return` is often written instead of `console.log`: “give the answer back and leave”.
+
+```javascript
+function sign(n) {
+  if (n > 0) return "plus";
+  if (n < 0) return "minus";
+  return "zero";
+}
+```
+
+### What JavaScript counts as “false”
+
+A condition can hold any value, not only a comparison. Six values count as false: `false`, `0`, `""` (an empty string), `null`, `undefined` and `NaN`. Everything else is “true”. That is why `if (name)` checks that a name is not empty.
+
+## Loops: repeating actions
+
+Say you need to print the numbers from 1 to 5. You could write five lines, but what if it is up to a thousand? The **loop** was invented for repetition.
+
+### The `for` loop
+
+```javascript
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+```
+
+The brackets hold three parts, separated by semicolons:
+
+1. `let i = 1` is the **start**: we create a counter;
+2. `i <= 5` is the **condition**: while it is true, the loop goes on;
+3. `i++` is the **step**: after every pass we raise the counter by 1 (the same as `i = i + 1`).
+
+Every pass of a loop is called an **iteration**. Here there are five.
+
+### Gathering a result
+
+A typical job for a loop is to gather a total. The sum of the numbers from 1 to `n`:
+
+```javascript
+let total = 0;
+for (let i = 1; i <= 10; i++) {
+  total = total + i;
+}
+console.log(total); // 55
+```
+
+The variable `total` is a “money box”: it is created before the loop and topped up at every step.
+
+### The `while` loop
+
+When it is not known in advance how many passes are needed, `while` fits:
+
+```javascript
+let money = 100;
+let days = 0;
+while (money > 0) {
+  money = money - 30;
+  days = days + 1;
+}
+console.log(days); // 4
+```
+
+Inside a loop you can leave early (`break`) or skip the current pass (`continue`).
+
+<Callout type="warning">
+
+An **infinite loop** is one whose condition never becomes false, for example `while (true)` without a `break`. The program hangs. Check: does something inside the loop change so that the condition fails sooner or later? In the tasks such code stops by itself after 5 seconds.
+
+</Callout>
+
+## Common beginner's mistakes
+
+- **Off by one.** `i < 5` and `i <= 5` give a different number of passes. Work out on paper which values the counter takes.
+- **A forgotten `return`.** A function without `return` gives back `undefined`.
+- **Conditions in the wrong order.** Check the strictest first: “divides by 15” has to be asked before “divides by 3”.
+- **A semicolon after `if (...)`.** `if (x > 3);` is an empty statement, and the block after it always runs.
+
+## Key points
+
+- Comparisons give `true` or `false`; compare with `===`, not with `=`.
+- `&&` is “and”, `||` is “or”, `!` is “not”.
+- `if / else if / else` runs the first block that fits.
+- `for` repeats an action a set number of times, `while` for as long as a condition is true.
+- The result of a loop is gathered in a variable created before the loop.

@@ -1,0 +1,136 @@
+## Brauzer elementlarni qanday joylaydi
+
+Koʻrsatma berilmasa, bloklar daftardagi qatorlar kabi birining ostida biri, matn soʻzlari esa ketma-ket turadi. Lekin haqiqiy sahifalarga bundan koʻprogʻi kerak: bir qatorli menyu, bir necha ustunli galereya, matn yonidagi yon panel.
+
+Buning uchun CSSda ikkita zamonaviy vosita bor:
+
+- **Flexbox** elementlarni **bitta chiziqqa** joylaydi: qatorga yoki ustunga;
+- **Grid** elementlarni qator va ustunlardan iborat **toʻrga** joylaydi.
+
+<Callout type="analogy">
+
+Flexbox — kitoblar bir qator turadigan javon: boʻsh joyni qanday taqsimlashni oʻzingiz hal qilasiz. Grid — katakli shkaf: har bir buyumning jadvalda oʻz oʻrni bor.
+
+</Callout>
+
+## Flexbox
+
+Uni yoqish uchun **ota elementga** `display: flex` xossasini berish kifoya. Uning bolalari darhol flex-elementga aylanadi va bir qatorga turadi.
+
+```css
+.menu {
+  display: flex;
+  gap: 16px;
+}
+```
+
+```html
+<nav class="menu">
+  <a href="#">Bosh sahifa</a>
+  <a href="#">Katalog</a>
+  <a href="#">Aloqa</a>
+</nav>
+```
+
+Flex-konteynerning ikki oʻqi bor:
+
+- **asosiy oʻq** — elementlar shu boʻylab turadi (odatda chapdan oʻngga);
+- **koʻndalang oʻq** — unga tik yoʻnalgan oʻq.
+
+| Xossa             | Nima qiladi                                                        |
+| ----------------- | ------------------------------------------------------------------ |
+| `flex-direction`  | asosiy oʻq yoʻnalishi: `row` (qator) yoki `column` (ustun)         |
+| `justify-content` | boʻsh joyni **asosiy oʻq boʻylab** qanday taqsimlash               |
+| `align-items`     | elementlarni **koʻndalangiga** tekislash: `start`, `center`, `end` |
+| `gap`             | elementlar orasidagi masofa                                        |
+| `flex-wrap`       | sigʻmagan elementlarni yangi qatorga oʻtkazish yoki oʻtkazmaslik   |
+
+`justify-content` qiymatlari: `flex-start`, `center`, `flex-end`, `space-between` (elementlar orasiga teng taqsimlanadi, chetdagilari chekkalarga taqaladi), `space-around`.
+
+Klassik masala — elementni aynan markazga qoʻyish:
+
+```css
+.hero {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+}
+```
+
+## Grid
+
+Ustun va qatorlardan iborat jadval kerak boʻlsa, `display: grid` olinadi va ustunlar kengligi sanab chiqiladi:
+
+```css
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+```
+
+`fr` — boʻsh joyning ulushi. `1fr 1fr 1fr` yozuvi — teng uchta ustun, `1fr 2fr` — ikkinchisi birinchisidan ikki barobar keng, `200px 1fr` esa — chap ustun qatʼiy kenglikda, oʻng ustun qolgan hamma joyni egallaydi. Qisqa yozuvi: `repeat(3, 1fr)`.
+
+Elementlar kataklarni tartib bilan toʻldiradi: chapdan oʻngga, qator toʻlgach esa keyingisiga oʻtadi.
+
+**Qaysi birini tanlash kerak?** Bitta chiziq muhim boʻlsa — menyu, tugmalar qatori, markazlash — flexbox olinadi. Toʻr muhim boʻlsa — kartochkalar, galereya, sahifa maketi — grid olinadi. Ular koʻpincha birga ishlatiladi: kartochkalar toʻri, har bir kartochka ichida esa flex.
+
+## Moslashuvchanlik: bitta sahifa, istalgan ekran
+
+Sahifani kengligi 360 piksel boʻlgan telefonda ham, 1920 pikselli monitorda ham ochishadi. Yaxshi sayt hamma joyda risoladagidek koʻrinadi. Bu **moslashuvchan sahifalash** deb ataladi.
+
+### Birinchi qadam: viewport metategi
+
+`head` ichiga bir qator qoʻshiladi; usiz telefon kompyuter uchun moʻljallangan saytning kichraytirilgan “nusxasini” koʻrsatadi:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+```
+
+### Ikkinchi qadam: egiluvchan oʻlchamlar
+
+Blok choʻzilishi mumkin boʻlgan joyda qatʼiy kenglikni pikselda bermang. Rasmlar uchun mana bu qoida foydali:
+
+```css
+img {
+  max-width: 100%;
+  height: auto;
+}
+```
+
+Rasm hech qachon oʻz konteyneridan keng boʻlmaydi, lekin oʻz oʻlchamidan ortiq choʻzilib ham ketmaydi.
+
+### Uchinchi qadam: media-soʻrovlar
+
+**Media-soʻrov** — shartli qoida. `@media` ichidagi hamma narsa faqat mos ekranlarda qoʻllanadi:
+
+```css
+.cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr; /* telefon: bitta ustun */
+}
+
+@media (min-width: 700px) {
+  .cards {
+    grid-template-columns: 1fr 1fr; /* 700px dan boshlab: ikkita ustun */
+  }
+}
+```
+
+`min-width: 700px` sharti “oyna 700 pikseldan tor boʻlmasa” deb oʻqiladi. Avval telefon uchun uslublar yozilib, keyin katta ekranlar uchun `min-width` soʻrovlari qoʻshiladigan yondashuv **“avval mobil”** (_mobile first_) deb ataladi. U osonroq, chunki telefon varianti eng sodda variant.
+
+<Callout type="tip">
+
+Dasturchi vositalarida (F12) qurilma rejimi bor: oyna telefon oʻlchamigacha torayadi. Har bir oʻzgarishdan keyin ikkala koʻrinishni ham tekshiring.
+
+</Callout>
+
+## Eng muhimi
+
+- Flexbox elementlarni chiziqqa joylaydi: `display: flex`, `justify-content`, `align-items`, `gap`.
+- Grid toʻrga joylaydi: `display: grid`, `grid-template-columns`, `fr` ulushlari.
+- Ikkalasi ham **ota elementda** yoqiladi, joylashuvni esa uning bolalari oladi.
+- Moslashuvchanlik uchun `viewport` metategi, egiluvchan oʻlchamlar va media-soʻrovlar kerak.
+- Tor ekrandan boshlab, qoidalarni `@media (min-width: …)` orqali qoʻshib borgan maʼqul.

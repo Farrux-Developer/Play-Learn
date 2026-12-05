@@ -1,0 +1,125 @@
+## A page that code controls
+
+So far your JavaScript has talked only to the console. But the point of the language in a browser is to **change the page itself**: fill in data, show and hide blocks, answer presses. For that the browser turns HTML into a structure that programs can work with, called the **DOM** (_Document Object Model_).
+
+<Callout type="analogy">
+
+An HTML file is the drawing of a house. The DOM is the house itself, which you can walk into and rearrange the furniture. When you change the DOM, what the visitor sees changes, while the file with the drawing stays as it was.
+
+</Callout>
+
+Every tag becomes a **node** of a tree. Nested tags become “children”, as in a family tree:
+
+```html
+<body>
+  <h1>A heading</h1>
+  <ul>
+    <li>One</li>
+    <li>Two</li>
+  </ul>
+</body>
+```
+
+Here `body` is the parent, and `h1` and `ul` are its children; the `li` are children of `ul`. The whole page is reached through the variable `document`.
+
+## Finding elements
+
+To change something, you first have to find the element. That is done with CSS selectors, the same ones as in styles:
+
+```javascript
+const title = document.querySelector("#title"); // the first element with id="title"
+const first = document.querySelector(".card"); // the first with the class card
+const items = document.querySelectorAll("ul li"); // all that fit
+```
+
+`querySelector` returns one element (or `null` if nothing was found), and `querySelectorAll` returns a list of all of them. The list can be gone through with `for…of`.
+
+## Changing elements
+
+An element you have found is an object with properties and methods.
+
+```javascript
+title.textContent = "Hello!"; // change the text
+title.classList.add("active"); // add a class
+title.classList.remove("active"); // remove a class
+title.classList.toggle("hidden"); // switch a class on or off
+title.setAttribute("title", "A hint"); // change an attribute
+title.style.color = "tomato"; // change a style directly
+```
+
+Classes are handier than styles: the styling stays in CSS, and JavaScript only switches it on and off.
+
+### Creating new elements
+
+```javascript
+const item = document.createElement("li"); // created, but not anywhere yet
+item.textContent = "Three";
+document.querySelector("ul").append(item); // added to the end of the list
+```
+
+An element appears on the page only after `append` (at the end) or `prepend` (at the start). An element can be taken away with the method `remove()`.
+
+<Callout type="warning">
+
+Do not put someone else's text in through `innerHTML`. It parses the string as markup, which means a user can slip in a tag that runs harmful code. For ordinary text always take `textContent`: it puts the string in as it is.
+
+</Callout>
+
+## Events
+
+A page lives by events: a press, typing, the submission of a form, loading. An **event** is a message that “something happened”. You tell the browser in advance: “when this happens, call my function”. Such a function is called a **handler**.
+
+```javascript
+const button = document.querySelector("#plus");
+let count = 0;
+
+button.addEventListener("click", () => {
+  count += 1;
+  document.querySelector("#count").textContent = count;
+});
+```
+
+`addEventListener` takes two arguments: the name of the event (`"click"`) and a function. You do not call the function yourself; you **pass** it, and the browser calls it at every click. That is why there are no call brackets after the name of the function.
+
+Events you will meet often:
+
+| Event     | When it happens                   |
+| --------- | --------------------------------- |
+| `click`   | a press with the mouse or finger  |
+| `input`   | the text in a field has changed   |
+| `submit`  | a form is being submitted         |
+| `keydown` | a key was pressed                 |
+
+A handler receives the event object, which has the details: `event.target` (who caused it), `event.key` (which key).
+
+## Forms without a reload
+
+When a form is submitted, the browser by default leaves for another page. But if we want to handle the data ourselves, that behaviour is cancelled:
+
+```javascript
+form.addEventListener("submit", (event) => {
+  event.preventDefault(); // do not reload the page
+  const text = input.value.trim(); // the text of the field without spaces at its ends
+  if (text === "") return; // nothing empty is added
+  // ... do something with text
+  input.value = ""; // clear the field
+});
+```
+
+The value of a field is read from `input.value`, and `trim()` removes the spaces at the start and the end.
+
+## When nothing happens
+
+- **`null` instead of an element.** The selector found no element: check for typos (`#` for an id, `.` for a class).
+- **The script runs before the page has loaded.** If a script is linked at the start of `head`, the elements are not there yet. A script is usually put at the end of `body`, or given the attribute `defer`.
+- **Brackets after the handler.** `addEventListener("click", sayHi())` calls `sayHi` at once. What is needed is `addEventListener("click", sayHi)`.
+
+Open the browser's console (F12): it shows errors, and you can try commands such as `document.querySelector("h1")` right on the page.
+
+## Key points
+
+- The DOM is the page as a tree, reached through `document`.
+- Elements are found with `querySelector` and `querySelectorAll`.
+- Text is changed through `textContent` and styling through `classList`; new elements are created with `createElement` and added with `append`.
+- Events are handled with `addEventListener("event", fn)`.
+- The handler of a form's submission calls `event.preventDefault()`, so that the page does not reload.

@@ -1,0 +1,139 @@
+## Matn ichida maʼnoni ajratamiz
+
+Oʻtgan darsda siz sarlavha va xatboshilar yozdingiz. Lekin jonli matnda boshqalaridan muhimroq soʻzlar boʻladi. HTMLda ular uchun alohida teglar bor:
+
+| Teg      | Maʼnosi                    | Odatda qanday koʻrinadi |
+| -------- | -------------------------- | ----------------------- |
+| `strong` | “juda muhim”               | qalin                   |
+| `em`     | “urgʻu bilan aytilgan”     | kursiv                  |
+| `br`     | yangi qatorga oʻtish       | —                       |
+| `hr`     | mavzular orasidagi chegara | gorizontal chiziq       |
+
+```html
+<p><strong>Dazmolni yoniq holda</strong> qoldirmang. Bu <em>chindan ham</em> xavfli.</p>
+<p>Manzil:<br />Bogʻ koʻchasi, 5<br />Samarqand</p>
+<hr />
+```
+
+`br` va `hr` teglari matnni oʻrab turmaydi, shuning uchun ularning yopuvchi tegi yoʻq. Bunday teglar **boʻsh teglar** deb ataladi.
+
+<Callout type="tip">
+
+`strong` tegini shunchaki qalin yozuv uchun ishlatmang. Soʻzni faqat rang yoki yozuv shakli bilan ajratmoqchi boʻlsangiz, bu CSSning ishi (u haqda keyingi darslarda gaplashamiz). Teg “bu qanday koʻrinadi?” degan savolga emas, “bu nimani anglatadi?” degan savolga javob berishi kerak.
+
+</Callout>
+
+## Roʻyxatlar
+
+Sanab oʻtish — saytlarda eng koʻp uchraydigan narsa: menyu, yoʻriqnoma qadamlari, mahsulotlar. Ular uchun ikki xil roʻyxat bor.
+
+- `ul` (_unordered list_) — markerli roʻyxat, bunda tartib muhim emas.
+- `ol` (_ordered list_) — raqamlangan roʻyxat, bunda tartib muhim.
+
+Har bir band — alohida `li` (_list item_) elementi. Bandlar `ul` yoki `ol` **ichiga** joylanadi:
+
+```html
+<h2>Sayohatga nima olish kerak</h2>
+<ul>
+  <li>Chodir</li>
+  <li>Uyqu qopi</li>
+  <li>Fonar</li>
+</ul>
+
+<h2>Gulxan qanday yoqiladi</h2>
+<ol>
+  <li>Quruq shoxlarni yigʻish</li>
+  <li>Ularni chayla shaklida terish</li>
+  <li>Qogʻozni pastdan yoqish</li>
+</ol>
+```
+
+`li` ichida istalgan narsa, jumladan boshqa roʻyxat ham boʻlishi mumkin. Koʻp bosqichli roʻyxatlar shunday hosil boʻladi:
+
+```html
+<ul>
+  <li>
+    Mevalar
+    <ul>
+      <li>Olma</li>
+      <li>Nok</li>
+    </ul>
+  </li>
+  <li>Sabzavotlar</li>
+</ul>
+```
+
+## Havolalar
+
+HTML nomidagi **gipermatn** soʻzi aynan shuni anglatadi: havolali matn. Havola `a` tegi bilan yasaladi (_anchor_, yaʼni “langar” soʻzidan). U qayerga olib borishini `href` atributi bildiradi:
+
+```html
+<a href="https://developer.mozilla.org/en-US/">MDN maʼlumotnomasi</a>
+```
+
+Teglar orasidagi matn — odam koʻradigan va bosadigan narsa. Uni maʼnoli qilib yozing: “Dars jadvalini yuklab olish” degan yozuv “shu yerni bosing” degandan yaxshiroq.
+
+Havola xatboshi ichida ham boʻlishi mumkin:
+
+```html
+<p>Tafsilotlarni tanlov <a href="rules.html">qoidalaridan</a> oʻqing.</p>
+```
+
+Havola yangi varaqda ochilishi uchun `target="_blank"` va `rel="noopener"` qoʻshiladi. Ikkinchi atribut xavfsizlik uchun kerak: ochilgan sahifa sizning sahifangizga kira olmaydi.
+
+```html
+<a href="https://example.com" target="_blank" rel="noopener">Yangi varaqda ochish</a>
+```
+
+## Rasmlar
+
+Rasm boʻsh `img` tegi bilan qoʻyiladi:
+
+```html
+<img src="/lessons/cat.svg" alt="Malla mushuk sizga qarab turibdi" />
+```
+
+- `src` (_source_) — faylni qayerdan olish kerakligi.
+- `alt` — matnli tavsif. U **majburiy**: uni koʻzi ojiz odamlarga ovoz chiqarib oʻqib berishadi, rasm yuklanmay qolsa, brauzer shu matnni koʻrsatadi.
+
+Yaxshi tavsif “rasm” deb emas, “bu yerda nima chizilgan?” degan savolga javob beradi. Rasm faqat bezak boʻlsa, boʻsh `alt=""` yoziladi — shunda oʻqish dasturlari uni tashlab ketadi.
+
+Rasm ostidagi izoh `figure` va `figcaption` juftligi bilan yoziladi:
+
+```html
+<figure>
+  <img src="/lessons/cat.svg" alt="Yashil koʻzli malla mushuk" />
+  <figcaption>Mosh deraza tokchasida</figcaption>
+</figure>
+```
+
+## Manzillar: toʻliq va nisbiy
+
+Fayl manzilini ikki usulda yozish mumkin.
+
+**Toʻliq (mutlaq)** manzil `https://` bilan boshlanadi va saytni butunlay nomlaydi: `https://example.com/images/cat.png`. U istalgan joydan ishlayveradi.
+
+**Nisbiy** manzil sahifangiz turgan joydan hisoblanadi. Tasavvur qiling, birovga yoʻl tushuntiryapsiz:
+
+| Manzil            | Qanday tushuniladi                              |
+| ----------------- | ----------------------------------------------- |
+| `cat.png`         | shu sahifaning yonidagi fayl                    |
+| `images/cat.png`  | `images` papkasiga kir va `cat.png` faylini ol  |
+| `../cat.png`      | bir papka yuqoriga chiq va `cat.png` faylini ol |
+| `/images/cat.png` | sayt ildizidan boshla va `images` papkasiga bor |
+
+Nisbiy manzillar qulay: saytni boshqa domenga koʻchirsangiz ham hech narsa buzilmaydi.
+
+<Callout type="warning">
+
+Yangi boshlovchining eng koʻp uchraydigan xatosi — rasm koʻrinmaydi. Tartib bilan tekshiring: fayl nomi toʻgʻri yozilganmi (katta-kichik harflar farq qiladi), papka joyidami, ortiqcha nuqta yoki qiya chiziq yoʻqmi.
+
+</Callout>
+
+## Eng muhimi
+
+- `strong` va `em` maʼnoni ajratadi, `br` va `hr` esa yopilmaydigan boʻsh teglar.
+- Roʻyxat — `ul` (markerlar) yoki `ol` (raqamlar), bandlari esa ichidagi `li` elementlari.
+- Havola — `a` tegi, manzili `href` atributida; havola matnini maʼnoli qilib yozing.
+- `img` rasmining `src` va majburiy `alt` atributi bor.
+- Nisbiy manzil sahifa turgan joydan hisoblanadi.
