@@ -1,0 +1,130 @@
+# Every check that CLAUDE.md asks of a pull request, and Lighthouse on every page of the site.
+# Why it is built this way: docs/superpowers/specs/2026-12-05-performance-audit-design.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Lighthouse CI 0.15 runs Lighthouse 12.6.
+  LHCI_VERSION: 0.15.1
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - id: install
+        run: npm ci && mkdir -p ci-logs
+      # Each check runs even when an earlier one failed, so one run shows every problem.
+      - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run typecheck 2>&1 | tee ci-logs/typecheck.log || { bash scripts/ci/explain-failure.sh typecheck; exit 1; }
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint 2>&1 | tee ci-logs/lint.log || { bash scripts/ci/explain-failure.sh lint; exit 1; }
+      - name: Format check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run format:check 2>&1 | tee ci-logs/format.log || { bash scripts/ci/explain-failure.sh format; exit 1; }
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test 2>&1 | tee ci-logs/test.log || { bash scripts/ci/explain-failure.sh test; exit 1; }
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.mdx', '**/*.css') }}
+          restore-keys: next-e2e-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci && mkdir -p ci-logs
+      - run: npx playwright install --with-deps chromium
+      # Builds the app and serves it on port 3100 (playwright.config.ts).
+      - name: Browser tests
+        run: npm run test:e2e 2>&1 | tee ci-logs/e2e.log || { bash scripts/ci/explain-failure.sh e2e; exit 1; }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      # The configured build. A site with Supabase downloads supabase-js and one without does not,
+      # so this is the heavier of the two. Nothing listens at this address: an anonymous visit
+      # must not send it a request.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v7
+      # Before `npm ci`, so that the hash does not walk node_modules.
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.mdx', '**/*.css') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci && mkdir -p ci-logs
+      - name: Build
+        run: npm run build 2>&1 | tee ci-logs/build.log || { bash scripts/ci/explain-failure.sh build; exit 1; }
+      - name: Serve the build
+        run: |
+          npm run start -- --port 3200 > ci-logs/server.log 2>&1 &
+          for attempt in $(seq 60); do
+            curl -sf -o /dev/null http://localhost:3200/ && exit 0
+            sleep 1
+          done
+          bash scripts/ci/explain-failure.sh server
+          exit 1
+      - name: List this shard's pages
+        run: node scripts/lighthouse/pages.ts --shard ${{ matrix.shard }}/4 --origin http://localhost:3200 > lighthouse-urls.txt
+      - name: Run Lighthouse
+        run: npx --yes @lhci/cli@${{ env.LHCI_VERSION }} collect $(sed 's/^/--url=/' lighthouse-urls.txt) 2>&1 | tee ci-logs/lighthouse.log || { bash scripts/ci/explain-failure.sh lighthouse; exit 1; }
+      - name: Save the reports
+        if: ${{ !cancelled() }}
+        run: npx --yes @lhci/cli@${{ env.LHCI_VERSION }} upload
+      - name: Summarise
+        if: ${{ !cancelled() }}
+        run: node scripts/lighthouse/summary.ts lighthouse-results lighthouse-urls.txt
+      - name: Assert the thresholds
+        if: ${{ !cancelled() }}
+        run: npx --yes @lhci/cli@${{ env.LHCI_VERSION }} assert
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-shard-${{ matrix.shard }}
+          path: lighthouse-results/
+          retention-days: 14

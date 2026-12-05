@@ -213,6 +213,9 @@ store/              Zustand stores
 supabase/migrations/ SQL for the progress tables, policies and the stats view
 types/              Ambient type declarations
 docs/superpowers/specs/ Design documents
+.github/workflows/  CI: the checks, the browser tests, and Lighthouse on every page
+scripts/lighthouse/ The Lighthouse gate's page list and results summary
+scripts/ci/         Helpers for CI steps
 tests/              Unit tests, grouped by the folder they cover
 tests/content/      The rules every lesson follows, and its solutions
 tests/e2e/          Browser tests (Playwright)
@@ -272,8 +275,9 @@ npm run test
 npm run test:e2e
 ```
 
-- Lighthouse score must be 90 or higher on all metrics: Performance, Accessibility, Best
-  Practices, and SEO. Measure a production build (`npm run build`, then `npm run start`),
+- Every page must reach Lighthouse Performance 90, Accessibility 95, Best Practices 95 and SEO 90
+  on the mobile preset. CI measures every page of every pull request (see "Continuous
+  integration"). By hand, measure a production build (`npm run build`, then `npm run start`),
   never the dev server.
 - No `any` in TypeScript, including `as any` and `any[]`. Use `unknown` with narrowing,
   generics, or generated Supabase types. ESLint enforces this.
@@ -281,6 +285,42 @@ npm run test:e2e
   They flag deprecated APIs too, so fix those rather than disabling the rule.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on Node 26 for every pull request, whatever its base branch, and
+for every push to `main`. Its jobs:
+
+- `checks`: `typecheck`, `lint`, `format:check` and `test`. Each runs even when an earlier one
+  failed, so one run shows every problem.
+- `e2e`: the Playwright suite.
+- `lighthouse (1)` to `lighthouse (4)`: Lighthouse CI on every page of the site, split across four
+  jobs. `@lhci/cli` runs through `npx` at the version pinned in the workflow.
+
+A failing step writes the end of its log as an annotation (`scripts/ci/explain-failure.sh`), so the
+reason shows on the pull request.
+
+The Lighthouse gate:
+
+- It measures every page in `/sitemap.xml`. `app/sitemap.ts` builds it from the content
+  (`sitePaths` in `lib/tracks.ts`), so a new page joins the gate on its own.
+  `scripts/lighthouse/pages.ts` fails the job when the sitemap and the pages the build prerendered
+  disagree. The 404 page is not measured.
+- It measures a production build with placeholder Supabase variables. A configured site downloads
+  supabase-js and an unconfigured one does not, so this is the heavier of the two.
+- Lighthouse keeps its default mobile settings. Each page gets three runs, and the median run must
+  reach the thresholds in `lighthouserc.json`.
+- `scripts/lighthouse/summary.ts` writes a table of the shard's pages to the job summary, and one
+  annotation that names every shortfall, a page without a result included. The reports are kept as
+  artifacts for 14 days.
+- Fix the page, never the gate. Do not change Lighthouse's settings or the thresholds, leave a page
+  out, or rerun a failed run until it passes. If a page's median swings across a threshold on
+  unchanged code, raise `numberOfRuns` to 5 for every page.
+- Lighthouse CI 0.15 runs Lighthouse 12.6, so its numbers can differ a little from Lighthouse 13 run
+  by hand. A laptop under load scores far lower than CI's runners; the gate's numbers are the ones
+  that count.
+- The scripts in `scripts/lighthouse/` run as they are, through Node's type stripping: they import
+  only `node:` modules and use only TypeScript that erases.
 
 ## Prohibited
 

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { tracks as course } from "@/content";
 import type { Lesson, Track } from "@/content/schema";
 import {
   courseXp,
   findLesson,
   findTrack,
   lessonRef,
+  sitePaths,
   trackLessons,
   trackSummary,
 } from "@/lib/tracks";
@@ -102,5 +104,28 @@ describe("courseXp", () => {
   it("adds up everything the course can give", () => {
     // Three lessons with one task each: 3 × (50 + 30 + 20).
     expect(courseXp(tracks)).toBe(300);
+  });
+});
+
+describe("sitePaths", () => {
+  it("lists the home page, the catalog, every track and every lesson of the course", () => {
+    const paths = sitePaths(course);
+
+    expect(paths).toHaveLength(2 + course.length + course.flatMap(trackLessons).length);
+    expect(paths.slice(0, 3)).toEqual(["/", "/tracks", "/tracks/web"]);
+    expect(paths).toContain("/tracks/web/first-page");
+    expect(paths).toContain("/tracks/game-dev");
+    expect(new Set(paths).size).toBe(paths.length);
+  });
+
+  it("follows the tracks it is given, in order, across modules", () => {
+    expect(sitePaths(tracks)).toEqual([
+      "/",
+      "/tracks",
+      "/tracks/web",
+      "/tracks/web/a-slug",
+      "/tracks/web/b-slug",
+      "/tracks/web/c-slug",
+    ]);
   });
 });
