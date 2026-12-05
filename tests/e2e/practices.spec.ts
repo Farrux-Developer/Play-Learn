@@ -7,7 +7,9 @@ import { trackLessons } from "@/lib/tracks";
 test("loads its fonts with font-display swap", async ({ page }) => {
   await page.goto("/");
 
-  const displays = await page.evaluate(() =>
+  // The faces that download a file. next/font also writes a fallback face per font, which only
+  // adjusts a local font's metrics (`src: local(...)`): it downloads nothing, so it has no display.
+  const faces = await page.evaluate(() =>
     [...document.styleSheets]
       .flatMap((sheet) => {
         try {
@@ -17,11 +19,15 @@ test("loads its fonts with font-display swap", async ({ page }) => {
         }
       })
       .filter((rule) => rule instanceof CSSFontFaceRule)
-      .map((rule) => rule.style.getPropertyValue("font-display")),
+      .filter((rule) => rule.style.getPropertyValue("src").includes("url("))
+      .map((rule) => ({
+        family: rule.style.getPropertyValue("font-family"),
+        display: rule.style.getPropertyValue("font-display"),
+      })),
   );
 
-  expect(displays.length).toBeGreaterThan(0);
-  expect(new Set(displays)).toEqual(new Set(["swap"]));
+  expect(faces.length).toBeGreaterThan(0);
+  expect(faces.filter((face) => face.display !== "swap")).toEqual([]);
 });
 
 const codeLesson = tracks
