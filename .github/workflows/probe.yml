@@ -118,7 +118,7 @@ jobs:
     - run: npx playwright install --with-deps chromium
     - name: e2e
       run: |
-        npx playwright test --project=chromium --reporter=list > /tmp/e2e.log 2>&1 || true
+        npx playwright test --project=chromium --reporter=list zz-diag languages > /tmp/e2e.log 2>&1 || true
         echo "E2E-BEGIN"
         grep -v -E "^\s+✓|^\s+ok " /tmp/e2e.log | cut -c1-400 | head -1200
         echo "E2E-END"

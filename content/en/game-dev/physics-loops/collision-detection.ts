@@ -14,7 +14,8 @@ export const collisionDetection: Lesson = {
   id: "game-collision-detection",
   slug: "collision-detection",
   title: "Collision detection",
-  summary: "How a game learns that two things have touched: boxes, circles and going through the pairs.",
+  summary:
+    "How a game learns that two things have touched: boxes, circles and going through the pairs.",
   minutes: 55,
   tasks: [
     {
@@ -238,7 +239,8 @@ How many pairs have to be checked in one step of physics? (A hint: the first thi
         "If they are “apart” along even one axis (one is wholly to the left of the other, or above it), there is no overlap. So the condition requires both axes at once: `&&`, not `||`.",
     },
     {
-      prompt: "Why are the squares of distances compared in the check for circles, and not the distances themselves?",
+      prompt:
+        "Why are the squares of distances compared in the check for circles, and not the distances themselves?",
       options: [
         "So as not to take a square root: it is slower, and the result of the comparison is the same",
         "Because a distance cannot be calculated",

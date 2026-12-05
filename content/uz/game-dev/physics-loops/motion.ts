@@ -4,7 +4,8 @@ export const motion: Lesson = {
   id: "game-motion",
   slug: "motion",
   title: "Harakat: tezlik, tezlanish, gravitatsiya",
-  summary: "Buyumlarni fizika qonunlari boʻyicha harakatlanishga qanday majbur qilish mumkin: tezlashish, ishqalanish, sakrash va tushish.",
+  summary:
+    "Buyumlarni fizika qonunlari boʻyicha harakatlanishga qanday majbur qilish mumkin: tezlashish, ishqalanish, sakrash va tushish.",
   minutes: 55,
   tasks: [
     {
@@ -238,7 +239,12 @@ Maslahat: koʻtarilishda tezlik 12 dan 0 gacha kamayadi, demak, oʻrtacha tezlik
     {
       prompt:
         "Boshlangʻich tezlik ikki baravar oshirilsa (gravitatsiya oʻsha), sakrashning eng katta balandligi qanday oʻzgaradi?",
-      options: ["Toʻrt baravar oshadi", "Ikki baravar oshadi", "Oʻzgarmaydi", "Ikki baravar kamayadi"],
+      options: [
+        "Toʻrt baravar oshadi",
+        "Ikki baravar oshadi",
+        "Oʻzgarmaydi",
+        "Ikki baravar kamayadi",
+      ],
       correct: 0,
       explanation:
         "Balandlik v0² ÷ (2g) ga teng: tezlik kvadratda turibdi. Ikki baravar tez sakradingiz — toʻrt baravar baland koʻtarildingiz. Parvoz vaqti esa faqat ikki baravar oshadi.",

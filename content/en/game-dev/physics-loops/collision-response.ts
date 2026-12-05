@@ -174,8 +174,7 @@ new v2 = ((m2 - m1) * v2 + 2 * m1 * v1) / (m1 + m2)
         "First save `total = m1 + m2`, then work out the two formulas and return them in an array.",
         "A check: with equal masses the balls simply swap velocities.",
       ],
-      starter:
-        "function elasticCollision1D(m1, v1, m2, v2) {\n  // Return [new v1, new v2]\n}\n",
+      starter: "function elasticCollision1D(m1, v1, m2, v2) {\n  // Return [new v1, new v2]\n}\n",
       solution: `function elasticCollision1D(m1, v1, m2, v2) {
   const total = m1 + m2;
   const newV1 = ((m1 - m2) * v1 + 2 * m2 * v2) / total;

@@ -305,8 +305,7 @@ Javobni millisekundning oʻndan bir ulushigacha yaxlitlang.`,
         "Oʻnta bayroq 1024 ta birikma beradi va ularning koʻpchiligi maʼnosiz. Avtomat faqat maʼnoli holatlar va ular orasidagi oʻtishlarni qoldiradi, demak, xato kamroq va kengaytirish osonroq.",
     },
     {
-      prompt:
-        "Avtomatga joriy holatda oʻtishi yoʻq hodisa yuborilsa, u nima qiladi?",
+      prompt: "Avtomatga joriy holatda oʻtishi yoʻq hodisa yuborilsa, u nima qiladi?",
       options: [
         "Hodisani eʼtiborga olmaydi va avvalgi holatda qoladi",
         "Xato bilan qulaydi",

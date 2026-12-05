@@ -28,12 +28,12 @@ Svetofor: har lahzada roppa-rosa bitta rang yonadi va oʻtishlar qatʼiy belgila
 Qahramon uchun jadval shunday koʻrinishi mumkin:
 
 | Holatdan | Hodisa | Holatga |
-| ------------ | ------- | ----------- |
-| `idle`       | `move`  | `run`       |
-| `idle`       | `jump`  | `jump`      |
-| `run`        | `stop`  | `idle`      |
-| `run`        | `jump`  | `jump`      |
-| `jump`       | `land`  | `idle`      |
+| -------- | ------ | ------- |
+| `idle`   | `move` | `run`   |
+| `idle`   | `jump` | `jump`  |
+| `run`    | `stop` | `idle`  |
+| `run`    | `jump` | `jump`  |
+| `jump`   | `land` | `idle`  |
 
 Jadvalda nima **yoʻqligiga** eʼtibor bering: `jump` dan `move` hodisasi boʻyicha `run` ga oʻtib boʻlmaydi. Qahramon havoda ekan, “yugur” buyrugʻi hech narsa qilmaydi. Bu taqiq uchun bizga birorta ham `if` yozishga toʻgʻri kelmadi: jadval hammasini oʻzi hal qiladi.
 
@@ -81,11 +81,11 @@ Avtomatlar hamma joyda ishlatiladi: qahramon animatsiyasida (har bir holatga —
 Darsning ikkinchi yarmi **unumdorlikka** bagʻishlangan. Oddiy hisobdan boshlaymiz. Oʻyin soniyasiga 60 kadr tezlikda ishlashi uchun bitta kadrga 1000 / 60 ≈ **16,7 millisekund** ajratiladi. Shu vaqt ichida hammasiga ulgurish kerak: kiritishni qayta ishlash, fizika va mantiqni yangilash, sahnani chizish. Bir millisekund ham ortiq emas.
 
 | Soniyadagi kadrlar | Kadr byudjeti |
-| ---------------- | -------------- |
-| 30 | 33,3 ms |
-| 60 | 16,7 ms |
-| 120 | 8,3 ms |
-| 144 | 6,9 ms |
+| ------------------ | ------------- |
+| 30                 | 33,3 ms       |
+| 60                 | 16,7 ms       |
+| 120                | 8,3 ms        |
+| 144                | 6,9 ms        |
 
 Kadr 25 ms da qayta ishlansa, oʻyin soniyasiga atigi 40 kadrga ulguradi va bu “siltanishlar” sifatida seziladi.
 

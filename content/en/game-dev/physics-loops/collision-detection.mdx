@@ -102,11 +102,11 @@ Why does the inner loop start at `i + 1`? First, a thing does not have to be che
 
 How many pairs are there? The first thing has `n − 1` partners, the second `n − 2` new ones, and so on. In all, `n × (n − 1) / 2`.
 
-| Things | Pairs to check |
-| --------- | ------------------ |
-| 10        | 45                 |
-| 100       | 4,950              |
-| 1,000     | 499,500            |
+| Things | Pairs to check    |
+| ------ | ----------------- |
+| 10     | 45                |
+| 100    | 4,950             |
+| 1,000  | 499,500           |
 | 10,000 | almost 50 million |
 
 You see, the growth is **quadratic**: as many times more things as there are, that many times _squared_ more checks. For a hundred things going through them all still does, and for a thousand it is already heavy. In the last lesson of the module we will learn to sift out pairs known to be far apart.

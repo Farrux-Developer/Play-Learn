@@ -14,7 +14,8 @@ export const collisionDetection: Lesson = {
   id: "game-collision-detection",
   slug: "collision-detection",
   title: "Toʻqnashuvlarni aniqlash",
-  summary: "Oʻyin ikki buyum bir-biriga tekkanini qanday biladi: ramkalar, doiralar va juftliklarni birma-bir tekshirish.",
+  summary:
+    "Oʻyin ikki buyum bir-biriga tekkanini qanday biladi: ramkalar, doiralar va juftliklarni birma-bir tekshirish.",
   minutes: 55,
   tasks: [
     {
@@ -262,7 +263,8 @@ Fizikaning bir qadamida nechta juftlikni tekshirishga toʻgʻri keladi? (Maslaha
         "Oʻq bir qadamda 10 birlik uchsa, devor qalinligi esa 2 boʻlsa, bir qadamda oʻq devor oldida, keyingisida esa allaqachon uning ortida boʻladi. Buni qisqa qadamlar, qalin devorlar yoki butun bosib oʻtilgan yoʻlni nur bilan tekshirish orqali davolashadi.",
     },
     {
-      prompt: "Nega katta sahnalarda buyumlarning barcha juftliklarini birma-bir tekshirish sekinlashadi?",
+      prompt:
+        "Nega katta sahnalarda buyumlarning barcha juftliklarini birma-bir tekshirish sekinlashadi?",
       options: [
         "Juftliklar soni buyumlar sonining kvadrati kabi oʻsadi: 100 ta buyum 4950 juftlik, 1000 tasi esa deyarli 500 ming juftlik beradi",
         "Juftliklarni kompyuterda sanab boʻlmaydi",

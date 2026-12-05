@@ -2,10 +2,10 @@
 
 For a thing in a game to move convincingly, three things have to be understood. You know them from life; they only have to be named exactly.
 
-| Quantity | What it is | An example with a car | Units |
-| ------------------------------ | ----------------------------- | ------------------------------- | -------------------------- |
-| **Position** | where the thing is | the kilometre post beside you | metres |
-| **Velocity** | how fast the position changes | the reading of the speedometer | metres a second |
+| Quantity         | What it is                    | An example with a car          | Units                      |
+| ---------------- | ----------------------------- | ------------------------------ | -------------------------- |
+| **Position**     | where the thing is            | the kilometre post beside you  | metres                     |
+| **Velocity**     | how fast the position changes | the reading of the speedometer | metres a second            |
 | **Acceleration** | how fast the velocity changes | pressing the accelerator pedal | metres a second per second |
 
 Each next quantity is the one before it, added up. You press the accelerator (acceleration), and the velocity grows; the velocity adds up into the distance covered, that is, it changes the position.
@@ -31,11 +31,11 @@ This way is called **Euler's method** (after the mathematician). Notice that the
 Let us look at a falling stone. The acceleration is −8 (downwards), the step is `dt = 0.25 s`, and the stone was let go with zero velocity:
 
 | Step | Velocity | Height |
-| --- | -------- | ------ |
-| 1   | −2       | −0.5   |
-| 2   | −4       | −1.5   |
-| 3   | −6       | −3     |
-| 4   | −8       | −5     |
+| ---- | -------- | ------ |
+| 1    | −2       | −0.5   |
+| 2    | −4       | −1.5   |
+| 3    | −6       | −3     |
+| 4    | −8       | −5     |
 
 The velocity grows by exactly 2 a step: that is what constant acceleration looks like. The height, though, falls faster and faster. After a second the exact formula gives −4, and we got −5: the steps are too large. With real steps of 1/60 of a second the error is small: the same numbers give −4.07. That is why physics needs short steps: we spoke about this in the last lesson.
 
@@ -106,9 +106,9 @@ By changing three numbers you control how the hero “feels”: a large accelera
 
 There is braking of another kind: the faster a thing moves, the more the medium (air, water) slows it. Then the speed decreases **in proportion to itself**. The trap many fall into is writing `speed *= 0.9` in every frame:
 
-| Frequency | Multiplier over a second |
-| ------------------- | ------------------------------------- |
-| 60 frames a second | 0.9 to the power of 60, about 0.002 |
+| Frequency           | Multiplier over a second                 |
+| ------------------- | ---------------------------------------- |
+| 60 frames a second  | 0.9 to the power of 60, about 0.002      |
 | 144 frames a second | 0.9 to the power of 144, about 0.0000003 |
 
 One and the same game brakes a thing in completely different ways on different computers! The right formula uses the exponential and the time of the step (you already know it from `MathUtils.damp`):

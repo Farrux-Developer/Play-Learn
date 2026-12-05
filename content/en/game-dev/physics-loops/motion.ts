@@ -4,7 +4,8 @@ export const motion: Lesson = {
   id: "game-motion",
   slug: "motion",
   title: "Motion: velocity, acceleration, gravity",
-  summary: "How to make things move by the laws of physics: speeding up, friction, a jump and a fall.",
+  summary:
+    "How to make things move by the laws of physics: speeding up, friction, a jump and a fall.",
   minutes: 55,
   tasks: [
     {
@@ -238,7 +239,12 @@ A hint: on the way up the velocity falls from 12 to 0, so the average velocity i
     {
       prompt:
         "How will the greatest height of a jump change if the starting velocity is doubled (with the same gravity)?",
-      options: ["It will be four times greater", "It will be twice as great", "It will not change", "It will be halved"],
+      options: [
+        "It will be four times greater",
+        "It will be twice as great",
+        "It will not change",
+        "It will be halved",
+      ],
       correct: 0,
       explanation:
         "The height is v0² ÷ (2g): the velocity is squared. Jump off twice as fast, and you fly four times as high. The time in the air only doubles.",

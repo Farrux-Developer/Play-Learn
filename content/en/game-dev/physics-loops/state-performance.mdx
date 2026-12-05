@@ -27,13 +27,13 @@ A traffic light: at every moment exactly one signal is lit, and the transitions 
 
 For the hero the table may look like this:
 
-| From the state | Event | To the state |
-| ------------ | ------- | ----------- |
-| `idle`       | `move`  | `run`       |
-| `idle`       | `jump`  | `jump`      |
-| `run`        | `stop`  | `idle`      |
-| `run`        | `jump`  | `jump`      |
-| `jump`       | `land`  | `idle`      |
+| From the state | Event  | To the state |
+| -------------- | ------ | ------------ |
+| `idle`         | `move` | `run`        |
+| `idle`         | `jump` | `jump`       |
+| `run`          | `stop` | `idle`       |
+| `run`          | `jump` | `jump`       |
+| `jump`         | `land` | `idle`       |
 
 Notice what is **not** in the table: from `jump` you cannot go to `run` on the event `move`. While the hero is in the air, the command “run” does nothing. We did not have to write a single `if` for this ban: the table decides everything itself.
 
@@ -81,11 +81,11 @@ State machines are used everywhere: in the hero's animation (every state has its
 The second half of the lesson is about **performance**. Let us start with a simple calculation. For a game to run at 60 frames a second, one frame is given 1000 / 60 ≈ **16.7 milliseconds**. In that time everything has to be done: handling the input, updating the physics and the logic, drawing the scene. Not a millisecond more.
 
 | Frames a second | Budget for a frame |
-| ---------------- | -------------- |
-| 30 | 33.3 ms |
-| 60 | 16.7 ms |
-| 120 | 8.3 ms |
-| 144 | 6.9 ms |
+| --------------- | ------------------ |
+| 30              | 33.3 ms            |
+| 60              | 16.7 ms            |
+| 120             | 8.3 ms             |
+| 144             | 6.9 ms             |
 
 If a frame takes 25 ms, the game manages only 40 frames a second, and that already shows as “jerks”.
 
