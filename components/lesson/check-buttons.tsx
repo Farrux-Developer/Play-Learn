@@ -12,7 +12,7 @@ type CheckButtonsProps = {
 export function CheckButtons({ isChecking, onCheck, onReset }: CheckButtonsProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" className="min-h-11 px-5" disabled={isChecking} onClick={onCheck}>
+      <Button type="button" size="touch" disabled={isChecking} onClick={onCheck}>
         {isChecking ? (
           <LoaderCircle aria-hidden="true" className="animate-spin" />
         ) : (
@@ -20,7 +20,7 @@ export function CheckButtons({ isChecking, onCheck, onReset }: CheckButtonsProps
         )}
         {isChecking ? "Проверяю…" : "Проверить"}
       </Button>
-      <Button type="button" variant="ghost" className="min-h-11 px-4" onClick={onReset}>
+      <Button type="button" variant="ghost" size="touch" onClick={onReset}>
         <RotateCcw aria-hidden="true" />
         Начать заново
       </Button>

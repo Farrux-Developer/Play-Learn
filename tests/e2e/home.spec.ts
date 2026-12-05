@@ -44,8 +44,13 @@ test.describe("home page", () => {
   });
 
   test("starts with no experience", async ({ page }) => {
-    await expect(page.getByText("Уровень", { exact: true }).locator("xpath=..")).toContainText("0");
-    await expect(page.getByText("0 XP", { exact: true }).first()).toBeVisible();
+    // The header's badge counts the same level and XP: these are the figures of the summary.
+    const progress = page.getByRole("region", { name: "Ваш прогресс" });
+
+    await expect(progress.getByText("Уровень", { exact: true }).locator("xpath=..")).toContainText(
+      "0",
+    );
+    await expect(progress.getByText("0 XP", { exact: true })).toBeVisible();
   });
 
   test("is dark by default", async ({ page }) => {
@@ -62,8 +67,19 @@ test.describe("home page", () => {
     await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
   });
 
-  test("sets headings in Space Grotesk", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Space Grotesk/);
+  test("sets headings in Space Grotesk, and their Cyrillic in Inter", async ({ page }) => {
+    const families = await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
+      getComputedStyle(heading)
+        .fontFamily.split(",")
+        .map((name) => name.trim()),
+    );
+
+    // Space Grotesk has no Cyrillic, so a letter it lacks goes to the next font in the list, and
+    // that has to be Inter. A stand-in for Space Grotesk made of a local font, which next/font
+    // adds by default, would come first and keep those letters: in Arial, wherever Arial is.
+    expect(families.at(0)).toContain("Space Grotesk");
+    expect(families.at(1)).toContain("Inter");
+    expect(families.at(1)).not.toContain("Fallback");
   });
 
   test("paints the primary action in the electric-blue accent", async ({ page }) => {

@@ -18,6 +18,14 @@ draws them as an SVG at once, and a procedural React Three Fiber scene takes ove
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
 
+`/game` is Code Quest, a 3D platformer that repeats finished lessons: the character collects
+"code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
+open a portal to the next of three levels. Its design is in
+`docs/superpowers/specs/2026-12-05-code-quest-design.md`.
+
+`README.md` is the project's front page, in English. What the last pass before hand-in decided,
+and what it measured to decide it, is in `docs/superpowers/specs/2026-12-05-final-audit-design.md`.
+
 ## Commands
 
 Requires Node.js 22.12 or newer. Run `npm install` first, then `npx playwright install chromium`
@@ -32,6 +40,7 @@ once per machine for the browser tests.
 | `npm run test:e2e`          | Build, then run the browser tests (Playwright)        |
 | `npm run test:e2e:supabase` | Build, then run the sign-in tests on a local Supabase |
 | `npm run lint`              | Lint with the ESLint CLI; warnings fail as well       |
+| `npm run knip`              | Report unused files, exports and dependencies         |
 | `npm run format`            | Format every file with Prettier                       |
 | `npm run format:check`      | Check the formatting without writing                  |
 | `npm run typecheck`         | `next typegen`, then `tsc --noEmit`                   |
@@ -78,16 +87,44 @@ Next.js 16 App Router serves the whole application, using Server Components by d
 Client Components only for interactivity, browser APIs, and 3D. Course material is static data in
 `content/`, so every track, module and lesson page is prerendered; learners' code is checked in
 the browser, in Web Workers, never on a server.
-Supabase provides authentication (email magic link), the Postgres database for synced progress,
-and file storage, with Row Level Security enabled on every table.
+Supabase provides authentication (email magic link) and the Postgres database for synced
+progress, with Row Level Security enabled on every table.
 React Three Fiber renders the gamified 3D scenes as lazy-loaded, client-only components that
 share game state with the rest of the UI through Zustand.
 Tailwind CSS 4 and shadcn/ui style the interface from one set of design tokens.
-TanStack Query is set up for server state in Client Components (`lib/query-client.ts`), but its
-provider is not mounted: nothing fetches through it yet, and in the root it would ship to every
-page. Mount `QueryClientProvider` around the first part of the app that queries.
+TanStack Query reads the app's one piece of server state: the account's own numbers in the
+sign-in card (`components/progress/account-stats.tsx`). Its provider is mounted there and nowhere
+else, so only a signed-in learner downloads it; in the root it would ship to every visitor.
 
 ### How the pieces connect
+
+Pages:
+
+- The root layout mounts `Providers` and the one `SiteHeader`. Every page is a `PageShell`
+  (`components/page.tsx`): the `<main>`, its width, its padding and the gap between its sections,
+  with `PageHeader`, `PageTitle` and `PageLead` for its top. See "Styling" for the rest of the
+  design system.
+- `app/error.tsx` stands in for a page that fails while rendering; the layout, with the header,
+  stays. `app/global-error.tsx` stands in for a failure of the layout itself, so it brings its own
+  document, styles and fonts (`app/fonts.ts` serves both documents). `app/not-found.tsx` is the
+  only 404 page. All three are a `ProblemPage`. The error pages take `retry`, which fetches the
+  failed part again; `reset` only renders it again.
+- An unknown track or lesson answers 200 on its first request and 404 afterwards: Cache Components
+  sends the page's shell before the page can say that it does not exist. Next.js marks it
+  `noindex` either way.
+- No route has a `loading.tsx`, and none should get one. Every page is prerendered and arrives
+  whole; a `<Suspense>` boundary around a page (which is what a `loading.tsx` is) makes React
+  send the fallback in the page's place and the page in a hidden block that a script moves in,
+  and a lesson then cannot be read without JavaScript. `tests/e2e/loading.spec.ts` fails when any
+  page is served that way.
+- Instead nothing waits. A link to a track or a lesson is a `CourseLink`
+  (`components/tracks/course-link.tsx`): a `next/link` with `prefetch`, which fetches the link's
+  own page while it is on screen, so that a click opens it at once. A plain link would fetch only
+  what every address of a route shares. Both routes export `instant = false`, which tells
+  Next.js that they have no such shell on purpose; without it `next dev` reports an error on every
+  visit. Build the addresses with `trackPath` and `lessonPath` (`lib/tracks.ts`).
+- What the browser itself waits for keeps its place as a `Skeleton` (`components/ui/skeleton.tsx`):
+  the figures of saved progress before it is read, the game lobby's choices, the account's numbers.
 
 Content and routes:
 
@@ -105,9 +142,10 @@ Content and routes:
 Progress:
 
 - Progress is stored as **facts**, never totals (`lib/progress/data.ts`): solved tasks,
-  completed lessons, passed and flawless quizzes (each with its first time), and active days.
-  XP, levels and streaks are derived by pure functions in `lib/progress/`: lesson 50 XP, task
-  20 XP, flawless quiz 30 XP, level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
+  completed lessons, passed and flawless quizzes, won levels of the game (each with its first
+  time), and active days. XP, levels and streaks are derived by pure functions in
+  `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP, game level 40 XP,
+  level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
   merge by set union without conflicts.
 - `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
@@ -119,8 +157,8 @@ Progress:
   event handlers and effects.
 - `components/providers.tsx` holds what every page mounts: the store hydration, then the sync
   manager. Their order matters. Anything added there ships to every visitor; a test keeps
-  TanStack Query out of it. `lib/query-client.ts` creates the query client when something needs
-  it (the server one per call, the browser one for the visit).
+  TanStack Query out of it. `lib/query-client.ts` creates the query client for the one component
+  that queries (the server one per call, the browser one for the visit).
 
 Sync and sign-in:
 
@@ -135,6 +173,13 @@ Sync and sign-in:
   supabase-js when it is used, so an anonymous visit downloads none of it. A tab that shows the
   form starts as soon as another tab has signed in: a magic link often opens in a new tab, and its
   progress reaches the first tab through storage.
+- With Supabase out of reach the app keeps working on the progress saved in the browser. A round
+  that fails is tried again after 15 s, 30 s, 1, 2 and then every 5 minutes, and at once from the
+  card's "Повторить сейчас". `store/sync-store.ts` holds what the card shows; its status is
+  `unavailable` when the code that synchronises could not even be loaded or started, and the card
+  then offers to start over. `lib/sync/problems.ts` turns a failed sign-in request, or a magic
+  link that came back with an error, into what the card says in Russian; the raw error goes to
+  the console.
 - The tables, Row Level Security policies and the `progress_stats` view are in
   `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
   fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
@@ -143,7 +188,11 @@ Sync and sign-in:
   browser client. There is no `proxy.ts` and no callback route yet, because nothing reads the
   session on the server; add a `proxy.ts` (formerly `middleware.ts`) when a Server Component
   needs it.
-- Use `lib/supabase/client.ts` in Client Components and `lib/supabase/server.ts` on the server.
+- `lib/supabase/client.ts` is the only Supabase client, because every use is in the browser. A
+  Server Component that reads the session will need a server client along with that `proxy.ts`.
+- `lib/sync/account-stats.ts` reads the `progress_stats` view for the signed-in card, through
+  TanStack Query. The sign-in tests compare what it shows with what the browser counted, so they
+  are also the test of the view's arithmetic on real rows.
 - `lib/supabase/database.types.ts` is written by hand to match the migration. Once a project is
   linked, replace it with the output of `npx supabase gen types typescript --project-id <id>`.
 
@@ -185,6 +234,26 @@ Checking tasks:
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
 
+The game (Code Quest):
+
+- `lib/game/` holds the game without Three.js or Rapier, as data and pure functions: the three
+  levels (`levels.ts`), how platforms and the jump move (`motion.ts`), the rules as a reducer
+  (`session.ts`), the questions (`questions.ts`) and the input (`input.ts`). A test proves that
+  every level can be finished: each jump of its route is within reach with a fifth to spare.
+- `store/game-store.ts` holds one run and is not saved. It tells learning progress one thing, once:
+  a level was won (`winGameLevel`). XP comes from that fact, `quest-<track slug>-<level>`, never
+  from the score, so replaying cannot add XP and two devices still merge by union.
+- A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
+  rules. Apply the migration to a hosted database before deploying the code that sends the kind.
+- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Играть"
+  loads the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's
+  questions (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
+- Physics runs at a fixed step of 1/60 s. Moving platforms are placed from the step count, and the
+  ground under the character is worked out from the level's data, so a slow frame cannot change a
+  level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
+  pauses are `<dialog>` elements, which keep focus inside.
+- The scene starts on a click, so it does not use `useDeferredScene`.
+
 ### Styling
 
 - Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
@@ -200,9 +269,25 @@ Checking tasks:
   small text needs. Use them for fills, borders, and large text.
 - Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to
   `h6` use the heading font by default. Space Grotesk has no Cyrillic glyphs, so Cyrillic
-  headings fall back to Inter.
+  headings fall back to Inter. For that, nothing may stand between the two in the font list:
+  `app/fonts.ts` turns off the stand-in that next/font would add for Space Grotesk, a local Arial,
+  which has Cyrillic and would take those letters on every machine with Arial. CI's machines have
+  no Arial, so only the list itself can be tested (`tests/e2e/home.spec.ts`).
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
-  and build on Base UI (see `components.json`).
+  and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
+  imported by `app/globals.css`, are what those components animate and vary with: keep them.
+- Two widths, as tokens in `app/globals.css`: `max-w-page` (64rem) for the header and every page,
+  so that their edges line up, and `max-w-reading` (48rem) for lesson theory.
+- A bordered surface is `cardVariants` (`components/card.ts`), with `roomy`, `compact` or no
+  padding, and `interactive` for a card that is a link. A row that holds a radio or a checkbox is
+  a `ChoiceRow` (`components/choice-row.tsx`).
+- Radii: `rounded-xl` for cards, `rounded-lg` for controls and insets, `rounded-full` for pills,
+  `rounded` for inline code. Surfaces are told apart by borders: the only shadow is the glow of
+  the hero's call to action.
+- The app's own buttons take `size="touch"` (or `icon-touch`): 44 px, a finger's target. Text
+  fields are 16 px on a phone (`text-base sm:text-sm`), because iOS zooms the page for less.
+- `tests/app/design-system.test.ts` reads the source and fails on another radius, a shadow, a
+  third page width, a card not made with `cardVariants`, or a page without `PageShell`.
 
 ### Next.js 16
 
@@ -220,15 +305,18 @@ All of these folders sit at the repository root (no `src/`).
 ```
 app/                Routes: pages, layouts, route handlers
 app/tracks/         Catalog, track page and lesson page
-components/         UI components
+components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ XP badge, sync manager, sign-in card
+components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
+components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
 components/three/   3D scenes (React Three Fiber)
 hooks/              React hooks shared by components
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
+lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
@@ -236,7 +324,7 @@ lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
 store/              Zustand stores
 supabase/config.toml The local Supabase of the sign-in tests
-supabase/migrations/ SQL for the progress tables, policies and the stats view
+supabase/migrations/ SQL for the progress tables, policies and the stats view, in order
 types/              Ambient type declarations
 docs/superpowers/specs/ Design documents
 .github/workflows/  CI: the checks, the browser tests, and Lighthouse on every page
@@ -295,12 +383,13 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 
 ## Quality Rules
 
-Every PR must pass all five checks:
+Every PR must pass all six checks:
 
 ```bash
 npm run typecheck
 npm run lint
 npm run format:check
+npm run knip
 npm run test
 npm run test:e2e
 ```
@@ -313,8 +402,15 @@ npm run test:e2e
   generics, or generated Supabase types. ESLint enforces this.
 - ESLint runs the `strictTypeChecked` and `stylisticTypeChecked` presets of typescript-eslint.
   They flag deprecated APIs too, so fix those rather than disabling the rule.
+- knip must report nothing: no unused file, export or dependency. An exception goes into
+  `knip.jsonc` together with its reason.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+- `tests/e2e/responsive.spec.ts` opens one page of each kind, and the game, at 375, 768 and
+  1440 px: nothing scrolls sideways, every button is 44 px tall, and no text field makes a phone
+  zoom. It also holds back the scripts and then the fonts at seven widths, and the header must
+  be as tall at each of those moments: when its height changes, the whole page jumps. That is
+  why the badge has a row of its own on a phone instead of wrapping when it does not fit.
 - `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
   4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
   image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
@@ -326,8 +422,8 @@ npm run test:e2e
 `.github/workflows/ci.yml` runs on Node 26 for every pull request, whatever its base branch, and
 for every push to `main`. Its jobs:
 
-- `checks`: `typecheck`, `lint`, `format:check` and `test`. Each runs even when an earlier one
-  failed, so one run shows every problem.
+- `checks`: `typecheck`, `lint`, `format:check`, `knip` and `test`. Each runs even when an
+  earlier one failed, so one run shows every problem.
 - `e2e`: the Playwright suite.
 - `critical-path`: the browser tests that sign in (`tests/e2e/supabase/`), against a local
   Supabase that the job starts with the Supabase CLI at the version pinned in the workflow.
@@ -343,8 +439,10 @@ The Lighthouse gate:
   (`sitePaths` in `lib/tracks.ts`), so a new page joins the gate on its own.
   `scripts/lighthouse/pages.ts` fails the job when the sitemap and the pages the build prerendered
   disagree. The 404 page is not measured.
-- It measures a production build with placeholder Supabase variables. A configured site downloads
-  supabase-js and an unconfigured one does not, so this is the heavier of the two.
+- It measures a production build with placeholder Supabase variables, as a site with sign-in
+  runs: the catalog shows the sign-in form. An anonymous visit downloads no supabase-js either way.
+- The matrix's list of shards is the only place that sets their number; each job reads the total
+  from `strategy.job-total`.
 - Lighthouse keeps its default mobile settings. Each page gets five runs, and the median run must
   reach the thresholds in `lighthouserc.json`. (Three runs at first; one page's median fell from
   92 to 86 on unchanged code, so the rule below raised them to five.)
@@ -383,13 +481,19 @@ and `@types/three` together. Before using a Three.js API, check it against the i
 | `BufferAttribute.updateRange`                        | `BufferAttribute.addUpdateRange()`                         |
 | `WebGL1Renderer`                                     | `WebGLRenderer` (WebGL 2)                                  |
 
-The browser warning `THREE.Clock: This module has been deprecated` comes from inside
-`@react-three/fiber`, not from project code.
+Two browser warnings come from inside libraries, not from project code:
+`THREE.Clock: This module has been deprecated` from `@react-three/fiber`, and, when the game
+starts, `using deprecated parameters for the initialization function` from Rapier
+(`@dimforge/rapier3d-compat`).
 
 ### Unexplained dependencies
 
 Never add a dependency without explaining why. State in the PR description what it solves, why
 existing code or dependencies are not enough, and how it affects the client bundle.
+
+`@react-three/rapier` (the physics of Code Quest; it brings the Rapier engine as WebAssembly, about
+2 MB) is justified in `docs/superpowers/specs/2026-12-05-code-quest-design.md`. It must stay in
+the chunk that "Играть" loads.
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
 `@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the
@@ -401,3 +505,5 @@ not add `@types/sql.js`.
 React below 19.4. Check that range before upgrading either.
 
 `lint-staged` stays on version 16: version 17 requires Node.js 22.22.1 or newer.
+
+`knip` is a development tool, the one behind `npm run knip`; it reaches no bundle.

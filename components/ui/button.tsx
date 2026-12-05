@@ -30,6 +30,9 @@ const buttonVariants = cva(
         "icon-sm":
           "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
         "icon-lg": "size-9",
+        // What the app's own buttons use: 44px tall, a comfortable target for a finger.
+        touch: "min-h-11 gap-1.5 px-4",
+        "icon-touch": "size-11",
       },
     },
     defaultVariants: {

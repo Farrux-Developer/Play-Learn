@@ -15,6 +15,8 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
+  // Browser tests are *.spec.ts; a *.test.ts next to them is a unit test of a helper, for Vitest.
+  testMatch: "**/*.spec.ts",
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/supabase/**" },
     // Sign-in against a local Supabase: npm run test:e2e:supabase (see CLAUDE.md). Without one, its

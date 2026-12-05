@@ -2,18 +2,30 @@
 
 import { BookCheck, Flame, Star, Zap } from "lucide-react";
 import type { ReactNode } from "react";
+import { cardVariants } from "@/components/card";
 import { ProgressBar } from "@/components/progress/progress-bar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLearnerStats } from "@/hooks/use-learner";
 import { plural } from "@/lib/plural";
+import { cn } from "@/lib/utils";
 
-function Figure({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+type FigureProps = {
+  icon: ReactNode;
+  label: string;
+  // Undefined until saved progress has been read.
+  value: string | undefined;
+};
+
+function Figure({ icon, label, value }: FigureProps) {
   return (
     <div className="flex flex-col gap-1 rounded-lg border bg-background p-3">
       <dt className="flex items-center gap-2 text-sm text-muted-foreground">
         {icon}
         {label}
       </dt>
-      <dd className="font-heading text-xl font-semibold tabular-nums">{value}</dd>
+      <dd className="font-heading text-xl font-semibold tabular-nums">
+        {value ?? <Skeleton className="h-7 w-14" />}
+      </dd>
     </div>
   );
 }
@@ -21,16 +33,13 @@ function Figure({ icon, label, value }: { icon: ReactNode; label: string; value:
 // Level, XP, streak and finished lessons.
 export function ProgressSummary() {
   const stats = useLearnerStats();
-  // A dash until saved progress is read, so nothing jumps from zero.
+  // A placeholder until saved progress is read, so nothing jumps from zero.
   const show = (value: (known: NonNullable<typeof stats>) => string) =>
-    stats ? value(stats) : "—";
+    stats ? value(stats) : undefined;
   const streakAtRisk = stats !== undefined && stats.streak.current > 0 && !stats.streak.activeToday;
 
   return (
-    <section
-      aria-labelledby="progress-title"
-      className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-6"
-    >
+    <section aria-labelledby="progress-title" className={cn(cardVariants(), "flex flex-col gap-4")}>
       <h2 id="progress-title" className="text-lg">
         Ваш прогресс
       </h2>

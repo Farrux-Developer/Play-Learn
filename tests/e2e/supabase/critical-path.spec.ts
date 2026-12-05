@@ -1,37 +1,22 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
-import { LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import { gameLevelId } from "@/lib/game/ids";
+import { emptyProgress } from "@/lib/progress/data";
+import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
 import { trackLessons } from "@/lib/tracks";
 import { passQuiz, solveTasks } from "@/tests/e2e/helpers/lesson";
-import { magicLink } from "@/tests/e2e/helpers/mailbox";
+import {
+  expectSaved,
+  needSupabase,
+  newAddress,
+  signIn,
+  syncCard,
+} from "@/tests/e2e/helpers/supabase";
 
-test.skip(
-  !process.env.E2E_SUPABASE,
-  "Needs a local Supabase: start Docker, run `npx supabase start`, set the variables from " +
-    "`npx supabase status -o env`, then run `npm run test:e2e:supabase` (see CLAUDE.md).",
-);
+needSupabase();
 
 const web = tracks.find((track) => track.slug === "web");
 const firstPage = web && trackLessons(web).find((lesson) => lesson.slug === "first-page");
-
-// The sign-in card of the catalog.
-const syncCard = (page: Page) => page.locator('section[aria-labelledby="sync-title"]');
-
-// Signs in from the catalog with a magic link, and waits until progress is in the account.
-async function signIn(page: Page, email: string) {
-  await syncCard(page).getByRole("textbox", { name: "Электронная почта" }).fill(email);
-  await syncCard(page).getByRole("button", { name: "Получить ссылку" }).click();
-  await expect(syncCard(page).getByRole("status")).toContainText(`Письмо отправлено на ${email}.`);
-  await page.goto(await magicLink(email));
-  await expectSaved(page, email);
-}
-
-async function expectSaved(page: Page, email: string) {
-  await expect(syncCard(page).getByRole("status")).toHaveText(
-    `Прогресс сохранён в аккаунте ${email}.`,
-    { timeout: 20_000 },
-  );
-}
 
 test("a new learner registers, picks a track, completes a lesson and keeps the XP", async ({
   page,
@@ -39,7 +24,7 @@ test("a new learner registers, picks a track, completes a lesson and keeps the X
 }) => {
   test.setTimeout(180_000);
   if (!firstPage) throw new Error("The Web track should start with first-page.");
-  const email = `learner-${String(Date.now())}-${Math.random().toString(36).slice(2, 8)}@example.com`;
+  const email = newAddress();
   const xp = LESSON_XP + firstPage.tasks.length * TASK_XP + PERFECT_QUIZ_BONUS;
   expect(xp).toBe(140);
 
@@ -68,6 +53,8 @@ test("a new learner registers, picks a track, completes a lesson and keeps the X
   await page.reload();
   await expectSaved(page, email);
   await expect(page.getByRole("banner")).toContainText(`${xp} XP`);
+  // The account holds the same XP, by the database's own count: its view repeats the XP rules.
+  await expect(syncCard(page).getByText(`В аккаунте: ${xp} XP, уровень 1`)).toBeVisible();
 
   // Another browser: the same account brings the same XP.
   const context = await browser.newContext();
@@ -75,5 +62,42 @@ test("a new learner registers, picks a track, completes a lesson and keeps the X
   await other.goto(new URL("/tracks", page.url()).href);
   await signIn(other, email);
   await expect(other.getByRole("banner")).toContainText(`${xp} XP`);
+  await context.close();
+});
+
+test("a level of the game won before signing in reaches the account, and counts 40 XP there", async ({
+  page,
+  browser,
+}) => {
+  const email = newAddress();
+  // What winning the first level of the Web track leaves in this browser.
+  const saved = {
+    state: {
+      ...emptyProgress(),
+      completedGameLevels: { [gameLevelId("web", 1)]: "2026-12-05T10:00:00.000Z" },
+      activeDays: ["2026-12-05"],
+      ownerId: null,
+    },
+    version: 1,
+  };
+  await page.addInitScript((value) => {
+    window.localStorage.setItem("play-learn:progress", value);
+  }, JSON.stringify(saved));
+  await page.goto("/tracks");
+  await expect(page.getByRole("banner")).toContainText(`${GAME_LEVEL_XP} XP`);
+
+  await signIn(page, email);
+  await expect(
+    syncCard(page).getByText(`В аккаунте: ${GAME_LEVEL_XP} XP, уровень 0`),
+  ).toBeVisible();
+
+  // Another browser: the account brings the level with it, and the next one is open.
+  const context = await browser.newContext();
+  const other = await context.newPage();
+  await other.goto(new URL("/tracks", page.url()).href);
+  await signIn(other, email);
+  await expect(other.getByRole("banner")).toContainText(`${GAME_LEVEL_XP} XP`);
+  await other.goto(new URL("/game", page.url()).href);
+  await expect(other.getByRole("radio", { name: /Уровень 2/ })).toBeChecked();
   await context.close();
 });

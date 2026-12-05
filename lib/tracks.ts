@@ -2,8 +2,9 @@
 // holds the real tracks.
 
 import type { Lesson, Module, Track } from "@/content/schema";
+import { GAME_LEVELS } from "@/lib/game/ids";
 import type { LessonRef } from "@/lib/progress/rules";
-import { LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
 
 export function findTrack(tracks: readonly Track[], slug: string): Track | undefined {
   return tracks.find((track) => track.slug === slug);
@@ -40,15 +41,26 @@ export function findLesson(track: Track, lessonSlug: string): FoundLesson | unde
   };
 }
 
-// Every page of the site, in the catalog's order: the home page, the catalog, then each track
-// followed by its lessons. The sitemap lists them, and the Lighthouse gate in CI measures them.
+// The addresses of a track's page and of a lesson's page. A slug is all they take, so the game's
+// outlines of the tracks can ask as well.
+export function trackPath(track: Pick<Track, "slug">): string {
+  return `/tracks/${track.slug}`;
+}
+
+export function lessonPath(track: Pick<Track, "slug">, lesson: Pick<Lesson, "slug">): string {
+  return `${trackPath(track)}/${lesson.slug}`;
+}
+
+// Every page of the site, in the catalog's order: the home page, the catalog, the game, then each
+// track followed by its lessons. The sitemap lists them, and the Lighthouse gate in CI measures them.
 export function sitePaths(tracks: readonly Track[]): string[] {
   return [
     "/",
     "/tracks",
+    "/game",
     ...tracks.flatMap((track) => [
-      `/tracks/${track.slug}`,
-      ...trackLessons(track).map((lesson) => `/tracks/${track.slug}/${lesson.slug}`),
+      trackPath(track),
+      ...trackLessons(track).map((lesson) => lessonPath(track, lesson)),
     ]),
   ];
 }
@@ -75,12 +87,13 @@ export function trackSummary(track: Track): TrackSummary {
   };
 }
 
-// All the XP that can be earned: every lesson, task and flawless quiz.
+// All the XP that can be earned: every lesson, task and flawless quiz, and every level of the
+// game in every track.
 export function courseXp(tracks: readonly Track[]): number {
   return tracks
     .flatMap(trackLessons)
     .reduce(
       (sum, lesson) => sum + LESSON_XP + PERFECT_QUIZ_BONUS + lesson.tasks.length * TASK_XP,
-      0,
+      tracks.length * GAME_LEVELS * GAME_LEVEL_XP,
     );
 }

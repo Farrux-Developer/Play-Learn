@@ -8,18 +8,25 @@ import {
 } from "@/lib/progress/data";
 
 // The `kind` column of progress_completions. The migration checks for the same values.
-export const completionKinds = ["task", "lesson", "quiz_passed", "quiz_perfect"] as const;
+export const completionKinds = [
+  "task",
+  "lesson",
+  "quiz_passed",
+  "quiz_perfect",
+  "game_level",
+] as const;
 
-export type CompletionKind = (typeof completionKinds)[number];
+type CompletionKind = (typeof completionKinds)[number];
 
 const kindByKey: Record<CompletionKey, CompletionKind> = {
   completedTasks: "task",
   completedLessons: "lesson",
   passedQuizzes: "quiz_passed",
   perfectQuizzes: "quiz_perfect",
+  completedGameLevels: "game_level",
 };
 
-export type CompletionRow = {
+type CompletionRow = {
   kind: CompletionKind;
   item_id: string;
   completed_at: string;
@@ -62,6 +69,7 @@ export function fromRows({ completions, days }: StoredRows): ProgressData {
     completedLessons: factsOfKind("lesson"),
     passedQuizzes: factsOfKind("quiz_passed"),
     perfectQuizzes: factsOfKind("quiz_perfect"),
+    completedGameLevels: factsOfKind("game_level"),
     activeDays: days,
   });
 }

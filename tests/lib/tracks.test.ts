@@ -5,9 +5,11 @@ import {
   courseXp,
   findLesson,
   findTrack,
+  lessonPath,
   lessonRef,
   sitePaths,
   trackLessons,
+  trackPath,
   trackSummary,
 } from "@/lib/tracks";
 
@@ -102,17 +104,24 @@ describe("trackLessons and trackSummary", () => {
 
 describe("courseXp", () => {
   it("adds up everything the course can give", () => {
-    // Three lessons with one task each: 3 × (50 + 30 + 20).
-    expect(courseXp(tracks)).toBe(300);
+    // Three lessons with one task each, 3 × (50 + 30 + 20), and the game's three levels, 3 × 40.
+    expect(courseXp(tracks)).toBe(420);
+  });
+});
+
+describe("trackPath and lessonPath", () => {
+  it("give the addresses of a track's page and of a lesson's page under it, from their slugs", () => {
+    expect(trackPath({ slug: "web" })).toBe("/tracks/web");
+    expect(lessonPath({ slug: "web" }, { slug: "first-page" })).toBe("/tracks/web/first-page");
   });
 });
 
 describe("sitePaths", () => {
-  it("lists the home page, the catalog, every track and every lesson of the course", () => {
+  it("lists the home page, the catalog, the game, every track and every lesson of the course", () => {
     const paths = sitePaths(course);
 
-    expect(paths).toHaveLength(2 + course.length + course.flatMap(trackLessons).length);
-    expect(paths.slice(0, 3)).toEqual(["/", "/tracks", "/tracks/web"]);
+    expect(paths).toHaveLength(3 + course.length + course.flatMap(trackLessons).length);
+    expect(paths.slice(0, 4)).toEqual(["/", "/tracks", "/game", "/tracks/web"]);
     expect(paths).toContain("/tracks/web/first-page");
     expect(paths).toContain("/tracks/game-dev");
     expect(new Set(paths).size).toBe(paths.length);
@@ -122,6 +131,7 @@ describe("sitePaths", () => {
     expect(sitePaths(tracks)).toEqual([
       "/",
       "/tracks",
+      "/game",
       "/tracks/web",
       "/tracks/web/a-slug",
       "/tracks/web/b-slug",

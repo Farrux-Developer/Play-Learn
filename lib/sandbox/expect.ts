@@ -7,7 +7,7 @@ export class ExpectationError extends Error {
 }
 
 // Structural equality, like Jest's `toEqual`: properties holding `undefined` are ignored.
-export function deepEqual(
+function deepEqual(
   first: unknown,
   second: unknown,
   seen = new Map<object, Set<object>>(),

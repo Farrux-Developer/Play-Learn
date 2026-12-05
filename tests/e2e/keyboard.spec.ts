@@ -1,9 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
-import type { Task } from "@/content/schema";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
 import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -15,14 +15,12 @@ const firstPage = lessons.find(
 )?.lesson;
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 
-// The card of a task on its lesson page.
-const taskCard = (page: Page, task: Task) =>
-  page.locator(`section[aria-labelledby="${task.id}-title"]`);
-
-// One page of each kind: home, catalog, track, a lesson with HTML tasks, a lesson with answers.
+// One page of each kind: home, catalog, the game's lobby, track, a lesson with HTML tasks, a lesson
+// with answers.
 const pages = [
   "/",
   "/tracks",
+  "/game",
   "/tracks/web",
   "/tracks/web/first-page",
   ...(answerLesson ? [`/tracks/${answerLesson.track.slug}/${answerLesson.lesson.slug}`] : []),
@@ -76,17 +74,22 @@ test("the home page's call to action leads to the catalog", async ({ page }) => 
   await expect(page).toHaveURL(/\/tracks$/);
 });
 
-// The header is on every page of the course, though not on the home page.
-test("the header leads to the catalog", async ({ page }) => {
-  await page.goto("/tracks/web/first-page");
-  await page.waitForLoadState("networkidle");
+// The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
+for (const path of ["/", "/tracks/web/first-page", "/no-such-page"]) {
+  test(`${path}: the header leads to the catalog and to the game`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
 
-  const header = page.getByRole("navigation", { name: "Основная навигация" });
-  await tabTo(page, header.getByRole("link", { name: "Треки" }));
-  await page.keyboard.press("Enter");
+    const header = page.getByRole("navigation", { name: "Основная навигация" });
+    await tabTo(page, header.getByRole("link", { name: "Игра" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/game$/);
 
-  await expect(page).toHaveURL(/\/tracks$/);
-});
+    await tabTo(page, header.getByRole("link", { name: "Треки" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tracks$/);
+  });
+}
 
 test("a track and its first lesson open with Enter", async ({ page }) => {
   await page.goto("/tracks");
