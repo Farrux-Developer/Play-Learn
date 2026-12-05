@@ -34,28 +34,32 @@ export function ProgressSummary() {
       <h2 id="progress-title" className="text-lg">
         Ваш прогресс
       </h2>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Figure
-          icon={<Star aria-hidden="true" className="size-4 text-warning" />}
-          label="Уровень"
-          value={show((known) => String(known.level))}
-        />
-        <Figure
-          icon={<Zap aria-hidden="true" className="size-4 text-ring" />}
-          label="Опыт"
-          value={show((known) => `${known.xp} XP`)}
-        />
-        <Figure
-          icon={<Flame aria-hidden="true" className="size-4 text-warning" />}
-          label="Серия"
-          value={show((known) => plural(known.streak.current, ["день", "дня", "дней"]))}
-        />
-        <Figure
-          icon={<BookCheck aria-hidden="true" className="size-4 text-success" />}
-          label="Уроков пройдено"
-          value={show((known) => String(known.completedLessons))}
-        />
-      </dl>
+      {/* Four in a row only where the card has room for them: beside the crystal on the home page it
+          has not, and the labels spilled out of their boxes. */}
+      <div className="@container">
+        <dl className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
+          <Figure
+            icon={<Star aria-hidden="true" className="size-4 text-warning" />}
+            label="Уровень"
+            value={show((known) => String(known.level))}
+          />
+          <Figure
+            icon={<Zap aria-hidden="true" className="size-4 text-ring" />}
+            label="Опыт"
+            value={show((known) => `${known.xp} XP`)}
+          />
+          <Figure
+            icon={<Flame aria-hidden="true" className="size-4 text-warning" />}
+            label="Серия"
+            value={show((known) => plural(known.streak.current, ["день", "дня", "дней"]))}
+          />
+          <Figure
+            icon={<BookCheck aria-hidden="true" className="size-4 text-success" />}
+            label="Уроков пройдено"
+            value={show((known) => String(known.completedLessons))}
+          />
+        </dl>
+      </div>
       <div className="flex flex-col gap-2">
         <ProgressBar
           label="Опыт до следующего уровня"

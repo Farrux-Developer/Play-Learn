@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { GateCheck } from "@/components/gate-check";
 import { ProgressSummary } from "@/components/progress/progress-summary";
 import { SyncCard } from "@/components/progress/sync-card";
 import { TrackList } from "@/components/tracks/track-list";
@@ -24,7 +23,6 @@ export default function TracksPage() {
       <ProgressSummary />
       <TrackList tracks={tracks} />
       <SyncCard />
-      <GateCheck />
     </main>
   );
 }

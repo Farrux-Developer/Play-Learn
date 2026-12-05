@@ -6,12 +6,15 @@ import type { ProgressData } from "@/lib/progress/data";
 export const LESSON_XP = 50;
 export const TASK_XP = 20;
 export const PERFECT_QUIZ_BONUS = 30;
+// For each level of the Code Quest game, the first time it is won.
+export const GAME_LEVEL_XP = 40;
 
 export function totalXp(data: ProgressData): number {
   return (
     Object.keys(data.completedLessons).length * LESSON_XP +
     Object.keys(data.completedTasks).length * TASK_XP +
-    Object.keys(data.perfectQuizzes).length * PERFECT_QUIZ_BONUS
+    Object.keys(data.perfectQuizzes).length * PERFECT_QUIZ_BONUS +
+    Object.keys(data.completedGameLevels).length * GAME_LEVEL_XP
   );
 }
 

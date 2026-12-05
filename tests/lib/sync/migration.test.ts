@@ -1,13 +1,16 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
 import { completionKinds } from "@/lib/sync/rows";
 
 const folder = new URL("../../../supabase/migrations/", import.meta.url);
 const sql = readdirSync(folder)
   .filter((name) => name.endsWith(".sql"))
+  .sort()
   .map((name) => readFileSync(new URL(name, folder), "utf8"))
   .join("\n");
+// What the latest migration that defines something says: later files replace earlier ones.
+const latest = (pattern: RegExp) => [...sql.matchAll(pattern)].at(-1)?.[0] ?? "";
 
 describe("database migrations", () => {
   const tables = [...sql.matchAll(/create table public\.(\w+)/g)].map((match) => match[1]);
@@ -23,22 +26,25 @@ describe("database migrations", () => {
   });
 
   it("run views with the reader's own rights, so RLS applies to them too", () => {
-    const views = [...sql.matchAll(/create view public\.\w+([^;]*?)\bas\b/g)];
+    const views = [...sql.matchAll(/create (?:or replace )?view public\.\w+([^;]*?)\bas\b/g)];
 
     expect(views.length).toBeGreaterThan(0);
     for (const [, options] of views) expect(options).toContain("security_invoker = true");
   });
 
   it("use the same XP numbers as the app", () => {
-    expect(sql).toContain(`when 'task' then ${TASK_XP}`);
-    expect(sql).toContain(`when 'lesson' then ${LESSON_XP}`);
-    expect(sql).toContain(`when 'quiz_perfect' then ${PERFECT_QUIZ_BONUS}`);
-    expect(sql).toContain("floor(sqrt(coalesce(xp.xp, 0) / 100.0))");
+    const view = latest(/create (?:or replace )?view public\.progress_stats[^;]*;/g);
+
+    expect(view).toContain(`when 'task' then ${TASK_XP}`);
+    expect(view).toContain(`when 'lesson' then ${LESSON_XP}`);
+    expect(view).toContain(`when 'quiz_perfect' then ${PERFECT_QUIZ_BONUS}`);
+    expect(view).toContain(`when 'game_level' then ${GAME_LEVEL_XP}`);
+    expect(view).toContain("floor(sqrt(coalesce(xp.xp, 0) / 100.0))");
   });
 
   it("accept exactly the kinds of facts the app sends", () => {
     const list = completionKinds.map((kind) => `'${kind}'`).join(", ");
 
-    expect(sql).toContain(`check (kind in (${list}))`);
+    expect(latest(/check \(kind in \([^)]*\)\)/g)).toBe(`check (kind in (${list}))`);
   });
 });

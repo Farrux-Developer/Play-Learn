@@ -1,9 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
-import type { Task } from "@/content/schema";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
 import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -15,14 +15,12 @@ const firstPage = lessons.find(
 )?.lesson;
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 
-// The card of a task on its lesson page.
-const taskCard = (page: Page, task: Task) =>
-  page.locator(`section[aria-labelledby="${task.id}-title"]`);
-
-// One page of each kind: home, catalog, track, a lesson with HTML tasks, a lesson with answers.
+// One page of each kind: home, catalog, the game's lobby, track, a lesson with HTML tasks, a lesson
+// with answers.
 const pages = [
   "/",
   "/tracks",
+  "/game",
   "/tracks/web",
   "/tracks/web/first-page",
   ...(answerLesson ? [`/tracks/${answerLesson.track.slug}/${answerLesson.lesson.slug}`] : []),
@@ -111,6 +109,9 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
   await page.goto("/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
   await tabTo(page, editor);
+  // The preview is drawn once the task comes near the screen, between the editor and the check
+  // button in the Tab order: wait for it, so that the order stays the same while the test runs.
+  await expect(page.getByTitle(`Предпросмотр: ${task.title}`)).toBeVisible();
 
   // Tab indents at the cursor, which a keyboard focus puts at the start.
   await page.keyboard.press("Tab");

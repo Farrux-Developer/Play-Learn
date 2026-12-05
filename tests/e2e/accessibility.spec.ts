@@ -3,6 +3,7 @@ import { tracks } from "@/content";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { sitePaths, trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const firstPage = tracks
   .flatMap((track) => trackLessons(track))
@@ -10,13 +11,16 @@ const firstPage = tracks
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 
 // A scan that found nothing proves nothing until it is seen to find something.
-test("the scan reports problems, large text under 4.5:1 included", async ({ page }) => {
-  // An image without a text alternative, and 32px text at 4.48:1: WCAG AA lets large text off at
-  // 3:1, but every text here must reach 4.5:1.
+test("the scan reports problems, large text under 4.5:1 and unjudged contrast included", async ({
+  page,
+}) => {
+  // An image without a text alternative; 32px text at 4.48:1, which WCAG AA lets off at 3:1 but
+  // every text here must reach 4.5:1; and text on a gradient, whose contrast axe cannot judge.
   await page.setContent(`<!doctype html>
     <html lang="ru"><head><title>Проверка сканера</title></head><body><main>
       <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="10" height="10">
       <p style="color: #777777; background: #ffffff; font-size: 32px">Крупный текст</p>
+      <p style="color: #999999; background-image: linear-gradient(#ffffff, #eeeeee)">Градиент</p>
     </main></body></html>`);
 
   const problems = await findAccessibilityProblems(page);
@@ -24,7 +28,23 @@ test("the scan reports problems, large text under 4.5:1 included", async ({ page
   expect(problems.map((line) => line.split(":")[0])).toEqual([
     "image-alt",
     "color-contrast-enhanced",
+    "color-contrast (unjudged)",
   ]);
+});
+
+// Colours in the middle of a transition are not what a person ends up reading.
+test("the scan judges colours once their transitions have finished", async ({ page }) => {
+  await page.setContent(`<!doctype html>
+    <html lang="ru"><head><title>Проверка сканера</title><style>
+      button { color: #aaaaaa; background: #ffffff; transition: color 1.5s linear; }
+      button.settled { color: #000000; }
+    </style></head><body><main><button type="button">Кнопка</button></main></body></html>`);
+  // From 2.3:1 to 21:1 over a second and a half.
+  await page.locator("button").evaluate((button) => {
+    button.classList.add("settled");
+  });
+
+  expect(await findAccessibilityProblems(page)).toEqual([]);
 });
 
 // Every page of the site, as a visitor first sees it.
@@ -60,7 +80,7 @@ test.describe("after an action", () => {
   test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = page.locator(`section[aria-labelledby="${task.id}-title"]`);
+    const card = taskCard(page, task);
     await page.goto("/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 
@@ -77,7 +97,7 @@ test.describe("after an action", () => {
   test("a task's help, opened, has no accessibility problems", async ({ page }) => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = page.locator(`section[aria-labelledby="${task.id}-title"]`);
+    const card = taskCard(page, task);
     await page.goto("/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 

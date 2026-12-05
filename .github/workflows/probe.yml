@@ -1,0 +1,62 @@
+# Temporary, on the throwaway branch gate-check only: gathers what the cloud session cannot run.
+name: probe
+on:
+  push:
+    branches: [gate-check]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  docs-and-knip:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Docs and type declarations
+        run: |
+          tar -czf /tmp/docs.tgz \
+            node_modules/next/dist/docs \
+            node_modules/@supabase/auth-js/dist/module/lib/errors.d.ts \
+            node_modules/@supabase/auth-js/dist/module/lib/error-codes.d.ts \
+            node_modules/@tanstack/react-query/build/modern/index.d.ts \
+            node_modules/@tanstack/query-core/build/modern/index.d.ts \
+            node_modules/cn/package.json node_modules/cn/README.md \
+            node_modules/next/package.json || true
+          ls -la /tmp/docs.tgz
+          echo "DOCS-BEGIN"; base64 -w 200 /tmp/docs.tgz; echo "DOCS-END"
+      - name: knip
+        run: |
+          npx --yes knip --version
+          echo "KNIP-DEFAULT-BEGIN"; npx --yes knip --no-progress || true; echo "KNIP-DEFAULT-END"
+          echo "KNIP-PROD-BEGIN"; npx --yes knip --production --no-progress || true; echo "KNIP-PROD-END"
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Screenshots
+        run: |
+          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
+          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
+          ls -la shots | head -80
+          tar -czf /tmp/shots.tgz shots
+          ls -la /tmp/shots.tgz
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"

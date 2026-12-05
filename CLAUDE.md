@@ -18,6 +18,11 @@ draws them as an SVG at once, and a procedural React Three Fiber scene takes ove
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
 
+`/game` is Code Quest, a 3D platformer that repeats finished lessons: the character collects
+"code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
+open a portal to the next of three levels. Its design is in
+`docs/superpowers/specs/2026-12-05-code-quest-design.md`.
+
 ## Commands
 
 Requires Node.js 22.12 or newer. Run `npm install` first, then `npx playwright install chromium`
@@ -105,9 +110,10 @@ Content and routes:
 Progress:
 
 - Progress is stored as **facts**, never totals (`lib/progress/data.ts`): solved tasks,
-  completed lessons, passed and flawless quizzes (each with its first time), and active days.
-  XP, levels and streaks are derived by pure functions in `lib/progress/`: lesson 50 XP, task
-  20 XP, flawless quiz 30 XP, level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
+  completed lessons, passed and flawless quizzes, won levels of the game (each with its first
+  time), and active days. XP, levels and streaks are derived by pure functions in
+  `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP, game level 40 XP,
+  level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
   merge by set union without conflicts.
 - `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
@@ -129,10 +135,12 @@ Sync and sign-in:
   merges what the account already has (`lib/sync/sync.ts`; `supabase-remote.ts` talks to
   Supabase). Without the variables of `.env.example` (copied to `.env.local`) nothing syncs and
   the app still works.
-- It starts only for a browser that has signed in before (the saved progress has an `ownerId`)
-  or that comes back from a magic link (`lib/sync/start-policy.ts`). Anyone else sees the sign-in
-  form at once, and the form loads supabase-js when it is used, so an anonymous visit downloads
-  none of it.
+- It starts only for a browser that has signed in before (the saved progress has an `ownerId`,
+  or supabase-js keeps a session cookie) or that comes back from a magic link
+  (`lib/sync/start-policy.ts`). Anyone else sees the sign-in form at once, and the form loads
+  supabase-js when it is used, so an anonymous visit downloads none of it. A tab that shows the
+  form starts as soon as another tab has signed in: a magic link often opens in a new tab, and its
+  progress reaches the first tab through storage.
 - The tables, Row Level Security policies and the `progress_stats` view are in
   `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
   fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
@@ -183,6 +191,26 @@ Checking tasks:
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
 
+The game (Code Quest):
+
+- `lib/game/` holds the game without Three.js or Rapier, as data and pure functions: the three
+  levels (`levels.ts`), how platforms and the jump move (`motion.ts`), the rules as a reducer
+  (`session.ts`), the questions (`questions.ts`) and the input (`input.ts`). A test proves that
+  every level can be finished: each jump of its route is within reach with a fifth to spare.
+- `store/game-store.ts` holds one run and is not saved. It tells learning progress one thing, once:
+  a level was won (`winGameLevel`). XP comes from that fact, `quest-<track slug>-<level>`, never
+  from the score, so replaying cannot add XP and two devices still merge by union.
+- A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
+  rules. Apply the migration to a hosted database before deploying the code that sends the kind.
+- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Играть"
+  loads the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's
+  questions (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
+- Physics runs at a fixed step of 1/60 s. Moving platforms are placed from the step count, and the
+  ground under the character is worked out from the level's data, so a slow frame cannot change a
+  level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
+  pauses are `<dialog>` elements, which keep focus inside.
+- The scene starts on a click, so it does not use `useDeferredScene`.
+
 ### Styling
 
 - Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
@@ -223,10 +251,12 @@ components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ XP badge, sync manager, sign-in card
 components/hero/    The home-page hero: layout, SVG illustration, call to action
+components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
 components/three/   3D scenes (React Three Fiber)
 hooks/              React hooks shared by components
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
+lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
@@ -234,7 +264,7 @@ lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
 store/              Zustand stores
 supabase/config.toml The local Supabase of the sign-in tests
-supabase/migrations/ SQL for the progress tables, policies and the stats view
+supabase/migrations/ SQL for the progress tables, policies and the stats view, in order
 types/              Ambient type declarations
 docs/superpowers/specs/ Design documents
 .github/workflows/  CI: the checks, the browser tests, and Lighthouse on every page
@@ -313,6 +343,11 @@ npm run test:e2e
   They flag deprecated APIs too, so fix those rather than disabling the rule.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+- `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
+  4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
+  image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
+  worst case worked out by hand. `tests/e2e/keyboard.spec.ts` walks pages with Tab: every stop needs
+  a focus indicator with 3:1 contrast, and focus must come back around.
 
 ## Continuous integration
 
@@ -336,14 +371,19 @@ The Lighthouse gate:
   (`sitePaths` in `lib/tracks.ts`), so a new page joins the gate on its own.
   `scripts/lighthouse/pages.ts` fails the job when the sitemap and the pages the build prerendered
   disagree. The 404 page is not measured.
-- It measures a production build with placeholder Supabase variables. A configured site downloads
-  supabase-js and an unconfigured one does not, so this is the heavier of the two.
+- It measures a production build with placeholder Supabase variables, as a site with sign-in
+  runs: the catalog shows the sign-in form. An anonymous visit downloads no supabase-js either way.
+- The matrix's list of shards is the only place that sets their number; each job reads the total
+  from `strategy.job-total`.
 - Lighthouse keeps its default mobile settings. Each page gets five runs, and the median run must
   reach the thresholds in `lighthouserc.json`. (Three runs at first; one page's median fell from
   92 to 86 on unchanged code, so the rule below raised them to five.)
 - `scripts/lighthouse/summary.ts` writes a table of the shard's pages to the job summary, and one
   annotation that names every shortfall, a page without a result included. The reports are kept as
   artifacts for 14 days.
+- Two steps judge each shard: the summary, on the run that Lighthouse CI marks as representative,
+  and `lhci assert`, on its own median run. Either one fails the job. On a page near a threshold
+  they can pick different runs and disagree; the stricter one decides.
 - Fix the page, never the gate. Do not change Lighthouse's settings or the thresholds, leave a page
   out, or rerun a failed run until it passes. If a page's median swings across a threshold on
   unchanged code, raise `numberOfRuns` to 5 for every page.
@@ -380,6 +420,10 @@ The browser warning `THREE.Clock: This module has been deprecated` comes from in
 
 Never add a dependency without explaining why. State in the PR description what it solves, why
 existing code or dependencies are not enough, and how it affects the client bundle.
+
+`@react-three/rapier` (the physics of Code Quest; it brings the Rapier engine as WebAssembly, about
+2 MB) is justified in `docs/superpowers/specs/2026-12-05-code-quest-design.md`. It must stay in
+the chunk that "Играть" loads.
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
 `@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the
