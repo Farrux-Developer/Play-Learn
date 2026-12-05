@@ -83,9 +83,13 @@ jobs:
           python3 probe/structure.py /tmp/p.html
           for u in /uz/nope /uz/tracks/nope /foo.bar; do echo "### body of $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<body[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>|<header' /tmp/n.html | head -8; done
           echo "### chunks of /uz"; node probe/chunks.mjs http://localhost:3100 /uz
+          mkdir /tmp/c && cd /tmp/c && curl -s http://localhost:3100/uz | grep -o -E '/_next/static/chunks/[^"]+\.js' | sort -u | while read u; do curl -s -O "http://localhost:3100$u"; done; rm -f 0cz1d0mv5g_q7.js; tar -czf /tmp/chunks.tgz . ; cd -
+          echo "SMOKE-END"
+          echo "NEWCHUNKS-BEGIN"; base64 -w 200 /tmp/chunks.tgz; echo "NEWCHUNKS-END"
+          echo "SMOKE2-BEGIN"
           echo "### 404 document"; curl -s http://localhost:3100/uz/nope | head -c 1500; echo
           echo "### start log"; tail -20 /tmp/start.log
-          echo "SMOKE-END"
+          echo "SMOKE2-END"
   dev:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -129,8 +133,12 @@ jobs:
           echo "BASE-BEGIN"
           node /tmp/first-load.mjs http://localhost:3100 / /tracks /tracks/web /tracks/web/first-page /game
           echo "### chunks of /"; node /tmp/chunks.mjs http://localhost:3100 /
-          for u in /nope /tracks/nope /tracks/nope; do echo "### $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>' /tmp/n.html | head -5; done
+          mkdir /tmp/c && cd /tmp/c && curl -s http://localhost:3100/ | grep -o -E '/_next/static/chunks/[^"]+\.js' | sort -u | while read u; do curl -s -O "http://localhost:3100$u"; done; rm -f 0cz1d0mv5g_q7.js; tar -czf /tmp/chunks.tgz . ; cd -
           echo "BASE-END"
+          echo "OLDCHUNKS-BEGIN"; base64 -w 200 /tmp/chunks.tgz; echo "OLDCHUNKS-END"
+          echo "BASE2-BEGIN"
+          for u in /nope /tracks/nope /tracks/nope; do echo "### $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>' /tmp/n.html | head -5; done
+          echo "BASE2-END"
   basedev:
     runs-on: ubuntu-latest
     timeout-minutes: 15
