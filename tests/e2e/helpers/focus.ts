@@ -3,7 +3,7 @@ import type { Locator, Page } from "@playwright/test";
 export type FocusStop = {
   // A short description of the focused element, for messages.
   element: string;
-  // The contrast of its focus indicator with the page background; 0 when it has none.
+  // The contrast of its focus indicator with what surrounds it; 0 when it has none.
   contrast: number;
 };
 
@@ -68,12 +68,25 @@ async function measureFocus(): Promise<Measured | null> {
 
   let contrast = 0;
   if (indicator !== undefined) {
-    const background = getComputedStyle(document.documentElement)
-      .getPropertyValue("--background")
-      .trim();
-    const page = luminance(paint(background));
-    const ring = luminance(paint(background, indicator));
-    contrast = (Math.max(page, ring) + 0.05) / (Math.min(page, ring) + 0.05);
+    // The indicator is drawn around the element, over its surroundings: the backgrounds of its
+    // ancestors, from the nearest opaque one up, or else the page's --background.
+    const backdrop: string[] = [];
+    for (let node = element.parentElement; node; node = node.parentElement) {
+      const color = getComputedStyle(node).backgroundColor;
+      const [, , , alpha = 0] = paint(color);
+      if (alpha === 0) continue;
+      backdrop.unshift(color);
+      if (alpha === 255) break;
+    }
+    const [, , , baseAlpha = 0] = paint(...backdrop);
+    if (baseAlpha < 255) {
+      backdrop.unshift(
+        getComputedStyle(document.documentElement).getPropertyValue("--background").trim(),
+      );
+    }
+    const surface = luminance(paint(...backdrop));
+    const ring = luminance(paint(...backdrop, indicator));
+    contrast = (Math.max(surface, ring) + 0.05) / (Math.min(surface, ring) + 0.05);
   }
 
   const key = (element.dataset.tabWalk ??= String(

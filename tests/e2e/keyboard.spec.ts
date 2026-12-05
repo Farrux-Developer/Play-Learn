@@ -1,9 +1,9 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { tracks } from "@/content";
-import type { Task } from "@/content/schema";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
 import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
+import { taskCard } from "@/tests/e2e/helpers/lesson";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -14,10 +14,6 @@ const firstPage = lessons.find(
   ({ track, lesson }) => track.slug === "web" && lesson.slug === "first-page",
 )?.lesson;
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
-
-// The card of a task on its lesson page.
-const taskCard = (page: Page, task: Task) =>
-  page.locator(`section[aria-labelledby="${task.id}-title"]`);
 
 // One page of each kind: home, catalog, track, a lesson with HTML tasks, a lesson with answers.
 const pages = [
