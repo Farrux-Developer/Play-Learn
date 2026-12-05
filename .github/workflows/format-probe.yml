@@ -1,0 +1,20 @@
+# Temporary: prints what Prettier, with the Tailwind plugin, would change. Removed before merging.
+name: format-probe
+on:
+  push:
+    branches: [code-quest]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx prettier --write . > /dev/null
+      - run: |
+          echo "FMTDIFF-BEGIN"
+          git diff | gzip -9 | base64 -w 120
+          echo "FMTDIFF-END"

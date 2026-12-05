@@ -21,14 +21,29 @@ type SavedProgress = ProgressData & {
 type ProgressState = SavedProgress & {
   solveTask: (lesson: rules.LessonRef, taskId: string, now?: Date) => void;
   submitQuiz: (lesson: rules.LessonRef, score: rules.QuizScore, now?: Date) => void;
+  winGameLevel: (levelId: string, now?: Date) => void;
   // Joins an account's progress with this browser's.
   adoptAccount: (userId: string, remote: ProgressData) => void;
 };
 
 export function pickProgress(data: ProgressData): ProgressData {
-  const { completedTasks, completedLessons, passedQuizzes, perfectQuizzes, activeDays } = data;
+  const {
+    completedTasks,
+    completedLessons,
+    passedQuizzes,
+    perfectQuizzes,
+    completedGameLevels,
+    activeDays,
+  } = data;
 
-  return { completedTasks, completedLessons, passedQuizzes, perfectQuizzes, activeDays };
+  return {
+    completedTasks,
+    completedLessons,
+    passedQuizzes,
+    perfectQuizzes,
+    completedGameLevels,
+    activeDays,
+  };
 }
 
 function parseSaved(value: unknown): SavedProgress {
@@ -49,6 +64,9 @@ export const useProgressStore = create<ProgressState>()(
       },
       submitQuiz: (lesson, score, now = new Date()) => {
         set((state) => rules.submitQuiz(state, lesson, score, now));
+      },
+      winGameLevel: (levelId, now = new Date()) => {
+        set((state) => rules.winGameLevel(state, levelId, now));
       },
       adoptAccount: (userId, remote) => {
         set((state) => {

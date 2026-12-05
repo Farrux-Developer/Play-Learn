@@ -13,6 +13,8 @@ export type ProgressData = {
   readonly passedQuizzes: Completions;
   // Quizzes answered without a single mistake.
   readonly perfectQuizzes: Completions;
+  // Levels of the Code Quest game won, as `quest-<track slug>-<level>`.
+  readonly completedGameLevels: Completions;
   // Local calendar days ("YYYY-MM-DD") on which something new was done, oldest first.
   readonly activeDays: readonly string[];
 };
@@ -22,6 +24,7 @@ export const completionKeys = [
   "completedLessons",
   "passedQuizzes",
   "perfectQuizzes",
+  "completedGameLevels",
 ] as const;
 
 export type CompletionKey = (typeof completionKeys)[number];
@@ -32,6 +35,7 @@ export function emptyProgress(): ProgressData {
     completedLessons: {},
     passedQuizzes: {},
     perfectQuizzes: {},
+    completedGameLevels: {},
     activeDays: [],
   };
 }
@@ -56,6 +60,7 @@ export function mergeProgress(first: ProgressData, second: ProgressData): Progre
     completedLessons: mergeCompletions(first.completedLessons, second.completedLessons),
     passedQuizzes: mergeCompletions(first.passedQuizzes, second.passedQuizzes),
     perfectQuizzes: mergeCompletions(first.perfectQuizzes, second.perfectQuizzes),
+    completedGameLevels: mergeCompletions(first.completedGameLevels, second.completedGameLevels),
     activeDays: sortedDays([...first.activeDays, ...second.activeDays]),
   };
 }
@@ -104,6 +109,7 @@ export function parseProgress(value: unknown): ProgressData {
     completedLessons: parseCompletions(value.completedLessons),
     passedQuizzes: parseCompletions(value.passedQuizzes),
     perfectQuizzes: parseCompletions(value.perfectQuizzes),
+    completedGameLevels: parseCompletions(value.completedGameLevels),
     activeDays: sortedDays(
       days.filter((day): day is string => typeof day === "string" && isDayKey(day)),
     ),
