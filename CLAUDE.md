@@ -67,7 +67,9 @@ and file storage, with Row Level Security enabled on every table.
 React Three Fiber renders the gamified 3D scenes as lazy-loaded, client-only components that
 share game state with the rest of the UI through Zustand.
 Tailwind CSS 4 and shadcn/ui style the interface from one set of design tokens.
-TanStack Query is set up for server state in Client Components; nothing fetches through it yet.
+TanStack Query is set up for server state in Client Components (`lib/query-client.ts`), but its
+provider is not mounted: nothing fetches through it yet, and in the root it would ship to every
+page. Mount `QueryClientProvider` around the first part of the app that queries.
 
 ### How the pieces connect
 
@@ -99,9 +101,10 @@ Progress:
   enforces it).
 - Stores are module singletons that every server request shares. Call actions only from browser
   event handlers and effects.
-- `components/providers.tsx` holds the client-side context for the whole app: the TanStack Query
-  client from `lib/query-client.ts` (the server creates a client per call, and the browser keeps
-  one), the store hydration, and the sync manager. Their order matters.
+- `components/providers.tsx` holds what every page mounts: the store hydration, then the sync
+  manager. Their order matters. Anything added there ships to every visitor; a test keeps
+  TanStack Query out of it. `lib/query-client.ts` creates the query client when something needs
+  it (the server one per call, the browser one for the visit).
 
 Sync and sign-in:
 
