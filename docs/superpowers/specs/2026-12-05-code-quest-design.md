@@ -101,11 +101,11 @@ the request names Rapier.
 `lib/game/session.ts` is a pure reducer; `store/game-store.ts` wraps it in Zustand (not
 persisted). States: `lobby`, `playing`, `question`, `paused`, `level-won`, `finished`.
 
-| Level | Fragments | Seconds per question | Platforms               |
-| ----- | --------- | -------------------- | ----------------------- |
-| 1     | 3         | 30                   | still, wide             |
-| 2     | 4         | 25                   | two moving              |
-| 3     | 5         | 20                   | four moving, narrower   |
+| Level | Fragments | Seconds per question | Platforms             |
+| ----- | --------- | -------------------- | --------------------- |
+| 1     | 3         | 30                   | still, wide           |
+| 2     | 4         | 25                   | two moving            |
+| 3     | 5         | 20                   | four moving, narrower |
 
 - Touching a fragment opens a question and stops the physics. A right answer keeps the fragment
   and gives 100 points plus 2 per second left. A wrong answer or a timeout costs 25 points (never

@@ -30,7 +30,14 @@ describe("the jump", () => {
 });
 
 describe("moving platforms", () => {
-  const mover = { x: 1, z: 2, top: 3, width: 2, depth: 2, move: { axis: "x", distance: 4, period: 8 } } as const;
+  const mover = {
+    x: 1,
+    z: 2,
+    top: 3,
+    width: 2,
+    depth: 2,
+    move: { axis: "x", distance: 4, period: 8 },
+  } as const;
 
   it("swing around their resting place, half the distance each way", () => {
     expect(platformTop(mover, 0)).toEqual({ x: 1, y: 3, z: 2 });
@@ -89,7 +96,9 @@ describe("levels", () => {
   });
 
   it("grow harder: more moving platforms each time", () => {
-    const movers = levels.map((level) => level.platforms.filter((platform) => platform.move).length);
+    const movers = levels.map(
+      (level) => level.platforms.filter((platform) => platform.move).length,
+    );
 
     expect(movers).toEqual([0, 2, 4]);
   });

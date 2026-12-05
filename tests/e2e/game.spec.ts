@@ -72,7 +72,9 @@ test("the lobby downloads neither Three.js nor the physics engine; pressing play
   expect(await downloaded("rapier")).toBe(true);
 });
 
-test("a newcomer is told whose questions the game asks, and starts on level 1", async ({ page }) => {
+test("a newcomer is told whose questions the game asks, and starts on level 1", async ({
+  page,
+}) => {
   if (!warmUp) throw new Error("The web track should have a first lesson.");
   await page.goto("/game");
 

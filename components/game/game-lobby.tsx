@@ -163,7 +163,9 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
                 <span className="flex min-w-0 flex-col">
                   <span className="flex items-center gap-1.5 font-medium">
                     Уровень {number}
-                    {state === "won" && <Check aria-hidden="true" className="size-4 text-success" />}
+                    {state === "won" && (
+                      <Check aria-hidden="true" className="size-4 text-success" />
+                    )}
                     {state === "locked" && <Lock aria-hidden="true" className="size-4" />}
                   </span>
                   <span className="text-sm text-muted-foreground">

@@ -90,7 +90,8 @@ export function isPortalOpen(session: Session): boolean {
 function judge(session: Session, isRight: boolean, isTimeout: boolean): Session {
   const points = isRight
     ? RIGHT_ANSWER_POINTS + POINTS_PER_SECOND_LEFT * session.secondsLeft
-    : -Math.min(WRONG_ANSWER_COST, session.score);
+    : // Subtracted from zero, which is never the -0 that negating zero would give.
+      0 - Math.min(WRONG_ANSWER_COST, session.score);
 
   return {
     ...session,
@@ -118,10 +119,7 @@ export function reduce(session: Session, action: Action): Session {
       const isLevel = Number.isInteger(action.level) && action.level >= 1;
       if (!isLevel || action.level > GAME_LEVELS || action.pool.length === 0) return session;
 
-      return startLevel(
-        { ...lobby, trackSlug: action.trackSlug, pool: action.pool },
-        action.level,
-      );
+      return startLevel({ ...lobby, trackSlug: action.trackSlug, pool: action.pool }, action.level);
     }
     case "touch-fragment": {
       const { fragments, seconds } = rulesOf(session.level);

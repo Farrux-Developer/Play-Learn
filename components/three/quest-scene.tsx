@@ -361,12 +361,7 @@ export function QuestScene({ level, isRunning, ...world }: QuestSceneProps) {
       <directionalLight position={[4, 10, 6]} intensity={2.5} />
       <Suspense fallback={null}>
         {/* A fixed step: the game plays the same at 30 and at 144 frames a second. */}
-        <Physics
-          key={level}
-          gravity={[0, -GRAVITY, 0]}
-          timeStep={STEP_SECONDS}
-          paused={!isRunning}
-        >
+        <Physics key={level} gravity={[0, -GRAVITY, 0]} timeStep={STEP_SECONDS} paused={!isRunning}>
           <World level={data} {...world} />
         </Physics>
       </Suspense>

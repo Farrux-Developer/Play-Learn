@@ -3,17 +3,19 @@ import { controlFor, heading, releaseAll, releasedInput } from "@/lib/game/input
 
 describe("controls", () => {
   it("map WASD, the arrows and Space", () => {
-    expect(["KeyW", "ArrowUp", "KeyA", "ArrowLeft", "KeyS", "ArrowDown", "KeyD", "ArrowRight", "Space"].map(controlFor)).toEqual([
-      "forward",
-      "forward",
-      "left",
-      "left",
-      "back",
-      "back",
-      "right",
-      "right",
-      "jump",
-    ]);
+    expect(
+      [
+        "KeyW",
+        "ArrowUp",
+        "KeyA",
+        "ArrowLeft",
+        "KeyS",
+        "ArrowDown",
+        "KeyD",
+        "ArrowRight",
+        "Space",
+      ].map(controlFor),
+    ).toEqual(["forward", "forward", "left", "left", "back", "back", "right", "right", "jump"]);
   });
 
   it("ignore every other key", () => {
