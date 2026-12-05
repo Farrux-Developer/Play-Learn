@@ -315,8 +315,9 @@ The Lighthouse gate:
   disagree. The 404 page is not measured.
 - It measures a production build with placeholder Supabase variables. A configured site downloads
   supabase-js and an unconfigured one does not, so this is the heavier of the two.
-- Lighthouse keeps its default mobile settings. Each page gets three runs, and the median run must
-  reach the thresholds in `lighthouserc.json`.
+- Lighthouse keeps its default mobile settings. Each page gets five runs, and the median run must
+  reach the thresholds in `lighthouserc.json`. (Three runs at first; one page's median fell from
+  92 to 86 on unchanged code, so the rule below raised them to five.)
 - `scripts/lighthouse/summary.ts` writes a table of the shard's pages to the job summary, and one
   annotation that names every shortfall, a page without a result included. The reports are kept as
   artifacts for 14 days.
