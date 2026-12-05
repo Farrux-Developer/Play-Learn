@@ -1,0 +1,111 @@
+## Tarmoqni oʻqitishning asosiy savoli
+
+Bizda minglab vaznli tarmoq bor. Uni bitta misolda ishga tushirdik, u xato qildi. **Aynan qaysi** vaznlar aybdorligini va ularni qaysi tomonga oʻzgartirish kerakligini qanday bilamiz? Har bir vaznni qoʻlda birma-bir sinab chiqish imkonsiz. Barcha vaznlar uchun javobni birdaniga beradigan usul kerak. U **xatoning teskari tarqalishi** (_backpropagation_) deb ataladi va bu, ehtimol, neyron tarmoqlarning eng muhim gʻoyasidir.
+
+<Callout type="analogy">
+
+Zavodda yaroqsiz mahsulot partiyasi chiqdi. Direktor sex boshligʻidan, u brigadirlardan, ular esa ishchilardan soʻraydi: “Yaroqsiz mahsulotning qancha qismi sizning zimmangizda?” Ayb natijadan zanjir boʻylab orqaga “oqadi” va har kim oʻz ulushini oladi. Tarmoqda ham shunday: chiqishdagi xato har bir vaznga yetib borguncha qatlamlar boʻyicha taqsimlanadi.
+
+</Callout>
+
+## Hosila: natija vaznga qanday javob beradi
+
+Gradiyent tushishni eslaymiz: parametrni yaxshilash uchun uning **hosilasini** bilish kerak — parametr ozgina surilsa, xato qanchaga va qaysi tomonga oʻzgarishini.
+
+Hosilani “paypaslab” baholash mumkin — qiymatni oldinga va orqaga surib, farqqa qaraladi:
+
+```javascript
+function numericalGradient(f, x, h = 0.00001) {
+  return (f(x + h) - f(x - h)) / (2 * h);
+}
+
+console.log(numericalGradient((x) => x * x, 3)); // ≈ 6
+```
+
+Million vaznli tarmoqning gradiyentini shu yoʻl bilan baholash uchun tarmoqni million marta ishga tushirishga toʻgʻri kelardi. Bu juda qimmat. Shuning uchun hosilalar formulalar bilan keltirib chiqariladi, sonli baho esa tekshirish uchun qoldiriladi.
+
+## Zanjir qoidasi
+
+Tarmoq — ichma-ich amallar zanjiri: kirish → yigʻindi → faollashtirish → xato. Birinchi halqaning oʻzgarishi oxirgisiga qanday taʼsir qilishini qanday bilamiz? **Zanjir qoidasi** shunday deydi: har bir halqaning taʼsirini koʻpaytiring.
+
+Bitta neyronni koʻrib chiqamiz: `out = sigmoid(w·x + b)`, xato `E = (out − y)²`. Zanjir:
+
+```
+w  →  yigʻindi z = w·x + b  →  out = sigmoid(z)  →  E = (out − y)²
+```
+
+Har bir halqaning keyingisiga taʼsiri:
+
+- `E` ning `out` ga bogʻliqligi: `2 · (out − y)`;
+- `out` ning `z` ga bogʻliqligi: `out · (1 − out)` (sigmoidaning hosilasi shunday koʻrinadi);
+- `z` ning `w` ga bogʻliqligi: `x`.
+
+Koʻpaytiramiz va `w` ning xatoga taʼsirini olamiz:
+
+```
+dE/dw = 2·(out − y) · out·(1 − out) · x
+dE/db = 2·(out − y) · out·(1 − out) · 1
+```
+
+Kodda:
+
+```javascript
+function neuronGradients(x, y, w, b) {
+  const out = sigmoid(w * x + b);
+  const common = 2 * (out - y) * out * (1 - out);
+  return { dw: common * x, db: common };
+}
+```
+
+`common` umumiy koʻpaytuvchisi bir marta hisoblanib, ikkala parametr uchun ishlatiladi: usulning samaradorligi aynan shunday qayta foydalanishda yashiringan.
+
+## Koʻp qatlamli tarmoqda bu qanday ishlaydi
+
+Bir nechta qatlamli tarmoqda xuddi shu ish **oxiridan boshlab** qatlamma-qatlam bajariladi:
+
+1. **Toʻgʻri oʻtish.** Tarmoqni misolda ishga tushiramiz va har bir qatlamning oraliq qiymatlarini eslab qolamiz. Javob va xatoni olamiz.
+2. **Teskari oʻtish.** Oxirgi qatlamdan birinchisiga qarab boramiz. Har bir qatlam uchun xato uning chiqishiga qanday bogʻliqligini bilgan holda, xato uning vaznlariga (va orqaga uzatish uchun — kirishiga) qanday bogʻliqligini hisoblaymiz.
+3. **Yangilash.** Gradiyent tushishdagi kabi har bir vaznni uning hosilasiga qarshi tomonga suramiz.
+
+Usulning asosiy yutugʻi shundaki, **bitta teskari oʻtish barcha vaznlar uchun gradiyentlarni birdaniga beradi**, uning narxi esa taxminan bitta toʻgʻri oʻtish bilan teng. Milliardlab parametrli tarmoqlarni oʻqitish umuman mumkin boʻlishining sababi ham shu.
+
+Amalda hosilalarni qoʻlda dasturlash shart emas. Kutubxonalar (PyTorch, TensorFlow, JAX) buni oʻzlari qiladi: ular toʻgʻri oʻtishning barcha amallarini yozib boradi va soʻng zanjirni avtomatik ravishda orqaga “yoyadi”. Bu **avtomatik differensiallash** deb ataladi. Lekin ichkarida nima boʻlayotganini tushunish uchun bu yoʻlni bir marta qoʻlda bosib oʻtish foydali — siz aynan shunday qildingiz.
+
+## Neyronni oʻqitish
+
+Hammasini birlashtiramiz: misoldagi neyron uchun har bir epoxada gradiyentlarning misollar boʻyicha oʻrtachasini olamiz va parametrlarni suramiz.
+
+```javascript
+function trainNeuron(data, epochs, learningRate) {
+  let w = 0;
+  let b = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    let sumW = 0;
+    let sumB = 0;
+    for (const { x, y } of data) {
+      const { dw, db } = neuronGradients(x, y, w, b);
+      sumW += dw;
+      sumB += db;
+    }
+    w -= (learningRate * sumW) / data.length;
+    b -= (learningRate * sumB) / data.length;
+  }
+  return { w, b };
+}
+```
+
+Javobi 0 boʻlgan `x = 0, 1` va javobi 1 boʻlgan `x = 2, 3` misollarini bersak, neyron `x = 1.5` atrofidagi chegarani oʻzi topadi: oʻqitishdan soʻng u kichik sonlar uchun 0.5 dan past, kattalari uchun esa yuqori qiymatlar chiqaradi.
+
+## Yashirin toʻsiqlar
+
+- **Soʻnuvchi gradiyent.** Sigmoidaning “dumlarida” hosila deyarli nolga teng. Chuqur tarmoqda gradiyent qatlamma-qatlam kichik sonlarga koʻpayib, yoʻqolib ketishi mumkin va dastlabki qatlamlar oʻrganishdan toʻxtaydi. ReLU yashirin qatlamlarda sigmoidani siqib chiqarganining sabablaridan biri shu.
+- **Portlovchi gradiyent.** Teskari holat: sonlar qatlamdan qatlamga oʻsib boradi va oʻqitish “portlaydi”. Puxta boshlangʻich qiymatlar va gradiyentni cheklash yordam beradi.
+- **Formulalardagi xatolar.** Oʻzingiz qilganingizdek, sonli baho bilan tekshiring.
+
+## Eng muhimi
+
+- Teskari tarqalish xatoning tarmoqdagi har bir vazn boʻyicha gradiyentini orqaga bitta oʻtishda hisoblaydi.
+- Usulning asosi — zanjir qoidasi: zanjir halqalarining taʼsiri koʻpaytiriladi.
+- Algoritm: toʻgʻri oʻtish, teskari oʻtish, parametrlarni gradiyentga qarshi surish.
+- Hosilani sonli baholash oʻqitish uchun yaramaydi, lekin formulalarni juda yaxshi tekshiradi.
+- Haqiqiy loyihalarda hosilalarni kutubxona hisoblaydi — bu avtomatik differensiallash.

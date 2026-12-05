@@ -1,0 +1,96 @@
+## The neuron gives a sum, and then what
+
+In the last lesson the neuron worked out a weighted sum and decided at once: above zero or not. That is the crudest form of activation, a “step”: 0 or 1, with no shades in between. Real networks need smoother and more flexible functions. They are called **activation functions**, and they stand after the weighted sum of every neuron.
+
+## Why a bend is needed
+
+First the main question: can we do without an activation altogether? We cannot, and here is why. Suppose the first layer computes `y = 2x + 1`, and the second `z = 3y − 4`. Substitute: `z = 3(2x + 1) − 4 = 6x − 1`. A straight line again! However many linear layers you stack, they collapse into one linear formula and cannot learn anything more complex than a line.
+
+For a network to learn complex relations, a **non-linearity** is put between the layers: a function that “breaks” the line. That is the activation function.
+
+<Callout type="analogy">
+
+Lay several straight boards end to end at any angle, and you get a broken line. Out of enough short segments you can lay any smooth curve. The non-linearity in a network is the “bends”, and the neurons are the segments the curve is built from.
+
+</Callout>
+
+## Popular functions
+
+### The sigmoid
+
+```javascript
+function sigmoid(x) {
+  return 1 / (1 + Math.exp(-x));
+}
+```
+
+It turns any number into a value from 0 to 1, smoothly. At zero it gives 0.5, for large positive numbers almost 1, for large negative ones almost 0. It is handy when a “probability” is wanted, for example at the end of a network that decides “yes or no”. Its weakness: for values far from zero the graph becomes almost horizontal, and training slows down.
+
+### ReLU
+
+```javascript
+function relu(x) {
+  return Math.max(0, x);
+}
+```
+
+ReLU (_rectified linear unit_): everything negative is turned into zero, and everything positive passes unchanged. It is a very simple function, and that is exactly why it became the standard in deep networks: it is quick to compute, and it does not slow training down. A neuron with ReLU “keeps silent” when the sum is negative and “speaks” in proportion when it is positive.
+
+### The hyperbolic tangent
+
+`tanh` is like the sigmoid, but it gives values from −1 to 1 and is symmetric about zero. It used to be common in hidden layers.
+
+## Softmax: choosing one of several
+
+When one of many classes has to be chosen (a cat, a dog, a bird), the network gives one number per class in its last layer, the “scores”. But scores are hard to read: 2.3, −0.4, 1.1. We would like probabilities. That is what **softmax** is for:
+
+```
+probability_i = e^(score_i) / (e^(score_1) + e^(score_2) + …)
+```
+
+Every score is put through the exponential (so it becomes positive) and then divided by the total, so that everything adds up to one.
+
+```javascript
+function softmax(scores) {
+  const max = Math.max(...scores);
+  const exps = scores.map((score) => Math.exp(score - max));
+  const total = exps.reduce((sum, value) => sum + value, 0);
+  return exps.map((value) => value / total);
+}
+
+console.log(softmax([2, 1, 0.1])); // ≈ [0.659, 0.242, 0.099]
+```
+
+Look at the line with `max`. The exponential grows at a furious pace: a computer can no longer represent `e¹⁰⁰⁰` and gives infinity, and infinity divided by infinity gives `NaN`. If the largest score is subtracted from all of them, the result does not change (the common factor cancels), but the numbers stay small. This trick is called **numerical stability**, and it turns up in machine learning all the time.
+
+To find the answer, the position of the largest probability is taken, the **argmax**:
+
+```javascript
+let best = 0;
+for (let i = 1; i < probabilities.length; i++) {
+  if (probabilities[i] > probabilities[best]) best = i;
+}
+```
+
+## How to choose an activation
+
+| Where                      | What is taken          | Why                                              |
+| -------------------------- | ---------------------- | ------------------------------------------------ |
+| Hidden layers              | ReLU (or its variants) | simple and fast, trains well                     |
+| A “yes/no” output          | the sigmoid            | a result from 0 to 1, read as a probability      |
+| A “one of many” output     | softmax                | probabilities for all the classes, adding up to 1 |
+| A “number” output          | no activation          | any number is wanted, a negative one included    |
+
+<Callout type="tip">
+
+An activation is applied to **every neuron separately**, and softmax to the whole layer at once, because the probabilities depend on each other: if one grows, the others have to shrink.
+
+</Callout>
+
+## Key points
+
+- Without a non-linear activation any network comes down to one straight line; the activation gives the network its flexibility.
+- The sigmoid maps a number into the range from 0 to 1, and ReLU turns negative values into zero.
+- Softmax turns the scores of the classes into probabilities that add up to 1; the answer is the class with the largest probability (argmax).
+- Before `exp` the largest score is subtracted from the scores, so that nothing overflows.
+- Hidden layers usually use ReLU, and the output layer is chosen to fit the task.

@@ -38,7 +38,10 @@ function median(values) {
       tests: [
         { name: "Oʻrtacha qiymat", code: "expect(mean([2, 4, 9])).toBe(5);" },
         { name: "Toq sondagi elementlar medianasi", code: "expect(median([9, 1, 5])).toBe(5);" },
-        { name: "Juft sondagi elementlar medianasi", code: "expect(median([8, 1, 4, 2])).toBe(3);" },
+        {
+          name: "Juft sondagi elementlar medianasi",
+          code: "expect(median([8, 1, 4, 2])).toBe(3);",
+        },
         {
           name: "Mediana keskin farq qiluvchi qiymatdan zarar koʻrmaydi, oʻrtacha qiymat esa zarar koʻradi",
           code: "const salaries = [40, 45, 50, 55, 1000]; expect(median(salaries)).toBe(50); expect(mean(salaries)).toBe(238);",

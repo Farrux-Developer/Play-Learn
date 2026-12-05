@@ -161,7 +161,8 @@ and the rest go to \`train\`. The order is kept. (In practice the array is shuff
         "Numbers invent an order that does not exist. One-hot columns describe a category honestly: Leeds is `[0, 1, 0]`.",
     },
     {
-      prompt: "For the salaries [40, 45, 50, 55, 1000], which figure describes a “typical” salary better?",
+      prompt:
+        "For the salaries [40, 45, 50, 55, 1000], which figure describes a “typical” salary better?",
       options: ["The mean: 238", "The median: 50", "The maximum: 1000", "The sum: 1190"],
       correct: 1,
       explanation: "A single outlier pulls the mean far up, while the median stays steady.",

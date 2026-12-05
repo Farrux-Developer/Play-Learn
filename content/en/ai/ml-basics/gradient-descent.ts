@@ -39,7 +39,10 @@ take the step \`x = x − learningRate · derivative\`. Return the final \`x\`.`
           name: "From a start at 10 we come to 3 as well",
           code: "expect(descend(10, 0.1, 100)).toBeCloseTo(3, 3);",
         },
-        { name: "With zero steps we stay where we are", code: "expect(descend(7, 0.1, 0)).toBe(7);" },
+        {
+          name: "With zero steps we stay where we are",
+          code: "expect(descend(7, 0.1, 0)).toBe(7);",
+        },
         {
           name: "Too large a step leads further and further away",
           code: "expect(Math.abs(descend(0, 1.1, 10) - 3)).toBeGreaterThan(10);",

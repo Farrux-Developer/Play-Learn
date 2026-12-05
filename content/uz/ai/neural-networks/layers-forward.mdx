@@ -1,0 +1,116 @@
+## Bitta neyrondan tarmoqqa
+
+Bitta neyron toʻgʻri chiziqli chegara oʻtkazadi va XOR qarshisida ojiz. Lekin bir nechta neyronni yonma-yon qoʻyib, ularga bir xil kirishlarni bersak, **qatlam** hosil boʻladi. Bir qatlamning chiqishlarini keyingisining kirishlariga aylantirsak, **neyron tarmoq** hosil boʻladi.
+
+<Callout type="analogy">
+
+Tanlov hakamlar hayʼatini tasavvur qiling. Birinchi boʻgʻin — bir nechta hakam, har biri chiqishni oʻz mezoni boʻyicha baholaydi: texnika, artistlik, oʻziga xoslik. Ikkinchi boʻgʻin — bosh hakam: u ularning baholariga qarab yakuniy qarorni chiqaradi. Hakamlarning hech biri hammasini koʻrmagan, lekin birgalikda ular har birining yolgʻiz oʻzidan koʻra aqlliroq qarorga keladi.
+
+</Callout>
+
+Tarmoqning tuzilishi:
+
+- **kirish qatlami** — maʼlumotlarning (belgilarning) oʻzi: masalan, rasm piksellarining 784 ta yorqinlik qiymati;
+- **yashirin qatlamlar** — oraliq qonuniyatlarni izlaydigan neyronlar. Ular tashqaridan koʻrinmagani uchun “yashirin” deyiladi;
+- **chiqish qatlami** — javob: sinflarning ehtimolliklari yoki son.
+
+Bir nechta yashirin qatlamli tarmoq **chuqur** deb ataladi, “chuqur oʻqitish” atamasi ham shundan.
+
+## Qatlam kodda
+
+Qatlamning har bir neyronida oʻz vaznlari va siljishi bor. Butun qatlamni shunday saqlash qulay:
+
+- **vaznlar matritsasi** — satrlar massivi, bunda satr — bitta neyronning vaznlari;
+- **siljishlar vektori** — har bir neyronga bittadan son.
+
+Qatlamni hisoblash — “har bir neyron uchun: yigʻindi, siljish, faollashtirish”:
+
+```javascript
+function dot(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += a[i] * b[i];
+  }
+  return sum;
+}
+
+function layerForward(weights, biases, inputs, activation) {
+  return weights.map((row, i) => activation(dot(row, inputs) + biases[i]));
+}
+```
+
+`dot` funksiyasi — **skalyar koʻpaytma**: juft-juft koʻpaytmalarning yigʻindisi. Har bir neyron aynan shuni hisoblaydi. Barcha satrlarni birdaniga hisoblash esa — matritsani vektorga koʻpaytirish. Neyron tarmoqlar aynan shunga qurilgan: videokartalar xuddi shunday hisoblarni yaxshi uddalaydi, chunki qatlam neyronlari bir-biridan mustaqil va bir vaqtda hisoblanadi.
+
+Misol: uchta kirishli ikkita neyrondan iborat qatlam.
+
+```javascript
+const weights = [
+  [0.2, -0.5, 1.0], // 1-neyron
+  [0.7, 0.1, -0.3], // 2-neyron
+];
+const biases = [0.1, 0];
+const out = layerForward(weights, biases, [1, 2, 3], (x) => Math.max(0, x));
+// 1-neyron: 0.2 − 1.0 + 3.0 + 0.1 = 2.3;  2-neyron: 0.7 + 0.2 − 0.9 = 0
+```
+
+## Toʻgʻri oʻtish
+
+Tarmoqning javobini olish uchun maʼlumotlar **qatlamlardan navbat bilan** oʻtkaziladi: birinchi qatlamning chiqishi — ikkinchisining kirishi va shu tariqa oxirigacha. Bu **toʻgʻri oʻtish** (_forward pass_) deb ataladi.
+
+```javascript
+function forward(layers, inputs) {
+  let values = inputs;
+  for (const layer of layers) {
+    values = layerForward(layer.weights, layer.biases, values, layer.activation);
+  }
+  return values;
+}
+```
+
+Ikki qatlamli kichik misol: ReLU li yashirin qatlam va faollashtirishsiz chiqish qatlami.
+
+```javascript
+const network = [
+  {
+    weights: [
+      [1, 1],
+      [1, -1],
+    ],
+    biases: [0, 0],
+    activation: (x) => Math.max(0, x),
+  },
+  { weights: [[1, 1]], biases: [-1], activation: (x) => x },
+];
+
+console.log(forward(network, [2, 1])); // [3]
+```
+
+Tahlil qilamiz: kirishda `[2, 1]`. Yashirin qatlam `[2+1, 2−1] = [3, 1]` ni beradi, ReLU ularni oʻzgartirmaydi. Chiqish qatlami: `3 + 1 − 1 = 3`.
+
+## Parametrlarni sanaymiz
+
+Har bir vazn va har bir siljish — oʻqitishda tanlanishi kerak boʻlgan son. `n` ta neyronli va `m` ta kirishli qatlam uchun:
+
+```
+parametrlar = n · m  (vaznlar)  +  n  (siljishlar)
+```
+
+“3 ta kirish → 4 ta neyron → 2 ta neyron” tarmogʻida `3·4 + 4 + 4·2 + 2 = 26` ta parametr bor. Qoʻlyozma raqamlarni taniydigan tarmoqda ular yuz mingga yaqin, zamonaviy til modellarida esa yuzlab milliard. Qoida bitta: parametrlar qancha koʻp boʻlsa, oʻrganish mumkin boʻlgan qonuniyatlar shuncha murakkab va oʻqitish uchun shuncha koʻp maʼlumot hamda vaqt kerak.
+
+<Callout type="warning">
+
+Qoʻshni qatlamlarning oʻlchamlari mos kelishi kerak: qatlam 4 ta son chiqarsa, keyingi qatlamning har bir neyronida roppa-rosa 4 tadan vazn boʻlishi lozim. Tarmoq qurishdagi eng koʻp uchraydigan xatolardan biri — oʻlchamlarning mos kelmasligi.
+
+</Callout>
+
+## Tarmoqlar XOR ni yechadi
+
+Bitta neyron yecha olmagan masala esingizdami? Ikki qatlamli tarmoq uni uddalaydi. Ikkita neyronli yashirin qatlam ikkita har xil toʻgʻri chiziq oʻtkazadi, chiqish neyroni esa ularning javoblarini shunday birlashtiradiki, birlar chiziqlar orasida, nollar esa tashqarida qoladi. Toʻgʻri chegarani egish mumkin, shuning uchun tarmoq tobora murakkabroq shakllarni farqlaydi. Lekin toʻgʻri vaznlarni qayerdan olish kerak? Qoʻlda tanlab boʻlmaydi, shuning uchun **oʻqitish** kerak — keyingi dars shu haqda.
+
+## Eng muhimi
+
+- Qatlam — kirishlari umumiy boʻlgan bir nechta neyron; tarmoq — ketma-ket ulangan qatlamlar.
+- Qatlamlar kirish (maʼlumotlar), yashirin va chiqish (javob) qatlamlariga boʻlinadi.
+- Qatlam har bir neyron uchun `faollashtirish(skalyar koʻpaytma + siljish)` ni hisoblaydi; hammasi birga — matritsani vektorga koʻpaytirish.
+- Toʻgʻri oʻtish — maʼlumotlarning qatlamlardan ketma-ket oʻtishi.
+- Qatlamning parametrlari soni — `neyronlar · kirishlar + neyronlar`; qoʻshni qatlamlarning oʻlchamlari mos kelishi kerak.

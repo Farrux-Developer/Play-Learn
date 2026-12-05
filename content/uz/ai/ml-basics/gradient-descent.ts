@@ -4,7 +4,8 @@ export const gradientDescent: Lesson = {
   id: "ai-gradient-descent",
   slug: "gradient-descent",
   title: "Gradiyent tushish",
-  summary: "Xato yon bagʻri boʻylab pastga kichik qadamlar tashlab, eng yaxshi parametrlarni topish.",
+  summary:
+    "Xato yon bagʻri boʻylab pastga kichik qadamlar tashlab, eng yaxshi parametrlarni topish.",
   minutes: 50,
   tasks: [
     {
