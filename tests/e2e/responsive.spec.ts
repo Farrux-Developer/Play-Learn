@@ -124,3 +124,53 @@ for (const { width, height, isMobile, hasTouch } of screens) {
     });
   });
 }
+
+// How much of the page moved after it was first drawn, as the browser scores it (the cumulative
+// layout shift), once the page has settled: its fonts are in, and the header shows the
+// learner's figures.
+async function layoutShift(page: Page, path: string): Promise<number> {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByRole("banner").getByText(/XP/)).toBeVisible();
+
+  return page.evaluate<number>("window.layoutShift()");
+}
+
+// Phones come in more widths than one, and a part that finds its place only after the page is
+// drawn pushes everything under it. Whether it does can turn on a few pixels: at 412 px the
+// header's badge once fitted beside the links while it was empty, and took a row when filled.
+for (const width of [360, 375, 390, 412, 430, 768, 1440]) {
+  test.describe(`on a screen ${width} px wide`, () => {
+    test.use({ viewport: { width, height: 823 } });
+
+    test("no page jumps while it loads", async ({ page }) => {
+      await page.addInitScript(() => {
+        let total = 0;
+        const add = (entries: PerformanceEntryList) => {
+          for (const entry of entries) total += Number(Reflect.get(entry, "value"));
+        };
+        const observer = new PerformanceObserver((list) => {
+          add(list.getEntries());
+        });
+        observer.observe({ type: "layout-shift", buffered: true });
+        Object.assign(window, {
+          layoutShift: () => {
+            add(observer.takeRecords());
+
+            return total;
+          },
+        });
+      });
+
+      const jumps: Record<string, number> = {};
+      for (const path of pages) {
+        const shift = await layoutShift(page, path);
+        // A hundredth is a tenth of what counts as good, and half of what the badge cost.
+        if (shift >= 0.01) jumps[path] = shift;
+      }
+
+      expect(jumps).toEqual({});
+    });
+  });
+}

@@ -25,7 +25,11 @@ export function SiteHeader() {
             Игра
           </Link>
         </nav>
-        <ProgressBadge />
+        {/* On a phone the badge has a row of its own. Beside the links it would fit or not by the
+            width of its numbers, and the page under it would jump when they arrive. */}
+        <div className="flex w-full pb-3 sm:w-auto sm:pb-0">
+          <ProgressBadge />
+        </div>
       </div>
     </header>
   );

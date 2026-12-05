@@ -43,7 +43,7 @@ jobs:
           echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -55,18 +55,24 @@ jobs:
       - name: Browser tests
         run: |
           echo "E2E-BEGIN"
-          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -400 || true
+          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -300 || true
           echo "--- error contexts"
           for file in $(find test-results -name error-context.md 2>/dev/null | sort | head -4); do echo "### $file"; head -c 5000 "$file"; echo; done
           echo "E2E-END"
-      - name: The same links without their fetch ahead
+      - name: The header as it was
+        run: |
+          cp probe/site-header.old.txt components/site-header.tsx
+          echo "REDHEADER-BEGIN"
+          npx playwright test --project=chromium --reporter=list --retries=0 -g "no page jumps" 2>&1 | cut -c1-400 | grep -v "^\s*[0-9]* |\|^\s*$" | tail -90 || true
+          echo "REDHEADER-END"
+          git checkout components/site-header.tsx
+      - name: The links without their fetch ahead
         run: |
           sed -i 's/<Link prefetch {...props} \/>/<Link {...props} \/>/' components/tracks/course-link.tsx
-          grep -n "<Link" components/tracks/course-link.tsx
-          echo "RED-BEGIN"
-          npx playwright test --project=chromium --reporter=list --retries=0 tests/e2e/loading.spec.ts 2>&1 | cut -c1-400 | grep -v "^\s*[0-9]* |\|^\s*$" | tail -70 || true
-          echo "RED-END"
-  look:
+          echo "REDLINK-BEGIN"
+          npx playwright test --project=chromium --reporter=list --retries=0 tests/e2e/loading.spec.ts 2>&1 | cut -c1-300 | grep "✓\|✘\|passed\|failed" | tail -30 || true
+          echo "REDLINK-END"
+  cls:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -80,20 +86,23 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Build
+      - name: What moves while a page loads
         run: |
-          echo "BUILD-BEGIN"; npm run build 2>&1 | tail -40 || true; echo "BUILD-END"
-      - name: Screenshots
-        run: |
-          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
-          tar -czf /tmp/shots.tgz shots
-          ls -la /tmp/shots.tgz
-          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
-  lh:
+          serve() {
+            npm run build > "/tmp/build-$1.log" 2>&1 || { echo "$1: build failed"; tail -30 "/tmp/build-$1.log"; }
+            node node_modules/next/dist/bin/next start --port "$2" > "/tmp/server-$1.log" 2>&1 &
+            for i in $(seq 1 60); do curl -sf "http://localhost:$2/" > /dev/null && break; sleep 1; done
+          }
+          echo "CLS-BEGIN"
+          serve new 3100
+          node probe/cls.mjs new http://localhost:3100 || echo "cls failed"
+          cp probe/site-header.old.txt components/site-header.tsx
+          serve old 3101
+          node probe/cls.mjs old http://localhost:3101 || echo "cls failed"
+          echo "CLS-END"
+  readme:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     env:
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
@@ -104,57 +113,15 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Lighthouse with and without the fetch ahead
-        run: |
-          measure() {
-            label="$1"; port="$2"
-            npm run build > "/tmp/build-$label.log" 2>&1 || { echo "$label: build failed"; tail -30 "/tmp/build-$label.log"; return 0; }
-            node node_modules/next/dist/bin/next start --port "$port" > "/tmp/server-$label.log" 2>&1 &
-            server=$!
-            for i in $(seq 1 60); do curl -sf "http://localhost:$port/" > /dev/null && break; sleep 1; done
-            rm -rf .lighthouseci lighthouse-results
-            printf '%s\n' "http://localhost:$port/" "http://localhost:$port/tracks" "http://localhost:$port/tracks/web" "http://localhost:$port/tracks/web/first-page" "http://localhost:$port/game" > lighthouse-urls.txt
-            npx --yes @lhci/cli@0.15.1 collect $(sed 's/^/--url=/' lighthouse-urls.txt) > "/tmp/lhci-$label.log" 2>&1 || tail -20 "/tmp/lhci-$label.log"
-            npx --yes @lhci/cli@0.15.1 upload > /dev/null 2>&1 || true
-            echo "-- $label"
-            node -e '
-              const fs = require("fs");
-              const dir = "lighthouse-results";
-              const runs = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "manifest.json").map((f) => JSON.parse(fs.readFileSync(dir + "/" + f, "utf8"))).filter((r) => r.categories);
-              const by = {};
-              for (const r of runs) (by[new URL(r.finalDisplayedUrl || r.finalUrl).pathname] ??= []).push(r);
-              const med = (xs) => xs.slice().sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-              for (const [path, rs] of Object.entries(by)) {
-                const perf = rs.map((r) => Math.round(r.categories.performance.score * 100));
-                const a = (id) => Math.round(med(rs.map((r) => r.audits[id].numericValue)));
-                console.log(`   ${path}: perf ${perf.join(" ")} (median ${med(perf)}); a11y ${med(rs.map((r) => Math.round(r.categories.accessibility.score * 100)))}; bp ${med(rs.map((r) => Math.round(r.categories["best-practices"].score * 100)))}; seo ${med(rs.map((r) => Math.round(r.categories.seo.score * 100)))}; LCP ${a("largest-contentful-paint")} ms; TBT ${a("total-blocking-time")} ms; CLS ${med(rs.map((r) => r.audits["cumulative-layout-shift"].numericValue)).toFixed(3)}; bytes ${a("total-byte-weight")}`);
-              }
-            '
-            kill "$server" 2>/dev/null || true
-            sleep 2
-          }
-          echo "LH-BEGIN"
-          measure with-prefetch 3200
-          sed -i 's/<Link prefetch {...props} \/>/<Link {...props} \/>/' components/tracks/course-link.tsx
-          measure without-prefetch 3201
-          echo "LH-END"
-  dev:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: What the development server says about each page
+      - name: Screenshots for the README
         run: |
-          npm run dev > /tmp/dev.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
-          echo "DEV-BEGIN"
-          node probe/dev.mjs || echo "dev probe failed"
-          echo "--- server log"
-          grep -v "^ GET \|^○\|^ ✓" /tmp/dev.log | tail -150
-          echo "DEV-END"
+          npm run build > /tmp/build.log 2>&1 || tail -30 /tmp/build.log
+          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
+          echo "README-BEGIN"
+          node probe/readme-shots.mjs none || { echo "shots failed"; tail -50 /tmp/server.log; }
+          echo "README-END"
+          tar -czf /tmp/shots.tgz shots
+          ls -la /tmp/shots.tgz shots
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"

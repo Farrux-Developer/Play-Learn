@@ -110,13 +110,9 @@ describe("courseXp", () => {
 });
 
 describe("trackPath and lessonPath", () => {
-  it("give the addresses of a track's page and of a lesson's page under it", () => {
-    const [web] = tracks;
-    const [first] = web ? trackLessons(web) : [];
-    if (!web || !first) throw new Error("The course of this test has a track with lessons.");
-
-    expect(trackPath(web)).toBe("/tracks/web");
-    expect(lessonPath(web, first)).toBe("/tracks/web/a-slug");
+  it("give the addresses of a track's page and of a lesson's page under it, from their slugs", () => {
+    expect(trackPath({ slug: "web" })).toBe("/tracks/web");
+    expect(lessonPath({ slug: "web" }, { slug: "first-page" })).toBe("/tracks/web/first-page");
   });
 });
 

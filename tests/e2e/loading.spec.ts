@@ -67,8 +67,10 @@ test("a lesson opens at once from its track, whichever it is", async ({ page }) 
 });
 
 test("the next lesson opens at once from the end of a lesson", async ({ page }) => {
-  const [lesson, next] = lessons;
-  if (!firstTrack || !lesson || !next) throw new Error("A track should have two lessons.");
+  // A lesson with one before it: an ordinary link would fetch ahead for the first of the two.
+  const lesson = lessons.at(1);
+  const next = lessons.at(2);
+  if (!firstTrack || !lesson || !next) throw new Error("A track should have three lessons.");
 
   await followWithoutNetwork(page, lessonPath(firstTrack, lesson), lessonPath(firstTrack, next));
 
