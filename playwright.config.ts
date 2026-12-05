@@ -15,7 +15,16 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: "**/supabase/**" },
+    // Sign-in against a local Supabase: npm run test:e2e:supabase (see CLAUDE.md). Without one, its
+    // tests skip and say how to start it.
+    {
+      name: "supabase",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: "**/supabase/**/*.spec.ts",
+    },
+  ],
   // The suite runs against a production build, as the Next.js Playwright guide recommends.
   webServer: {
     command: `npm run build && npm run start -- --port ${port}`,

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
-import { type SyntheticEvent, useState } from "react";
+import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { Help } from "@/components/lesson/help";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
@@ -86,12 +86,38 @@ function Typed({ task, onAnswer }: FieldProps & { task: InputTask | NumberTask }
   );
 }
 
+type Direction = "up" | "down";
+
+function opposite(direction: Direction): Direction {
+  return direction === "up" ? "down" : "up";
+}
+
 function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
   const [order, setOrder] = useState(() => shuffledIndexes(task.items.length, task.id));
+  const list = useRef<HTMLOListElement>(null);
+  // The button that takes focus once a move is on screen.
+  const focusAfterMove = useRef<{ item: number; direction: Direction } | null>(null);
+
+  useEffect(() => {
+    const target = focusAfterMove.current;
+    focusAfterMove.current = null;
+    if (!target) return;
+    list.current
+      ?.querySelector<HTMLButtonElement>(
+        `[data-item="${target.item}"][data-direction="${target.direction}"]`,
+      )
+      ?.focus();
+  }, [order]);
 
   const move = (from: number, to: number) => {
     const next = [...order];
-    next.splice(to, 0, ...next.splice(from, 1));
+    const [item = 0] = next.splice(from, 1);
+    next.splice(to, 0, item);
+    // Focus stays with the item that moved, so that it can move on. At either end its button for
+    // that direction turns off, and a button that turns off loses focus: its other button takes it.
+    const direction: Direction = to < from ? "up" : "down";
+    const atEnd = to === 0 || to === next.length - 1;
+    focusAfterMove.current = { item, direction: atEnd ? opposite(direction) : direction };
     setOrder(next);
     onAnswer(isRightOrder(next));
   };
@@ -101,7 +127,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
       <legend className="mb-2 text-sm font-medium">
         Расставьте по порядку кнопками «выше» и «ниже»
       </legend>
-      <ol className="flex flex-col gap-2">
+      <ol ref={list} className="flex flex-col gap-2">
         {order.map((item, position) => (
           <li
             key={item}
@@ -116,6 +142,8 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
               variant="ghost"
               className="size-11"
               disabled={position === 0}
+              data-item={item}
+              data-direction="up"
               aria-label={`Выше: ${task.items[item] ?? ""}`}
               onClick={() => {
                 move(position, position - 1);
@@ -128,6 +156,8 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
               variant="ghost"
               className="size-11"
               disabled={position === order.length - 1}
+              data-item={item}
+              data-direction="down"
               aria-label={`Ниже: ${task.items[item] ?? ""}`}
               onClick={() => {
                 move(position, position + 1);

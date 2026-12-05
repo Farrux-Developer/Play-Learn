@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { hasSessionCookie, shouldStartSync } from "@/lib/sync/start-policy";
 import { useProgressStore } from "@/store/progress-store";
 import { useSyncStore } from "@/store/sync-store";
 
@@ -58,13 +59,48 @@ async function startSync(): Promise<() => void> {
   };
 }
 
+// Starts synchronisation only for a browser that has signed in before or keeps a session, or that
+// comes back from a magic link. Anyone else gets the sign-in form at once, without downloading
+// supabase-js.
+async function startIfNeeded(): Promise<() => void> {
+  await useProgressStore.persist.rehydrate();
+  const { ownerId } = useProgressStore.getState();
+  const hasSession = hasSessionCookie(document.cookie);
+  if (shouldStartSync({ ownerId, url: window.location.href, hasSession })) return startSync();
+
+  useSyncStore.setState({ status: { state: "signed-out" } });
+  // A magic link often opens in a new tab. Once that tab has synced, its progress reaches this one
+  // through storage, with the account's id in it, and this tab starts as well.
+  let stopSync: (() => void) | undefined;
+  let stopped = false;
+  const unsubscribe = useProgressStore.subscribe((state) => {
+    if (state.ownerId === null) return;
+    unsubscribe();
+    startSync().then(
+      (cleanup) => {
+        if (stopped) cleanup();
+        else stopSync = cleanup;
+      },
+      (error: unknown) => {
+        console.error("Could not start synchronisation.", error);
+      },
+    );
+  });
+
+  return () => {
+    stopped = true;
+    unsubscribe();
+    stopSync?.();
+  };
+}
+
 export function SyncManager() {
   useEffect(() => {
     // Without a Supabase project, none of its code is even downloaded.
     if (!isSupabaseConfigured()) return;
     let stop: (() => void) | undefined;
     let cancelled = false;
-    startSync().then(
+    startIfNeeded().then(
       (cleanup) => {
         if (cancelled) cleanup();
         else stop = cleanup;

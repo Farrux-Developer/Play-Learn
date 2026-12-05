@@ -5,8 +5,14 @@ import "./globals.css";
 
 // globals.css maps these variables to the `font-sans` and `font-heading` utilities.
 // The app is in Russian, so Inter preloads its Cyrillic glyphs too.
-const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
-const spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: "--font-space-grotesk" });
+// `display: "swap"` is next/font's default; it is written out to record the choice: text shows
+// at once in a fallback font while the web font loads.
+const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Play-Learn",

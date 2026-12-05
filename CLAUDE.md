@@ -23,18 +23,19 @@ visitor shows interest. Its design is in
 Requires Node.js 22.12 or newer. Run `npm install` first, then `npx playwright install chromium`
 once per machine for the browser tests.
 
-| Command                | Purpose                                         |
-| ---------------------- | ----------------------------------------------- |
-| `npm run dev`          | Start the development server (port 3000)        |
-| `npm run build`        | Create a production build                       |
-| `npm run start`        | Serve the production build                      |
-| `npm run test`         | Run the unit tests once (Vitest)                |
-| `npm run test:e2e`     | Build, then run the browser tests (Playwright)  |
-| `npm run lint`         | Lint with the ESLint CLI; warnings fail as well |
-| `npm run format`       | Format every file with Prettier                 |
-| `npm run format:check` | Check the formatting without writing            |
-| `npm run typecheck`    | `next typegen`, then `tsc --noEmit`             |
-| `npm run analyze`      | Write bundle reports to `.next/analyze/`        |
+| Command                     | Purpose                                               |
+| --------------------------- | ----------------------------------------------------- |
+| `npm run dev`               | Start the development server (port 3000)              |
+| `npm run build`             | Create a production build                             |
+| `npm run start`             | Serve the production build                            |
+| `npm run test`              | Run the unit tests once (Vitest)                      |
+| `npm run test:e2e`          | Build, then run the browser tests (Playwright)        |
+| `npm run test:e2e:supabase` | Build, then run the sign-in tests on a local Supabase |
+| `npm run lint`              | Lint with the ESLint CLI; warnings fail as well       |
+| `npm run format`            | Format every file with Prettier                       |
+| `npm run format:check`      | Check the formatting without writing                  |
+| `npm run typecheck`         | `next typegen`, then `tsc --noEmit`                   |
+| `npm run analyze`           | Write bundle reports to `.next/analyze/`              |
 
 Run a single test:
 
@@ -52,6 +53,21 @@ Use `npm run typecheck`, not bare `tsc`: on a fresh clone, global route types su
 `npm run test:e2e` builds the app and serves it on port 3100. Locally it reuses a server that is
 already listening there, so stop a stale one first.
 
+The tests that sign in live in `tests/e2e/supabase/` and need a local Supabase; `npm run test:e2e`
+skips them. To run them, start Docker, then:
+
+```bash
+npx supabase start                    # auth, the database with supabase/migrations, a mailbox
+npx supabase status -o env            # API_URL, PUBLISHABLE_KEY and MAILPIT_URL
+export E2E_SUPABASE=1 NEXT_PUBLIC_SUPABASE_URL=<API_URL> \
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<PUBLISHABLE_KEY> E2E_MAILBOX_URL=<MAILPIT_URL>
+npm run test:e2e:supabase
+```
+
+`supabase/config.toml` is written for the Supabase CLI v3. The tests read the magic links from the
+local mailbox (`tests/e2e/helpers/mailbox.ts`). The build takes the variables, so stop a server
+that is already listening on port 3100 first.
+
 `npm run analyze` builds with webpack, because `@next/bundle-analyzer` does not support Turbopack.
 It leaves a webpack build in `.next`: run `npm run build` again before `npm run start`.
 `npx next analyze` is the built-in analyzer for Turbopack builds.
@@ -67,7 +83,9 @@ and file storage, with Row Level Security enabled on every table.
 React Three Fiber renders the gamified 3D scenes as lazy-loaded, client-only components that
 share game state with the rest of the UI through Zustand.
 Tailwind CSS 4 and shadcn/ui style the interface from one set of design tokens.
-TanStack Query is set up for server state in Client Components; nothing fetches through it yet.
+TanStack Query is set up for server state in Client Components (`lib/query-client.ts`), but its
+provider is not mounted: nothing fetches through it yet, and in the root it would ship to every
+page. Mount `QueryClientProvider` around the first part of the app that queries.
 
 ### How the pieces connect
 
@@ -99,9 +117,10 @@ Progress:
   enforces it).
 - Stores are module singletons that every server request shares. Call actions only from browser
   event handlers and effects.
-- `components/providers.tsx` holds the client-side context for the whole app: the TanStack Query
-  client from `lib/query-client.ts` (the server creates a client per call, and the browser keeps
-  one), the store hydration, and the sync manager. Their order matters.
+- `components/providers.tsx` holds what every page mounts: the store hydration, then the sync
+  manager. Their order matters. Anything added there ships to every visitor; a test keeps
+  TanStack Query out of it. `lib/query-client.ts` creates the query client when something needs
+  it (the server one per call, the browser one for the visit).
 
 Sync and sign-in:
 
@@ -110,6 +129,12 @@ Sync and sign-in:
   merges what the account already has (`lib/sync/sync.ts`; `supabase-remote.ts` talks to
   Supabase). Without the variables of `.env.example` (copied to `.env.local`) nothing syncs and
   the app still works.
+- It starts only for a browser that has signed in before (the saved progress has an `ownerId`,
+  or supabase-js keeps a session cookie) or that comes back from a magic link
+  (`lib/sync/start-policy.ts`). Anyone else sees the sign-in form at once, and the form loads
+  supabase-js when it is used, so an anonymous visit downloads none of it. A tab that shows the
+  form starts as soon as another tab has signed in: a magic link often opens in a new tab, and its
+  progress reaches the first tab through storage.
 - The tables, Row Level Security policies and the `progress_stats` view are in
   `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
   fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
@@ -210,12 +235,17 @@ lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
 store/              Zustand stores
+supabase/config.toml The local Supabase of the sign-in tests
 supabase/migrations/ SQL for the progress tables, policies and the stats view
 types/              Ambient type declarations
 docs/superpowers/specs/ Design documents
+.github/workflows/  CI: the checks, the browser tests, and Lighthouse on every page
+scripts/lighthouse/ The Lighthouse gate's page list and results summary
+scripts/ci/         Helpers for CI steps
 tests/              Unit tests, grouped by the folder they cover
 tests/content/      The rules every lesson follows, and its solutions
 tests/e2e/          Browser tests (Playwright)
+tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 ```
 
 - Course material (lessons, quizzes) lives in `content/`, never hardcoded in components.
@@ -239,6 +269,9 @@ tests/e2e/          Browser tests (Playwright)
   `.mdx` fails `npm run build`.
 - Write for a reader who has never coded: define every term at its first use, and start with an
   everyday analogy.
+- Write currency in words («руб.»), and keep Latin letters within Latin-1. One ₽, or a letter
+  such as ā, makes the page download Inter's latin-ext font (85 KB); `tests/content/fonts.test.ts`
+  enforces it.
 - Each lesson has three or more tasks and exactly five quiz questions. Every `code` and `sql`
   task has a starter and a solution, and `tests/content/solutions.test.ts` runs them in Node with
   the real esbuild, sql.js, linkedom, React and three: the solution must pass every test and the
@@ -272,8 +305,9 @@ npm run test
 npm run test:e2e
 ```
 
-- Lighthouse score must be 90 or higher on all metrics: Performance, Accessibility, Best
-  Practices, and SEO. Measure a production build (`npm run build`, then `npm run start`),
+- Every page must reach Lighthouse Performance 90, Accessibility 95, Best Practices 95 and SEO 90
+  on the mobile preset. CI measures every page of every pull request (see "Continuous
+  integration"). By hand, measure a production build (`npm run build`, then `npm run start`),
   never the dev server.
 - No `any` in TypeScript, including `as any` and `any[]`. Use `unknown` with narrowing,
   generics, or generated Supabase types. ESLint enforces this.
@@ -281,6 +315,53 @@ npm run test:e2e
   They flag deprecated APIs too, so fix those rather than disabling the rule.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+- `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
+  4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
+  image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
+  worst case worked out by hand. `tests/e2e/keyboard.spec.ts` walks pages with Tab: every stop needs
+  a focus indicator with 3:1 contrast, and focus must come back around.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on Node 26 for every pull request, whatever its base branch, and
+for every push to `main`. Its jobs:
+
+- `checks`: `typecheck`, `lint`, `format:check` and `test`. Each runs even when an earlier one
+  failed, so one run shows every problem.
+- `e2e`: the Playwright suite.
+- `critical-path`: the browser tests that sign in (`tests/e2e/supabase/`), against a local
+  Supabase that the job starts with the Supabase CLI at the version pinned in the workflow.
+- `lighthouse (1)` to `lighthouse (4)`: Lighthouse CI on every page of the site, split across four
+  jobs. `@lhci/cli` runs through `npx` at the version pinned in the workflow.
+
+A failing step writes the end of its log as an annotation (`scripts/ci/explain-failure.sh`), so the
+reason shows on the pull request.
+
+The Lighthouse gate:
+
+- It measures every page in `/sitemap.xml`. `app/sitemap.ts` builds it from the content
+  (`sitePaths` in `lib/tracks.ts`), so a new page joins the gate on its own.
+  `scripts/lighthouse/pages.ts` fails the job when the sitemap and the pages the build prerendered
+  disagree. The 404 page is not measured.
+- It measures a production build with placeholder Supabase variables. A configured site downloads
+  supabase-js and an unconfigured one does not, so this is the heavier of the two.
+- Lighthouse keeps its default mobile settings. Each page gets five runs, and the median run must
+  reach the thresholds in `lighthouserc.json`. (Three runs at first; one page's median fell from
+  92 to 86 on unchanged code, so the rule below raised them to five.)
+- `scripts/lighthouse/summary.ts` writes a table of the shard's pages to the job summary, and one
+  annotation that names every shortfall, a page without a result included. The reports are kept as
+  artifacts for 14 days.
+- Two steps judge each shard: the summary, on the run that Lighthouse CI marks as representative,
+  and `lhci assert`, on its own median run. Either one fails the job. On a page near a threshold
+  they can pick different runs and disagree; the stricter one decides.
+- Fix the page, never the gate. Do not change Lighthouse's settings or the thresholds, leave a page
+  out, or rerun a failed run until it passes. If a page's median swings across a threshold on
+  unchanged code, raise `numberOfRuns` to 5 for every page.
+- Lighthouse CI 0.15 runs Lighthouse 12.6, so its numbers can differ a little from Lighthouse 13 run
+  by hand. A laptop under load scores far lower than CI's runners; the gate's numbers are the ones
+  that count.
+- The scripts in `scripts/lighthouse/` run as they are, through Node's type stripping: they import
+  only `node:` modules and use only TypeScript that erases.
 
 ## Prohibited
 
