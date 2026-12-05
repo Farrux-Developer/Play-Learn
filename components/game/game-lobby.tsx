@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Lock } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
@@ -19,7 +20,6 @@ import {
   shuffled,
 } from "@/lib/game/questions";
 import { levelRules } from "@/lib/game/session";
-import { plural } from "@/lib/plural";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
 import { lessonPath } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
@@ -44,8 +44,10 @@ function ChoicesSkeleton({ rows, className }: { rows: number; className: string 
 }
 
 // Where a game is set up: the track whose lessons it asks about, and the level. It holds no
-// Three.js: the scene loads when "Играть" is pressed.
+// Three.js: the scene loads when "Play" is pressed.
 export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
+  const t = useTranslations("Game.lobby");
+  const locale = useLocale();
   const phase = useGameStore((state) => state.session.phase);
   const dispatch = useGameStore((state) => state.dispatch);
   const isHydrated = useHydrated(useProgressStore);
@@ -67,7 +69,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
   const firstLesson = track?.lessons.at(0);
   const isInLobby = phase === "lobby";
 
-  // Leaving a game puts focus back where it started: on "Играть".
+  // Leaving a game puts focus back where it started: on "Play".
   useEffect(() => {
     if (isInLobby && wasPlaying.current) document.getElementById(PLAY_BUTTON_ID)?.focus();
     wasPlaying.current = !isInLobby;
@@ -92,7 +94,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
       return;
     }
     setStatus("loading");
-    loadTrack(track.slug)
+    loadTrack(locale, track.slug)
       .then((loaded) => {
         const { questions } = questionPool(loaded, useProgressStore.getState().passedQuizzes);
         setStatus("idle");
@@ -115,7 +117,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
         className={cn(cardVariants(), "flex flex-col gap-4")}
       >
         <h2 id="quest-track-title" className="text-lg">
-          Трек
+          {t("track")}
         </h2>
         {isHydrated ? (
           <div
@@ -145,19 +147,18 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
         {/* Tall enough for the longest of its texts, so that nothing below moves when it arrives. */}
         <p className="min-h-15 text-sm text-muted-foreground sm:min-h-10">
           {!isHydrated ? (
-            "Вопросы берутся из уроков, которые вы прошли в этом треке."
+            t("questionsSource")
           ) : passed > 0 ? (
-            `Вопросы — из пройденных уроков этого трека: ${plural(passed, ["урок", "урока", "уроков"])}.`
+            t("questionsFrom", { count: passed })
           ) : (
             <>
-              В этом треке вы ещё не прошли ни одного теста, поэтому игра задаст вопросы первого
-              урока.{" "}
+              {t("noQuizYet")}{" "}
               {firstLesson && (
                 <CourseLink
                   href={lessonPath(track, firstLesson)}
                   className="text-foreground underline underline-offset-4"
                 >
-                  Открыть урок «{firstLesson.title}»
+                  {t("openLesson", { title: firstLesson.title })}
                 </CourseLink>
               )}
             </>
@@ -170,7 +171,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
         className={cn(cardVariants(), "flex flex-col gap-4")}
       >
         <h2 id="quest-level-title" className="text-lg">
-          Уровень
+          {t("level")}
         </h2>
         {isHydrated ? (
           <div
@@ -196,7 +197,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
                   />
                   <span className="flex min-w-0 flex-col">
                     <span className="flex items-center gap-1.5 font-medium">
-                      Уровень {number}
+                      {t("levelNumber", { number })}
                       {state === "won" && (
                         <Check aria-hidden="true" className="size-4 text-success" />
                       )}
@@ -204,8 +205,11 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
                     </span>
                     <span className="text-sm text-muted-foreground">
                       {state === "locked"
-                        ? `Откроется после уровня ${number - 1}`
-                        : `${plural(rules.fragments, ["фрагмент", "фрагмента", "фрагментов"])}, ${rules.seconds} с на вопрос${state === "won" ? ", пройден" : ""}`}
+                        ? t("locked", { number: number - 1 })
+                        : t(state === "won" ? "rulesWon" : "rules", {
+                            fragments: rules.fragments,
+                            seconds: rules.seconds,
+                          })}
                     </span>
                   </span>
                 </ChoiceRow>
@@ -216,16 +220,12 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
           <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 *:h-15 sm:grid-cols-3" />
         )}
         <p className="text-sm text-muted-foreground">
-          За первое прохождение каждого уровня — {GAME_LEVEL_XP} XP. Повторять уровни можно сколько
-          угодно: это тренировка, XP за неё не добавляется.
+          {t("reward", { xp: GAME_LEVEL_XP })}
         </p>
       </section>
 
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-muted-foreground">
-          Управление: клавиши W, A, S, D или стрелки — идти, пробел — прыжок, Escape — пауза. На
-          телефоне кнопки появятся на экране.
-        </p>
+        <p className="text-sm text-muted-foreground">{t("controls")}</p>
         <div>
           <Button
             id={PLAY_BUTTON_ID}
@@ -234,15 +234,13 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
             className="text-base"
             disabled={!isHydrated || status === "loading"}
           >
-            Играть
+            {t("play")}
           </Button>
         </div>
         <p role="status" className="text-sm font-medium empty:hidden">
-          {status === "loading" && "Загружаю вопросы…"}
-          {status === "no-webgl" &&
-            "Этот браузер не поддерживает WebGL 2, поэтому игра в нём не запустится. Уроки и тесты работают как обычно."}
-          {status === "failed" &&
-            "Не получилось загрузить вопросы. Проверьте соединение и попробуйте ещё раз."}
+          {status === "loading" && t("loading")}
+          {status === "no-webgl" && t("noWebgl")}
+          {status === "failed" && t("failed")}
         </p>
       </div>
     </form>

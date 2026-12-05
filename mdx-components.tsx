@@ -1,10 +1,23 @@
 import type { MDXComponents } from "mdx/types";
+import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { cardVariants } from "@/components/card";
 import { Callout } from "@/components/lesson/callout";
 import { CourseLink } from "@/components/tracks/course-link";
 import { isInternalHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
+
+// A table can be wider than a phone, so it scrolls sideways inside a region that the keyboard can
+// reach, and a screen reader hears what the region is.
+function TheoryTable({ className, ...props }: ComponentProps<"table">) {
+  const t = useTranslations("Lesson");
+
+  return (
+    <div className="my-4 overflow-x-auto" tabIndex={0} role="group" aria-label={t("table")}>
+      <table className={cn("w-full border-collapse text-sm", className)} {...props} />
+    </div>
+  );
+}
 
 // How the elements of lesson theory look. Next.js requires this file for MDX.
 const components: MDXComponents = {
@@ -64,11 +77,7 @@ const components: MDXComponents = {
       {...props}
     />
   ),
-  table: ({ className, ...props }: ComponentProps<"table">) => (
-    <div className="my-4 overflow-x-auto" tabIndex={0} role="group" aria-label="Таблица">
-      <table className={cn("w-full border-collapse text-sm", className)} {...props} />
-    </div>
-  ),
+  table: TheoryTable,
   th: ({ className, ...props }: ComponentProps<"th">) => (
     <th className={cn("border bg-muted px-3 py-2 text-left font-semibold", className)} {...props} />
   ),

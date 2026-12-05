@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { Help } from "@/components/lesson/help";
@@ -23,13 +24,14 @@ type FieldProps = {
 };
 
 function Choices({ task, onAnswer }: FieldProps & { task: ChoiceTask }) {
+  const t = useTranslations("Lesson.answer");
   const [selected, setSelected] = useState<number[]>([]);
   const several = task.correct.length > 1;
 
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">
-        {several ? "Выберите все подходящие ответы" : "Выберите один ответ"}
+        {several ? t("chooseAll") : t("chooseOne")}
       </legend>
       {shuffledIndexes(task.options.length, task.id).map((option) => (
         <ChoiceRow key={option}>
@@ -57,12 +59,13 @@ function Choices({ task, onAnswer }: FieldProps & { task: ChoiceTask }) {
 }
 
 function Typed({ task, onAnswer }: FieldProps & { task: InputTask | NumberTask }) {
+  const t = useTranslations("Lesson.answer");
   const [value, setValue] = useState("");
 
   return (
     <label className="flex flex-col gap-1">
       <span className="text-sm font-medium">
-        {task.type === "number" ? "Ваш ответ (число)" : "Ваш ответ"}
+        {task.type === "number" ? t("yourNumber") : t("yours")}
       </span>
       <input
         type="text"
@@ -91,6 +94,7 @@ function opposite(direction: Direction): Direction {
 }
 
 function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
+  const t = useTranslations("Lesson.answer");
   const [order, setOrder] = useState(() => shuffledIndexes(task.items.length, task.id));
   const list = useRef<HTMLOListElement>(null);
   // The button that takes focus once a move is on screen.
@@ -122,9 +126,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
 
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-medium">
-        Расставьте по порядку кнопками «выше» и «ниже»
-      </legend>
+      <legend className="mb-2 text-sm font-medium">{t("order")}</legend>
       <ol ref={list} className="flex flex-col gap-2">
         {order.map((item, position) => (
           <li
@@ -142,7 +144,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
               disabled={position === 0}
               data-item={item}
               data-direction="up"
-              aria-label={`Выше: ${task.items[item] ?? ""}`}
+              aria-label={t("up", { item: task.items[item] ?? "" })}
               onClick={() => {
                 move(position, position - 1);
               }}
@@ -156,7 +158,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
               disabled={position === order.length - 1}
               data-item={item}
               data-direction="down"
-              aria-label={`Ниже: ${task.items[item] ?? ""}`}
+              aria-label={t("down", { item: task.items[item] ?? "" })}
               onClick={() => {
                 move(position, position + 1);
               }}
@@ -172,6 +174,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
 
 // A task answered on the page and judged by comparing answers.
 export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: () => void }) {
+  const t = useTranslations("Lesson.answer");
   // Whether the current answer is right; an untouched ordering is a wrong answer.
   const [answer, setAnswer] = useState<boolean | undefined>(
     task.type === "order" ? false : undefined,
@@ -200,20 +203,18 @@ export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: (
           {task.type === "order" && <Ordering task={task} onAnswer={update} />}
         </div>
         <Button type="submit" size="touch" disabled={answer === undefined}>
-          Проверить
+          {t("check")}
         </Button>
       </form>
       <div role="status" className="empty:hidden">
         {verdict === true && (
           <div className="rounded-lg border border-success/40 bg-success/10 p-3">
-            <p className="font-medium text-success">Верно!</p>
+            <p className="font-medium text-success">{t("right")}</p>
             <RichText text={task.explanation} />
           </div>
         )}
         {verdict === false && (
-          <p className="font-medium text-warning">
-            Пока неверно. Подумайте ещё и попробуйте снова.
-          </p>
+          <p className="font-medium text-warning">{t("wrong")}</p>
         )}
       </div>
       <Help hints={task.hints} />

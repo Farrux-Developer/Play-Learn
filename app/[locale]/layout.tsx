@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
+import { layoutNamespaces, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import { siteName } from "@/lib/site";
 import { siteOrigin } from "@/lib/site-url";
@@ -34,7 +35,8 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     // `dark` turns on the `dark:` utilities that shadcn/ui components ship with.
     <html lang={locale} className={`${fontVariables} dark`}>
       <body className="antialiased">
-        <NextIntlClientProvider>
+        {/* The messages that Client Components may use on any page. */}
+        <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
           <Providers>
             {/* One header for every page, the 404 and error pages included. */}
             <SiteHeader />

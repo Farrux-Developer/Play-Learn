@@ -1,27 +1,38 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { GameLobby } from "@/components/game/game-lobby";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
-import { tracks } from "@/content";
+import { PageMessages } from "@/components/page-messages";
+import { tracksIn } from "@/content";
+import { gameNamespaces } from "@/i18n/messages";
+import { pageAlternates } from "@/lib/alternates";
 import { trackOutline } from "@/lib/game/questions";
+import { gameName } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Code Quest — Play-Learn",
-  description:
-    "Игра-платформер для повторения: собирайте фрагменты кода и отвечайте на вопросы из пройденных уроков.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Game");
 
-export default function GamePage() {
+  return {
+    title: gameName,
+    description: t("description"),
+    alternates: pageAlternates(await getLocale(), "/game"),
+  };
+}
+
+export default async function GamePage() {
+  const t = await getTranslations("Game");
+
   return (
     <PageShell>
       <PageHeader>
-        <PageTitle>Code Quest</PageTitle>
-        <PageLead>
-          Игра для повторения. Соберите на уровне все фрагменты кода: каждый задаёт вопрос из
-          уроков, которые вы уже прошли. Верные ответы открывают портал на следующий уровень.
-        </PageLead>
+        <PageTitle>{gameName}</PageTitle>
+        <PageLead>{t("lead")}</PageLead>
       </PageHeader>
-      {/* Only the outlines cross to the browser: the questions load when a game starts. */}
-      <GameLobby tracks={tracks.map(trackOutline)} />
+      {/* The game's words reach the browser with this page only. Of the course, only the outlines
+          cross: the questions load when a game starts. */}
+      <PageMessages namespaces={gameNamespaces}>
+        <GameLobby tracks={tracksIn(await getLocale()).map(trackOutline)} />
+      </PageMessages>
     </PageShell>
   );
 }

@@ -1,9 +1,11 @@
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { HeroIllustration } from "@/components/hero/hero-illustration";
 import { HeroStage } from "@/components/hero/hero-stage";
 import { StartLearningButton } from "@/components/hero/start-learning-button";
 import { directions } from "@/lib/content";
 import { buildIllustration, labelAnchors } from "@/lib/hero/illustration";
+import { siteName } from "@/lib/site";
 
 // Three.js stamps each object it creates with a random id, which Cache Components does not allow
 // while prerendering. Cached, the drawing is computed once, at build time.
@@ -17,6 +19,7 @@ async function drawHero() {
 }
 
 export async function HeroSection() {
+  const t = await getTranslations("Hero");
   const { art, anchors } = await drawHero();
   const labels = directions.map(({ id, title }) => ({ id, title, ...anchors[id] }));
   const titles = directions.map(({ title }) => title).join(", ");
@@ -28,16 +31,16 @@ export async function HeroSection() {
       <HeroStage
         illustration={<HeroIllustration art={art} />}
         labels={labels}
-        description={`Парящие острова направлений: ${titles}`}
+        description={t("islands", { titles })}
       >
         <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
           <h1 id="hero-title" className="text-4xl font-bold sm:text-5xl lg:text-6xl">
-            Play-Learn
+            {siteName}
           </h1>
           <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">
-            Изучайте IT с нуля до профессионала&nbsp;— по одному уроку за раз.
+            {t("lead")}
           </p>
-          <StartLearningButton />
+          <StartLearningButton>{t("start")}</StartLearningButton>
         </div>
       </HeroStage>
     </section>

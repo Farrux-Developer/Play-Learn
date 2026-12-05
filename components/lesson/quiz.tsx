@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleCheck, CircleX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
@@ -13,20 +14,8 @@ import { PERFECT_QUIZ_BONUS } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/store/progress-store";
 
-function verdictText(result: QuizResult): string {
-  const score = `Верных ответов: ${result.correct} из ${result.total}.`;
-  if (result.correct === result.total) {
-    return `${score} Без единой ошибки — бонус +${PERFECT_QUIZ_BONUS} XP!`;
-  }
-  if (isQuizPassed(result)) {
-    return `${score} Тест пройден. Бонус даётся за все верные ответы — можно повторить.`;
-  }
-  const needed = Math.ceil(result.total * QUIZ_PASS_SCORE);
-
-  return `${score} Чтобы пройти тест, нужно не меньше ${needed}. Перечитайте объяснения и попробуйте снова.`;
-}
-
 export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[] }) {
+  const t = useTranslations("Lesson.quiz");
   const [answers, setAnswers] = useState<(number | undefined)[]>(() => quiz.map(() => undefined));
   const [result, setResult] = useState<QuizResult>();
   // Changes with every new attempt, which resets the form.
@@ -35,6 +24,15 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
   const isPassed = useProgressStore((state) => Object.hasOwn(state.passedQuizzes, lesson.id));
   const isPerfect = useProgressStore((state) => Object.hasOwn(state.perfectQuizzes, lesson.id));
   const answered = answers.filter((answer) => answer !== undefined).length;
+
+  // The score, and what it means for the lesson.
+  const verdict = (score: QuizResult) => {
+    let outcome = t("failed", { needed: Math.ceil(score.total * QUIZ_PASS_SCORE) });
+    if (score.correct === score.total) outcome = t("perfect", { bonus: PERFECT_QUIZ_BONUS });
+    else if (isQuizPassed(score)) outcome = t("passed");
+
+    return `${t("score", { correct: score.correct, total: score.total })} ${outcome}`;
+  };
 
   const submit = (event: SyntheticEvent) => {
     event.preventDefault();
@@ -46,11 +44,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
   return (
     <form key={attempt} className="flex flex-col gap-4" onSubmit={submit}>
       <p className="text-muted-foreground">
-        {isPerfect
-          ? "Вы уже прошли этот тест без ошибок. Можно повторить для закрепления."
-          : isPassed
-            ? "Тест уже пройден. За ответы без единой ошибки ещё можно получить бонус."
-            : "Пять вопросов по уроку. Для зачёта нужно четыре верных ответа."}
+        {isPerfect ? t("introPerfect") : isPassed ? t("introPassed") : t("intro")}
       </p>
       {quiz.map((question, index) => {
         const isRight = result?.marks[index];
@@ -95,7 +89,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
                   <CircleX aria-hidden="true" className="mt-1 size-4 shrink-0 text-destructive" />
                 )}
                 <div className="min-w-0">
-                  <p className="font-medium">{isRight ? "Верно" : "Неверно"}</p>
+                  <p className="font-medium">{isRight ? t("right") : t("wrong")}</p>
                   <RichText text={question.explanation} />
                 </div>
               </div>
@@ -104,12 +98,12 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
         );
       })}
       <p role="status" className="font-medium empty:hidden">
-        {result && verdictText(result)}
+        {result && verdict(result)}
       </p>
       <div>
         {result === undefined ? (
           <Button type="submit" size="touch" disabled={answered < quiz.length}>
-            Проверить ответы ({answered} из {quiz.length})
+            {t("submit", { answered, total: quiz.length })}
           </Button>
         ) : (
           <Button
@@ -122,7 +116,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
               setAttempt((count) => count + 1);
             }}
           >
-            Пройти ещё раз
+            {t("again")}
           </Button>
         )}
       </div>

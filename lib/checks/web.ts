@@ -3,6 +3,7 @@
 
 import type { WebCheck, WebSource } from "@/content/schema";
 import { normalizeText } from "@/lib/checks/answers";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import {
   type CheckOutcome,
   type CheckResult,
@@ -71,24 +72,28 @@ export function startsWithDoctype(html: string): boolean {
 type ElementCheck = Exclude<WebCheck, { type: "doctype" }>;
 
 // Returns what is wrong, or nothing when the check passes.
-function problemWith(page: Page, check: ElementCheck): string | undefined {
+function problemWith(
+  page: Page,
+  check: ElementCheck,
+  messages: SandboxMessages,
+): string | undefined {
   const elements = [...page.document.querySelectorAll(check.selector)];
-  const name = `«${check.selector}»`;
+  const { selector } = check;
 
   if (check.type === "element") {
     if (check.count !== undefined) {
       return elements.length === check.count
         ? undefined
-        : `Элементов ${name} должно быть ${check.count}, а сейчас ${elements.length}.`;
+        : fill(messages.webCount, { selector, count: check.count, actual: elements.length });
     }
     const min = check.min ?? 1;
     if (elements.length >= min) return undefined;
 
     return min === 1
-      ? `Не найден элемент ${name}.`
-      : `Элементов ${name} должно быть не меньше ${min}, а сейчас ${elements.length}.`;
+      ? fill(messages.webMissing, { selector })
+      : fill(messages.webAtLeast, { selector, min, actual: elements.length });
   }
-  if (elements.length === 0) return `Не найден элемент ${name}.`;
+  if (elements.length === 0) return fill(messages.webMissing, { selector });
 
   switch (check.type) {
     case "text": {
@@ -96,16 +101,21 @@ function problemWith(page: Page, check: ElementCheck): string | undefined {
 
       return elements.some((element) => normalizeText(element.textContent).includes(wanted))
         ? undefined
-        : `В элементе ${name} нет текста «${check.includes}».`;
+        : fill(messages.webText, { selector, text: check.includes });
     }
     case "attribute": {
       for (const element of elements) {
         const value = element.getAttribute(check.name);
-        if (value === null) return `У элемента ${name} нет атрибута ${check.name}.`;
+        if (value === null) return fill(messages.webNoAttribute, { selector, name: check.name });
         if (check.value === undefined ? value.trim() === "" : value !== check.value) {
           return check.value === undefined
-            ? `Атрибут ${check.name} у ${name} пустой.`
-            : `Атрибут ${check.name} у ${name} должен быть «${check.value}», а сейчас «${value}».`;
+            ? fill(messages.webEmptyAttribute, { selector, name: check.name })
+            : fill(messages.webAttribute, {
+                selector,
+                name: check.name,
+                value: check.value,
+                actual: value,
+              });
         }
       }
 
@@ -116,7 +126,12 @@ function problemWith(page: Page, check: ElementCheck): string | undefined {
       for (const element of elements) {
         const actual = computedValue(page, element, check.property);
         if (actual.toLowerCase() !== wanted) {
-          return `У ${name} свойство ${check.property} должно быть ${check.value}, а сейчас ${actual || "не задано"}.`;
+          return fill(messages.webStyle, {
+            selector,
+            property: check.property,
+            value: check.value,
+            actual: actual || messages.webNotSet,
+          });
         }
       }
 
@@ -129,7 +144,7 @@ function problemWith(page: Page, check: ElementCheck): string | undefined {
         const count =
           display.includes("grid") && tracks !== "none" ? tracks.split(/\s+/).length : 0;
         if (count !== check.count) {
-          return `В сетке ${name} должно быть колонок: ${check.count}, а сейчас ${count}.`;
+          return fill(messages.webColumns, { selector, count: check.count, actual: count });
         }
       }
 
@@ -141,6 +156,8 @@ function problemWith(page: Page, check: ElementCheck): string | undefined {
 export async function checkWebTask(
   source: WebSource,
   checks: readonly WebCheck[],
+  // The words of failed checks, in the learner's language.
+  messages: SandboxMessages,
 ): Promise<CheckOutcome> {
   const frame = document.createElement("iframe");
   // Same origin, so the page can be measured; never scripts.
@@ -167,7 +184,7 @@ export async function checkWebTask(
     await loaded;
     const { contentDocument, contentWindow } = frame;
     if (!contentDocument || !contentWindow) {
-      return failedOutcome("Не удалось открыть страницу для проверки.");
+      return failedOutcome(messages.webNoPage);
     }
     const page: Page = { frame, document: contentDocument, window: contentWindow };
     // The policy stays in force after its element is gone.
@@ -177,11 +194,11 @@ export async function checkWebTask(
       if (check.type === "doctype") {
         message = startsWithDoctype(source.html)
           ? undefined
-          : "Первой строкой должно быть <!DOCTYPE html>.";
+          : fill(messages.webDoctype, { doctype: "<!DOCTYPE html>" });
       } else {
         const width = "width" in check ? check.width : undefined;
         frame.style.width = `${width ?? DEFAULT_WIDTH}px`;
-        message = problemWith(page, check);
+        message = problemWith(page, check, messages);
       }
 
       return { name: check.label, passed: message === undefined, message };

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
@@ -18,6 +19,7 @@ const ProgressScene = dynamic(
 
 // The crystal of the learner's experience. `courseXp` is all the XP the course can give.
 export function LazyProgressScene({ courseXp }: { courseXp: number }) {
+  const t = useTranslations("Progress");
   const ref = useRef<HTMLDivElement>(null);
   const { hasStarted, isActive } = useDeferredScene(ref);
   const growth = useCrystalGrowth(courseXp);
@@ -32,7 +34,7 @@ export function LazyProgressScene({ courseXp }: { courseXp: number }) {
       ref={ref}
       className={cn(cardVariants({ padding: "none" }), "relative min-h-80 overflow-hidden")}
       role="img"
-      aria-label="Кристалл, который растёт по мере набора опыта"
+      aria-label={t("crystal")}
     >
       {!(showScene && outcome === "ready") && (
         <div className="absolute inset-0">

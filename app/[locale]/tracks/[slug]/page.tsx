@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { cardVariants } from "@/components/card";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
@@ -7,13 +8,15 @@ import { CourseLink } from "@/components/tracks/course-link";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { TrackProgress } from "@/components/tracks/track-progress";
-import { tracks } from "@/content";
-import { plural } from "@/lib/plural";
-import { findTrack, lessonPath, lessonRef, trackLessons } from "@/lib/tracks";
+import { tracksIn } from "@/content";
+import { routing } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/alternates";
+import { findTrack, lessonPath, lessonRef, trackLessons, trackPath } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
+// Every language has the same tracks, so one language's list names them all.
 export function generateStaticParams() {
-  return tracks.map((track) => ({ slug: track.slug }));
+  return tracksIn(routing.defaultLocale).map((track) => ({ slug: track.slug }));
 }
 
 // A link to this page shows no shell of it first, and `instant = false` says that this is meant.
@@ -24,23 +27,35 @@ export function generateStaticParams() {
 // the whole page ahead instead (components/tracks/course-link.tsx).
 export const instant = false;
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/tracks/[slug]">): Promise<Metadata> {
-  const track = findTrack(tracks, (await params).slug);
+async function find(params: PageProps<"/[locale]/tracks/[slug]">["params"]) {
+  const locale = await getLocale();
 
-  return track
-    ? { title: `${track.title} — Play-Learn`, description: track.description }
-    : { title: "Трек не найден — Play-Learn" };
+  return { locale, track: findTrack(tracksIn(locale), (await params).slug) };
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/tracks/[slug]">): Promise<Metadata> {
+  const { locale, track } = await find(params);
+  if (!track) return { title: (await getTranslations("Tracks"))("notFound") };
+
+  return {
+    title: track.title,
+    description: track.description,
+    alternates: pageAlternates(locale, trackPath(track)),
+  };
 }
 
 export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/[slug]">) {
-  const track = findTrack(tracks, (await params).slug);
+  const { track } = await find(params);
   if (!track) notFound();
+  const t = await getTranslations("Tracks");
   const lessons = trackLessons(track);
 
   return (
     <PageShell>
       <PageHeader>
-        <Breadcrumbs items={[{ label: "Треки", href: "/tracks" }, { label: track.title }]} />
+        <Breadcrumbs items={[{ label: t("tracks"), href: "/tracks" }, { label: track.title }]} />
         <DifficultyBadge difficulty={track.difficulty} />
         <PageTitle>{track.title}</PageTitle>
         <PageLead>{track.description}</PageLead>
@@ -49,7 +64,7 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
       {track.modules.map((module, moduleIndex) => (
         <section key={module.id} aria-labelledby={`${module.id}-title`}>
           <h2 id={`${module.id}-title`} className="text-2xl">
-            Модуль {moduleIndex + 1}. {module.title}
+            {t("module", { number: moduleIndex + 1, title: module.title })}
           </h2>
           <p className="mt-1 text-muted-foreground">{module.description}</p>
           <ol className="mt-4 flex flex-col gap-2">
@@ -76,7 +91,7 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
                     </h3>
                     <p className="text-sm leading-6 text-muted-foreground">{lesson.summary}</p>
                     <p className="text-xs text-muted-foreground">
-                      ≈ {plural(lesson.minutes, ["минута", "минуты", "минут"])}
+                      {t("minutes", { minutes: lesson.minutes })}
                     </p>
                   </div>
                 </div>

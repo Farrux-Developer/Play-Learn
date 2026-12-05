@@ -1,13 +1,13 @@
 "use client";
 
 import { CircleCheck, CircleX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { GameDialog } from "@/components/game/game-dialog";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import type { GameQuestion } from "@/lib/game/questions";
 import type { Feedback } from "@/lib/game/session";
-import { plural } from "@/lib/plural";
 
 type QuestionDialogProps = {
   question: GameQuestion;
@@ -16,13 +16,6 @@ type QuestionDialogProps = {
   onAnswer: (option: number) => void;
   onContinue: () => void;
 };
-
-function verdict(feedback: Feedback): string {
-  if (feedback.isRight) return `Верно! +${feedback.points} очков. Фрагмент ваш.`;
-  const cost = feedback.points < 0 ? ` −${-feedback.points} очков.` : "";
-
-  return `${feedback.isTimeout ? "Время вышло." : "Неверно."}${cost} Фрагмент вернулся на место.`;
-}
 
 // The question of a fragment: HTML over the canvas, so that it can be read, zoomed, and answered
 // from the keyboard or by a screen reader.
@@ -33,15 +26,28 @@ export function QuestionDialog({
   onAnswer,
   onContinue,
 }: QuestionDialogProps) {
+  const t = useTranslations("Game.question");
+  // What the answer earned or cost, and where the fragment is now.
+  const verdict = (given: Feedback) =>
+    given.isRight
+      ? t("right", { points: given.points })
+      : [
+          given.isTimeout ? t("timeout") : t("wrong"),
+          given.points < 0 && t("cost", { points: -given.points }),
+          t("returned"),
+        ]
+          .filter((sentence) => sentence !== false)
+          .join(" ");
+
   return (
     <GameDialog labelledBy="quest-question-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 id="quest-question-title" className="text-sm font-medium text-muted-foreground">
-          Вопрос из урока «{question.lessonTitle}»
+          {t("from", { lesson: question.lessonTitle })}
         </h2>
         {!feedback && (
           <p role="timer" className="text-sm font-medium tabular-nums">
-            Осталось: {plural(secondsLeft, ["секунда", "секунды", "секунд"])}
+            {t("timeLeft", { seconds: secondsLeft })}
           </p>
         )}
       </div>
@@ -60,7 +66,7 @@ export function QuestionDialog({
               <p className="font-medium">{verdict(feedback)}</p>
               {!feedback.isRight && (
                 <p>
-                  Верный ответ: <RichLine text={question.options[question.correct] ?? ""} />
+                  {t("rightAnswer")} <RichLine text={question.options[question.correct] ?? ""} />
                 </p>
               )}
               <RichText text={question.explanation} />
@@ -69,7 +75,7 @@ export function QuestionDialog({
           <div>
             {/* The answer buttons are gone with the answer: focus moves on to what comes next. */}
             <Button autoFocus size="touch" onClick={onContinue}>
-              Продолжить игру
+              {t("continue")}
             </Button>
           </div>
         </>

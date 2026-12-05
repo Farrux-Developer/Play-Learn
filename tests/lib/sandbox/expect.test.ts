@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ExpectationError, createExpect } from "@/lib/sandbox/expect";
 import { formatValue } from "@/lib/sandbox/format";
+import { sandboxRu } from "@/tests/helpers/messages";
 
-const check = createExpect();
+const check = createExpect(sandboxRu);
+const show = (value: unknown) => formatValue(value, sandboxRu);
 
 function messageOf(run: () => unknown): string {
   try {
@@ -16,31 +18,31 @@ function messageOf(run: () => unknown): string {
 
 describe("formatValue", () => {
   it("shows values the way a learner would write them", () => {
-    expect(formatValue('a"b')).toBe('"a\\"b"');
-    expect(formatValue(1.5)).toBe("1.5");
-    expect(formatValue(null)).toBe("null");
-    expect(formatValue(undefined)).toBe("undefined");
-    expect(formatValue([1, "x", [true]])).toBe('[1, "x", [true]]');
-    expect(formatValue({ a: 1, "b c": {} })).toBe('{ a: 1, "b c": {} }');
-    expect(formatValue(new Map([["k", 1]]))).toBe('Map { "k" => 1 }');
-    expect(formatValue(new Set([1]))).toBe("Set { 1 }");
+    expect(show('a"b')).toBe('"a\\"b"');
+    expect(show(1.5)).toBe("1.5");
+    expect(show(null)).toBe("null");
+    expect(show(undefined)).toBe("undefined");
+    expect(show([1, "x", [true]])).toBe('[1, "x", [true]]');
+    expect(show({ a: 1, "b c": {} })).toBe('{ a: 1, "b c": {} }');
+    expect(show(new Map([["k", 1]]))).toBe('Map { "k" => 1 }');
+    expect(show(new Set([1]))).toBe("Set { 1 }");
     const add = (a: number) => a;
-    expect(formatValue(add)).toBe("[функция add]");
+    expect(show(add)).toBe("[функция add]");
   });
 
   it("survives cycles, depth and size", () => {
     const loop: Record<string, unknown> = {};
     loop.self = loop;
-    expect(formatValue(loop)).toBe("{ self: [цикл] }");
-    expect(formatValue([[[[[[[1]]]]]]])).toContain("…");
-    expect(formatValue(Array.from({ length: 200 }, (_, i) => i))).toContain("ещё 100");
+    expect(show(loop)).toBe("{ self: [цикл] }");
+    expect(show([[[[[[[1]]]]]]])).toContain("…");
+    expect(show(Array.from({ length: 200 }, (_, i) => i))).toContain("ещё 100");
   });
 
   it("names class instances", () => {
     class Point {
       x = 1;
     }
-    expect(formatValue(new Point())).toBe("Point { x: 1 }");
+    expect(show(new Point())).toBe("Point { x: 1 }");
   });
 });
 

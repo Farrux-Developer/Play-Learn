@@ -1,6 +1,7 @@
 "use client";
 
 import { Pause } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
@@ -17,7 +18,7 @@ import { GAME_LEVEL_XP } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 import { useGameStore } from "@/store/game-store";
 
-// Three.js and the physics engine arrive with this import, and only here: after "Играть".
+// Three.js and the physics engine arrive with this import, and only here: after "Play".
 const QuestScene = dynamic(
   () => import("@/components/three/quest-scene").then((mod) => mod.QuestScene),
   { ssr: false },
@@ -25,6 +26,7 @@ const QuestScene = dynamic(
 
 // The game itself: the 3D scene with everything that is text laid over it as HTML.
 export function GameStage() {
+  const t = useTranslations("Game.stage");
   const session = useGameStore((state) => state.session);
   const wonXp = useGameStore((state) => state.wonXp);
   const dispatch = useGameStore((state) => state.dispatch);
@@ -97,7 +99,7 @@ export function GameStage() {
   return (
     <section aria-labelledby="quest-stage-title" className="flex flex-col gap-3">
       <h2 id="quest-stage-title" className="sr-only">
-        Игра
+        {t("title")}
       </h2>
       <div
         className={cn(
@@ -107,16 +109,16 @@ export function GameStage() {
       >
         {outcome === "failed" ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-            <p role="alert">Не получилось запустить игру на этом устройстве.</p>
+            <p role="alert">{t("failed")}</p>
             <Button variant="outline" size="touch" onClick={quit}>
-              Вернуться в меню
+              {t("backToMenu")}
             </Button>
           </div>
         ) : (
           <>
             <div
               role="img"
-              aria-label="Игровое поле: персонаж на платформах, фрагменты кода и портал"
+              aria-label={t("field")}
               className="absolute inset-0"
             >
               <SceneErrorBoundary
@@ -144,25 +146,21 @@ export function GameStage() {
             </div>
             {outcome === "loading" && (
               <p role="status" className="absolute inset-0 flex items-center justify-center">
-                Загружаю игру…
+                {t("loading")}
               </p>
             )}
             <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
               <dl className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg bg-background px-3 py-2 text-sm font-medium tabular-nums">
                 <div className="flex gap-1">
-                  <dt>Уровень:</dt>
-                  <dd>
-                    {level} из {GAME_LEVELS}
-                  </dd>
+                  <dt>{t("level")}:</dt>
+                  <dd>{t("outOf", { value: level, total: GAME_LEVELS })}</dd>
                 </div>
                 <div className="flex gap-1">
-                  <dt>Фрагменты:</dt>
-                  <dd>
-                    {session.kept.length} из {fragments}
-                  </dd>
+                  <dt>{t("fragments")}:</dt>
+                  <dd>{t("outOf", { value: session.kept.length, total: fragments })}</dd>
                 </div>
                 <div className="flex gap-1">
-                  <dt>Очки:</dt>
+                  <dt>{t("score")}:</dt>
                   <dd>{session.score}</dd>
                 </div>
               </dl>
@@ -175,7 +173,7 @@ export function GameStage() {
                 }}
               >
                 <Pause aria-hidden="true" />
-                Пауза
+                {t("pause")}
               </Button>
             </div>
             {hasTouch && <TouchControls />}
@@ -183,9 +181,7 @@ export function GameStage() {
         )}
       </div>
       <p role="status" className="min-h-6 text-sm font-medium">
-        {portalOpen
-          ? "Все фрагменты собраны. Портал открыт — идите в него!"
-          : "Соберите все фрагменты, чтобы открыть портал."}
+        {portalOpen ? t("portalOpen") : t("collect")}
       </p>
 
       {phase === "question" && session.question && (
@@ -204,11 +200,9 @@ export function GameStage() {
       {phase === "paused" && (
         <GameDialog labelledBy="quest-pause-title">
           <h2 id="quest-pause-title" className="text-xl font-bold">
-            Пауза
+            {t("pause")}
           </h2>
-          <p className="text-muted-foreground">
-            Игра и таймер вопроса остановлены. Клавиша Escape тоже продолжает игру.
-          </p>
+          <p className="text-muted-foreground">{t("pausedText")}</p>
           <div className="flex flex-wrap gap-3">
             <Button
               size="touch"
@@ -216,10 +210,10 @@ export function GameStage() {
                 dispatch({ type: "resume" });
               }}
             >
-              Продолжить
+              {t("resume")}
             </Button>
             <Button variant="outline" size="touch" onClick={quit}>
-              Выйти в меню
+              {t("quit")}
             </Button>
           </div>
         </GameDialog>
@@ -227,13 +221,11 @@ export function GameStage() {
       {(phase === "level-won" || phase === "finished") && (
         <GameDialog labelledBy="quest-won-title">
           <h2 id="quest-won-title" className="text-xl font-bold">
-            {phase === "finished" ? "Игра пройдена!" : `Уровень ${level} пройден!`}
+            {phase === "finished" ? t("finished") : t("levelWon", { level })}
           </h2>
           <p>
-            {wonXp
-              ? `Вы получили +${GAME_LEVEL_XP} XP за первое прохождение уровня.`
-              : "XP за этот уровень вы уже получали: он даётся один раз."}{" "}
-            Очки за игру: {session.score}.
+            {wonXp ? t("xpWon", { xp: GAME_LEVEL_XP }) : t("xpAlready")}{" "}
+            {t("finalScore", { score: session.score })}
           </p>
           <div className="flex flex-wrap gap-3">
             {phase === "level-won" && (
@@ -243,11 +235,11 @@ export function GameStage() {
                   dispatch({ type: "next-level" });
                 }}
               >
-                Следующий уровень
+                {t("nextLevel")}
               </Button>
             )}
             <Button variant="outline" size="touch" onClick={quit}>
-              Выйти в меню
+              {t("quit")}
             </Button>
           </div>
         </GameDialog>

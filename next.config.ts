@@ -2,6 +2,7 @@ import bundleAnalyzer from "@next/bundle-analyzer";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { readFileSync, readdirSync } from "node:fs";
 
 // `npm run analyze` sets ANALYZE and builds with webpack, the only bundler the plugin supports.
 const withBundleAnalyzer = bundleAnalyzer({
@@ -30,9 +31,29 @@ const withNextIntl = createNextIntlPlugin({
   },
 });
 
+// The messages of app/global-error.tsx in every language, as one string: { uz: {…}, ru: {…}, … }.
+// That page stands in for the layout, which is what gives a page its messages, and it is part of
+// what every page downloads, so it gets only these few.
+function globalErrorMessages(): string {
+  const files = readdirSync("messages").filter((file) => file.endsWith(".json"));
+
+  return JSON.stringify(
+    Object.fromEntries(
+      files.map((file) => {
+        const messages = JSON.parse(readFileSync(`messages/${file}`, "utf8")) as {
+          GlobalError: unknown;
+        };
+
+        return [file.replace(".json", ""), messages.GlobalError];
+      }),
+    ),
+  );
+}
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  env: { GLOBAL_ERROR_MESSAGES: globalErrorMessages() },
 };
 
 export default withBundleAnalyzer(withNextIntl(withMDX(nextConfig)));

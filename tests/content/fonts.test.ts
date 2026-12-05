@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { tracks } from "@/content";
+import { courses } from "@/tests/content/courses";
+import { proseOf, withoutCode } from "@/tests/content/prose";
 
 // The pages preload Inter's latin and cyrillic files, and Space Grotesk's latin file. Text with one
 // character of another subset makes the browser download that subset's file as well: Inter's
@@ -74,23 +75,6 @@ function fontDownloaders(text: string): string[] {
   });
 }
 
-// Inline code, and fenced blocks in theory, are set in monospace.
-const withoutCode = (text: string) => text.replace(/```[\s\S]*?```/g, "").replace(/`[^`\n]*`/g, "");
-
-// The fields of the lesson data that hold code: the rest is shown to the learner as text.
-const codeFields = new Set(["code", "starter", "solution", "setup", "check", "html", "css"]);
-const codeFieldsOfChecks = new Set(["selector", "property", "value"]);
-
-function proseOf(value: unknown, key = ""): string[] {
-  if (typeof value === "string") return codeFields.has(key) ? [] : [withoutCode(value)];
-  if (Array.isArray(value)) return value.flatMap((item: unknown) => proseOf(item, key));
-  if (typeof value !== "object" || value === null) return [];
-
-  return Object.entries(value).flatMap(([field, item]) =>
-    codeFields.has(field) || codeFieldsOfChecks.has(field) ? [] : proseOf(item, field),
-  );
-}
-
 function sourceFiles(directory: string, extensions: readonly string[]): string[] {
   return readdirSync(directory, { recursive: true, encoding: "utf8" })
     .filter((file) => extensions.some((extension) => file.endsWith(extension)))
@@ -109,14 +93,16 @@ describe("fontDownloaders", () => {
 
 describe("text that the pages show", () => {
   it("in lesson theory downloads no extra font", () => {
-    for (const file of sourceFiles("content/tracks", [".mdx"])) {
+    for (const file of sourceFiles("content", [".mdx"])) {
       expect(fontDownloaders(withoutCode(readFileSync(file, "utf8"))), file).toEqual([]);
     }
   });
 
   it("in tasks and quizzes downloads no extra font", () => {
-    for (const track of tracks) {
-      expect(fontDownloaders(proseOf(track).join("\n")), track.slug).toEqual([]);
+    for (const { locale, tracks } of courses) {
+      for (const track of tracks) {
+        expect(fontDownloaders(proseOf(track).join("\n")), `${locale}: ${track.slug}`).toEqual([]);
+      }
     }
   });
 
@@ -125,6 +111,9 @@ describe("text that the pages show", () => {
       expect(fontDownloaders(readFileSync(file, "utf8")), file).toEqual([]);
     }
     for (const file of sourceFiles("app", [".tsx", ".ts"])) {
+      expect(fontDownloaders(readFileSync(file, "utf8")), file).toEqual([]);
+    }
+    for (const file of sourceFiles("messages", [".json"])) {
       expect(fontDownloaders(readFileSync(file, "utf8")), file).toEqual([]);
     }
   });

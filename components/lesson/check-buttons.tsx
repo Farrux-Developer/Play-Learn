@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle, Play, RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 type CheckButtonsProps = {
@@ -10,6 +11,8 @@ type CheckButtonsProps = {
 };
 
 export function CheckButtons({ isChecking, onCheck, onReset }: CheckButtonsProps) {
+  const t = useTranslations("Lesson.check");
+
   return (
     <div className="flex flex-wrap items-center gap-2">
       <Button type="button" size="touch" disabled={isChecking} onClick={onCheck}>
@@ -18,11 +21,11 @@ export function CheckButtons({ isChecking, onCheck, onReset }: CheckButtonsProps
         ) : (
           <Play aria-hidden="true" />
         )}
-        {isChecking ? "Проверяю…" : "Проверить"}
+        {isChecking ? t("running") : t("run")}
       </Button>
       <Button type="button" variant="ghost" size="touch" onClick={onReset}>
         <RotateCcw aria-hidden="true" />
-        Начать заново
+        {t("reset")}
       </Button>
     </div>
   );

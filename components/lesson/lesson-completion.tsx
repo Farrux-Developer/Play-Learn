@@ -1,6 +1,7 @@
 "use client";
 
 import { Circle, CircleCheck, Trophy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cardVariants } from "@/components/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLessonStatus } from "@/hooks/use-learner";
@@ -8,6 +9,8 @@ import type { LessonRef } from "@/lib/progress/rules";
 import { LESSON_XP } from "@/lib/progress/xp";
 
 function Requirement({ done, text }: { done: boolean; text: string }) {
+  const t = useTranslations("Lesson.completion");
+
   return (
     <li className="flex items-center gap-2">
       {done ? (
@@ -16,7 +19,7 @@ function Requirement({ done, text }: { done: boolean; text: string }) {
         <Circle aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       )}
       <span>
-        <span className="sr-only">{done ? "Выполнено: " : "Осталось: "}</span>
+        <span className="sr-only">{done ? t("done") : t("left")}: </span>
         {text}
       </span>
     </li>
@@ -25,6 +28,7 @@ function Requirement({ done, text }: { done: boolean; text: string }) {
 
 // What is left to finish the lesson, or the news that it is finished.
 export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
+  const t = useTranslations("Lesson.completion");
   const status = useLessonStatus(lesson);
 
   return (
@@ -35,24 +39,24 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
         <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
           <Trophy aria-hidden="true" className="size-8 shrink-0 text-warning" />
           <div>
-            <p className="font-heading text-lg font-semibold">Урок пройден! +{LESSON_XP} XP</p>
+            <p className="font-heading text-lg font-semibold">
+              {t("completed", { xp: LESSON_XP })}
+            </p>
             <p className="text-sm text-muted-foreground">
-              {status.quizPerfect
-                ? "Тест сдан без ошибок — отличная работа."
-                : "Тест можно пройти ещё раз: за ответы без ошибок даётся бонус."}
+              {status.quizPerfect ? t("perfect") : t("retake")}
             </p>
           </div>
         </div>
       ) : (
         status && (
           <div className={cardVariants({ padding: "compact" })}>
-            <p className="mb-2 font-medium">Чтобы пройти урок и получить +{LESSON_XP} XP:</p>
+            <p className="mb-2 font-medium">{t("toFinish", { xp: LESSON_XP })}</p>
             <ul className="flex flex-col gap-1 text-sm">
               <Requirement
                 done={status.solvedTasks === status.totalTasks}
-                text={`решить все задания (сейчас ${status.solvedTasks} из ${status.totalTasks})`}
+                text={t("solveAll", { solved: status.solvedTasks, total: status.totalTasks })}
               />
-              <Requirement done={status.quizPassed} text="сдать тест: не меньше 4 верных из 5" />
+              <Requirement done={status.quizPassed} text={t("passQuiz")} />
             </ul>
           </div>
         )

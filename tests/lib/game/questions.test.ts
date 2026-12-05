@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tracks } from "@/content";
+import { tracksIn } from "@/content";
 import type { Lesson, Track } from "@/content/schema";
 import {
   currentTrack,
@@ -64,7 +64,7 @@ describe("questionPool", () => {
   });
 
   it("has questions for every real track, passed or not", () => {
-    for (const real of tracks) {
+    for (const real of tracksIn("ru")) {
       expect(questionPool(real, {}).questions).toHaveLength(5);
     }
   });

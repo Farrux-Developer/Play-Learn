@@ -3,6 +3,7 @@
 
 import { parseHTML } from "linkedom/worker";
 import { formatValue } from "@/lib/sandbox/format";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 
 export type PageWindow = Window & typeof globalThis;
 
@@ -10,8 +11,9 @@ export type Target = string | Element;
 
 type Output = (line: string) => void;
 
+// What a property that holds text makes of any other value, as in a browser: 5 becomes "5".
 function asText(value: unknown): string {
-  return typeof value === "string" ? value : formatValue(value);
+  return String(value);
 }
 
 // Defines a property on a prototype, replacing whatever linkedom has there.
@@ -249,7 +251,7 @@ function setByUser(element: Element, name: "value" | "checked", value: string | 
   Reflect.set(element, name, value);
 }
 
-export function createPage(html: string, output: Output) {
+export function createPage(html: string, output: Output, messages: SandboxMessages) {
   const dom = parseHTML(
     `<!doctype html><html><head></head><body>${html}</body></html>`,
   ) as unknown as { window: PageWindow; document: Document };
@@ -276,7 +278,7 @@ export function createPage(html: string, output: Output) {
   }
   const localStorage = createStorage();
   const alert = (message?: unknown) => {
-    output(`alert: ${typeof message === "string" ? message : formatValue(message)}`);
+    output(`alert: ${typeof message === "string" ? message : formatValue(message, messages)}`);
   };
   const shared = {
     KeyboardEvent,
@@ -304,7 +306,7 @@ export function createPage(html: string, output: Output) {
     if (typeof target !== "string") return target;
     const element =
       target === "body" && root === document ? document.body : root.querySelector(target);
-    if (!element) throw new Error(`Элемент «${target}» не найден на странице`);
+    if (!element) throw new Error(fill(messages.domNotFound, { target }));
 
     return element;
   }
@@ -387,7 +389,7 @@ export function createPage(html: string, output: Output) {
   async function submit(target: Target, root?: ParentNode) {
     const element = find(target, root);
     const form = element.closest("form");
-    if (!form) throw new Error("Это не форма и не элемент внутри формы");
+    if (!form) throw new Error(messages.domNotForm);
     submitForm(form);
     await settle();
     takeError();

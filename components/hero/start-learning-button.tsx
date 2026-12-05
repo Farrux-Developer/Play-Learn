@@ -3,8 +3,9 @@
 import { ArrowRight } from "lucide-react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
-import { Link } from "@/i18n/navigation";
+import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 // The animation features arrive after the page, in their own chunk.
@@ -12,7 +13,8 @@ const loadFeatures = () => import("@/components/hero/motion-features").then((mod
 
 const MotionLink = m.create(Link);
 
-export function StartLearningButton() {
+// `children` is the button's text, which the server has in the page's language.
+export function StartLearningButton({ children }: { children: ReactNode }) {
   return (
     <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">
@@ -30,7 +32,7 @@ export function StartLearningButton() {
             whileTap={{ scale: 0.96 }}
             transition={{ duration: 0.15 }}
           >
-            Начать обучение
+            {children}
             <ArrowRight aria-hidden="true" />
           </MotionLink>
         </m.div>

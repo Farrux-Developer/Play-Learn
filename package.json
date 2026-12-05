@@ -7,9 +7,11 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run i18n:check",
     "build": "next build",
     "start": "next start",
     "analyze": "cross-env ANALYZE=true next build --webpack",
+    "i18n:check": "node scripts/i18n/check-messages.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:supabase": "playwright test --project=supabase",

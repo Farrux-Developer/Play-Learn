@@ -1,6 +1,10 @@
 import { CircleCheck, CircleX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { CheckOutcome, ResultTable } from "@/lib/sandbox/outcome";
 import { cn } from "@/lib/utils";
+
+// What SQL prints for a missing value, in any language.
+const SQL_NULL = "NULL";
 
 function Output({ lines, label }: { lines: string[]; label: string }) {
   return (
@@ -17,11 +21,13 @@ function Output({ lines, label }: { lines: string[]; label: string }) {
 }
 
 function DataTable({ table, caption }: { table: ResultTable; caption: string }) {
+  const t = useTranslations("Lesson.check");
+
   return (
     <div className="min-w-0 overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
       <table className="w-full border-collapse text-xs">
         <caption className="pb-1 text-left font-medium text-muted-foreground">
-          {caption} (строк: {table.total})
+          {t("rows", { caption, total: table.total })}
         </caption>
         <thead>
           <tr>
@@ -37,7 +43,7 @@ function DataTable({ table, caption }: { table: ResultTable; caption: string }) 
             <tr key={index}>
               {row.map((cell, position) => (
                 <td key={position} className="border px-2 py-1">
-                  {cell ?? <span className="text-muted-foreground italic">NULL</span>}
+                  {cell ?? <span className="text-muted-foreground italic">{SQL_NULL}</span>}
                 </td>
               ))}
             </tr>
@@ -50,11 +56,12 @@ function DataTable({ table, caption }: { table: ResultTable; caption: string }) 
 
 // What a check found. The summary line is announced to screen readers.
 export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined }) {
+  const t = useTranslations("Lesson.check");
   const failed = outcome?.results.filter((result) => !result.passed).length ?? 0;
   let summary = "";
-  if (outcome?.error !== undefined) summary = "Код не удалось проверить.";
-  else if (outcome?.passed) summary = "Все проверки пройдены!";
-  else if (outcome) summary = `Не пройдено проверок: ${failed} из ${outcome.results.length}.`;
+  if (outcome?.error !== undefined) summary = t("notChecked");
+  else if (outcome?.passed) summary = t("allPassed");
+  else if (outcome) summary = t("someFailed", { failed, total: outcome.results.length });
 
   return (
     <div className="flex flex-col gap-3">
@@ -86,7 +93,7 @@ export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined })
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p>
-                  <span className="sr-only">{result.passed ? "Пройдено: " : "Не пройдено: "}</span>
+                  <span className="sr-only">{result.passed ? t("passed") : t("failed")}: </span>
                   {result.name}
                 </p>
                 {result.message !== undefined && (
@@ -95,7 +102,7 @@ export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined })
                   </p>
                 )}
                 {!result.passed && result.logs && result.logs.length > 0 && (
-                  <Output lines={result.logs} label="Вывод во время этой проверки" />
+                  <Output lines={result.logs} label={t("testOutput")} />
                 )}
               </div>
             </li>
@@ -103,12 +110,12 @@ export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined })
         </ul>
       )}
       {outcome && outcome.logs.length > 0 && (
-        <Output lines={outcome.logs} label="Вывод вашего кода (console)" />
+        <Output lines={outcome.logs} label={t("output")} />
       )}
       {outcome?.expected && (
         <div className="grid gap-3 sm:grid-cols-2">
-          {outcome.actual && <DataTable table={outcome.actual} caption="Ваш результат" />}
-          {!outcome.passed && <DataTable table={outcome.expected} caption="Ожидается" />}
+          {outcome.actual && <DataTable table={outcome.actual} caption={t("yourResult")} />}
+          {!outcome.passed && <DataTable table={outcome.expected} caption={t("expected")} />}
         </div>
       )}
     </div>

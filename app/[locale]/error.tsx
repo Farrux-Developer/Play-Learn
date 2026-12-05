@@ -1,9 +1,10 @@
 "use client"; // Error boundaries must be Client Components.
 
-import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { ProblemPage } from "@/components/problem-page";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
 type RouteErrorProps = {
   error: unknown;
@@ -15,13 +16,15 @@ type RouteErrorProps = {
 // and the learner's progress are still there. An error in the layout itself goes to
 // app/global-error.tsx.
 export default function RouteError({ error, retry }: RouteErrorProps) {
+  const t = useTranslations("RouteError");
+
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <ProblemPage
-      title="Что-то пошло не так"
+      title={t("title")}
       actions={
         <>
           <Button
@@ -30,17 +33,15 @@ export default function RouteError({ error, retry }: RouteErrorProps) {
               retry();
             }}
           >
-            Попробовать снова
+            {t("retry")}
           </Button>
           <Link href="/tracks" className={buttonVariants({ variant: "outline", size: "touch" })}>
-            К учебным трекам
+            {t("toTracks")}
           </Link>
         </>
       }
     >
-      <span role="alert">
-        Страница не смогла показаться. Ваш прогресс сохранён в этом браузере и не пострадал.
-      </span>
+      <span role="alert">{t("text")}</span>
     </ProblemPage>
   );
 }

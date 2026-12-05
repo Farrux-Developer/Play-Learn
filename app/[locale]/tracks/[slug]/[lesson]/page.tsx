@@ -1,18 +1,22 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ComponentType } from "react";
 import { LessonCompletion } from "@/components/lesson/lesson-completion";
 import { Quiz } from "@/components/lesson/quiz";
 import { TaskCard } from "@/components/lesson/task-card";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
-import { buttonVariants } from "@/components/ui/button";
+import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { CourseLink } from "@/components/tracks/course-link";
 import { LessonState } from "@/components/tracks/lesson-state";
-import { tracks } from "@/content";
+import { buttonVariants } from "@/components/ui/button";
+import { tracksIn } from "@/content";
 import type { Lesson, Track } from "@/content/schema";
-import { plural } from "@/lib/plural";
+import { lessonNamespaces } from "@/i18n/messages";
+import { routing } from "@/i18n/routing";
+import { pageAlternates } from "@/lib/alternates";
 import {
   findLesson,
   findTrack,
@@ -23,40 +27,48 @@ import {
 } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
+// Every language has the same lessons, so one language's list names them all.
 export function generateStaticParams() {
-  return tracks.flatMap((track) =>
+  return tracksIn(routing.defaultLocale).flatMap((track) =>
     trackLessons(track).map((lesson) => ({ slug: track.slug, lesson: lesson.slug })),
   );
 }
 
-// A link to this page shows no shell of it first, by choice: see app/tracks/[slug]/page.tsx.
+// A link to this page shows no shell of it first, by choice: see app/[locale]/tracks/[slug]/page.tsx.
 export const instant = false;
 
 async function find(params: PageProps<"/[locale]/tracks/[slug]/[lesson]">["params"]) {
   const { slug, lesson } = await params;
-  const track = findTrack(tracks, slug);
+  const locale = await getLocale();
+  const track = findTrack(tracksIn(locale), slug);
   const found = track && findLesson(track, lesson);
 
-  return track && found ? { track, ...found } : undefined;
+  return track && found ? { locale, track, ...found } : undefined;
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/tracks/[slug]/[lesson]">): Promise<Metadata> {
   const found = await find(params);
+  if (!found) return { title: (await getTranslations("Lesson"))("notFound") };
 
-  return found
-    ? { title: `${found.lesson.title} — Play-Learn`, description: found.lesson.summary }
-    : { title: "Урок не найден — Play-Learn" };
+  return {
+    title: found.lesson.title,
+    description: found.lesson.summary,
+    alternates: pageAlternates(found.locale, lessonPath(found.track, found.lesson)),
+  };
 }
 
 function Neighbour({
   track,
   lesson,
+  label,
   direction,
 }: {
   track: Track;
   lesson: Lesson;
+  // "Previous lesson" or "Next lesson".
+  label: string;
   direction: "previous" | "next";
 }) {
   const isNext = direction === "next";
@@ -72,7 +84,7 @@ function Neighbour({
     >
       <span className="flex items-center gap-1 text-xs">
         {!isNext && <ArrowLeft aria-hidden="true" />}
-        {isNext ? "Следующий урок" : "Предыдущий урок"}
+        {label}
         {isNext && <ArrowRight aria-hidden="true" />}
       </span>
       <span>{lesson.title}</span>
@@ -80,14 +92,19 @@ function Neighbour({
   );
 }
 
-export default async function LessonPage({ params }: PageProps<"/[locale]/tracks/[slug]/[lesson]">) {
+export default async function LessonPage({
+  params,
+}: PageProps<"/[locale]/tracks/[slug]/[lesson]">) {
   const found = await find(params);
   if (!found) notFound();
   const { track, module, lesson, number, previous, next } = found;
+  const t = await getTranslations("Lesson");
+  const tracksLabel = (await getTranslations("Tracks"))("tracks");
   const ref = lessonRef(lesson);
   // The theory lives next to the lesson's data and is compiled at build time.
+  // TEMPORARY, while the course is being translated: every language reads the Russian theory.
   const { default: Theory } = (await import(
-    `@/content/tracks/${track.slug}/${module.slug}/${lesson.slug}.mdx`
+    `@/content/ru/${track.slug}/${module.slug}/${lesson.slug}.mdx`
   )) as { default: ComponentType };
 
   return (
@@ -95,7 +112,7 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/tracks
       <PageHeader>
         <Breadcrumbs
           items={[
-            { label: "Треки", href: "/tracks" },
+            { label: tracksLabel, href: "/tracks" },
             { label: track.title, href: trackPath(track) },
             { label: module.title },
           ]}
@@ -104,36 +121,45 @@ export default async function LessonPage({ params }: PageProps<"/[locale]/tracks
         <PageLead>{lesson.summary}</PageLead>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <p>
-            Урок {number} из {trackLessons(track).length} · ≈{" "}
-            {plural(lesson.minutes, ["минута", "минуты", "минут"])} ·{" "}
-            {plural(lesson.tasks.length, ["задание", "задания", "заданий"])} · тест из 5 вопросов
+            {t("meta", {
+              number,
+              total: trackLessons(track).length,
+              minutes: lesson.minutes,
+              tasks: lesson.tasks.length,
+              questions: lesson.quiz.length,
+            })}
           </p>
           <LessonState lesson={ref} />
         </div>
       </PageHeader>
       {/* Text that is read at length keeps a narrower column; the tasks below use the full width
           for their editors. */}
-      <article aria-label="Теория" className="max-w-reading">
+      <article aria-label={t("theory")} className="max-w-reading">
         <Theory />
       </article>
-      <section aria-labelledby="practice-title" className="flex flex-col gap-4">
-        <h2 id="practice-title" className="text-2xl">
-          Практика
-        </h2>
-        {lesson.tasks.map((task, index) => (
-          <TaskCard key={task.id} lesson={ref} task={task} number={index + 1} />
-        ))}
-      </section>
-      <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
-        <h2 id="quiz-title" className="text-2xl">
-          Тест
-        </h2>
-        <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />
-      </section>
-      <LessonCompletion lesson={ref} />
-      <nav aria-label="Соседние уроки" className="flex flex-wrap justify-between gap-3">
-        {previous && <Neighbour track={track} lesson={previous} direction="previous" />}
-        {next && <Neighbour track={track} lesson={next} direction="next" />}
+      {/* The words of the tasks, the checks and the quiz reach the browser with this page only. */}
+      <PageMessages namespaces={lessonNamespaces}>
+        <section aria-labelledby="practice-title" className="flex flex-col gap-4">
+          <h2 id="practice-title" className="text-2xl">
+            {t("practice")}
+          </h2>
+          {lesson.tasks.map((task, index) => (
+            <TaskCard key={task.id} lesson={ref} task={task} number={index + 1} />
+          ))}
+        </section>
+        <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
+          <h2 id="quiz-title" className="text-2xl">
+            {t("quizTitle")}
+          </h2>
+          <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />
+        </section>
+        <LessonCompletion lesson={ref} />
+      </PageMessages>
+      <nav aria-label={t("neighbours")} className="flex flex-wrap justify-between gap-3">
+        {previous && (
+          <Neighbour track={track} lesson={previous} label={t("previous")} direction="previous" />
+        )}
+        {next && <Neighbour track={track} lesson={next} label={t("next")} direction="next" />}
       </nav>
     </PageShell>
   );

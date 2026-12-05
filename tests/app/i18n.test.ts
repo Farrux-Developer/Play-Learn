@@ -1,0 +1,113 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { gameNamespaces, layoutNamespaces, lessonNamespaces } from "@/i18n/messages";
+import { routing } from "@/i18n/routing";
+import en from "@/messages/en.json";
+import ru from "@/messages/ru.json";
+import uz from "@/messages/uz.json";
+
+// Every file of the application itself. The words of the interface are in messages/, the course
+// is in content/, and neither may be written here.
+const files = ["app", "components", "hooks", "i18n", "lib", "store"]
+  .flatMap((root) =>
+    readdirSync(root, { recursive: true, encoding: "utf8" }).map((file) => path.join(root, file)),
+  )
+  .concat("mdx-components.tsx", "proxy.ts", "next.config.ts")
+  .map((file) => file.split(path.sep).join("/"))
+  .filter((file) => /\.(tsx?|css)$/.test(file));
+
+const sources = new Map(files.map((file) => [file, readFileSync(file, "utf8")]));
+
+describe("the application's source", () => {
+  it("is what the checks below read", () => {
+    expect(files).toContain("app/[locale]/layout.tsx");
+    expect(files).toContain("components/site-header.tsx");
+    expect(files.length).toBeGreaterThan(100);
+  });
+
+  it("holds no text in Russian: every word of the interface is in messages/", () => {
+    // Russian answers count ё and е as one letter (lib/checks/answers.ts).
+    const expected = new Map([["lib/checks/answers.ts", ["ё", "е"]]]);
+    const found = [...sources].flatMap(([file, source]) => {
+      const letters = [...new Set(source.match(/[Ѐ-ӿ]/g))];
+      const allowed = expected.get(file) ?? [];
+
+      return letters.some((letter) => !allowed.includes(letter))
+        ? [`${file}: ${letters.join("")}`]
+        : [];
+    });
+
+    expect(found).toEqual([]);
+  });
+});
+
+// A Client Component reads only the messages that a provider handed to the browser: the layout's
+// on every page, the lesson's and the game's on their own pages (i18n/messages.ts).
+describe("the messages a browser gets", () => {
+  const everywhere: readonly string[] = layoutNamespaces;
+  const homes = [
+    { namespaces: lessonNamespaces as readonly string[], folder: "components/lesson/" },
+    { namespaces: gameNamespaces as readonly string[], folder: "components/game/" },
+  ];
+  // useTranslations("Lesson.quiz") reads the namespace Lesson.
+  const uses = [...sources].flatMap(([file, source]) =>
+    [...source.matchAll(/useTranslations(?:<[^>]*>)?\(\s*"([A-Za-z]+)/g)].map(([, namespace]) => ({
+      file,
+      namespace,
+      isClient: /^\s*"use client"/.test(source),
+    })),
+  );
+
+  it("are named by every component that translates", () => {
+    expect(uses.length).toBeGreaterThan(25);
+    expect([...sources.values()].filter((source) => /useTranslations\(\s*\)/.test(source))).toEqual(
+      [],
+    );
+  });
+
+  it("include every namespace that a Client Component reads", () => {
+    const provided = new Set([...everywhere, ...lessonNamespaces, ...gameNamespaces]);
+    const missing = uses
+      .filter(({ isClient, namespace }) => isClient && !provided.has(namespace))
+      .map(({ file, namespace }) => `${file}: ${namespace}`);
+
+    expect(missing).toEqual([]);
+  });
+
+  it("are read only under the page that brings them", () => {
+    const astray = homes.flatMap(({ namespaces, folder }) =>
+      uses
+        .filter(({ file, namespace }) => namespaces.includes(namespace) && !file.startsWith(folder))
+        // Server Components read every message: the page itself, and the theory's elements.
+        .filter(({ isClient }) => isClient)
+        .map(({ file, namespace }) => `${file}: ${namespace}`),
+    );
+
+    expect(astray).toEqual([]);
+  });
+
+  it("are each handed over once", () => {
+    const all = [...layoutNamespaces, ...lessonNamespaces, ...gameNamespaces];
+
+    expect(new Set(all).size).toBe(all.length);
+  });
+});
+
+describe("the messages of the page that replaces a failed layout", () => {
+  // app/global-error.tsx prints them as they are written: nothing there fills in a value.
+  it("are plain text in every language", () => {
+    const texts = [en, ru, uz].flatMap((messages) => Object.values(messages.GlobalError));
+
+    expect(texts.length).toBeGreaterThan(0);
+    expect(texts.filter((text) => /[{}<>]/.test(text))).toEqual([]);
+  });
+});
+
+describe("the languages of the site", () => {
+  it("are Uzbek first, then Russian and English, each with its messages", () => {
+    expect(routing.locales).toEqual(["uz", "ru", "en"]);
+    expect(routing.defaultLocale).toBe("uz");
+    expect(Object.keys({ uz, ru, en })).toEqual([...routing.locales]);
+  });
+});

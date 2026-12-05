@@ -1,0 +1,14 @@
+import type { Track } from "@/content/schema";
+import { gameDesign } from "@/content/ru/game-dev/game-design";
+import { physicsLoops } from "@/content/ru/game-dev/physics-loops";
+import { threejs } from "@/content/ru/game-dev/threejs";
+
+export const gameDevTrack: Track = {
+  id: "game-dev",
+  slug: "game-dev",
+  title: "Game Development",
+  description:
+    "Как придумать интересную игру и оживить её: геймдизайн, 3D в браузере на Three.js, физика и игровой цикл.",
+  difficulty: "intermediate",
+  modules: [gameDesign, threejs, physicsLoops],
+};

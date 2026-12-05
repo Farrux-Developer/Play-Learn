@@ -1,30 +1,29 @@
-import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { ProblemPage } from "@/components/problem-page";
 import { buttonVariants } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
-export const metadata: Metadata = {
-  title: "Страница не найдена — Play-Learn",
-};
-
-// Every address that leads nowhere ends here: one no route matches, and a track or a lesson that
-// does not exist. Next.js sends this file with every page, so it stays a Server Component.
+// Every address that leads nowhere ends here: one no route matches (app/[locale]/[...rest]), and
+// a track or a lesson that does not exist. Next.js sends this file with every page, so it stays a
+// Server Component.
 export default function NotFound() {
+  const t = useTranslations("NotFound");
+
   return (
     <ProblemPage
-      title="Такой страницы нет"
+      title={t("title")}
       actions={
         <>
           <Link href="/tracks" className={buttonVariants({ size: "touch" })}>
-            К учебным трекам
+            {t("toTracks")}
           </Link>
           <Link href="/" className={buttonVariants({ variant: "outline", size: "touch" })}>
-            На главную
+            {t("toHome")}
           </Link>
         </>
       }
     >
-      Возможно, в адресе опечатка или урок переехал.
+      {t("text")}
     </ProblemPage>
   );
 }

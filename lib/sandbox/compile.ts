@@ -3,6 +3,7 @@
 
 import type { TransformFailure, TransformOptions } from "esbuild-wasm";
 import type { CodeTask } from "@/content/schema";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 
 export type CodeLanguage = CodeTask["language"];
 
@@ -38,18 +39,16 @@ function characterColumn(line: string, byteColumn: number): number {
   return new TextDecoder().decode(new TextEncoder().encode(line).slice(0, byteColumn)).length;
 }
 
-function describeFailure(error: unknown): string {
+function describeFailure(error: unknown, messages: SandboxMessages): string {
   const first = isFailure(error) ? error.errors.at(0) : undefined;
-  if (!first) return `Не удалось обработать код: ${String(error)}`;
-  if (first.text.startsWith("Top-level await")) {
-    return "await можно писать только внутри функции, объявленной со словом async.";
-  }
+  if (!first) return fill(messages.compileFailed, { error: String(error) });
+  if (first.text.startsWith("Top-level await")) return messages.topLevelAwait;
   const place = first.location;
   if (!place) return first.text;
   const column = characterColumn(place.lineText, place.column);
 
   return [
-    `Синтаксическая ошибка в строке ${place.line}, столбце ${column + 1}:`,
+    fill(messages.syntaxError, { line: place.line, column: column + 1 }),
     place.lineText,
     `${" ".repeat(column)}^`,
     first.text,
@@ -60,12 +59,13 @@ export async function compileSource(
   compiler: Compiler,
   source: string,
   language: CodeLanguage,
+  messages: SandboxMessages,
 ): Promise<CompileResult> {
   try {
     const { code } = await compiler.transform(source, transformOptions(language));
 
     return { ok: true, code };
   } catch (error) {
-    return { ok: false, error: describeFailure(error) };
+    return { ok: false, error: describeFailure(error, messages) };
   }
 }
