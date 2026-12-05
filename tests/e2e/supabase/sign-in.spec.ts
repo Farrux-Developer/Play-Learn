@@ -51,7 +51,10 @@ test("a link that cannot be sent is reported, and the page keeps working", async
 
   await syncCard(page).getByRole("textbox", { name: "Электронная почта" }).fill(newAddress());
   await syncCard(page).getByRole("button", { name: "Получить ссылку" }).click();
-  await expect(syncCard(page).getByRole("status")).toContainText("Не получилось отправить письмо");
+  // In Russian, and without the library's own words ("Failed to fetch").
+  await expect(syncCard(page).getByRole("status")).toHaveText(
+    "Не получилось отправить письмо. Сервис входа сейчас недоступен. Попробуйте позже: прогресс пока сохраняется в этом браузере.",
+  );
   expect(await findAccessibilityProblems(page)).toEqual([]);
 
   // Still a working page: a link of the catalog opens its track.

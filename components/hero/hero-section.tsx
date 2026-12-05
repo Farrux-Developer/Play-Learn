@@ -22,11 +22,9 @@ export async function HeroSection() {
   const titles = directions.map(({ title }) => title).join(", ");
 
   return (
-    // `overflow-clip` keeps labels that move with the camera from widening the page.
-    <section
-      aria-labelledby="hero-title"
-      className="mx-auto w-full max-w-6xl overflow-clip px-4 py-6 lg:py-10"
-    >
+    // `overflow-clip` keeps labels that move with the camera from widening the page. The section
+    // reaches into the page's side padding, so a label at the edge of the stage is not cut off.
+    <section aria-labelledby="hero-title" className="-mx-4 overflow-clip px-4">
       <HeroStage
         illustration={<HeroIllustration art={art} />}
         labels={labels}

@@ -51,7 +51,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 px-4"
+            size="touch"
             onClick={() => {
               hasNewHint.current = true;
               setShownHints((count) => count + 1);
@@ -64,7 +64,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
           <Button
             type="button"
             variant="ghost"
-            className="min-h-11 px-4"
+            size="touch"
             aria-expanded={showSolution}
             onClick={() => {
               setShowSolution((shown) => !shown);

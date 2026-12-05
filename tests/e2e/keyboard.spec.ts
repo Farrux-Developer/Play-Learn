@@ -74,17 +74,22 @@ test("the home page's call to action leads to the catalog", async ({ page }) => 
   await expect(page).toHaveURL(/\/tracks$/);
 });
 
-// The header is on every page of the course, though not on the home page.
-test("the header leads to the catalog", async ({ page }) => {
-  await page.goto("/tracks/web/first-page");
-  await page.waitForLoadState("networkidle");
+// The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
+for (const path of ["/", "/tracks/web/first-page", "/no-such-page"]) {
+  test(`${path}: the header leads to the catalog and to the game`, async ({ page }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
 
-  const header = page.getByRole("navigation", { name: "Основная навигация" });
-  await tabTo(page, header.getByRole("link", { name: "Треки" }));
-  await page.keyboard.press("Enter");
+    const header = page.getByRole("navigation", { name: "Основная навигация" });
+    await tabTo(page, header.getByRole("link", { name: "Игра" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/game$/);
 
-  await expect(page).toHaveURL(/\/tracks$/);
-});
+    await tabTo(page, header.getByRole("link", { name: "Треки" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/tracks$/);
+  });
+}
 
 test("a track and its first lesson open with Enter", async ({ page }) => {
   await page.goto("/tracks");

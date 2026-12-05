@@ -1,6 +1,8 @@
 "use client";
 
 import { Circle, CircleCheck, Trophy } from "lucide-react";
+import { cardVariants } from "@/components/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useLessonStatus } from "@/hooks/use-learner";
 import type { LessonRef } from "@/lib/progress/rules";
 import { LESSON_XP } from "@/lib/progress/xp";
@@ -27,6 +29,8 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
 
   return (
     <div role="status" className="min-h-24">
+      {/* Saved progress is read after the first render. */}
+      {status === undefined && <Skeleton className="h-24 rounded-xl" />}
       {status?.state === "completed" ? (
         <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
           <Trophy aria-hidden="true" className="size-8 shrink-0 text-warning" />
@@ -41,7 +45,7 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
         </div>
       ) : (
         status && (
-          <div className="rounded-xl border bg-card p-4">
+          <div className={cardVariants({ padding: "compact" })}>
             <p className="mb-2 font-medium">Чтобы пройти урок и получить +{LESSON_XP} XP:</p>
             <ul className="flex flex-col gap-1 text-sm">
               <Requirement

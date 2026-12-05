@@ -1,7 +1,8 @@
 import type { MDXComponents } from "mdx/types";
-import Link from "next/link";
 import type { ComponentProps } from "react";
+import { cardVariants } from "@/components/card";
 import { Callout } from "@/components/lesson/callout";
+import { CourseLink } from "@/components/tracks/course-link";
 import { isInternalHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +29,12 @@ const components: MDXComponents = {
   strong: ({ className, ...props }: ComponentProps<"strong">) => (
     <strong className={cn("font-semibold text-foreground", className)} {...props} />
   ),
-  // A link to a page of this site opens through next/link, which prefetches it.
+  // A link to a page of this site, from theory most likely another lesson, fetches it ahead.
   a: ({ className, href, ...props }: ComponentProps<"a">) => {
     const classes = cn("text-ring underline underline-offset-4 hover:no-underline", className);
 
     return isInternalHref(href) ? (
-      <Link href={href} className={classes} {...props} />
+      <CourseLink href={href} className={classes} {...props} />
     ) : (
       <a href={href} className={classes} {...props} />
     );
@@ -56,7 +57,8 @@ const components: MDXComponents = {
     <pre
       tabIndex={0}
       className={cn(
-        "my-4 overflow-x-auto rounded-xl border bg-card p-4 text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
+        cardVariants({ padding: "compact" }),
+        "my-4 overflow-x-auto text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
         className,
       )}
       {...props}

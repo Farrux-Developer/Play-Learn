@@ -41,6 +41,16 @@ export function findLesson(track: Track, lessonSlug: string): FoundLesson | unde
   };
 }
 
+// The addresses of a track's page and of a lesson's page. A slug is all they take, so the game's
+// outlines of the tracks can ask as well.
+export function trackPath(track: Pick<Track, "slug">): string {
+  return `/tracks/${track.slug}`;
+}
+
+export function lessonPath(track: Pick<Track, "slug">, lesson: Pick<Lesson, "slug">): string {
+  return `${trackPath(track)}/${lesson.slug}`;
+}
+
 // Every page of the site, in the catalog's order: the home page, the catalog, the game, then each
 // track followed by its lessons. The sitemap lists them, and the Lighthouse gate in CI measures them.
 export function sitePaths(tracks: readonly Track[]): string[] {
@@ -49,8 +59,8 @@ export function sitePaths(tracks: readonly Track[]): string[] {
     "/tracks",
     "/game",
     ...tracks.flatMap((track) => [
-      `/tracks/${track.slug}`,
-      ...trackLessons(track).map((lesson) => `/tracks/${track.slug}/${lesson.slug}`),
+      trackPath(track),
+      ...trackLessons(track).map((lesson) => lessonPath(track, lesson)),
     ]),
   ];
 }

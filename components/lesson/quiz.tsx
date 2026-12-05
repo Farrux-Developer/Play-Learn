@@ -2,6 +2,8 @@
 
 import { CircleCheck, CircleX } from "lucide-react";
 import { type SyntheticEvent, useState } from "react";
+import { cardVariants } from "@/components/card";
+import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 import type { QuizQuestion } from "@/content/schema";
@@ -60,7 +62,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
             key={index}
             role="radiogroup"
             aria-labelledby={promptId}
-            className="min-w-0 rounded-xl border bg-card p-4 sm:p-5"
+            className={cn(cardVariants(), "min-w-0")}
           >
             <div id={promptId} className="mb-3 flex gap-2 font-medium">
               <span>{index + 1}.</span>
@@ -70,13 +72,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
             </div>
             <div className="flex flex-col gap-2">
               {shuffledIndexes(question.options.length, `${lesson.id}-${index}`).map((option) => (
-                <label
-                  key={option}
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg border bg-background px-3 py-2 has-checked:border-primary",
-                    result === undefined && "cursor-pointer",
-                  )}
-                >
+                <ChoiceRow key={option}>
                   <input
                     type="radio"
                     name={promptId}
@@ -85,10 +81,10 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
                     onChange={() => {
                       setAnswers(answers.map((value, i) => (i === index ? option : value)));
                     }}
-                    className="size-4 shrink-0 accent-primary"
+                    className={choiceInput}
                   />
                   <RichLine text={question.options[option] ?? ""} />
-                </label>
+                </ChoiceRow>
               ))}
             </div>
             {result !== undefined && (
@@ -112,14 +108,14 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
       </p>
       <div>
         {result === undefined ? (
-          <Button type="submit" className="min-h-11 px-5" disabled={answered < quiz.length}>
+          <Button type="submit" size="touch" disabled={answered < quiz.length}>
             Проверить ответы ({answered} из {quiz.length})
           </Button>
         ) : (
           <Button
             type="button"
             variant="outline"
-            className="min-h-11 px-5"
+            size="touch"
             onClick={() => {
               setAnswers(quiz.map(() => undefined));
               setResult(undefined);

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { cardVariants } from "@/components/card";
 import { AnswerTaskBody } from "@/components/lesson/answer-task";
 import { CodeTaskBody } from "@/components/lesson/code-task";
 import { RichText } from "@/components/lesson/rich-text";
@@ -8,6 +9,7 @@ import { WebTaskBody } from "@/components/lesson/web-task";
 import type { Task } from "@/content/schema";
 import type { LessonRef } from "@/lib/progress/rules";
 import { TASK_XP } from "@/lib/progress/xp";
+import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/store/progress-store";
 
 function Body({ task, onSolve }: { task: Task; onSolve: () => void }) {
@@ -35,10 +37,7 @@ export function TaskCard({ lesson, task, number }: TaskCardProps) {
   const titleId = `${task.id}-title`;
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground sm:p-6"
-    >
+    <section aria-labelledby={titleId} className={cn(cardVariants(), "flex flex-col gap-4")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id={titleId} className="text-lg">
           Задание {number}. {task.title}
