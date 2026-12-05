@@ -65,7 +65,7 @@ describe("the design system", () => {
   });
 
   it("frames every page with PageShell, which holds the only <main>", () => {
-    const pages = files.filter((file) => /^app\/.*(page|loading|not-found|error)\.tsx$/.test(file));
+    const pages = files.filter((file) => /^app\/.*(page|not-found|error)\.tsx$/.test(file));
     expect(pages.length).toBeGreaterThan(7);
 
     for (const page of pages) {

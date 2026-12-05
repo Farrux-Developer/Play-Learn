@@ -98,7 +98,8 @@ measurements of the production build ruled it out.
 So (c): the pages stay whole, and the wait itself is removed. Every link to a track or a lesson
 goes through `CourseLink`, a `next/link` with `prefetch`, which fetches the link's own page ahead
 while it is on screen. Measured, that is 5 to 6 KB for a track and 9 to 11 KB for a lesson,
-compressed and served from the prerendered files; a click then needs no request at all.
+compressed and served from the prerendered files; a click then makes no request for the page,
+which was on screen 50 to 70 ms later in the production build.
 Lighthouse on `/`, `/tracks`, `/tracks/web`, a lesson and `/game`, five runs each with and
 without it: the medians differ by at most two points, in both directions.
 

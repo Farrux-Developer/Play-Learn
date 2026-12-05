@@ -9,7 +9,7 @@ defaults:
   run:
     shell: bash
 jobs:
-  static:
+  mermaid:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,47 +19,11 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Typecheck
-        run: |
-          echo "TYPECHECK-BEGIN"; npm run typecheck 2>&1 | tail -150 || true; echo "TYPECHECK-END"
-      - name: Lint
-        if: ${{ !cancelled() }}
-        run: |
-          echo "LINT-BEGIN"; npm run lint 2>&1 | tail -200 || true; echo "LINT-END"
-      - name: Knip
-        if: ${{ !cancelled() }}
-        run: |
-          echo "KNIP-BEGIN"; npm run knip 2>&1 | tail -80 || true; echo "KNIP-END"
-          echo "KNIPPROD-BEGIN"; npx knip --production 2>&1 | grep -v "^content/tracks" | tail -80 || true; echo "KNIPPROD-END"
-      - name: Unit tests
-        if: ${{ !cancelled() }}
-        run: |
-          echo "UNIT-BEGIN"; npm run test 2>&1 | grep -v "^ ✓\|^   ✓\|^     ✓" | tail -150 || true; echo "UNIT-END"
-      - name: Format
-        if: ${{ !cancelled() }}
-        run: |
-          npx prettier --write . > /dev/null || true
-          git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
-          echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
-  click:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: What a click fetches
+      - name: The README's diagram
         run: |
-          npm run build > /tmp/build.log 2>&1 || tail -30 /tmp/build.log
-          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          echo "CLICK-BEGIN"
-          node probe/click.mjs || echo "click failed"
-          echo "CLICK-END"
+          echo "MERMAID-BEGIN"
+          node probe/mermaid.mjs || echo "mermaid failed"
+          echo "MERMAID-END"
+          tar -czf /tmp/shots.tgz shots
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"

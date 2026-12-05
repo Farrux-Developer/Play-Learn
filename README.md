@@ -47,7 +47,7 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. That is the whole app: without Supabase it keeps progress in the
-browser and hides nothing else.
+browser, and only the sign-in card is missing.
 
 ### Sync between devices (optional)
 
@@ -80,16 +80,14 @@ The browser tests need Chromium once per machine: `npx playwright install chromi
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph build["Build time"]
-    direction TB
     content["content/<br/>4 tracks, 60 lessons<br/>typed data + MDX theory"]
     prerender["Next.js 16<br/>prerenders every page"]
     content --> prerender
   end
 
   subgraph browser["The learner's browser"]
-    direction TB
     pages["Pages<br/>static HTML, React 19<br/>Tailwind CSS 4, shadcn/ui"]
     sandbox["Sandbox<br/>Web Workers: esbuild-wasm, sql.js, linkedom<br/>a frame without scripts: HTML and CSS"]
     stores["Zustand stores<br/>progress as facts"]
@@ -105,7 +103,6 @@ flowchart LR
   end
 
   subgraph cloud["Supabase"]
-    direction TB
     auth["Auth<br/>email magic link"]
     database[("Postgres<br/>Row Level Security<br/>facts, progress_stats view")]
   end
@@ -137,10 +134,10 @@ without layout, so they render in a hidden frame whose `sandbox` never allows sc
 loads on the first press of "Проверить", so no page pays for it up front.
 
 **Nothing waits.** Pages arrive whole, and every link to a track or a lesson fetches its page
-ahead while it is on screen (5 to 11 KB each), so a click opens it without a request. That is why
-no route has a `loading.tsx`: a skeleton there would replace prerendered HTML with a placeholder
-that needs a script to go away. Skeletons stand only where the browser itself has to wait, such
-as the figures of saved progress before they are read.
+ahead while it is on screen (5 to 11 KB each), so a click opens it without asking the network.
+That is why no route has a `loading.tsx`: a skeleton there would replace prerendered HTML with a
+placeholder that needs a script to go away. Skeletons stand only where the browser itself has to
+wait, such as the figures of saved progress before they are read.
 
 **3D is an enhancement.** The hero's islands are described once, as data and pure functions
 (`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
@@ -212,14 +209,16 @@ CI adds two jobs that need more than a laptop usually has ready:
 - **Sign-in, end to end.** A local Supabase is started in the job, and a new learner registers by
   magic link, finishes a lesson, signs in from a second browser and finds the same XP there. To
   run it yourself, start Docker and follow "Commands" in `CLAUDE.md`.
-- **Lighthouse on every page.** All 67 pages of the sitemap, on the mobile preset. The rule in
-  this repository is "fix the page, never the gate".
+- **Lighthouse on every page.** All 67 pages of the sitemap, on the mobile preset, five runs
+  each. When this was written they scored 93 to 98 for Performance, and 100 for Accessibility,
+  Best Practices and SEO on every page. The rule in this repository is "fix the page, never the
+  gate".
 
 ## Project layout
 
 ```
 app/          Routes: the home page, /tracks, a track, a lesson, /game, the error pages
-components/   UI: lesson/, game/, hero/, progress/, tracks/, three/ (the only home of Three.js), ui/
+components/   UI: lesson/, game/, hero/, progress/, tracks/, three/ (the 3D scenes), ui/ (shadcn/ui)
 content/      The course: schema.ts and tracks/<track>/<module>/<lesson>.{ts,mdx}
 lib/          Logic without UI: progress/, sandbox/, checks/, sync/, game/, hero/
 store/        Zustand stores: progress, drafts, sync status, the game
