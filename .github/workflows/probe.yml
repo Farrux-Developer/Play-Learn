@@ -80,6 +80,7 @@ jobs:
         for u in /uz/nope /uz/tracks/nope /foo.bar; do echo "### body of $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<body[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>|<header' /tmp/n.html | head -8; done
         echo "### chunks of /uz"; node probe/chunks.mjs http://localhost:3100 /uz
         echo "SMOKE-END"
+        echo "LHPAGES-BEGIN"; node scripts/lighthouse/pages.ts --shard 1/12 --origin http://localhost:3100 > /tmp/lh.txt; echo "exit $?"; wc -l < /tmp/lh.txt; head -4 /tmp/lh.txt; for i in $(seq 12); do node scripts/lighthouse/pages.ts --shard $i/12 --origin http://localhost:3100 | wc -l; done | tr "\n" " "; echo; echo "LHPAGES-END"
         echo "SMOKE2-BEGIN"
         echo "### 404 document"; curl -s http://localhost:3100/uz/nope | head -c 1500; echo
         echo "### start log"; tail -20 /tmp/start.log
