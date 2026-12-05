@@ -1,6 +1,6 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { trackLessons } from "@/lib/tracks";
+import { tracks } from "@/tests/e2e/helpers/site";
 
 // A phone, a tablet and a desktop.
 const screens = [
@@ -16,13 +16,13 @@ const sqlLesson = tracks
 
 // One page of each kind.
 const pages = [
-  "/",
-  "/tracks",
-  "/tracks/web",
-  "/tracks/web/first-page",
-  ...(sqlLesson ? [`/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
-  "/game",
-  "/no-such-page",
+  "/ru",
+  "/ru/tracks",
+  "/ru/tracks/web",
+  "/ru/tracks/web/first-page",
+  ...(sqlLesson ? [`/ru/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
+  "/ru/game",
+  "/ru/no-such-page",
 ];
 
 // How far the page can be scrolled sideways.
@@ -72,7 +72,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
     test("every button is tall enough for a finger, and no text field makes a phone zoom", async ({
       page,
     }) => {
-      await page.goto("/tracks/web/first-page");
+      await page.goto("/ru/tracks/web/first-page");
       await page.waitForLoadState("networkidle");
       await walkDown(page);
 
@@ -91,7 +91,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
     });
 
     test("the game fits the screen: its stage, a pause and a question", async ({ page }) => {
-      await page.goto("/game");
+      await page.goto("/ru/game");
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Играть" }).click();
       const stage = page.locator('section[aria-labelledby="quest-stage-title"]');
@@ -152,7 +152,7 @@ for (const width of [360, 375, 390, 412, 430, 600, 768]) {
     const header = page.getByRole("banner");
     const height = async () => (await header.boundingBox())?.height;
 
-    await page.goto("/tracks", { waitUntil: "domcontentloaded" });
+    await page.goto("/ru/tracks", { waitUntil: "domcontentloaded" });
     const asSent = await height();
     releaseScripts();
     await expect(header.getByText(/XP/)).toBeVisible();

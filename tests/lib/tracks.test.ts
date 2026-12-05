@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tracks as course } from "@/content";
+import { tracksIn } from "@/content";
 import type { Lesson, Track } from "@/content/schema";
 import {
   courseXp,
@@ -12,6 +12,9 @@ import {
   trackPath,
   trackSummary,
 } from "@/lib/tracks";
+
+// Every language has the same pages, so one stands for the course.
+const course = tracksIn("ru");
 
 function lesson(id: string): Lesson {
   return {

@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { trackLessons } from "@/lib/tracks";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
+import { tracks } from "@/tests/e2e/helpers/site";
 
 // Practices that already hold, pinned so that they keep holding.
 
 test("loads its fonts with font-display swap", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
 
   // The faces that download a file. next/font also writes a fallback face per font, which only
   // adjusts a local font's metrics (`src: local(...)`): it downloads nothing, so it has no display.
@@ -39,7 +39,7 @@ test("a lesson starts its checkers only when a learner first checks", async ({ p
   const task = codeLesson?.lesson.tasks.find((entry) => entry.type === "code");
   if (!codeLesson || !task) throw new Error("Some lesson should have a code task.");
 
-  await page.goto(`/tracks/${codeLesson.track.slug}/${codeLesson.lesson.slug}`);
+  await page.goto(`/ru/tracks/${codeLesson.track.slug}/${codeLesson.lesson.slug}`);
   await page.waitForLoadState("networkidle");
 
   // esbuild-wasm, sql.js and linkedom live in Web Workers, which start on the first check.

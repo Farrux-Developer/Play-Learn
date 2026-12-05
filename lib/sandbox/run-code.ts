@@ -16,6 +16,7 @@ import type { Page } from "@/lib/sandbox/dom";
 import { describeError } from "@/lib/sandbox/errors";
 import { createExpect } from "@/lib/sandbox/expect";
 import { formatLog } from "@/lib/sandbox/format";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import type { ModuleLoaders } from "@/lib/sandbox/modules";
 import {
   type CheckOutcome,
@@ -48,10 +49,10 @@ const asyncPrototype = Object.getPrototypeOf(async () => {
 }) as { constructor: AsyncFunctionConstructor };
 const AsyncFunction = asyncPrototype.constructor;
 
-function createConsole(lines: string[]) {
+function createConsole(lines: string[], messages: SandboxMessages) {
   const write = (...args: unknown[]) => {
-    if (lines.length < MAX_LINES) lines.push(formatLog(args));
-    else if (lines.length === MAX_LINES) lines.push("… вывод обрезан");
+    if (lines.length < MAX_LINES) lines.push(formatLog(args, messages));
+    else if (lines.length === MAX_LINES) lines.push(messages.outputCut);
   };
   const ignore = () => {
     // Console features that only change how the browser's console looks.
@@ -139,6 +140,7 @@ async function execute(
   loaded: Loaded,
   available: string[],
   globals: Record<string, unknown>,
+  messages: SandboxMessages,
 ): Promise<TestScope> {
   // What `module` and `exports` mean in the compiled code.
   const commonJs = { exports: {} };
@@ -146,9 +148,7 @@ async function execute(
     ...globals,
     require: (name: string) => {
       if (loaded.has(name)) return loaded.get(name);
-      throw new Error(
-        `Модуль «${name}» недоступен в песочнице. Доступны: ${available.join(", ")}.`,
-      );
+      throw new Error(fill(messages.noModule, { name, available: available.join(", ") }));
     },
     module: commonJs,
     exports: commonJs.exports,
@@ -161,7 +161,7 @@ async function execute(
   );
   const scope = (await run(...Object.values(params))) as Partial<TestScope> | undefined;
   if (typeof scope?.__run !== "function") {
-    throw new Error("Уберите return вне функции: код должен выполняться до конца.");
+    throw new Error(messages.topLevelReturn);
   }
 
   return scope as TestScope;
@@ -170,6 +170,8 @@ async function execute(
 export async function runCodeTask(
   { compiled, language, tests, html }: CodeRequest,
   loaders: ModuleLoaders,
+  // The words of failed checks and of printed values, in the learner's language.
+  messages: SandboxMessages,
   // Called when everything is loaded and the learner's code is about to run.
   onStart?: () => void,
 ): Promise<CheckOutcome> {
@@ -183,7 +185,7 @@ export async function runCodeTask(
   if (usesReact) Reflect.set(globalThis, "reportError", forwardError);
   const dom = html !== undefined || usesReact ? await import("@/lib/sandbox/dom") : undefined;
   const openPage = (output: (line: string) => void) => {
-    const page = dom?.createPage(html ?? "", output);
+    const page = dom?.createPage(html ?? "", output, messages);
     if (!page) return undefined;
     // React finds the page through these globals.
     const previous = { window: globalThis.window, document: globalThis.document };
@@ -218,7 +220,7 @@ export async function runCodeTask(
 
   for (const [index, test] of cases.entries()) {
     const lines: string[] = [];
-    const { console, write } = createConsole(lines);
+    const { console, write } = createConsole(lines, messages);
     const timers = createTimers();
     const opened = openPage(write);
     const page: Page | undefined = opened?.page;
@@ -236,14 +238,16 @@ export async function runCodeTask(
     try {
       let scope: TestScope;
       try {
-        scope = await execute(compiled, loaded, available, {
-          ...page?.globals,
-          ...timers.globals,
-          console,
-        });
+        scope = await execute(
+          compiled,
+          loaded,
+          available,
+          { ...page?.globals, ...timers.globals, console },
+          messages,
+        );
         page?.takeError();
       } catch (error) {
-        return failedOutcome(describeError(error), lines);
+        return failedOutcome(describeError(error, messages), lines);
       }
       const before = lines.length;
       if (index === 0) ownLogs = lines.slice(0, before);
@@ -254,7 +258,7 @@ export async function runCodeTask(
           ...page?.helpers,
           ...react?.helpers,
           ...(loaded.has("three") ? { THREE: loaded.get("three") } : {}),
-          expect: createExpect(),
+          expect: createExpect(messages),
           logs: lines,
           activeTimers: timers.count,
           wait: (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
@@ -267,7 +271,7 @@ export async function runCodeTask(
         results.push({
           name: test.name,
           passed: false,
-          message: describeError(timers.errors[0] ?? error),
+          message: describeError(timers.errors[0] ?? error, messages),
           logs: lines.slice(before),
         });
       }

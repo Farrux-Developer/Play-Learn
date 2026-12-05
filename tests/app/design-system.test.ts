@@ -31,7 +31,7 @@ const where = (matches: (name: string) => boolean) =>
 
 describe("the design system", () => {
   it("is what the files of the app are checked against", () => {
-    expect(files).toContain("app/page.tsx");
+    expect(files).toContain("app/[locale]/page.tsx");
     expect(files).toContain("components/card.ts");
     expect(uses.length).toBeGreaterThan(500);
   });
@@ -56,7 +56,9 @@ describe("the design system", () => {
   });
 
   it("gives the header and every page one width", () => {
+    // app/global-error.tsx stands alone: it is built from no component of the app.
     expect(where((name) => name === "max-w-page").sort()).toEqual([
+      "app/global-error.tsx: max-w-page",
       "components/page.tsx: max-w-page",
       "components/site-header.tsx: max-w-page",
     ]);
@@ -65,8 +67,14 @@ describe("the design system", () => {
   });
 
   it("frames every page with PageShell, which holds the only <main>", () => {
-    const pages = files.filter((file) => /^app\/.*(page|not-found|error)\.tsx$/.test(file));
-    expect(pages.length).toBeGreaterThan(7);
+    // Two files show no page of their own. app/global-error.tsx replaces the whole document and is
+    // built from plain elements, and the page of app/[locale]/[...rest] only sends an address
+    // that leads nowhere to the 404 page.
+    const others = new Set(["app/global-error.tsx", "app/[locale]/[...rest]/page.tsx"]);
+    const pages = files.filter(
+      (file) => /^app\/.*(page|not-found|error)\.tsx$/.test(file) && !others.has(file),
+    );
+    expect(pages.length).toBeGreaterThan(6);
 
     for (const page of pages) {
       const source = readFileSync(page, "utf8");

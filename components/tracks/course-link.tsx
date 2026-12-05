@@ -1,11 +1,12 @@
-import Link from "next/link";
 import type { ComponentProps } from "react";
+import { Link } from "@/i18n/navigation";
 
 // A link to a page of the course. A track or a lesson is known only by its address, and an
 // ordinary link fetches ahead what every address of a route shares, so it would fetch such a page
 // after the click. With `prefetch` a link fetches its own page while it is on screen: about 5 KB
 // for a track and 10 KB for a lesson, already prerendered. The page then opens at once. For a
-// route with one address, like the catalog, it changes nothing.
-export function CourseLink(props: Omit<ComponentProps<typeof Link>, "prefetch">) {
+// route with one address, like the catalog, it changes nothing. The address is given without a
+// language ("/tracks/web"): the link adds the page's own.
+export function CourseLink(props: Omit<ComponentProps<typeof Link>, "prefetch" | "locale">) {
   return <Link prefetch {...props} />;
 }

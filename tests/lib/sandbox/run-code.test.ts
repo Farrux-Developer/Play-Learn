@@ -4,6 +4,7 @@ import type { TestCase } from "@/content/schema";
 import { type CodeLanguage, compileSource } from "@/lib/sandbox/compile";
 import { sandboxModules } from "@/lib/sandbox/modules";
 import { runCodeTask } from "@/lib/sandbox/run-code";
+import { sandboxRu } from "@/tests/helpers/messages";
 
 afterAll(async () => {
   await esbuild.stop();
@@ -15,12 +16,13 @@ async function run(
   options: { language?: CodeLanguage; html?: string } = {},
 ) {
   const language = options.language ?? "javascript";
-  const compiled = await compileSource(esbuild, source, language);
+  const compiled = await compileSource(esbuild, source, language, sandboxRu);
   if (!compiled.ok) throw new Error(compiled.error);
 
   return runCodeTask(
     { compiled: compiled.code, language, tests, html: options.html },
     sandboxModules,
+    sandboxRu,
   );
 }
 
@@ -28,7 +30,12 @@ const one = (code: string): TestCase[] => [{ name: "проверка", code }];
 
 describe("compileSource", () => {
   it("explains a syntax error with its place", async () => {
-    const result = await compileSource(esbuild, "let a = 1;\nfunction f( {", "javascript");
+    const result = await compileSource(
+      esbuild,
+      "let a = 1;\nfunction f( {",
+      "javascript",
+      sandboxRu,
+    );
 
     expect(result.ok).toBe(false);
     expect(!result.ok && result.error).toMatch(

@@ -5,7 +5,7 @@ const errorTitle = (page: Page) =>
   page.getByRole("heading", { level: 1, name: "Что-то пошло не так" });
 
 test("an address that no route matches answers 404, under the site's header", async ({ page }) => {
-  const response = await page.goto("/no-such-page");
+  const response = await page.goto("/ru/no-such-page");
 
   expect(response?.status()).toBe(404);
   await expect(page.getByRole("heading", { level: 1, name: "Такой страницы нет" })).toBeVisible();
@@ -13,12 +13,12 @@ test("an address that no route matches answers 404, under the site's header", as
   await expect(header(page)).toBeVisible();
 
   await page.getByRole("link", { name: "К учебным трекам" }).click();
-  await expect(page).toHaveURL(/\/tracks$/);
+  await expect(page).toHaveURL(/\/ru\/tracks$/);
 });
 
 // Cache Components sends the page's shell before the page can say that it does not exist, so the
 // first request for such an address answers 200. Next.js marks the page `noindex` either way.
-for (const path of ["/tracks/no-such-track", "/tracks/web/no-such-lesson"]) {
+for (const path of ["/ru/tracks/no-such-track", "/ru/tracks/web/no-such-lesson"]) {
   test(`${path} shows the 404 page and keeps search engines away`, async ({ page }) => {
     await page.goto(path);
 
@@ -49,7 +49,7 @@ test("a page that fails while rendering gives way to the error page, and can be 
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/ru");
 
   await expect(errorTitle(page)).toBeVisible();
   // Next.js keeps an alert of its own outside <main>, to announce navigations.
@@ -67,27 +67,23 @@ test("a page that fails while rendering gives way to the error page, and can be 
 test("a failure in the layout itself gives way to a page with its own document", async ({
   page,
 }) => {
-  // The header's badge words its streak with Intl.PluralRules, on every page.
+  // The header's badge asks what day it is, on every page (hooks/use-learner.ts).
   await page.addInitScript(() => {
-    const select: unknown = Reflect.get(Intl.PluralRules.prototype, "select");
-    if (typeof select !== "function") return;
+    const getDate: unknown = Reflect.get(Date.prototype, "getDate");
+    if (typeof getDate !== "function") return;
     let isBroken = true;
-    Reflect.set(
-      Intl.PluralRules.prototype,
-      "select",
-      function (this: Intl.PluralRules, ...args: unknown[]) {
-        if (isBroken) throw new Error("A failure made by the test.");
+    Reflect.set(Date.prototype, "getDate", function (this: Date, ...args: unknown[]) {
+      if (isBroken) throw new Error("A failure made by the test.");
 
-        return Reflect.apply(select, this, args) as unknown;
-      },
-    );
+      return Reflect.apply(getDate, this, args) as unknown;
+    });
     Object.assign(window, {
       repair: () => {
         isBroken = false;
       },
     });
   });
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
 
   await expect(errorTitle(page)).toBeVisible();
   await expect(page).toHaveTitle("Ошибка — Play-Learn");

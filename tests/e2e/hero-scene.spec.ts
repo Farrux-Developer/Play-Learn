@@ -83,7 +83,7 @@ async function expectStaticHero(page: Page) {
 // mounted but hidden, so a test that still needs the hero afterwards must do this step last.
 async function expectTrackCanBeOpened(page: Page) {
   await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
 }
 
 async function expectStaticHeroAndWorkingTracks(page: Page) {
@@ -99,7 +99,7 @@ test.use({ viewport: { width: 1024, height: 640 } });
 test.describe("hero 3D scene", () => {
   test("waits for a sign of interest, then takes over from the illustration", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await page.waitForTimeout(1500);
 
     await expect(heroCanvas(page)).toHaveCount(0);
@@ -112,14 +112,14 @@ test.describe("hero 3D scene", () => {
   });
 
   test("starts by itself once the page has settled", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
 
     await expect(hero(page)).toHaveAttribute("data-scene", "ready", { timeout: 30_000 });
   });
 
   test("pulses a skeleton while the scene is on its way", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     await page.route("**/*.js", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
@@ -134,7 +134,7 @@ test.describe("hero 3D scene", () => {
 
   test("stays still for visitors who prefer less motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     await page.mouse.move(200, 200);
     await page.waitForTimeout(1500);
 
@@ -148,7 +148,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("brings the illustration back when the WebGL context is lost", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await heroCanvas(page).evaluate((canvas: HTMLCanvasElement) => {
@@ -160,7 +160,7 @@ test.describe("hero 3D scene", () => {
 
   test("keeps the illustration when the scene's scripts cannot load", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     let blocked = 0;
     await page.route("**/*.js", (route) => {
       blocked += 1;
@@ -178,7 +178,7 @@ test.describe("hero 3D scene", () => {
 
   test("stops rendering while it is scrolled out of view", async ({ page }) => {
     await countDrawCalls(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
 
@@ -198,7 +198,7 @@ test.describe("hero 3D scene", () => {
 
   test("stops rendering while the tab is hidden", async ({ page }) => {
     await countDrawCalls(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await setTabVisibility(page, "hidden");
@@ -211,7 +211,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("turns the camera with the cursor", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     // A near island and a far one: as the camera turns, they slide in opposite directions.
     const gap = async () => {
@@ -231,7 +231,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("follows the layout when the window is resized", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await page.setViewportSize({ width: 600, height: 800 });
@@ -257,7 +257,7 @@ test.describe("hero 3D scene", () => {
 
   test("downloads less than 1.5 MB of scripts for the scene", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     const sizes: Promise<number>[] = [];
     page.on("response", (response) => {
       if (response.request().resourceType() === "script") {
@@ -286,7 +286,7 @@ test.describe("hero 3D scene", () => {
     });
     page.on("pageerror", (error) => problems.push(error.message));
 
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     await page.waitForTimeout(1500);
 

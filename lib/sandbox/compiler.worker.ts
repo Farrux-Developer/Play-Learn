@@ -3,6 +3,7 @@
 
 import * as esbuild from "esbuild-wasm";
 import { compileSource } from "@/lib/sandbox/compile";
+import { fill } from "@/lib/sandbox/messages";
 import type { CompileRequest, CompileResponse } from "@/lib/sandbox/protocol";
 
 // The bundler serves the file and gives its address; it always matches the installed version.
@@ -16,7 +17,7 @@ function send(response: CompileResponse) {
   self.postMessage(response);
 }
 
-async function compile({ id, source, language }: CompileRequest) {
+async function compile({ id, source, language, messages }: CompileRequest) {
   try {
     await started;
   } catch (error) {
@@ -24,11 +25,11 @@ async function compile({ id, source, language }: CompileRequest) {
     send({
       id,
       broken: true,
-      result: { ok: false, error: `Не удалось загрузить компилятор: ${reason}` },
+      result: { ok: false, error: fill(messages.compilerNotLoaded, { reason }) },
     });
     return;
   }
-  send({ id, result: await compileSource(esbuild, source, language) });
+  send({ id, result: await compileSource(esbuild, source, language, messages) });
 }
 
 self.addEventListener("message", (event: MessageEvent<CompileRequest>) => {

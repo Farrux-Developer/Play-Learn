@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { shuffledIndexes } from "@/lib/checks/answers";
-import { sitePaths, trackLessons } from "@/lib/tracks";
+import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
+import { sitePages, tracks } from "@/tests/e2e/helpers/site";
 
 const firstPage = tracks
   .flatMap((track) => trackLessons(track))
@@ -47,8 +47,8 @@ test("the scan judges colours once their transitions have finished", async ({ pa
   expect(await findAccessibilityProblems(page)).toEqual([]);
 });
 
-// Every page of the site, as a visitor first sees it.
-for (const path of sitePaths(tracks)) {
+// Every page of the site in every language, as a visitor first sees it.
+for (const path of sitePages) {
   test(`${path} has no accessibility problems`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -61,7 +61,7 @@ for (const path of sitePaths(tracks)) {
 test.describe("after an action", () => {
   test("an answered quiz has no accessibility problems", async ({ page }) => {
     if (!firstPage) throw new Error("The course should have first-page.");
-    await page.goto("/tracks/web/first-page");
+    await page.goto("/ru/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 
     for (const [index, question] of firstPage.quiz.entries()) {
@@ -81,7 +81,7 @@ test.describe("after an action", () => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
     const card = taskCard(page, task);
-    await page.goto("/tracks/web/first-page");
+    await page.goto("/ru/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 
     await card.getByRole("button", { name: "Проверить" }).click();
@@ -98,7 +98,7 @@ test.describe("after an action", () => {
     const task = firstWebTask;
     if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
     const card = taskCard(page, task);
-    await page.goto("/tracks/web/first-page");
+    await page.goto("/ru/tracks/web/first-page");
     await page.waitForLoadState("networkidle");
 
     await card.getByRole("button", { name: "Проверить" }).click();
@@ -117,7 +117,7 @@ test.describe("after an action", () => {
   }) => {
     test.setTimeout(120_000);
     const hero = page.getByTestId("hero");
-    await page.goto("/");
+    await page.goto("/ru");
 
     // The scene starts on a sign of interest, such as the pointer moving over the hero.
     let step = 0;

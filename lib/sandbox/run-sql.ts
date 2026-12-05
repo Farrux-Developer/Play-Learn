@@ -3,6 +3,7 @@
 
 import type { SqlJsStatic, SqlValue } from "sql.js";
 import type { SqlTask } from "@/content/schema";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import {
   type CheckOutcome,
   type ResultTable,
@@ -11,7 +12,6 @@ import {
 } from "@/lib/sandbox/outcome";
 
 const SHOWN_ROWS = 50;
-const CHECK_NAME = "Результат совпадает с ожидаемым";
 
 type Table = {
   columns: string[];
@@ -71,39 +71,40 @@ function difference(
   actual: Table | undefined,
   expected: Table,
   ordered: boolean,
+  messages: SandboxMessages,
 ): string | undefined {
-  if (!actual) return "Ваш запрос не вернул таблицу. Здесь нужен запрос SELECT.";
+  if (!actual) return messages.sqlNoTable;
   const names = expected.columns.join(", ");
   if (actual.columns.length !== expected.columns.length) {
-    return (
-      `Ожидалось столбцов: ${expected.columns.length} (${names}), ` +
-      `а получено: ${actual.columns.length}.`
-    );
+    return fill(messages.sqlColumnCount, {
+      expected: expected.columns.length,
+      names,
+      actual: actual.columns.length,
+    });
   }
   const lower = (table: Table) => table.columns.map((column) => column.toLowerCase()).join(", ");
-  if (lower(actual) !== lower(expected)) {
-    return `Названия столбцов должны быть такими: ${names}.`;
-  }
+  if (lower(actual) !== lower(expected)) return fill(messages.sqlColumnNames, { names });
   if (actual.rows.length !== expected.rows.length) {
-    return `Ожидалось строк: ${expected.rows.length}, а получено: ${actual.rows.length}.`;
+    return fill(messages.sqlRowCount, {
+      expected: expected.rows.length,
+      actual: actual.rows.length,
+    });
   }
   const matches = (a: SqlValue[][], b: SqlValue[][]) => a.every((row, i) => sameRow(row, b[i]));
   const sameContent = matches(sorted(actual.rows), sorted(expected.rows));
   if (ordered ? matches(actual.rows, expected.rows) : sameContent) return undefined;
 
-  return sameContent
-    ? "Строки верные, но порядок строк не тот. Проверьте ORDER BY."
-    : "Строки не совпадают с ожидаемыми.";
+  return sameContent ? messages.sqlOrder : messages.sqlRows;
 }
 
-function show(table: Table): ResultTable {
+function show(table: Table, messages: SandboxMessages): ResultTable {
   return {
     columns: table.columns,
     rows: table.rows
       .slice(0, SHOWN_ROWS)
       .map((row) =>
         row.map((cell) =>
-          cell === null ? null : cell instanceof Uint8Array ? "[двоичные данные]" : String(cell),
+          cell === null ? null : cell instanceof Uint8Array ? messages.sqlBinary : String(cell),
         ),
       ),
     total: table.rows.length,
@@ -112,27 +113,34 @@ function show(table: Table): ResultTable {
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-export function runSqlTask(SQL: SqlJsStatic, request: SqlRequest, source: string): CheckOutcome {
+export function runSqlTask(
+  SQL: SqlJsStatic,
+  request: SqlRequest,
+  source: string,
+  messages: SandboxMessages,
+): CheckOutcome {
   // An error here is a mistake in the course material, not the learner's.
   const expected = execute(SQL, request, request.solution);
-  if (!expected) return failedOutcome("В этом задании не задан ожидаемый результат.");
+  if (!expected) return failedOutcome(messages.sqlNoExpected);
 
   let actual: Table | undefined;
   try {
     actual = execute(SQL, request, source);
   } catch (error) {
-    return failedOutcome(`Ошибка SQL: ${message(error)}`);
+    return failedOutcome(fill(messages.sqlError, { message: message(error) }));
   }
 
-  const problem = difference(actual, expected, request.ordered ?? false);
+  const problem = difference(actual, expected, request.ordered ?? false, messages);
   const explanation =
     problem !== undefined && request.check !== undefined
-      ? `После ваших команд данные отличаются от ожидаемых. ${problem}`
+      ? fill(messages.sqlDataDiffers, { problem })
       : problem;
 
   return {
-    ...outcomeOf([{ name: CHECK_NAME, passed: problem === undefined, message: explanation }]),
-    actual: actual ? show(actual) : undefined,
-    expected: show(expected),
+    ...outcomeOf([
+      { name: messages.sqlCheck, passed: problem === undefined, message: explanation },
+    ]),
+    actual: actual ? show(actual, messages) : undefined,
+    expected: show(expected, messages),
   };
 }

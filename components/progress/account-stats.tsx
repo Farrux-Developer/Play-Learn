@@ -1,14 +1,15 @@
 "use client";
 
 import { QueryClientProvider, keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/ui/skeleton";
-import { plural } from "@/lib/plural";
 import { getQueryClient } from "@/lib/query-client";
 import { createClient } from "@/lib/supabase/client";
 import { fetchAccountStats } from "@/lib/sync/account-stats";
 import { useSyncStore } from "@/store/sync-store";
 
 function Numbers({ email }: { email: string }) {
+  const t = useTranslations("Sync");
   // Each round that ends well may have changed what the account holds, so each one is a new key.
   // The numbers of the round before stay on screen while the new ones are on their way.
   const round = useSyncStore((state) => state.syncedRounds);
@@ -21,18 +22,13 @@ function Numbers({ email }: { email: string }) {
   });
 
   if (isError) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Не получилось прочитать, что хранится в аккаунте. Сам прогресс при этом в порядке.
-      </p>
-    );
+    return <p className="text-sm text-muted-foreground">{t("statsFailed")}</p>;
   }
   if (!data) return <Skeleton className="h-5 w-72 max-w-full" />;
 
   return (
     <p className="text-sm text-muted-foreground">
-      В аккаунте: {data.xp} XP, уровень {data.level}, лучшая серия —{" "}
-      {plural(data.longestStreak, ["день", "дня", "дней"])}.
+      {t("stats", { xp: data.xp, level: data.level, streak: data.longestStreak })}
     </p>
   );
 }

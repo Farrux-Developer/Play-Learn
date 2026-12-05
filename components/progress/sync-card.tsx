@@ -1,6 +1,7 @@
 "use client";
 
 import { Cloud, CloudOff, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { type SyntheticEvent, useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
@@ -28,19 +29,6 @@ async function supabase() {
   return createClient();
 }
 
-const signInProblems: Record<SignInProblem, string> = {
-  "invalid-email": "Проверьте адрес: на такой письмо отправить нельзя.",
-  "too-many": "Слишком много запросов подряд. Подождите минуту и попробуйте ещё раз.",
-  refused: "Сервер не принял запрос. Попробуйте позже.",
-  unavailable:
-    "Сервис входа сейчас недоступен. Попробуйте позже: прогресс пока сохраняется в этом браузере.",
-};
-
-const linkProblems: Record<LinkProblem, string> = {
-  expired: "Эта ссылка для входа уже использована или устарела. Запросите новую.",
-  failed: "Войти по ссылке не получилось. Запросите новую.",
-};
-
 type Request =
   | { state: "idle" }
   | { state: "sending" }
@@ -48,6 +36,7 @@ type Request =
   | { state: "failed"; problem: SignInProblem };
 
 function SignInForm({ linkFailed }: { linkFailed: boolean }) {
+  const t = useTranslations("Sync");
   const [email, setEmail] = useState("");
   const [request, setRequest] = useState<Request>({ state: "idle" });
   // What a magic link that did not work left behind. Read once: the address is cleaned at once,
@@ -67,6 +56,9 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
       const client = await supabase();
       const { error } = await client.auth.signInWithOtp({
         email,
+        // The link in the email leads back to this page. Its address names no language: the site
+        // adds the one this browser read last (proxy.ts), and the Supabase project has one
+        // address to allow, whatever languages the site has.
         options: { emailRedirectTo: `${window.location.origin}/tracks` },
       });
       if (error) throw error;
@@ -86,18 +78,15 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
         void sendLink();
       }}
     >
-      <p className="text-sm text-muted-foreground">
-        Войдите по ссылке из письма, и прогресс будет общим на всех ваших устройствах. Пароль не
-        нужен.
-      </p>
+      <p className="text-sm text-muted-foreground">{t("intro")}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
         <label className="flex-1">
-          <span className="sr-only">Электронная почта</span>
+          <span className="sr-only">{t("email")}</span>
           <input
             type="email"
             required
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t("emailExample")}
             value={email}
             onChange={(event) => {
               setEmail(event.target.value);
@@ -106,19 +95,17 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
           />
         </label>
         <Button type="submit" size="touch" disabled={request.state === "sending"}>
-          {request.state === "sending" ? "Отправляю…" : "Получить ссылку"}
+          {request.state === "sending" ? t("sending") : t("send")}
         </Button>
       </div>
       <p role="status" className="text-sm empty:hidden">
         {request.state === "idle" && link && (
-          <span className="text-warning">{linkProblems[link]}</span>
+          <span className="text-warning">{t(`links.${link}`)}</span>
         )}
-        {request.state === "sent" && (
-          <>Письмо отправлено на {request.email}. Откройте ссылку из него в этом же браузере.</>
-        )}
+        {request.state === "sent" && t("sent", { email: request.email })}
         {request.state === "failed" && (
           <span className="text-destructive">
-            Не получилось отправить письмо. {signInProblems[request.problem]}
+            {t("notSent")} {t(`problems.${request.problem}`)}
           </span>
         )}
       </p>
@@ -127,6 +114,7 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
 }
 
 function Account({ status }: { status: Extract<SyncStatus, { email: string }> }) {
+  const t = useTranslations("Sync");
   const syncNow = useSyncStore((state) => state.syncNow);
   const hasSynced = useSyncStore((state) => state.syncedRounds > 0);
   const [signOutFailed, setSignOutFailed] = useState(false);
@@ -150,21 +138,16 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
           {status.state === "syncing" && (
             <span className="flex items-center gap-2">
               <RefreshCw aria-hidden="true" className="size-4 animate-spin" />
-              Сохраняю прогресс…
+              {t("saving")}
             </span>
           )}
-          {status.state === "synced" && <>Прогресс сохранён в аккаунте {status.email}.</>}
-          {status.state === "error" && (
-            <span className="text-warning">
-              Не удалось связаться с сервером. Прогресс цел в этом браузере, а попытка повторится
-              сама.
-            </span>
-          )}
+          {status.state === "synced" && t("saved", { email: status.email })}
+          {status.state === "error" && <span className="text-warning">{t("unreachable")}</span>}
         </p>
         <div className="flex flex-wrap gap-2">
           {status.state === "error" && syncNow && (
             <Button type="button" variant="outline" size="touch" onClick={syncNow}>
-              Повторить сейчас
+              {t("retryNow")}
             </Button>
           )}
           <Button
@@ -175,13 +158,13 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
               void signOut();
             }}
           >
-            Выйти
+            {t("signOut")}
           </Button>
         </div>
       </div>
       {signOutFailed && (
         <p role="alert" className="text-sm text-warning">
-          Не получилось выйти: нет связи с сервером. Попробуйте ещё раз чуть позже.
+          {t("signOutFailed")}
         </p>
       )}
       {/* Nothing is known about the account before the first round has ended well. */}
@@ -192,6 +175,7 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
 
 // Sign-in and the state of synchronisation. Renders nothing without a Supabase project.
 export function SyncCard() {
+  const t = useTranslations("Sync");
   const status = useSyncStore((state) => state.status);
   const startOver = useSyncStore((state) => state.startOver);
 
@@ -206,19 +190,18 @@ export function SyncCard() {
         ) : (
           <CloudOff aria-hidden="true" className="size-5" />
         )}
-        Синхронизация прогресса
+        {t("title")}
       </h2>
       {status.state === "loading" && (
-        <p className="mt-3 text-sm text-muted-foreground">Проверяю, выполнен ли вход…</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("checking")}</p>
       )}
       {status.state === "unavailable" && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p role="status" className="text-sm text-warning">
-            Синхронизацию не удалось загрузить: похоже, нет связи. Прогресс сохраняется в этом
-            браузере.
+            {t("unavailable")}
           </p>
           <Button type="button" variant="outline" size="touch" onClick={startOver}>
-            Попробовать снова
+            {t("startOver")}
           </Button>
         </div>
       )}

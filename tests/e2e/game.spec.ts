@@ -1,8 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { emptyProgress } from "@/lib/progress/data";
 import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
+import { tracks } from "@/tests/e2e/helpers/site";
 
 const web = tracks.find((track) => track.slug === "web");
 // A newcomer's game asks the questions of the track's first lesson.
@@ -19,7 +19,7 @@ const hud = (page: Page, figure: "level" | "fragments" | "score") =>
     .locator("dd");
 
 async function startGame(page: Page) {
-  await page.goto("/game");
+  await page.goto("/ru/game");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Играть" }).click();
   await expect(stage(page).locator("canvas")).toBeVisible({ timeout: 30_000 });
@@ -58,7 +58,7 @@ test("the lobby downloads neither Three.js nor the physics engine; pressing play
   const downloaded = async (marker: string) =>
     (await Promise.all(scripts)).some((source) => source.includes(marker));
 
-  await page.goto("/game");
+  await page.goto("/ru/game");
   await page.waitForLoadState("networkidle");
 
   expect(await downloaded("WebGLRenderer")).toBe(false);
@@ -76,7 +76,7 @@ test("a newcomer is told whose questions the game asks, and starts on level 1", 
   page,
 }) => {
   if (!warmUp) throw new Error("The web track should have a first lesson.");
-  await page.goto("/game");
+  await page.goto("/ru/game");
 
   await expect(page.getByText("игра задаст вопросы первого урока")).toBeVisible();
   await expect(page.getByRole("link", { name: `Открыть урок «${warmUp.title}»` })).toBeVisible();
@@ -154,7 +154,7 @@ test("a level won earlier shows in the header's XP and opens the next level", as
   await page.addInitScript((value) => {
     window.localStorage.setItem("play-learn:progress", value);
   }, JSON.stringify(saved));
-  await page.goto("/game");
+  await page.goto("/ru/game");
 
   await expect(page.getByRole("banner").getByText("40 XP")).toBeVisible();
   await expect(page.getByRole("radio", { name: /Уровень 2/ })).toBeChecked();
