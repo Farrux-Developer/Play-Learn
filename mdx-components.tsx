@@ -1,6 +1,8 @@
 import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
 import type { ComponentProps } from "react";
 import { Callout } from "@/components/lesson/callout";
+import { isInternalHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 // How the elements of lesson theory look. Next.js requires this file for MDX.
@@ -26,12 +28,16 @@ const components: MDXComponents = {
   strong: ({ className, ...props }: ComponentProps<"strong">) => (
     <strong className={cn("font-semibold text-foreground", className)} {...props} />
   ),
-  a: ({ className, ...props }: ComponentProps<"a">) => (
-    <a
-      className={cn("text-ring underline underline-offset-4 hover:no-underline", className)}
-      {...props}
-    />
-  ),
+  // A link to a page of this site opens through next/link, which prefetches it.
+  a: ({ className, href, ...props }: ComponentProps<"a">) => {
+    const classes = cn("text-ring underline underline-offset-4 hover:no-underline", className);
+
+    return isInternalHref(href) ? (
+      <Link href={href} className={classes} {...props} />
+    ) : (
+      <a href={href} className={classes} {...props} />
+    );
+  },
   blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
     <blockquote
       className={cn("my-4 border-l-4 border-primary pl-4 text-muted-foreground", className)}
