@@ -142,8 +142,8 @@ async function holdBack(page: Page, url: RegExp): Promise<() => void> {
 // Everything under the header jumps when the header changes its height, and it has reasons to:
 // its links are wider or narrower in the font that stands in until the real one arrives, and its
 // badge is as wide as the learner's numbers. On a narrow screen the badge once fitted beside the
-// links at one of these moments and not at another. So the page is drawn three times here: as
-// the server sent it, then with its scripts, then with its fonts.
+// links at one of these moments and took a row of its own at the next. So the page is drawn
+// three times here: as the server sent it, then with its scripts, then with its fonts.
 for (const width of [360, 375, 390, 412, 430, 600, 768]) {
   test(`the header keeps its height while the page loads at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 823 });

@@ -5,10 +5,10 @@ import { Inter, Space_Grotesk } from "next/font/google";
 // at once in a fallback font while the web font loads.
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
 // Space Grotesk has no Cyrillic: in a heading those letters go to the next font in the list,
-// which app/globals.css makes Inter. By default next/font would put a stand-in for Space Grotesk
+// which app/globals.css makes Inter. By default next/font puts a stand-in for Space Grotesk
 // between the two, a local font (Arial) with adjusted metrics, and Arial has Cyrillic: wherever
-// it is installed, every Russian heading would be set in it. So there is no stand-in: the empty
-// `fallback` turns it off under Turbopack, and `adjustFontFallback` under webpack.
+// it is installed, every Russian heading was set in Arial. `adjustFontFallback: false` asks for
+// no stand-in, but under Turbopack one is still written unless `fallback` is given as well.
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   variable: "--font-space-grotesk",

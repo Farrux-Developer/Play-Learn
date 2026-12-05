@@ -269,7 +269,10 @@ The game (Code Quest):
   small text needs. Use them for fills, borders, and large text.
 - Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to
   `h6` use the heading font by default. Space Grotesk has no Cyrillic glyphs, so Cyrillic
-  headings fall back to Inter.
+  headings fall back to Inter. For that, nothing may stand between the two in the font list:
+  `app/fonts.ts` turns off the stand-in that next/font would add for Space Grotesk, a local Arial,
+  which has Cyrillic and would take those letters on every machine with Arial. CI's machines have
+  no Arial, so only the list itself can be tested (`tests/e2e/home.spec.ts`).
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
   and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
   imported by `app/globals.css`, are what those components animate and vary with: keep them.
@@ -405,7 +408,9 @@ npm run test:e2e
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
 - `tests/e2e/responsive.spec.ts` opens one page of each kind, and the game, at 375, 768 and
   1440 px: nothing scrolls sideways, every button is 44 px tall, and no text field makes a phone
-  zoom.
+  zoom. It also holds back the scripts and then the fonts at seven widths, and the header must
+  be as tall at each of those moments: when its height changes, the whole page jumps. That is
+  why the badge has a row of its own on a phone instead of wrapping when it does not fit.
 - `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
   4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
   image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a

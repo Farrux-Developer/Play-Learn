@@ -41,39 +41,7 @@ jobs:
           npx prettier --write . > /dev/null || true
           git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
           echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
-  e2e:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Browser tests
-        run: |
-          echo "E2E-BEGIN"
-          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | cut -c1-700 | tail -300 || true
-          echo "--- error contexts"
-          for file in $(find test-results -name error-context.md 2>/dev/null | sort | head -4); do echo "### $file"; head -c 5000 "$file"; echo; done
-          echo "E2E-END"
-      - name: The header as it was
-        run: |
-          cp components/site-header.tsx /tmp/site-header.new
-          cp probe/site-header.old.txt components/site-header.tsx
-          echo "REDHEADER-BEGIN"
-          npx playwright test --project=chromium --reporter=list --retries=0 -g "keeps its height" 2>&1 | cut -c1-400 | grep -v "^\s*[0-9]* |\|^\s*$" | tail -90 || true
-          echo "REDHEADER-END"
-          cp /tmp/site-header.new components/site-header.tsx
-      - name: The fonts as they were
-        run: |
-          cp probe/fonts.old.txt app/fonts.ts
-          echo "REDFONTS-BEGIN"
-          npx playwright test --project=chromium --reporter=list --retries=0 -g "Cyrillic in Inter" 2>&1 | cut -c1-400 | grep -v "^\s*[0-9]* |\|^\s*$" | tail -40 || true
-          echo "REDFONTS-END"
-  fonts:
+  readme:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -87,24 +55,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Which fonts draw the text, on a machine that has Arial
+      - name: Screenshots for the README
         run: |
-          echo "FONTS-BEGIN"
-          python3 -m venv /tmp/venv && /tmp/venv/bin/pip install -q fonttools
-          mkdir -p ~/.local/share/fonts
-          liberation=$(dirname "$(fc-list | grep -i "LiberationSans-Regular" | head -1 | cut -d: -f1)")
-          /tmp/venv/bin/python probe/rename-font.py "$liberation/LiberationSans-Regular.ttf" ~/.local/share/fonts/Arial.ttf Arial Regular ArialMT
-          /tmp/venv/bin/python probe/rename-font.py "$liberation/LiberationSans-Bold.ttf" ~/.local/share/fonts/Arial-Bold.ttf Arial Bold Arial-BoldMT
-          fc-cache -f
-          npm run build > /tmp/build.log 2>&1 || { echo "build failed"; tail -30 /tmp/build.log; }
-          grep -rhoE "\-\-font-(inter|space-grotesk):[^;}]*" .next/static | sort -u | head -6
-          grep -rhoE "@font-face\{[^}]*Fallback[^}]*\}" .next/static | sort -u | cut -c1-200 | head -6
-          node node_modules/next/dist/bin/next start --port 3100 > /tmp/server.log 2>&1 &
+          npm run build > /tmp/build.log 2>&1 || tail -30 /tmp/build.log
+          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
           for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
-          node probe/fonts.mjs fixed-arial http://localhost:3100 || echo "fonts failed"
-          echo "--- the same fonts built by webpack"
-          rm -rf .next
-          npx next build --webpack > /tmp/build-webpack.log 2>&1 || { echo "webpack build failed"; tail -30 /tmp/build-webpack.log; }
-          grep -rhoE "\-\-font-(inter|space-grotesk):[^;}]*" .next/static | sort -u | head -6
-          grep -rhoE "@font-face\{[^}]*Fallback[^}]*\}" .next/static | sort -u | cut -c1-200 | head -6
-          echo "FONTS-END"
+          echo "README-BEGIN"
+          node probe/readme-shots.mjs none || { echo "shots failed"; tail -50 /tmp/server.log; }
+          echo "README-END"
+          tar -czf /tmp/shots.tgz shots
+          ls -la /tmp/shots.tgz shots
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"

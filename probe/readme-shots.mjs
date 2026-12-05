@@ -71,7 +71,7 @@ await wide.goto(`${base}/tracks/web`, { waitUntil: "networkidle" });
 await wide.waitForTimeout(500);
 await shot(wide, "track");
 
-await wide.setViewportSize({ width: 1440, height: 1060 });
+await wide.setViewportSize({ width: 1440, height: 1100 });
 await wide.goto(`${base}/tracks/web/css-basics`, { waitUntil: "networkidle" });
 const task = wide.locator('section[aria-labelledby="web-css-basics-1-title"]');
 await task.scrollIntoViewIfNeeded();

@@ -33,8 +33,9 @@ cycle: build, tests, Lighthouse, a walk through every flow.
 
 - New features. One exception is deliberate, see "TanStack Query" below.
 - A redesign: colours, type and the look of each component stay.
-- The heading font. Space Grotesk has no Cyrillic glyphs, so headings mix it (Latin, digits) with
-  Inter (Cyrillic); CLAUDE.md records that as a decision, and it is the user's to change.
+- The choice of the heading font. Space Grotesk has no Cyrillic glyphs, so headings mix it
+  (Latin, digits) with Inter (Cyrillic); CLAUDE.md records that as a decision, and it is the
+  user's to change. That the mix did not work as decided is another matter: see "Found on the way".
 
 ## What the survey found
 
@@ -49,9 +50,15 @@ cycle: build, tests, Lighthouse, a walk through every flow.
   link fetches ahead what every address of a route shares (its App Shell), which for these two
   routes is nothing: `next dev` reports that as an error on every visit, and a click on any track
   or lesson but the first on the page waits for the network before anything changes.
-- On a phone about 412 px wide every page jumps down by 20 px just after it is shown (a layout
-  shift of 0.023 in Lighthouse, the same on each page): the header's badge is empty when the page
-  is drawn and fits beside the links, then gets its numbers and takes a row of its own.
+- On a phone every page jumps by 20 px while it loads (a layout shift of 0.023 in Lighthouse,
+  the same on each page): the header's badge wraps under the links when it does not fit, and
+  whether it fits changes as its numbers arrive and again as the fonts do. At 430 px the header
+  was 49, then 69, then 49 px tall within one load.
+- Russian headings are meant to be set in Inter, because Space Grotesk has no Cyrillic. On a
+  machine with Arial they are set in Arial: next/font adds a stand-in for Space Grotesk made of
+  the local Arial, in front of Inter, and Arial has those letters. CI's machines have no Arial,
+  so no screenshot or test had ever shown it. Measured in CI by installing a font under that
+  name and asking Chromium which fonts drew each heading.
 - Supabase failures reach the learner as raw English ("Failed to fetch"), a sync that cannot
   start leaves the card on "Проверяю…" for good, an expired magic link is not explained, and
   "повторю попытку позже" is not true: nothing retries until the learner does something.
@@ -150,9 +157,10 @@ has not signed in. If the user prefers (a), it is one component, one function an
   the game lobby's choices (which no longer show the first track and level 1 before jumping to
   the learner's own).
 - Nothing may move once it is drawn. On a phone the header's badge has a row of its own at every
-  width, so its place does not depend on the width of its numbers, and a browser test loads one
-  page of each kind at seven widths and fails on a layout shift of 0.01
-  (`tests/e2e/responsive.spec.ts`).
+  width, so its place no longer depends on what fits. A browser test holds back the scripts and
+  then the fonts at seven widths, and the header must be as tall at each moment
+  (`tests/e2e/responsive.spec.ts`); Lighthouse's layout shift went from 0.023 to 0 on the three
+  pages measured.
 
 ### Supabase out of reach
 
@@ -177,6 +185,10 @@ has not signed in. If the user prefers (a), it is one component, one function an
 
 ### Found on the way
 
+- Headings: `app/fonts.ts` gives Space Grotesk no stand-in (`fallback: []` and
+  `adjustFontFallback: false`; under Turbopack the second alone still writes one). With a font
+  called Arial installed, Chromium then draws Russian headings in Inter and Latin ones in Space
+  Grotesk, under Turbopack and under webpack. The heading font itself stays the user's to change.
 - The home page's two cards, the crystal and the progress summary, stand side by side from
   768 px and were 6 to 17 px apart in height. The crystal's card now stretches to the row.
 - The app's buttons had three horizontal paddings. `size="touch"` gives them one, `px-4`: with
@@ -191,5 +203,7 @@ has not signed in. If the user prefers (a), it is one component, one function an
   runs measured what the decisions above rest on: the HTML that is served, what links fetch, what
   a click shows with the network held back, what moves while a page loads, and what `next dev`
   prints for each page.
-- Each new browser test was also run against the code without its fix, and failed there.
+- Four browser tests pin what was decided by measuring: pages served whole, links that open at
+  once, the header's height, the fonts of a heading. Each was also run against the code without
+  its change, and failed there.
 - Not verified, and said so in the report: frames per second, and anything on a real phone.

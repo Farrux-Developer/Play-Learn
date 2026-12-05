@@ -4,8 +4,8 @@ function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // Data stays fresh for a minute, so the browser does not refetch
-        // what the server has just rendered.
+        // Data stays fresh for a minute: coming back to the tab within that time does not
+        // fetch it again.
         staleTime: 60 * 1000,
       },
     },
