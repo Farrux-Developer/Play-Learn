@@ -13,9 +13,8 @@ additional_redirect_urls = ["http://localhost:3100/tracks"]
 email_sent = 1000
 
 [auth.email]
-# Sign-in by email creates the account on the first link. The CLI v3 still reads this key and
-# warns that v4 calls it `enabled`.
-enable_signup = true
+# Sign-in by email, which creates the account on the first link.
+enabled = true
 
 # The local mailbox (Mailpit) that catches the magic links: tests/e2e/helpers/mailbox.ts.
 [local_smtp]

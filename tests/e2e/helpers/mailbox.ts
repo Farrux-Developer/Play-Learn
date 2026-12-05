@@ -11,7 +11,8 @@ async function getJson(url: string): Promise<unknown> {
   return response.json();
 }
 
-// The magic link in the newest email to `email`. Waits for the email, looking every 500 ms.
+// The magic link in the newest email to `email`. Waits for the email, looking every 500 ms, and
+// deletes it once read, so that the next call for the same address waits for a new one.
 export async function magicLink(email: string, timeoutMs = 15_000): Promise<string> {
   const mailbox = process.env.E2E_MAILBOX_URL;
   if (!mailbox) throw new Error("E2E_MAILBOX_URL is not set: see CLAUDE.md.");
@@ -28,7 +29,15 @@ export async function magicLink(email: string, timeoutMs = 15_000): Promise<stri
       const link = (links ?? [])
         .map((found) => found.replaceAll("&amp;", "&"))
         .find((found) => found.includes("/auth/v1/verify"));
-      if (link) return link;
+      if (link) {
+        const deleted = await fetch(`${mailbox}/api/v1/messages`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ IDs: [newest.ID] }),
+        });
+        if (!deleted.ok) throw new Error(`The mailbox kept the email to ${email}.`);
+        return link;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
