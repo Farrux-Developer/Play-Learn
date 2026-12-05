@@ -9,7 +9,7 @@ defaults:
   run:
     shell: bash
 jobs:
-  mermaid:
+  install:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,11 +19,27 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: The README's diagram
+      - name: Add next-intl
         run: |
-          echo "MERMAID-BEGIN"
-          node probe/mermaid.mjs || echo "mermaid failed"
-          echo "MERMAID-END"
-          tar -czf /tmp/shots.tgz shots
-          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
+          npm install next-intl
+          echo "PKG-BEGIN"; git diff package.json; echo "PKG-END"
+          git diff package-lock.json | gzip -9 > /tmp/lock.diff.gz
+          echo "LOCK-BEGIN"; base64 -w 200 /tmp/lock.diff.gz; echo "LOCK-END"
+          echo "LS-BEGIN"
+          npm ls next-intl use-intl intl-messageformat icu-minify @formatjs/intl-localematcher negotiator 2>&1 | head -40
+          du -sh node_modules/next-intl node_modules/use-intl 2>&1
+          node -e "const p=require('./node_modules/next-intl/package.json');console.log(p.version, JSON.stringify(p.peerDependencies), JSON.stringify(p.dependencies))"
+          node -e "const p=require('./node_modules/eslint-plugin-react/package.json');console.log('eslint-plugin-react', p.version)"
+          grep -c restrictedAttributes node_modules/eslint-plugin-react/lib/rules/jsx-no-literals.js || true
+          echo "LS-END"
+          tar -czf /tmp/ni.tgz -C node_modules --exclude='*.map' next-intl use-intl $(ls node_modules | grep -x icu-minify || true)
+          ls -la /tmp/ni.tgz
+          echo "NI-BEGIN"; base64 -w 200 /tmp/ni.tgz; echo "NI-END"
+      - name: Which glyphs the built fonts hold
+        run: |
+          git stash -q
+          npm ci
+          npm run build > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
+          pip install -q fonttools brotli
+          echo "FONTS-BEGIN"; python3 probe/fonts.py; echo "FONTS-END"
+          echo "ROUTES-BEGIN"; sed -n '/Route (app)/,$p' /tmp/build.log | head -60; echo "ROUTES-END"
