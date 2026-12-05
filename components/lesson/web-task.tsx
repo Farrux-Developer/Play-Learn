@@ -90,7 +90,9 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
           ) : (
             // The preview is drawn when the task comes near the screen. Drawn with the page, the
             // previews of a whole lesson would load before anything else could respond.
-            <div aria-hidden="true" className="min-h-64 w-full flex-1 rounded-lg border bg-white" />
+            <div className="min-h-64 w-full flex-1 rounded-lg border bg-white">
+              <p className="sr-only">Предпросмотр появится, когда задание окажется на экране.</p>
+            </div>
           )}
         </div>
       </div>
