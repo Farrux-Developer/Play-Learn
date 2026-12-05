@@ -32,7 +32,7 @@ export function generateStaticParams() {
 // A link to this page shows no shell of it first, by choice: see app/tracks/[slug]/page.tsx.
 export const instant = false;
 
-async function find(params: PageProps<"/tracks/[slug]/[lesson]">["params"]) {
+async function find(params: PageProps<"/[locale]/tracks/[slug]/[lesson]">["params"]) {
   const { slug, lesson } = await params;
   const track = findTrack(tracks, slug);
   const found = track && findLesson(track, lesson);
@@ -42,7 +42,7 @@ async function find(params: PageProps<"/tracks/[slug]/[lesson]">["params"]) {
 
 export async function generateMetadata({
   params,
-}: PageProps<"/tracks/[slug]/[lesson]">): Promise<Metadata> {
+}: PageProps<"/[locale]/tracks/[slug]/[lesson]">): Promise<Metadata> {
   const found = await find(params);
 
   return found
@@ -80,7 +80,7 @@ function Neighbour({
   );
 }
 
-export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[lesson]">) {
+export default async function LessonPage({ params }: PageProps<"/[locale]/tracks/[slug]/[lesson]">) {
   const found = await find(params);
   if (!found) notFound();
   const { track, module, lesson, number, previous, next } = found;

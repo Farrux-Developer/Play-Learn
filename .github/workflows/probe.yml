@@ -9,7 +9,7 @@ defaults:
   run:
     shell: bash
 jobs:
-  install:
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,27 +19,104 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: Add next-intl
+      - name: typecheck
+        run: npm run typecheck 2>&1 | tail -150 || true
+      - name: lint
+        run: npm run lint 2>&1 | tail -150 || true
+      - name: format
         run: |
-          npm install next-intl
-          echo "PKG-BEGIN"; git diff package.json; echo "PKG-END"
-          git diff package-lock.json | gzip -9 > /tmp/lock.diff.gz
-          echo "LOCK-BEGIN"; base64 -w 200 /tmp/lock.diff.gz; echo "LOCK-END"
-          echo "LS-BEGIN"
-          npm ls next-intl use-intl intl-messageformat icu-minify @formatjs/intl-localematcher negotiator 2>&1 | head -40
-          du -sh node_modules/next-intl node_modules/use-intl 2>&1
-          node -e "const p=require('./node_modules/next-intl/package.json');console.log(p.version, JSON.stringify(p.peerDependencies), JSON.stringify(p.dependencies))"
-          node -e "const p=require('./node_modules/eslint-plugin-react/package.json');console.log('eslint-plugin-react', p.version)"
-          grep -c restrictedAttributes node_modules/eslint-plugin-react/lib/rules/jsx-no-literals.js || true
-          echo "LS-END"
-          tar -czf /tmp/ni.tgz -C node_modules --exclude='*.map' next-intl use-intl $(ls node_modules | grep -x icu-minify || true)
-          ls -la /tmp/ni.tgz
-          echo "NI-BEGIN"; base64 -w 200 /tmp/ni.tgz; echo "NI-END"
-      - name: Which glyphs the built fonts hold
+          npx prettier --write . > /dev/null 2>&1 || true
+          git diff -- . ':!probe' | gzip -9 > /tmp/fmt.diff.gz
+          echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
+          git checkout -q .
+      - name: knip
+        run: npm run knip 2>&1 | tail -60 || true
+      - name: unit tests
+        run: npm run test 2>&1 | tail -80 || true
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: build
         run: |
-          git stash -q
-          npm ci
-          npm run build > /tmp/build.log 2>&1 || (tail -40 /tmp/build.log; exit 1)
-          pip install -q fonttools brotli
-          echo "FONTS-BEGIN"; python3 probe/fonts.py; echo "FONTS-END"
-          echo "ROUTES-BEGIN"; sed -n '/Route (app)/,$p' /tmp/build.log | head -60; echo "ROUTES-END"
+          npm run build > /tmp/build.log 2>&1 || { echo "BUILD FAILED"; tail -150 /tmp/build.log; exit 1; }
+          echo "ROUTES-BEGIN"; grep -v '^$' /tmp/build.log | tail -70; echo "ROUTES-END"
+      - name: smoke
+        run: |
+          npm run start -- --port 3100 > /tmp/start.log 2>&1 &
+          npx wait-on -t 60000 http://localhost:3100/uz || true
+          echo "SMOKE-BEGIN"
+          show() { echo "### $*"; curl -s -o /dev/null -D - "$@" | grep -i -E '^(HTTP|location|set-cookie|link|x-nextjs|cache-control|vary|x-middleware)' ; }
+          show http://localhost:3100/
+          show -H 'Accept-Language: ru-RU,ru;q=0.9' http://localhost:3100/
+          show --cookie 'NEXT_LOCALE=ru' http://localhost:3100/
+          show --cookie 'NEXT_LOCALE=xx' http://localhost:3100/
+          show 'http://localhost:3100/tracks/web?x=1'
+          show http://localhost:3100/uz
+          show http://localhost:3100/ru/tracks
+          show --cookie 'NEXT_LOCALE=ru' http://localhost:3100/uz/tracks
+          show -H 'Sec-Fetch-Dest: document' http://localhost:3100/en/game
+          show http://localhost:3100/uz/nope
+          show http://localhost:3100/uz/nope
+          show http://localhost:3100/uz/tracks/nope
+          show http://localhost:3100/uz/tracks/nope
+          show http://localhost:3100/xx/tracks
+          show http://localhost:3100/foo.bar
+          show http://localhost:3100/foo.bar/baz
+          show http://localhost:3100/sitemap.xml
+          show http://localhost:3100/icon.svg
+          echo "### 404 body"; curl -s http://localhost:3100/uz/nope | grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<title>[^<]*</title>' | head
+          echo "### foo.bar body"; curl -s http://localhost:3100/foo.bar | grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<title>[^<]*</title>' | head
+          echo "### switcher html on /ru/tracks/web"; curl -s http://localhost:3100/ru/tracks/web | grep -o -E '<div role="group"[^>]*>.{0,900}' | head -c 1200; echo
+          echo "### head of /ru"; curl -s http://localhost:3100/ru | grep -o -E '<(title|meta name="description"|link rel="(alternate|canonical|preload)")[^>]*>[^<]*' | head -20
+          node probe/first-load.mjs http://localhost:3100 /uz /ru /ru/tracks /ru/tracks/web /ru/tracks/web/first-page /ru/game
+          echo "### start log"; tail -20 /tmp/start.log
+          echo "SMOKE-END"
+  dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: next dev
+        run: |
+          npx next dev --port 3200 > /tmp/dev.log 2>&1 &
+          npx wait-on -t 120000 http://localhost:3200/uz || true
+          echo "DEV-BEGIN"
+          node probe/dev-visit.mjs http://localhost:3200 / /uz /uz/tracks /uz/tracks/web /uz/tracks/web/first-page /uz/game /uz/nope /uz/tracks/nope || true
+          echo "### server log"; tail -80 /tmp/dev.log
+          echo "DEV-END"
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/checkout@v7
+        with:
+          path: probe-src
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: build and measure main
+        run: |
+          npm run build > /tmp/build.log 2>&1 || { tail -50 /tmp/build.log; exit 1; }
+          npm run start -- --port 3100 > /tmp/start.log 2>&1 &
+          npx wait-on -t 60000 http://localhost:3100/
+          echo "BASE-BEGIN"
+          node probe-src/probe/first-load.mjs http://localhost:3100 / /tracks /tracks/web /tracks/web/first-page /game
+          echo "BASE-END"

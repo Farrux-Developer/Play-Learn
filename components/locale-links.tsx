@@ -1,0 +1,43 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { cn } from "@/lib/utils";
+
+// One page in each of the site's languages, as links: UZ, RU, EN. A link is reached with Tab and
+// followed with Enter like any other, and following one is what changes the language: the address
+// names it, the cookie remembers it (i18n/routing.ts), and the layout puts it on <html>.
+export function LocaleLinks({ pathname }: { pathname: string }) {
+  const t = useTranslations("LocaleSwitcher");
+  const current = useLocale();
+
+  return (
+    <div role="group" aria-label={t("label")} className="flex items-center">
+      {routing.locales.map((locale) => (
+        <Link
+          key={locale}
+          href={pathname}
+          locale={locale}
+          // A language's name is written in that language, whatever the page's own is.
+          lang={locale}
+          aria-current={locale === current ? "true" : undefined}
+          className={cn(
+            "flex min-h-11 min-w-11 items-center justify-center text-sm font-medium",
+            locale === current
+              ? "text-foreground underline decoration-ring decoration-2 underline-offset-8"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {locale.toUpperCase()}
+          <span className="sr-only"> — {t(`names.${locale}`)}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// The page that is open, in each language.
+export function CurrentPageLocaleLinks() {
+  return <LocaleLinks pathname={usePathname()} />;
+}

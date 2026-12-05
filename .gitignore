@@ -49,3 +49,6 @@ next-env.d.ts
 /.lighthouseci/
 /lighthouse-results/
 /lighthouse-urls.txt
+
+# next-intl writes it from messages/en.json whenever Next.js starts (see next.config.ts)
+/messages/*.d.json.ts

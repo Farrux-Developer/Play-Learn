@@ -24,7 +24,7 @@ export function generateStaticParams() {
 // the whole page ahead instead (components/tracks/course-link.tsx).
 export const instant = false;
 
-export async function generateMetadata({ params }: PageProps<"/tracks/[slug]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/tracks/[slug]">): Promise<Metadata> {
   const track = findTrack(tracks, (await params).slug);
 
   return track
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: PageProps<"/tracks/[slug]">):
     : { title: "Трек не найден — Play-Learn" };
 }
 
-export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">) {
+export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/[slug]">) {
   const track = findTrack(tracks, (await params).slug);
   if (!track) notFound();
   const lessons = trackLessons(track);

@@ -1,0 +1,18 @@
+{
+  "Metadata": {
+    "description": "Игровой путь в IT: от первой веб-страницы до уровня профессионала."
+  },
+  "Header": {
+    "navigation": "Основная навигация",
+    "tracks": "Треки",
+    "game": "Игра"
+  },
+  "LocaleSwitcher": {
+    "label": "Язык",
+    "names": {
+      "uz": "Oʻzbekcha",
+      "ru": "Русский",
+      "en": "English"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ComponentProps } from "react";
 
 // A link to a page of the course. A track or a lesson is known only by its address, and an

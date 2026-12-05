@@ -1,6 +1,6 @@
 "use client"; // Error boundaries must be Client Components.
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect } from "react";
 import { ProblemPage } from "@/components/problem-page";
 import { Button, buttonVariants } from "@/components/ui/button";

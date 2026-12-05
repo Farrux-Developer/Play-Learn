@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

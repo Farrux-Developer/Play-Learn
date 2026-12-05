@@ -1,6 +1,7 @@
 import bundleAnalyzer from "@next/bundle-analyzer";
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 // `npm run analyze` sets ANALYZE and builds with webpack, the only bundler the plugin supports.
 const withBundleAnalyzer = bundleAnalyzer({
@@ -17,9 +18,21 @@ const withMDX = createMDX({
   },
 });
 
+// The interface's texts are in messages/<language>.json, and i18n/request.ts gives a page its
+// language's file.
+const withNextIntl = createNextIntlPlugin({
+  experimental: {
+    // Writes messages/en.d.json.ts, from which TypeScript knows every message and its arguments.
+    createMessagesDeclaration: "./messages/en.json",
+    // Messages are parsed while building, so the browser gets no parser for them: about 13 KB
+    // (gzip) less script on every page.
+    messages: { path: "./messages", format: "json", precompile: true },
+  },
+});
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
 };
 
-export default withBundleAnalyzer(withMDX(nextConfig));
+export default withBundleAnalyzer(withNextIntl(withMDX(nextConfig)));
