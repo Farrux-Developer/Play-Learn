@@ -1,0 +1,117 @@
+## Dasturlarning eng koʻp uchraydigan vazifasi
+
+Foydalanuvchini pochtasi boʻyicha topish. Mahsulotni nomi boʻyicha topish. Soʻz lugʻatda bor-yoʻqligini tekshirish. Deyarli har qanday ilova doim nimanidir izlaydi, shuning uchun “qanday tez topish mumkin?” degan savol — eng asosiylaridan biri. Ikkita asosiy usul bor.
+
+## Chiziqli qidiruv: birma-bir koʻrib chiqish
+
+Eng toʻgʻridan toʻgʻri yechim — roʻyxat boʻylab boshidan yurib, topguncha har bir elementni tekshirish:
+
+```javascript
+function linearSearch(items, target) {
+  for (let i = 0; i < items.length; i++) {
+    if (items[i] === target) return i;
+  }
+  return -1;
+}
+
+console.log(linearSearch(["mushuk", "it", "baliq"], "it")); // 1
+console.log(linearSearch(["mushuk", "it", "baliq"], "tipratikan")); // -1
+```
+
+Funksiya topilgan elementning **indeksini** yoki u boʻlmasa `-1` ni qaytaradi. `-1` qiymati — “topilmadi” degan umumqabul qilingan belgi: haqiqiy indeks manfiy boʻlishi mumkin emas.
+
+Chiziqli qidiruvning tezligi — **O(n)**. Izlanayotgan qiymat birinchi tursa, bitta qadam kerak boʻladi, oxirida tursa yoki umuman boʻlmasa — barcha `n` ta qadam. Usul universal: unga maʼlumotlar tartiblangan boʻlishi shart emas. Kichik roʻyxatlar uchun u juda yaxshi.
+
+## Ikkilik qidiruv: ikkiga boʻlamiz
+
+Maʼlumotlar **saralangan** boʻlsa, ancha ayyorona izlash mumkin. “1 dan 100 gacha sonni top” oʻyinini eslang: siz 50 deysiz, sizga “kattaroq” deyishadi. Endi son 51 bilan 100 orasida. Siz 75 deysiz, sizga “kichikroq” deb javob berishadi. Har bir savol bilan variantlarning yarmini tashlab yuborasiz. Atigi yettita savol — va son topildi.
+
+Bu usul **ikkilik qidiruv** deb ataladi:
+
+1. Joriy oraliqning **oʻrtadagi** elementiga qaraymiz.
+2. U izlanayotganiga teng boʻlsa — topdik.
+3. U izlanayotganidan **kichik** boʻlsa — izlanayotgan qiymat faqat oʻngda boʻlishi mumkin, shuning uchun chap yarmini tashlab yuboramiz.
+4. **Katta** boʻlsa — oʻng yarmini tashlab yuboramiz.
+5. Oraliq boʻshab qolguncha takrorlaymiz.
+
+```javascript
+function binarySearch(sorted, target) {
+  let low = 0;
+  let high = sorted.length - 1;
+
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const value = sorted[middle];
+    if (value === target) return middle;
+    if (value < target) low = middle + 1;
+    else high = middle - 1;
+  }
+  return -1;
+}
+```
+
+`low` va `high` oʻzgaruvchilari — izlanayotgan qiymat hali boʻlishi mumkin boʻlgan oraliqning chegaralari. Har bir qadam uni ikki baravar toraytiradi.
+
+Misolni koʻrib chiqamiz: `[1, 3, 5, 7, 9, 11, 13]` dan `7` ni izlaymiz.
+
+| Qadam | Oraliq (low…high) | Oʻrta | Xulosa |
+| --- | ------------------- | --------------- | ------ |
+| 1 | 0…6 | `sorted[3] = 7` | topdik! |
+
+`11` ni izlaymiz: avval oʻrtadagi `7 < 11` — oʻngga yuramiz (oraliq 4…6); oʻrtadagi `sorted[5] = 11` — olti emas, ikki qadamda topdik.
+
+## Bu qanchalik tez
+
+Har bir qadam oraliqni ikkiga boʻladi. Bitta element qolguncha `n` ni necha marta ikkiga boʻlish mumkin? `2` ning qadamlar soniga teng darajasi `n` ga yetishi uchun qancha kerak boʻlsa, shuncha: bu 2 asosli logarifm.
+
+| Elementlar | Chiziqli (eng yomon holat) | Ikkilik |
+| ------------- | ------------------------ | -------- |
+| 1 000         | 1 000                    | 10       |
+| 1 000 000     | 1 000 000                | 20       |
+| 1 000 000 000 | 1 000 000 000            | 30       |
+
+Milliard element — va atigi oʻttiz qadam! Bunday murakkablik **O(log n)** deb ataladi va amaliy maʼnoda u deyarli oʻsmaydi. Shuning uchun maʼlumotlar bazalari va qidiruv tizimlari imkon qadar aynan ikkilik usulda izlaydigan qilib tuzilgan.
+
+<Callout type="warning">
+
+Eslab qoling: ikkilik qidiruvga **saralangan** maʼlumotlar kerak. Tartibsiz roʻyxatda u xato emas, notoʻgʻri javob chiqaradi. Maʼlumotlarni tartiblash uchun O(n log n) sarflash kerak: shuning uchun ikkilik qidiruv koʻp marta izlashga toʻgʻri kelganda oʻzini oqlaydi.
+
+</Callout>
+
+## Qoʻyish oʻrni
+
+Koʻpincha shunchaki topish emas, **qiymat qayerda turishi kerakligini** aniqlash kerak boʻladi. Masalan, roʻyxat saralanganicha qolishi uchun sonni qayerga qoʻyish kerak yoki bir xil qiymatlar qatori qaysi joydan boshlanadi. Bunday funksiya `lowerBound` deb ataladi: u izlanayotganidan kichik boʻlmagan birinchi elementning indeksini qaytaradi.
+
+```javascript
+function lowerBound(sorted, target) {
+  let low = 0;
+  let high = sorted.length;
+
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (sorted[middle] < target) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+console.log(lowerBound([1, 2, 2, 2, 5], 2)); // 1 — ikkilar qatori 1-indeksdan boshlanadi
+console.log(lowerBound([1, 2, 2, 2, 5], 3)); // 4 — uchni shu yerga qoʻyish kerak
+```
+
+Bu yerda yuqori chegara `high` oxirgi elementdan **keyingi** oʻrinni koʻrsatadi (oraliqqa kirmaydi), shuning uchun sikl sharti — `low < high`, tenglikda esa `high = middle`. Bu mayda farqlar — ikkilik qidiruvdagi xatolarning asosiy manbai: chekka holatlarni doim tekshiring: boʻsh massiv, bitta element, izlanayotgan qiymat hammasidan kichik va hammasidan katta.
+
+## Qidiruv dasturlar hayotida
+
+- **Maʼlumotlar bazalari** indekslarni ikkilik qidiruv kabi ishlaydigan daraxtlar koʻrinishida saqlaydi.
+- **`Array.prototype.includes` va `indexOf`** — chiziqli qidiruv, O(n).
+- **`Set.has` va `Map.get`** xesh-jadvallar tufayli deyarli bir zumda ishlaydi (O(1)): ular haqida maʼlumotlar tuzilmalari darsida gaplashamiz.
+- **Git** xato paydo boʻlgan kommitni topish uchun ikkilik qidiruvdan foydalanadi (`git bisect`): tarixni ikkiga boʻlib, xato hali bor-yoʻqligini soʻraydi.
+
+## Eng muhimi
+
+- Chiziqli qidiruv elementlarni navbat bilan koʻrib chiqadi: O(n), tartib talab qilmaydi.
+- Ikkilik qidiruv saralangan maʼlumotlarda ishlaydi va har qadamda oraliqning yarmini tashlab yuboradi: O(log n).
+- “Topilmadi” `-1` bilan belgilanadi.
+- `lowerBound` izlanayotganidan kichik boʻlmagan birinchi elementning oʻrnini yoki qoʻyish uchun joyni koʻrsatadi.
+- Eng koʻp uchraydigan xato — oraliq chegaralari: boʻsh va chekka holatlarni tekshiring.

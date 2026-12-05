@@ -1,0 +1,110 @@
+## Algoritm nima
+
+**Algoritm** — masalani yechadigan aniq qadamlar ketma-ketligi. Osh retsepti — algoritm: “sabzini toʻgʻrang, qovuring, suv quying…”. Familiyani izlaydigan telefon kitobingiz ham algoritmni aytib turadi. Har qanday dastur algoritmlardan iborat.
+
+Bitta masalani har xil yoʻl bilan yechish mumkin va yechimlar **tezligi** bilan farq qiladi. Kichik maʼlumotlarda farq sezilmaydi. Lekin server million foydalanuvchini uddalashi kerak, shunda sekin algoritm qotib qolgan xizmatga aylanadi. Shuning uchun server muhandisi **algoritm tezligini baholay olishi** kerak.
+
+<Callout type="analogy">
+
+Telefon kitobidan familiyani topishingiz kerak. Birinchi usul: uchraguncha eng boshidan varaqlash. Ikkinchi usul: taxminan oʻrtasidan ochish, qaysi yarmiga borish kerakligini tushunish va takrorlash. Ming sahifada birinchi usul minggacha qadam talab qiladi, ikkinchisi — oʻnga yaqin. Ikkalasi ham toʻgʻri, lekin ikkinchisi beqiyos tezroq.
+
+</Callout>
+
+## Tezlik qanday oʻlchanadi
+
+Dasturni sekundomer bilan ishga tushirish mumkin. Lekin natija kompyuterga, yuklamaga va tilga bogʻliq. Shuning uchun dasturchilar **qadamlar sonini** sanaydi va **maʼlumotlar koʻpayganda u qanday oʻsishiga** qaraydi. Maʼlumotlar hajmi `n` harfi bilan belgilanadi.
+
+Misol: massivdagi barcha sonlarni qoʻshish kerak.
+
+```javascript
+function sum(numbers) {
+  let total = 0;
+  for (const number of numbers) {
+    total += number; // ← har bir songa bitta qadam
+  }
+  return total;
+}
+```
+
+10 ta son uchun — 10 qadam, million uchun — million. Vaqt `n` ga **mutanosib ravishda** oʻsadi. “Birinchi element nolga tengmi?” degan tekshiruv esa massiv hajmidan qatʼi nazar bitta qadam oladi.
+
+## “Katta O” notatsiyasi
+
+Oʻsishni tasvirlash uchun **O(…)** yozuvi ishlatiladi. U ahamiyatsiz tafsilotlarni (konstantalar, mayda qoʻshiluvchilar) tashlab yuboradi va `n` katta boʻlganda vaqt oʻzini qanday tutishini koʻrsatadi.
+
+| Yozuv | Nomi | Misol | 1000 ta element |
+| ---------- | ---------------- | ------------------------------- | ------------------- |
+| O(1) | oʻzgarmas | massiv elementini raqami boʻyicha olish | 1 qadam |
+| O(log n) | logarifmik | ikkilik qidiruv | ≈ 10 qadam |
+| O(n) | chiziqli | barcha sonlarni qoʻshish | 1 000 qadam |
+| O(n log n) | chiziqli-logarifmik | yaxshi saralash | ≈ 10 000 qadam |
+| O(n²) | kvadratik | ikkita ichma-ich sikl | 1 000 000 qadam |
+| O(2ⁿ) | eksponensial | barcha qism toʻplamlarni koʻrib chiqish | 300 xonali son |
+
+Sinflar qanchalik keskin farq qilishi koʻrinib turibdi. `n = 1 000 000` uchun O(n) algoritmi million qadam bajaradi (soniyaning ulushlari), O(n²) esa — trillion (soatlar). O(2ⁿ) algoritmi esa `n = 100` boʻlganda, hatto dunyodagi barcha kompyuterlarda ishga tushirilsa ham, ishini tugata olmaydi.
+
+## Murakkablikni kod boʻyicha hisoblaymiz
+
+Amaliy qoidalar:
+
+- **Oddiy buyruq** — O(1).
+- **`n` ta element boʻyicha sikl** — O(n).
+- Oʻsha maʼlumotlar boʻyicha **ichma-ich sikllar** — O(n²): `n · n`.
+- **Ketma-ket bloklar** qoʻshiladi, lekin eng “ogʻiri” ustun keladi: O(n) + O(n²) — bu O(n²).
+- **Har qadamda ikkiga boʻlish** — O(log n).
+
+```javascript
+// O(n²): har bir element qolgan hammasi bilan solishtiriladi
+function hasDuplicatesSlow(items) {
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      if (items[i] === items[j]) return true;
+    }
+  }
+  return false;
+}
+```
+
+## Qanday tezlashtirish mumkin: xotirani vaqtga almashtirish
+
+Uchragan qiymatlarni **toʻplamda** (`Set`) eslab qolsak, oʻsha natijani bir oʻtishda olish mumkin. “Qiymat toʻplamda bormi” degan tekshiruv deyarli bir zumda bajariladi, yaʼni O(1):
+
+```javascript
+// O(n): bitta oʻtish
+function hasDuplicates(items) {
+  const seen = new Set();
+  for (const value of items) {
+    if (seen.has(value)) return true;
+    seen.add(value);
+  }
+  return false;
+}
+```
+
+Biz **xotira** bilan toʻladik (`seen` toʻplami maʼlumotlar bilan birga oʻsadi) va **vaqt** sotib oldik. Bunday almashuv — optimallashtirishning eng koʻp uchraydigan usullaridan biri. “Kerakli yigʻindini beradigan sonlar juftini topish” masalasi ham shu yoʻl bilan yechiladi: yoʻl-yoʻlakay sonlarni `Map` da eslab qolamiz va har bir yangi son uchun unda kerakli juft bor-yoʻqligini soʻraymiz.
+
+## Eng yaxshi, oʻrtacha va eng yomon holat
+
+Tezlik koʻpincha maʼlumotlarning oʻziga bogʻliq. Massivdan qiymat izlayotgan boʻlsangiz va u birinchi turgan boʻlsa, bitta qadam yetadi (**eng yaxshi holat**). U oxirgi boʻlsa yoki umuman boʻlmasa, hammasini koʻrib chiqishga toʻgʻri keladi (**eng yomon holat**). Server muhandislari uchun odatda aynan eng yomon holat muhim: tizim yomon kunlarda ham ishni uddalashi kerak.
+
+<Callout type="warning">
+
+Muddatidan oldin optimallashtirmang. Yuzta element uchun O(n) bilan O(n²) orasidagi farqni sezmaysiz, kodning oʻqilishi esa muhimroq. Lekin ming baravar oʻsishi mumkin boʻlgan foydalanuvchi maʼlumotlarida murakkablik haqida oldindan oʻylab qoʻygan maʼqul.
+
+</Callout>
+
+## Amaliyot uchun nimani eslab qolish kerak
+
+- Katta maʼlumotlar boʻyicha ichma-ich sikl — birinchi shubhali nomzod.
+- Massivda “qiymat bormi” deb izlash — O(n), `Set` va `Map` da esa — O(1).
+- Saralash — O(n log n): usiz ish bitadigan boʻlsa, maʼlumotlarni saralash kerak emas.
+- Maʼlumotlar bazasi yordam beradi, lekin murakkablikni bekor qilmaydi: indekssiz soʻrov ham butun jadvalni koʻrib chiqadi (indekslar haqida maʼlumotlar bazalari modulida gaplashamiz).
+
+## Eng muhimi
+
+- Algoritm — qadamlar ketma-ketligi; turli algoritmlar bitta masalani har xil tezlikda yechadi.
+- Tezlik soniyalar bilan emas, maʼlumotlar koʻpayganda qadamlar sonining oʻsishi bilan tasvirlanadi.
+- O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ) — oʻsish sinflari, tezdan sekinga qarab.
+- Oʻsha maʼlumotlar boʻyicha ichma-ich sikllar O(n²) beradi.
+- `Set` va `Map` xotirani vaqtga almashtirish imkonini beradi.
+- Serverlar uchun eng yomon holat muhim.
