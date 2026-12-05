@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckButtons } from "@/components/lesson/check-buttons";
 import { CheckResults } from "@/components/lesson/check-results";
 import { CodeEditor } from "@/components/lesson/code-editor";
 import { Help } from "@/components/lesson/help";
 import { useCheck } from "@/components/lesson/use-check";
 import type { WebTask } from "@/content/schema";
+import { useNearViewport } from "@/hooks/use-near-viewport";
 import { buildWebDocument, checkWebTask } from "@/lib/checks/web";
 import { useDraftStore } from "@/store/draft-store";
 
@@ -40,6 +41,8 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
   const css = savedCss ?? task.starter.css;
   const usesCss = task.starter.css !== "" || task.solution.css !== "";
   const preview = usePaused(buildWebDocument({ html, css }), 400);
+  const previewArea = useRef<HTMLDivElement>(null);
+  const isPreviewNear = useNearViewport(previewArea);
 
   const run = () => {
     void check(() => checkWebTask({ html, css }, task.checks));
@@ -70,15 +73,21 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
             />
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div ref={previewArea} className="flex min-w-0 flex-col gap-1">
           <p className="text-sm font-medium">Так выглядит ваша страница</p>
-          {/* An empty sandbox: no scripts, and no access to this page. */}
-          <iframe
-            title={`Предпросмотр: ${task.title}`}
-            sandbox=""
-            srcDoc={preview}
-            className="min-h-64 w-full flex-1 resize-y rounded-lg border bg-white"
-          />
+          {isPreviewNear ? (
+            // An empty sandbox: no scripts, and no access to this page.
+            <iframe
+              title={`Предпросмотр: ${task.title}`}
+              sandbox=""
+              srcDoc={preview}
+              className="min-h-64 w-full flex-1 resize-y rounded-lg border bg-white"
+            />
+          ) : (
+            // The preview is drawn when the task comes near the screen. Drawn with the page, the
+            // previews of a whole lesson would load before anything else could respond.
+            <div aria-hidden="true" className="min-h-64 w-full flex-1 rounded-lg border bg-white" />
+          )}
         </div>
       </div>
       <CheckButtons
