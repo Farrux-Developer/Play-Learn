@@ -1,0 +1,161 @@
+## Maʼlumotlar tuzilmasi — aql bilan saqlash usuli
+
+Massiv — roʻyxat uchun qulay quti. Lekin turli masalalar uchun maʼlumotlarni saqlash va olishning turli usullari kerak. Maʼlumotlarni tashkil etish usuli ruxsat etilgan amallar toʻplami bilan birga **maʼlumotlar tuzilmasi** deb ataladi. Toʻgʻri tanlangan tuzilma sekin dasturni tez dasturga aylantiradi. Bu darsda — siz doim uchratadigan uchta tuzilma.
+
+## Stek
+
+**Stek** — “likopchalar taxlami”. Faqat ustiga qoʻyish va faqat ustidan olish mumkin. Bu tamoyil **LIFO**, _last in — first out_ deb ataladi: “oxirgi kirgan — birinchi chiqadi”.
+
+Amallar:
+
+| Amal      | Nima qiladi                |
+| --------- | -------------------------- |
+| `push(x)` | `x` ni ustiga qoʻyish      |
+| `pop()`   | ustkisini olib, qaytarish  |
+| `peek()`  | ustkisini olmasdan koʻrish |
+
+```javascript
+class Stack {
+  #items = [];
+  push(value) {
+    this.#items.push(value);
+  }
+  pop() {
+    return this.#items.pop();
+  }
+  peek() {
+    return this.#items[this.#items.length - 1];
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+```
+
+Klass (`class`) — oʻz maʼlumotlari va metodlariga ega obyektlar yaratish uchun qolip. Maydon nomi oldidagi `#` belgisi uni **xususiy** qiladi: tashqaridan undan foydalanib boʻlmaydi, faqat metodlar toʻplami qoladi.
+
+Stek qayerda uchraydi:
+
+- brauzerdagi **“Orqaga”** tugmasi va amalni **bekor qilish** (`Ctrl+Z`);
+- **chaqiruvlar steki** — dastur qaysi funksiyaga qaytish kerakligini shunday eslab qoladi; ichma-ich chaqiruvlar haddan tashqari koʻpayib ketganda “stek toʻlib ketishi” (_stack overflow_) xatosi yuz beradi;
+- **qavslarni** tekshirish.
+
+### Qavslar haqidagi masala
+
+`{[()]}` ifodasida qavslar toʻgʻri qoʻyilganini, `{[(])}` da esa notoʻgʻri ekanini qanday bilamiz? Har bir ochuvchi qavsni stekka qoʻyamiz, yopuvchi qavsni uchratganda esa stekning tepasiga qaraymiz: u yerda uning **jufti** boʻlgan ochuvchi qavs turishi kerak.
+
+```javascript
+function isBalanced(text) {
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+  const stack = new Stack();
+
+  for (const symbol of text) {
+    if (symbol === "(" || symbol === "[" || symbol === "{") {
+      stack.push(symbol);
+    } else if (symbol in pairs) {
+      if (stack.pop() !== pairs[symbol]) return false;
+    }
+  }
+  return stack.size === 0;
+}
+```
+
+Yopuvchi qavsda stek boʻsh boʻlsa yoki tepada juft boʻlmagan qavs tursa — darhol notoʻgʻri. Oxirida ham stek boʻsh boʻlishi kerak: aks holda yopilmagan qavslar qolgan.
+
+## Navbat
+
+**Navbat** — doʻkondagi navbat kabi: oxirgi boʻlib keldingizmi — oxiriga turasiz, xizmat esa boshidan koʻrsatiladi. Bu tamoyil **FIFO**, _first in — first out_ deb ataladi: “birinchi kirgan — birinchi chiqadi”.
+
+| Amal         | Nima qiladi                   |
+| ------------ | ----------------------------- |
+| `enqueue(x)` | navbat oxiriga turish         |
+| `dequeue()`  | birinchisini olish            |
+| `peek()`     | birinchisini olmasdan koʻrish |
+
+```javascript
+class Queue {
+  #items = [];
+  enqueue(value) {
+    this.#items.push(value);
+  }
+  dequeue() {
+    return this.#items.shift();
+  }
+  peek() {
+    return this.#items[0];
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+```
+
+Navbat qayerda uchraydi:
+
+- serverdagi **topshiriqlar navbatlari**: xat yuborish, yuklangan videoni qayta ishlash, hisobot tayyorlash. Yuklama keskin oshganda soʻrovlar yoʻqolmaydi, ijrochilar esa ularni navbat bilan oladi;
+- hujjatlarni **chop etish**, video **buferi**;
+- graflarda **eniga** aylanib chiqish (bu haqda keyingi darsda).
+
+<Callout type="tip">
+
+Massivdagi `shift()` ning oʻz narxi bor: birinchi element olingach, qolganlari suriladi (O(n)). Katta maʼlumotlar uchun haqiqiy navbatlarda bogʻlangan roʻyxat yoki halqasimon bufer ishlatiladi, lekin gʻoyani tushunish uchun massiv yetarli.
+
+</Callout>
+
+## Xesh-jadval: Map va Set
+
+Qiymatni kalit boʻyicha bir zumda qanday topish mumkin: masalan, telefon raqami boʻyicha ismni bilish? Butun roʻyxatni koʻrib chiqish juda uzoq. Bunda **xesh-jadval** yordamga keladi.
+
+Gʻoya: maxsus **xesh-funksiya** kalitni (“+7 900…”) songa aylantiradi va bu son qiymat qaysi “katakda” yotganini darhol koʻrsatadi. Hech narsani koʻrib chiqish shart emas: katak raqamini hisobladingiz va unga qaradingiz. Ikki xil kalit bitta raqam olsa (**kolliziya**), qiymatlar katakda yonma-yon yotadi va faqat shu ikkitasini koʻrib chiqishga toʻgʻri keladi.
+
+JavaScriptda xesh-jadvallardan ikki tur orqali foydalaniladi:
+
+- **`Map`** — “kalit → qiymat”, kalit istalgan narsa boʻlishi mumkin;
+- **`Set`** — takrorlanmas qiymatlar toʻplami.
+
+```javascript
+const phones = new Map();
+phones.set("Lola", "+7 900 111-11-11");
+phones.set("Bobur", "+7 900 222-22-22");
+
+phones.get("Lola"); // "+7 900 111-11-11"
+phones.has("Malika"); // false
+phones.size; // 2
+
+const unique = new Set([1, 2, 2, 3, 3, 3]); // {1, 2, 3}
+```
+
+`get`, `set`, `has` amallarining tezligi oʻrtacha **O(1)**. Oldingi darslarda `Set` va `Map` yechimlarni O(n²) dan O(n) gacha tezlashtirganining sababi aynan shu.
+
+### Chastotalarni sanash
+
+`Map` ni qoʻllashning klassik usuli — biror narsa necha marta uchraganini sanash:
+
+```javascript
+const counts = new Map();
+for (const word of words) {
+  counts.set(word, (counts.get(word) ?? 0) + 1);
+}
+```
+
+Soʻz hali yoʻq boʻlsa, `counts.get(word)` `undefined` qaytaradi va `??` operatori 0 ni qoʻyadi. Soʻng `Map` ni `[...counts]` juftliklar massiviga osongina aylantirib, masalan, chastotasi boʻyicha saralash mumkin. Eng ommabop soʻrovlar, sahifalarga tashriflar soni, maʼlumotlardagi takrorlar shunday sanaladi.
+
+## Tuzilmani qanday tanlash kerak
+
+| Masala                                                      | Tuzilma |
+| ----------------------------------------------------------- | ------- |
+| Raqami boʻyicha murojaat qilish, roʻyxatni saqlash          | massiv  |
+| Qiymatni kalit boʻyicha topish, chastotalarni sanash        | `Map`   |
+| “Avval boʻlganmi” deb tekshirish, takrorlarni olib tashlash | `Set`   |
+| Oxirgi amalni qaytarish, ichma-ich joylashuv                | stek    |
+| Kelish tartibida qayta ishlash                              | navbat  |
+
+Tuzilmani tanlash koʻpincha algoritmning oʻzidan muhimroq: yaxshi saqlash dasturning qolgan qismini soddalashtiradi.
+
+## Eng muhimi
+
+- Stek (LIFO): `push`, `pop`, `peek`; bekor qilish, chaqiruvlar steki va qavslarni tekshirishda qoʻllanadi.
+- Navbat (FIFO): `enqueue`, `dequeue`; serverdagi topshiriqlar va eniga aylanib chiqishda qoʻllanadi.
+- Xesh-jadval (`Map`, `Set`) qiymatni kalit boʻyicha oʻrtacha O(1) vaqtda topadi.
+- `Map` orqali chastotalarni sanash — odatiy usul: `counts.set(key, (counts.get(key) ?? 0) + 1)`.
+- Tuzilmani eng koʻp kerak boʻladigan amallarga qarab tanlang.
