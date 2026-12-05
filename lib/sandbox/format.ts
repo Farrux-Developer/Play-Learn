@@ -11,9 +11,7 @@ const identifier = /^[\p{L}_$][\p{L}\p{N}_$]*$/u;
 function list(items: string[], total: number, messages: SandboxMessages): string {
   const rest = total - items.length;
 
-  return rest > 0
-    ? [...items, fill(messages.more, { count: rest })].join(", ")
-    : items.join(", ");
+  return rest > 0 ? [...items, fill(messages.more, { count: rest })].join(", ") : items.join(", ");
 }
 
 // A page element, from the sandbox's document.

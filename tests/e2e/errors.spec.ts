@@ -67,20 +67,16 @@ test("a page that fails while rendering gives way to the error page, and can be 
 test("a failure in the layout itself gives way to a page with its own document", async ({
   page,
 }) => {
-  // The header's badge words its streak with Intl.PluralRules, on every page.
+  // The header's badge asks what day it is, on every page (hooks/use-learner.ts).
   await page.addInitScript(() => {
-    const select: unknown = Reflect.get(Intl.PluralRules.prototype, "select");
-    if (typeof select !== "function") return;
+    const getDate: unknown = Reflect.get(Date.prototype, "getDate");
+    if (typeof getDate !== "function") return;
     let isBroken = true;
-    Reflect.set(
-      Intl.PluralRules.prototype,
-      "select",
-      function (this: Intl.PluralRules, ...args: unknown[]) {
-        if (isBroken) throw new Error("A failure made by the test.");
+    Reflect.set(Date.prototype, "getDate", function (this: Date, ...args: unknown[]) {
+      if (isBroken) throw new Error("A failure made by the test.");
 
-        return Reflect.apply(select, this, args) as unknown;
-      },
-    );
+      return Reflect.apply(getDate, this, args) as unknown;
+    });
     Object.assign(window, {
       repair: () => {
         isBroken = false;

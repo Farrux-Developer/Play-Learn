@@ -10,7 +10,9 @@ describe("sitemap", () => {
 
   it("lists every page of the site in every language, at the site's origin", () => {
     const expected = routing.locales.flatMap((locale) =>
-      sitePaths(tracksIn(locale)).map((path) => (path === "/" ? `/${locale}` : `/${locale}${path}`)),
+      sitePaths(tracksIn(locale)).map((path) =>
+        path === "/" ? `/${locale}` : `/${locale}${path}`,
+      ),
     );
 
     expect(entries.map((entry) => new URL(entry.url).pathname)).toEqual(expected);

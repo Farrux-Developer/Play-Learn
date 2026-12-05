@@ -219,9 +219,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
         ) : (
           <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 *:h-15 sm:grid-cols-3" />
         )}
-        <p className="text-sm text-muted-foreground">
-          {t("reward", { xp: GAME_LEVEL_XP })}
-        </p>
+        <p className="text-sm text-muted-foreground">{t("reward", { xp: GAME_LEVEL_XP })}</p>
       </section>
 
       <div className="flex flex-col gap-3">

@@ -38,9 +38,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
 
       const messages = sandboxMessages(tSandbox);
 
-      return task.type === "sql"
-        ? checkSql(task, code, messages)
-        : checkCode(task, code, messages);
+      return task.type === "sql" ? checkSql(task, code, messages) : checkCode(task, code, messages);
     });
   };
 
@@ -48,9 +46,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
     <div className="flex flex-col gap-4">
       {task.type === "sql" && (
         <details className="rounded-lg border bg-background p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            {t("tables")}
-          </summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("tables")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.setup.trim()}</code>
           </pre>
@@ -58,9 +54,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
       )}
       {task.type === "code" && task.html !== undefined && task.html !== "" && (
         <details className="rounded-lg border bg-background p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            {t("page")}
-          </summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("page")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.html.trim()}</code>
           </pre>

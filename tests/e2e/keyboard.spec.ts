@@ -138,7 +138,9 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
 const answerTasks = ["choice", "input", "number", "order"].flatMap((kind) => {
   const found = lessons.find(({ lesson }) => lesson.tasks.some((task) => task.type === kind));
   const task = found?.lesson.tasks.find((entry) => entry.type === kind);
-  return found && task ? [{ path: `/ru/tracks/${found.track.slug}/${found.lesson.slug}`, task }] : [];
+  return found && task
+    ? [{ path: `/ru/tracks/${found.track.slug}/${found.lesson.slug}`, task }]
+    : [];
 });
 
 test("the course has choice, number and order tasks to answer", () => {

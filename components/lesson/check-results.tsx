@@ -109,9 +109,7 @@ export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined })
           ))}
         </ul>
       )}
-      {outcome && outcome.logs.length > 0 && (
-        <Output lines={outcome.logs} label={t("output")} />
-      )}
+      {outcome && outcome.logs.length > 0 && <Output lines={outcome.logs} label={t("output")} />}
       {outcome?.expected && (
         <div className="grid gap-3 sm:grid-cols-2">
           {outcome.actual && <DataTable table={outcome.actual} caption={t("yourResult")} />}

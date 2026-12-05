@@ -14,7 +14,10 @@ export const layoutNamespaces = [
   "Tracks",
 ] as const satisfies readonly (keyof Messages)[];
 
-export const lessonNamespaces = ["Lesson", "Sandbox"] as const satisfies readonly (keyof Messages)[];
+export const lessonNamespaces = [
+  "Lesson",
+  "Sandbox",
+] as const satisfies readonly (keyof Messages)[];
 
 export const gameNamespaces = ["Game"] as const satisfies readonly (keyof Messages)[];
 

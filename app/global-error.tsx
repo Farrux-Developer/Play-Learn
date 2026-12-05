@@ -36,7 +36,11 @@ const button =
 // of the app: this file is downloaded with every page, apart from the layout, and whatever it
 // imported would be downloaded a second time.
 export default function GlobalError({ error, retry }: GlobalErrorProps) {
-  const locale = useSyncExternalStore(subscribeToNothing, addressLocale, () => routing.defaultLocale);
+  const locale = useSyncExternalStore(
+    subscribeToNothing,
+    addressLocale,
+    () => routing.defaultLocale,
+  );
   const t = messages[locale];
 
   useEffect(() => {

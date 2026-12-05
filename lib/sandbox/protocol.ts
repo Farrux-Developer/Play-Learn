@@ -23,8 +23,7 @@ export type CompileResponse = {
 };
 
 export type RunRequest = (
-  | { kind: "code"; request: CodeRequest }
-  | { kind: "sql"; request: SqlRequest; source: string }
+  { kind: "code"; request: CodeRequest } | { kind: "sql"; request: SqlRequest; source: string }
 ) & { messages: SandboxMessages };
 
 export type RunResponse =

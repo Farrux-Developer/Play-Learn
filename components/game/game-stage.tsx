@@ -116,11 +116,7 @@ export function GameStage() {
           </div>
         ) : (
           <>
-            <div
-              role="img"
-              aria-label={t("field")}
-              className="absolute inset-0"
-            >
+            <div role="img" aria-label={t("field")} className="absolute inset-0">
               <SceneErrorBoundary
                 onError={() => {
                   setOutcome("failed");

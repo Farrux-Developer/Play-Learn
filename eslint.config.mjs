@@ -43,7 +43,8 @@ const eslintConfig = defineConfig([
         "error",
         { selector: "JSXText[value=/\\p{L}/u]", message: translate },
         {
-          selector: ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/\\p{L}/u]",
+          selector:
+            ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/\\p{L}/u]",
           message: translate,
         },
         { selector: `${spokenAttribute} > Literal[value=/\\p{L}/u]`, message: translate },

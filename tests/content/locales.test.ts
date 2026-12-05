@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Lesson, Task, Track, WebCheck } from "@/content/schema";
 import { routing } from "@/i18n/routing";
 import { type Course, courses } from "@/tests/content/courses";
-import { proseOf, withoutCode } from "@/tests/content/prose";
+import { withoutCode } from "@/tests/content/prose";
 
 // What a check looks at is the same in every language; the text it looks for is not.
 function checkShape(check: WebCheck) {
@@ -107,10 +107,7 @@ function textOf({ lessons, tracks }: Course): { where: string; text: string }[] 
   return [
     ...tracks.map((track) => ({
       where: `${track.slug}: titles`,
-      text: JSON.stringify(
-        track,
-        (key, value: unknown) => (key === "lessons" ? undefined : value),
-      ),
+      text: JSON.stringify(track, (key, value: unknown) => (key === "lessons" ? undefined : value)),
     })),
     ...lessons.flatMap(({ lesson, theory }) => [
       { where: `${lesson.id}: tasks and quiz`, text: JSON.stringify(lesson) },

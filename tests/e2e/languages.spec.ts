@@ -1,4 +1,4 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Locator, type Page, expect, test } from "@playwright/test";
 import { routing } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
@@ -231,7 +231,9 @@ test.describe("what a page tells search engines", () => {
     request,
   }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
-    const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
+    const listed = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+      ([, url]) => new URL(url).pathname,
+    );
 
     expect(listed.sort()).toEqual([...sitePages].sort());
     expect(xml).toContain('hreflang="uz"');
@@ -251,6 +253,11 @@ test.describe("the fonts", () => {
         .filter((face) => face.family.replaceAll(/["']/g, "") === name)
         .map((face) => ({ range: face.unicodeRange, status: face.status }));
     }, family);
+  // The font that an element asks for first.
+  const firstFamily = (element: Locator) =>
+    element.evaluate((node) =>
+      getComputedStyle(node).fontFamily.split(",")[0].trim().replaceAll(/["']/g, ""),
+    );
   const covers = (range: string, letter: string) => {
     const code = letter.codePointAt(0) ?? 0;
 
@@ -265,14 +272,10 @@ test.describe("the fonts", () => {
     page,
   }) => {
     await page.goto("/uz/tracks");
-    const body = await page.locator("body").evaluate((element) => {
-      return getComputedStyle(element).fontFamily.split(",")[0]?.trim().replaceAll(/["']/g, "");
-    });
-    const heading = await page.getByRole("heading", { level: 1 }).evaluate((element) => {
-      return getComputedStyle(element).fontFamily.split(",")[0]?.trim().replaceAll(/["']/g, "");
-    });
+    const body = await firstFamily(page.locator("body"));
+    const heading = await firstFamily(page.getByRole("heading", { level: 1 }));
 
-    for (const family of [body ?? "", heading ?? ""]) {
+    for (const family of [body, heading]) {
       const found = await faces(page, family);
       expect(found.length, family).toBeGreaterThan(0);
       // ʻ is U+02BB and ʼ is U+02BC; o and g are plain Latin letters.
@@ -287,25 +290,23 @@ test.describe("the fonts", () => {
 
   test("have Cyrillic for the body text of the Russian pages", async ({ page }) => {
     await page.goto("/ru/tracks");
-    const body = await page.locator("body").evaluate((element) => {
-      return getComputedStyle(element).fontFamily.split(",")[0]?.trim().replaceAll(/["']/g, "");
-    });
+    const body = await firstFamily(page.locator("body"));
 
-    const found = await faces(page, body ?? "");
+    const found = await faces(page, body);
     const cyrillic = found.filter((face) => covers(face.range, "\u0436"));
     expect(cyrillic.length).toBeGreaterThan(0);
     // The page has Russian words, so the browser has fetched that face.
     expect(cyrillic.some((face) => face.status === "loaded")).toBe(true);
   });
 
-  test("are not asked for Cyrillic by a page in Uzbek, which has none to draw", async ({ page }) => {
+  test("are not asked for Cyrillic by a page in Uzbek, which has none to draw", async ({
+    page,
+  }) => {
     await page.goto("/uz/tracks");
     await page.waitForLoadState("networkidle");
-    const body = await page.locator("body").evaluate((element) => {
-      return getComputedStyle(element).fontFamily.split(",")[0]?.trim().replaceAll(/["']/g, "");
-    });
+    const body = await firstFamily(page.locator("body"));
 
-    const found = await faces(page, body ?? "");
+    const found = await faces(page, body);
     const drawn = found.filter((face) => face.status === "loaded");
     expect(drawn.some((face) => covers(face.range, "\u02bb"))).toBe(true);
     expect(drawn.filter((face) => covers(face.range, "\u0436"))).toEqual([]);
@@ -338,9 +339,12 @@ test.describe("numbers", () => {
     ["uz", "1\u00a0250 XP"],
   ] as const) {
     test(`are written the way ${locale} writes them`, async ({ page }) => {
-      await page.addInitScript((value) => {
-        window.localStorage.setItem("play-learn:progress", value);
-      }, JSON.stringify(saved(25)));
+      await page.addInitScript(
+        (value) => {
+          window.localStorage.setItem("play-learn:progress", value);
+        },
+        JSON.stringify(saved(25)),
+      );
       await page.goto(inLanguage(locale, "/tracks"));
 
       await expect(page.getByRole("banner").getByText(text, { exact: true })).toBeVisible();

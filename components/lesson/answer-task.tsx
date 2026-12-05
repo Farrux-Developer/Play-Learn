@@ -213,9 +213,7 @@ export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: (
             <RichText text={task.explanation} />
           </div>
         )}
-        {verdict === false && (
-          <p className="font-medium text-warning">{t("wrong")}</p>
-        )}
+        {verdict === false && <p className="font-medium text-warning">{t("wrong")}</p>}
       </div>
       <Help hints={task.hints} />
     </div>

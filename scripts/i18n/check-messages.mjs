@@ -98,9 +98,7 @@ export function compareMessages(files) {
     for (const locale of locales.slice(1)) {
       const found = placeholders(texts.get(locale) ?? "").join(", ");
       if (found !== expected) {
-        problems.push(
-          `${key}: ${locales[0]} takes {${expected}}, ${locale} takes {${found}}`,
-        );
+        problems.push(`${key}: ${locales[0]} takes {${expected}}, ${locale} takes {${found}}`);
       }
     }
     for (const [locale, text] of texts) {

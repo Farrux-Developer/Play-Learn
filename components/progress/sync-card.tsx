@@ -142,9 +142,7 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
             </span>
           )}
           {status.state === "synced" && t("saved", { email: status.email })}
-          {status.state === "error" && (
-            <span className="text-warning">{t("unreachable")}</span>
-          )}
+          {status.state === "error" && <span className="text-warning">{t("unreachable")}</span>}
         </p>
         <div className="flex flex-wrap gap-2">
           {status.state === "error" && syncNow && (
