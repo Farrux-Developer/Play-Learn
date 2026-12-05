@@ -96,18 +96,20 @@ async function measureFocus(): Promise<Measured | null> {
   };
 }
 
-// Presses Tab until `target` has focus. In the code editor Tab indents, so Escape comes first there,
-// as a learner would press it.
+// Presses Tab until `target` has focus, unless it has already. In the code editor Tab indents, so
+// Escape comes first there, as a learner would press it.
 export async function tabTo(page: Page, target: Locator, maxPresses = 300): Promise<void> {
-  for (let press = 0; press < maxPresses; press += 1) {
+  let presses = 0;
+  while (!(await target.evaluate((element) => element === document.activeElement))) {
+    if (presses === maxPresses) {
+      throw new Error(`Tab did not reach its target within ${maxPresses} presses.`);
+    }
     if (await page.evaluate(() => document.activeElement instanceof HTMLTextAreaElement)) {
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("Tab");
-    if (await target.evaluate((element) => element === document.activeElement)) return;
+    presses += 1;
   }
-
-  throw new Error(`Tab did not reach its target within ${maxPresses} presses.`);
 }
 
 // The element that has focus now, with its focus indicator measured; null when nothing has focus.

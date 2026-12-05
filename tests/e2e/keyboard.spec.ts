@@ -142,7 +142,7 @@ test("the course has choice, number and order tasks to answer", () => {
 });
 
 for (const { path, task } of answerTasks) {
-  test(`a ${task.type} task is answered from the keyboard`, async ({ page }) => {
+  test(`the ${task.type} task is answered from the keyboard`, async ({ page }) => {
     const card = taskCard(page, task);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -206,8 +206,8 @@ test("help opens from the keyboard, and focus stays in the task", async ({ page 
   await page.waitForLoadState("networkidle");
 
   // Every hint, one at a time: the button that shows them goes away after the last one.
-  await tabTo(page, card.getByRole("button", { name: "Подсказка" }));
   for (const [index] of (task.hints ?? []).entries()) {
+    await tabTo(page, card.getByRole("button", { name: /подсказка/i }));
     await page.keyboard.press("Enter");
     await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
     expect(await card.evaluate((element) => element.contains(document.activeElement))).toBe(true);

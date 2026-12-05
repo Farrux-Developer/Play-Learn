@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 
@@ -16,15 +16,29 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
   const [shownHints, setShownHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const offersSolution = canSeeSolution && solution.length > 0;
+  const hintList = useRef<HTMLOListElement>(null);
+  // Set when the learner asks for a hint. The new hint then takes focus: a screen reader reads it,
+  // and focus does not vanish with the button, which goes away after the last hint.
+  const hasNewHint = useRef(false);
+
+  useEffect(() => {
+    if (!hasNewHint.current) return;
+    hasNewHint.current = false;
+    hintList.current?.querySelector<HTMLElement>("li:last-child")?.focus();
+  }, [shownHints]);
 
   if (hints.length === 0 && !offersSolution) return null;
 
   return (
     <div className="flex flex-col items-start gap-3">
       {shownHints > 0 && (
-        <ol className="flex w-full flex-col gap-2">
+        <ol ref={hintList} className="flex w-full flex-col gap-2">
           {hints.slice(0, shownHints).map((hint, index) => (
-            <li key={index} className="rounded-lg border border-warning/40 bg-warning/10 p-3">
+            <li
+              key={index}
+              tabIndex={-1}
+              className="rounded-lg border border-warning/40 bg-warning/10 p-3"
+            >
               <p className="text-xs font-medium text-muted-foreground">Подсказка {index + 1}</p>
               <RichText text={hint} />
             </li>
@@ -38,6 +52,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
             variant="outline"
             className="min-h-11 px-4"
             onClick={() => {
+              hasNewHint.current = true;
               setShownHints((count) => count + 1);
             }}
           >
