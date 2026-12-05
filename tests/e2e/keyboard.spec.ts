@@ -111,6 +111,9 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
   await page.goto("/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
   await tabTo(page, editor);
+  // The preview is drawn once the task comes near the screen, between the editor and the check
+  // button in the Tab order: wait for it, so that the order stays the same while the test runs.
+  await expect(page.getByTitle(`Предпросмотр: ${task.title}`)).toBeVisible();
 
   // Tab indents at the cursor, which a keyboard focus puts at the start.
   await page.keyboard.press("Tab");
