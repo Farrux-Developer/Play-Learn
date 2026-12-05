@@ -27,9 +27,11 @@ test("a link that was used already says so, and a new one can be asked for", asy
   await page.goto(link);
   await expectSaved(page, email);
 
-  // The same link once more, in a browser that has never signed in.
+  // The same link once more, in a browser that has never signed in. It has read the site in
+  // Russian: the link's address names no language, and the proxy adds the last one read.
   const context = await browser.newContext();
   const other = await context.newPage();
+  await other.goto(new URL("/ru/tracks", page.url()).href);
   await other.goto(link);
 
   await expect(syncCard(other).getByRole("status")).toHaveText(
