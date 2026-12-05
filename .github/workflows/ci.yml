@@ -136,9 +136,9 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     env:
-      # The configured build. A site with Supabase downloads supabase-js and one without does not,
-      # so this is the heavier of the two. Nothing listens at this address: an anonymous visit
-      # must not send it a request.
+      # The configured build, as a site with sign-in runs: its catalog shows the sign-in form. An
+      # anonymous visit downloads no supabase-js either way. Nothing listens at this address: such
+      # a visit must not send it a request.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
     steps:
@@ -166,7 +166,7 @@ jobs:
           bash scripts/ci/explain-failure.sh server
           exit 1
       - name: List this shard's pages
-        run: node scripts/lighthouse/pages.ts --shard ${{ matrix.shard }}/4 --origin http://localhost:3200 > lighthouse-urls.txt
+        run: node scripts/lighthouse/pages.ts --shard ${{ matrix.shard }}/${{ strategy.job-total }} --origin http://localhost:3200 > lighthouse-urls.txt
       - name: Run Lighthouse
         run: npx --yes @lhci/cli@${{ env.LHCI_VERSION }} collect $(sed 's/^/--url=/' lighthouse-urls.txt) 2>&1 | tee ci-logs/lighthouse.log || { bash scripts/ci/explain-failure.sh lighthouse; exit 1; }
       - name: Save the reports
