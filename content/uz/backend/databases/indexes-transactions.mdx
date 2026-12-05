@@ -1,0 +1,113 @@
+## Baza sekinlasha boshlaganda
+
+Jadvalda yuzta satr bor ekan, har qanday soʻrov bir zumda bajariladi. Lekin haqiqiy loyihalarda satrlar millionlab, soʻrovlar esa soniyasiga minglab. Oʻn million yozuvli foydalanuvchilar jadvalini va “foydalanuvchini pochtasi boʻyicha topish” soʻrovini tasavvur qiling. Baza uni qanday bajaradi? Standart holatda u algoritmlar haqidagi darslardagi chiziqli qidiruv kabi **butun jadvalni satrma-satr koʻrib chiqadi**. Bunga soniyalar ketadi, sayt esa kutib turadi.
+
+Vaziyatni tuzatishga **indeks** yordam beradi.
+
+## Indeks: kitob oxiridagi koʻrsatkich
+
+<Callout type="analogy">
+
+Qalin kitobdan “rekursiya” soʻzini topish uchun barcha sahifalarni oʻqimaysiz, oxiridagi alifbo koʻrsatkichini ochasiz va u orqali darhol kerakli sahifaga tushasiz. Maʼlumotlar bazasining indeksi — ustun uchun ana shunday koʻrsatkich: qiymatlarning satr manzillari bilan birga tartiblangan nusxasi.
+
+</Callout>
+
+Indeks bitta buyruq bilan yaratiladi:
+
+```sql
+CREATE INDEX idx_users_email ON users (email);
+```
+
+`idx_users_email` — indeksning nomi (`idx_` bilan boshlash odat boʻlgan), `users (email)` — u qaysi jadval va ustun boʻyicha qurilishi. Endi pochta boʻyicha qidiruv birma-bir koʻrib chiqish bilan emas, tartiblangan daraxt boʻyicha boradi: bu oʻsha O(log n) li ikkilik qidiruv. Oʻn million satr uchun — oʻn million oʻrniga yigirmaga yaqin qadam.
+
+Baza indeksdan oʻzi foydalanadi, soʻrovlarni qayta yozish shart emas.
+
+### Indeks yordam berayotganini qanday koʻrish mumkin
+
+Bazadan **soʻrov rejasini** soʻrash mumkin: u soʻrovni qanday bajarmoqchi ekanini. SQLiteda buning uchun `EXPLAIN QUERY PLAN` xizmat qiladi:
+
+```sql
+EXPLAIN QUERY PLAN SELECT name FROM users WHERE email = 'vera@example.test';
+```
+
+- Indekssiz javobda “**SCAN** users” boʻladi: jadvalni toʻliq koʻrib chiqish.
+- Indeks bilan — “**SEARCH** users USING INDEX idx_users_email”: tez qidiruv.
+
+Boshqa bazalarda (PostgreSQL, MySQL) bu buyruq `EXPLAIN` deb ataladi. Rejaga qarash odati — optimallashtirishning asosiy quroli: taxmin qilish oʻrniga nima boʻlayotganini koʻrasiz.
+
+### Indeksning oʻz narxi bor
+
+Indeks — tekin rohat emas:
+
+- u diskda **joy** egallaydi;
+- satr har safar qoʻshilganda, oʻzgartirilganda yoki oʻchirilganda baza jadvalning **barcha indekslarini** ham yangilashi kerak, shuning uchun yozish sekinlashadi.
+
+Shuning uchun indekslar ongli ravishda yaratiladi: **koʻp qidiriladigan, saralanadigan yoki jadvallar birlashtiriladigan** ustunlar uchun (masalan, tashqi kalitlar). Duch kelgan hamma narsaga yaratilmaydi.
+
+Indeks quyidagi hollarda yordam bermaydi:
+
+- soʻrovga **deyarli barcha** satrlar kerak: jadvalni boshdan oxirigacha oʻqish osonroq;
+- jadval **kichik**: birma-bir koʻrib chiqish shundoq ham bir zumda bajariladi;
+- jadvalga **doim yoziladi**, lekin kam oʻqiladi.
+
+Bir nechta ustun boʻyicha **tarkibli** indekslar (`CREATE INDEX idx ON orders (customer_id, created_at)`) boʻladi — ular ikkala ustunga ham shart qoʻyilgan soʻrovlarni tezlashtiradi — hamda yoʻl-yoʻlakay takrorlarni ham taqiqlaydigan **noyob** indekslar (`CREATE UNIQUE INDEX`) bor.
+
+## Tranzaksiyalar: hammasi yoki hech narsa
+
+Endi boshqa muammo. Siz pul oʻtkazyapsiz: bir hisobdan 300 yechish, boshqasiga esa 300 qoʻshish kerak. Bu — **ikkita** buyruq:
+
+```sql
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+```
+
+Ular orasida server ishdan chiqsa-chi? Pul birinchi hisobdan yechiladi, lekin ikkinchisiga yetib bormaydi. Uch yuz soʻm yoʻqoldi. Haqiqiy tizimda bunga yoʻl qoʻyib boʻlmaydi.
+
+Yechim — **tranzaksiya**: **toʻliq bajariladigan yoki umuman bajarilmaydigan** buyruqlar guruhi.
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+COMMIT;
+```
+
+- `BEGIN` — tranzaksiyaning boshlanishi;
+- `COMMIT` — “hammasi joyida, mustahkamlash”: oʻzgarishlar doimiy va boshqalarga koʻrinadigan boʻladi;
+- `ROLLBACK` — “bekor qilish”: baza `BEGIN` dan oldingi holatga qaytadi.
+
+Oʻrtada nimadir notoʻgʻri ketsa (xato, elektr uzilishi, cheklov buzilishi), baza ortga qaytarishni avtomatik bajaradi va hech kim pulini yoʻqotmaydi.
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+-- nimadir notoʻgʻri ketdi
+ROLLBACK;   -- 1-hisob avvalgidek qoldi
+```
+
+## ACID: toʻrtta kafolat
+
+Ishonchli tranzaksiyalarning xususiyatlari **ACID** qisqartmasi bilan eslab qolinadi:
+
+| Harf  | Xususiyat                | Maʼnosi                                                      |
+| ----- | ------------------------ | ------------------------------------------------------------ |
+| **A** | Atomicity (atomarlik)    | hammasi yoki hech narsa                                      |
+| **C** | Consistency (izchillik)  | tranzaksiyadan keyin barcha qoidalar (cheklovlar) bajarilgan |
+| **I** | Isolation (izolyatsiya)  | parallel tranzaksiyalar bir-biriga xalaqit bermaydi          |
+| **D** | Durability (chidamlilik) | mustahkamlangan narsa hatto nosozlikda ham yoʻqolmaydi       |
+
+Izolyatsiya ayniqsa qiziq. Ikki kishi bir vaqtda oxirgi chiptani sotib olayotgan boʻlsa, izolyatsiyasiz chipta ikkalasiga ham tegadi. Baza bunday amallarni natija navbat bilan bajarilgandagidek boʻladigan qilib tartibga soladi. Izolyatsiya darajasini sozlash mumkin: qancha qatʼiy boʻlsa, shuncha xavfsiz va sekin.
+
+<Callout type="tip">
+
+**Birga** bajarilishi kerak boʻlgan hamma narsani bitta tranzaksiyaga joylang: pul oʻtkazish, ombordagi qoldiqni kamaytirgan holda buyurtmani rasmiylashtirish, profil yaratgan holda foydalanuvchini roʻyxatdan oʻtkazish. Bu server dasturchisining eng muhim koʻnikmalaridan biri.
+
+</Callout>
+
+## Eng muhimi
+
+- Indeks — ustun boʻyicha tartiblangan koʻrsatkich: u boʻyicha qidiruv birma-bir koʻrib chiqish bilan emas, daraxt boʻyicha O(log n) vaqtda boradi.
+- `EXPLAIN` rejani koʻrsatadi: SCAN — butun jadvalni koʻrib chiqish, SEARCH … USING INDEX — tez qidiruv.
+- Indekslar joy egallaydi va yozishni sekinlashtiradi, shuning uchun ular koʻp qidiriladigan ustunlar uchun quriladi.
+- Tranzaksiya (`BEGIN … COMMIT`) buyruqlar guruhini toʻliq bajaradi yoki umuman bajarmaydi; `ROLLBACK` bekor qiladi.
+- ACID: atomarlik, izchillik, izolyatsiya, chidamlilik.

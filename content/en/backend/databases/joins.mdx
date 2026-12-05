@@ -1,0 +1,123 @@
+## Why not keep everything in one table
+
+Suppose an online shop keeps a single table of orders:
+
+| order | customer | city  | item   | amount |
+| ----- | -------- | ----- | ------ | ------ |
+| 1     | Anna     | Leeds | Kettle | 1500   |
+| 2     | Anna     | Leeds | Mug    | 300    |
+| 3     | Vera     | Leeds | Tea    | 250    |
+
+Anna has two orders, and her name and city are repeated in every row. And now Anna has moved to York. **All** her rows have to be found and corrected; miss one, and the database has one Anna with two cities. Contradictions like this are called **anomalies**.
+
+The way out is to keep every fact **once** and spread the data over tables. Information about people goes in one, about orders in another, and the link between them is a **reference**.
+
+## Keys
+
+Two kinds of key are needed for a link.
+
+- A **primary key** is a column that names a row without any doubt. In `customers` it is `id`.
+- A **foreign key** is a column that holds the primary key of **another** table. `orders.customer_id` holds the number of a customer from `customers`.
+
+```sql
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city TEXT NOT NULL
+);
+
+CREATE TABLE orders (
+  id INTEGER PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers (id),
+  item TEXT NOT NULL,
+  amount INTEGER NOT NULL
+);
+```
+
+The word `REFERENCES` declares a foreign key. The database will see to it that an order cannot be written for a customer who does not exist, and will not let you delete a customer who has orders (unless agreed otherwise).
+
+Now Anna is kept in one place. Has she moved? We change one row in `customers`, and the orders stay as they are: they refer to the `id`.
+
+## Kinds of link
+
+- **One to many**: one customer has many orders. The foreign key goes on the “many” side (in `orders`).
+- **One to one**: a person has one passport. It is rare; more often such data is joined into one table.
+- **Many to many**: a student has many courses, and a course has many students. It cannot be expressed directly, so a **linking table** of pairs is made:
+
+```sql
+CREATE TABLE enrollments (
+  student_id INTEGER NOT NULL REFERENCES students (id),
+  course_id INTEGER NOT NULL REFERENCES courses (id),
+  PRIMARY KEY (student_id, course_id)
+);
+```
+
+## JOIN: joining the tables back together
+
+Keeping things in parts is handy, but they have to be shown whole: “Anna, Kettle”. For that, queries join tables with the command `JOIN`:
+
+```sql
+SELECT c.name, o.item
+FROM orders o
+JOIN customers c ON c.id = o.customer_id;
+```
+
+Let us take it apart:
+
+- `orders o` and `customers c` are **aliases**: short names for the tables, so that you write `c.name` and not `customers.name`;
+- `JOIN customers c ON c.id = o.customer_id` means “join the customers, matching their `id` to the `customer_id` of the order”;
+- the alias of the table is written before the name of a column, to make it clear where the column comes from: `c.name`, `o.item`.
+
+For every row of `orders` the database finds the matching row of `customers` and glues them into one.
+
+### The inner join (JOIN)
+
+A plain `JOIN` is called an **inner** join (`INNER JOIN`): only the rows that found a match get into the result. The customer Greg, who has not ordered anything yet, will **not** be in this result: there are no orders that refer to him.
+
+### The left join (LEFT JOIN)
+
+Sometimes all the rows of the left table have to be kept, even when there is no match. `LEFT JOIN` is for that:
+
+```sql
+SELECT c.name, o.item
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id;
+```
+
+Now Greg is in the result too, only he has `NULL` in place of an item: there is no data for that column. A handy technique is finding “orphans”: customers with no orders, items with no sales:
+
+```sql
+SELECT c.name
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;
+```
+
+## JOIN together with totals
+
+Joins and grouping get on very well. How much did each one spend?
+
+```sql
+SELECT c.name, COALESCE(SUM(o.amount), 0) AS total
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id
+ORDER BY total DESC;
+```
+
+For Greg, `SUM` over an empty group returns `NULL`, and `COALESCE` replaces it with 0: it returns the first value in the list that is not `NULL`. Had we taken a plain `JOIN`, Greg would not be in the result at all.
+
+<Callout type="warning">
+
+If the condition in `ON` is forgotten or written wrongly, every row of the left table is joined to every row of the right one: 1000 customers and 10 000 orders give ten million rows. This is called a **Cartesian product**, and it usually means a mistake in the query. Always check that the join condition links the keys.
+
+</Callout>
+
+## Key points
+
+- Every fact is kept once; links between tables are built through keys.
+- A primary key names a row, and a foreign key refers to a row of another table.
+- A “many to many” link is broken down through a linking table.
+- `JOIN … ON …` joins tables where the keys match; aliases make the query shorter.
+- `JOIN` keeps only the pairs, and `LEFT JOIN` keeps all the rows of the left table (with `NULL` in place of the missing data).
+- `COALESCE` replaces `NULL` with a default value.
