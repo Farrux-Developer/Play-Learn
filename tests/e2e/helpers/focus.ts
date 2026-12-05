@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 export type FocusStop = {
   // A short description of the focused element, for messages.
@@ -94,6 +94,20 @@ async function measureFocus(): Promise<Measured | null> {
     element: `${element.tagName.toLowerCase()} "${name.trim().slice(0, 40)}"`,
     contrast,
   };
+}
+
+// Presses Tab until `target` has focus. In the code editor Tab indents, so Escape comes first there,
+// as a learner would press it.
+export async function tabTo(page: Page, target: Locator, maxPresses = 300): Promise<void> {
+  for (let press = 0; press < maxPresses; press += 1) {
+    if (await page.evaluate(() => document.activeElement instanceof HTMLTextAreaElement)) {
+      await page.keyboard.press("Escape");
+    }
+    await page.keyboard.press("Tab");
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+  }
+
+  throw new Error(`Tab did not reach its target within ${maxPresses} presses.`);
 }
 
 // The element that has focus now, with its focus indicator measured; null when nothing has focus.

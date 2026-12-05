@@ -1,7 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { tracks } from "@/content";
+import type { Task } from "@/content/schema";
+import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
-import { focusedStop, tabWalk } from "@/tests/e2e/helpers/focus";
+import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -11,6 +13,11 @@ const answerLesson = lessons.find(({ lesson }) =>
 const firstPage = lessons.find(
   ({ track, lesson }) => track.slug === "web" && lesson.slug === "first-page",
 )?.lesson;
+const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
+
+// The card of a task on its lesson page.
+const taskCard = (page: Page, task: Task) =>
+  page.locator(`section[aria-labelledby="${task.id}-title"]`);
 
 // One page of each kind: home, catalog, track, a lesson with HTML tasks, a lesson with answers.
 const pages = [
@@ -42,7 +49,7 @@ for (const path of pages) {
 }
 
 test("a preview shows a focus indicator while focus is inside it", async ({ page }) => {
-  const task = firstPage?.tasks.find((entry) => entry.type === "web");
+  const task = firstWebTask;
   if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
   const usesCss = task.starter.css !== "" || task.solution.css !== "";
 
@@ -57,4 +64,147 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
   const stop = await focusedStop(page);
   expect(stop?.element).toMatch(/^iframe "Предпросмотр/);
   expect(stop?.contrast).toBeGreaterThanOrEqual(3);
+});
+
+test("the header leads to the catalog", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const header = page.getByRole("navigation", { name: "Основная навигация" });
+  await tabTo(page, header.getByRole("link", { name: "Треки" }));
+  await page.keyboard.press("Enter");
+
+  await expect(page).toHaveURL(/\/tracks$/);
+});
+
+test("a track and its first lesson open with Enter", async ({ page }) => {
+  await page.goto("/tracks");
+  await page.waitForLoadState("networkidle");
+
+  await tabTo(page, page.locator('main a[href="/tracks/web"]'));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/tracks\/web$/);
+
+  await tabTo(page, page.locator('main a[href="/tracks/web/first-page"]'));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/tracks\/web\/first-page$/);
+});
+
+test("the editor indents with Tab, leaves with Escape then Tab, and checks with Ctrl+Enter", async ({
+  page,
+}) => {
+  const task = firstWebTask;
+  if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+  const editor = page.locator(`[id="${task.id}-html"]`);
+
+  await page.goto("/tracks/web/first-page");
+  await page.waitForLoadState("networkidle");
+  await tabTo(page, editor);
+
+  // Tab indents at the cursor, which a keyboard focus puts at the start.
+  await page.keyboard.press("Tab");
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue(`  ${task.starter.html}`);
+
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Tab");
+  await expect(editor).not.toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(editor).toBeFocused();
+  await page.keyboard.press("Control+Enter");
+  await expect(taskCard(page, task).getByRole("status")).toContainText("Не пройдено проверок");
+});
+
+test("choice, number and order tasks are answered from the keyboard", async ({ page }) => {
+  const kinds = ["choice", "input", "number", "order"].flatMap((kind) => {
+    const found = lessons.find(({ lesson }) => lesson.tasks.some((task) => task.type === kind));
+    const task = found?.lesson.tasks.find((entry) => entry.type === kind);
+    return found && task
+      ? [{ path: `/tracks/${found.track.slug}/${found.lesson.slug}`, task }]
+      : [];
+  });
+  // The course has no input task yet; it would use the same field as a number task.
+  expect(kinds.map(({ task }) => task.type)).toEqual(
+    expect.arrayContaining(["choice", "number", "order"]),
+  );
+
+  for (const { path, task } of kinds) {
+    const card = taskCard(page, task);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    if (task.type === "choice") {
+      await tabTo(page, card.locator("input").first());
+      await page.keyboard.press("Space");
+    } else if (task.type === "input" || task.type === "number") {
+      await tabTo(page, card.getByRole("textbox"));
+      await page.keyboard.type(
+        task.type === "number" ? String(task.answer) : (task.accept[0] ?? ""),
+      );
+    } else if (task.type === "order") {
+      // The first item moves down, and focus stays on it, so that it can move on.
+      const down = card.getByRole("button", { name: /^Ниже: / }).first();
+      const label = await down.getAttribute("aria-label");
+      await tabTo(page, down);
+      await page.keyboard.press("Enter");
+      expect(await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))).toBe(
+        label,
+      );
+      await tabTo(page, card.getByRole("button", { name: "Проверить" }));
+    }
+    await page.keyboard.press("Enter");
+
+    await expect(card.getByRole("status"), task.type).toContainText(/Верно!|Пока неверно/);
+  }
+});
+
+test("the quiz is answered from the keyboard", async ({ page }) => {
+  if (!firstPage) throw new Error("The course should have first-page.");
+  const quiz = page.locator("form").filter({ has: page.getByRole("radiogroup") });
+
+  await page.goto("/tracks/web/first-page");
+  await page.waitForLoadState("networkidle");
+
+  for (const [index, question] of firstPage.quiz.entries()) {
+    const shown = shuffledIndexes(question.options.length, `${firstPage.id}-${index}`);
+    const position = shown.indexOf(question.correct);
+    await tabTo(page, quiz.getByRole("radiogroup").nth(index).getByRole("radio").first());
+    // Inside a group the arrow keys move and choose; Space chooses the radio that has focus.
+    if (position === 0) await page.keyboard.press("Space");
+    for (let step = 0; step < position; step += 1) await page.keyboard.press("ArrowDown");
+  }
+  await tabTo(page, quiz.getByRole("button", { name: /Проверить ответы/ }));
+  await page.keyboard.press("Enter");
+
+  await expect(quiz.getByRole("status")).toContainText("Без единой ошибки");
+});
+
+test("help opens from the keyboard, and focus stays in the task", async ({ page }) => {
+  const task = firstWebTask;
+  if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+  const card = taskCard(page, task);
+
+  await page.goto("/tracks/web/first-page");
+  await page.waitForLoadState("networkidle");
+
+  // Every hint, one at a time: the button that shows them goes away after the last one.
+  await tabTo(page, card.getByRole("button", { name: "Подсказка" }));
+  for (const [index] of (task.hints ?? []).entries()) {
+    await page.keyboard.press("Enter");
+    await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
+    expect(await card.evaluate((element) => element.contains(document.activeElement))).toBe(true);
+  }
+
+  // A failed check offers the solution, behind a toggle.
+  await tabTo(page, page.locator(`[id="${task.id}-html"]`));
+  await page.keyboard.press("Control+Enter");
+  const toggle = card.getByRole("button", { name: "Показать решение" });
+  await tabTo(page, toggle);
+  await page.keyboard.press("Enter");
+
+  await expect(card.getByRole("button", { name: "Скрыть решение" })).toHaveAttribute(
+    "aria-expanded",
+    "true",
+  );
 });
