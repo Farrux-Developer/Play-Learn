@@ -2,6 +2,7 @@
 
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { Help } from "@/components/lesson/help";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
@@ -31,10 +32,7 @@ function Choices({ task, onAnswer }: FieldProps & { task: ChoiceTask }) {
         {several ? "Выберите все подходящие ответы" : "Выберите один ответ"}
       </legend>
       {shuffledIndexes(task.options.length, task.id).map((option) => (
-        <label
-          key={option}
-          className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-background px-3 py-2 has-checked:border-primary"
-        >
+        <ChoiceRow key={option}>
           <input
             type={several ? "checkbox" : "radio"}
             name={task.id}
@@ -49,10 +47,10 @@ function Choices({ task, onAnswer }: FieldProps & { task: ChoiceTask }) {
               setSelected(next);
               onAnswer(next.length > 0 ? isRightChoice(task.correct, next) : undefined);
             }}
-            className="size-4 shrink-0 accent-primary"
+            className={choiceInput}
           />
           <RichLine text={task.options[option] ?? ""} />
-        </label>
+        </ChoiceRow>
       ))}
     </fieldset>
   );
@@ -80,7 +78,7 @@ function Typed({ task, onAnswer }: FieldProps & { task: InputTask | NumberTask }
             onAnswer(isRightNumber(task.answer, task.tolerance ?? 0, typed));
           } else onAnswer(isAcceptedText(task.accept, typed));
         }}
-        className="min-h-11 w-full max-w-sm rounded-lg border border-input bg-background px-3"
+        className="min-h-11 w-full max-w-sm rounded-lg border border-input bg-background px-3 text-base"
       />
     </label>
   );
@@ -140,7 +138,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
             <Button
               type="button"
               variant="ghost"
-              className="size-11"
+              size="icon-touch"
               disabled={position === 0}
               data-item={item}
               data-direction="up"
@@ -154,7 +152,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
             <Button
               type="button"
               variant="ghost"
-              className="size-11"
+              size="icon-touch"
               disabled={position === order.length - 1}
               data-item={item}
               data-direction="down"
@@ -201,7 +199,7 @@ export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: (
           )}
           {task.type === "order" && <Ordering task={task} onAnswer={update} />}
         </div>
-        <Button type="submit" className="min-h-11 px-5" disabled={answer === undefined}>
+        <Button type="submit" size="touch" disabled={answer === undefined}>
           Проверить
         </Button>
       </form>

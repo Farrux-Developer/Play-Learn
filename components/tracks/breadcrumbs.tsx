@@ -1,11 +1,10 @@
 import { ChevronRight } from "lucide-react";
-import type { Route } from "next";
-import Link from "next/link";
+import { CourseLink } from "@/components/tracks/course-link";
 
 type Crumb = {
   label: string;
   // The last crumb, the current page, has no link.
-  href?: Route;
+  href?: string;
 };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
@@ -18,9 +17,9 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
             {href === undefined ? (
               <span aria-current="page">{label}</span>
             ) : (
-              <Link href={href} className="flex min-h-8 items-center hover:text-foreground">
+              <CourseLink href={href} className="flex min-h-8 items-center hover:text-foreground">
                 {label}
-              </Link>
+              </CourseLink>
             )}
           </li>
         ))}

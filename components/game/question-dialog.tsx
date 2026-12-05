@@ -68,7 +68,7 @@ export function QuestionDialog({
           </div>
           <div>
             {/* The answer buttons are gone with the answer: focus moves on to what comes next. */}
-            <Button autoFocus className="min-h-11 px-5" onClick={onContinue}>
+            <Button autoFocus size="touch" onClick={onContinue}>
               Продолжить игру
             </Button>
           </div>

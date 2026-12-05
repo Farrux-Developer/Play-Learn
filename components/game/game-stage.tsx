@@ -3,6 +3,7 @@
 import { Pause } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { cardVariants } from "@/components/card";
 import { GameDialog } from "@/components/game/game-dialog";
 import { QuestionDialog } from "@/components/game/question-dialog";
 import { TouchControls } from "@/components/game/touch-controls";
@@ -13,6 +14,7 @@ import { GAME_LEVELS } from "@/lib/game/ids";
 import { controlFor, gameInput, releaseAll } from "@/lib/game/input";
 import { isPortalOpen, rulesOf } from "@/lib/game/session";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
+import { cn } from "@/lib/utils";
 import { useGameStore } from "@/store/game-store";
 
 // Three.js and the physics engine arrive with this import, and only here: after "Играть".
@@ -97,11 +99,16 @@ export function GameStage() {
       <h2 id="quest-stage-title" className="sr-only">
         Игра
       </h2>
-      <div className="relative h-[70svh] min-h-[26rem] overflow-hidden rounded-xl border bg-card">
+      <div
+        className={cn(
+          cardVariants({ padding: "none" }),
+          "relative h-[70svh] min-h-[26rem] overflow-hidden",
+        )}
+      >
         {outcome === "failed" ? (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
             <p role="alert">Не получилось запустить игру на этом устройстве.</p>
-            <Button variant="outline" className="min-h-11 px-5" onClick={quit}>
+            <Button variant="outline" size="touch" onClick={quit}>
               Вернуться в меню
             </Button>
           </div>
@@ -161,7 +168,8 @@ export function GameStage() {
               </dl>
               <Button
                 variant="outline"
-                className="pointer-events-auto min-h-11 px-4 dark:bg-background dark:hover:bg-muted"
+                size="touch"
+                className="pointer-events-auto dark:bg-background dark:hover:bg-muted"
                 onClick={() => {
                   dispatch({ type: "pause" });
                 }}
@@ -203,14 +211,14 @@ export function GameStage() {
           </p>
           <div className="flex flex-wrap gap-3">
             <Button
-              className="min-h-11 px-5"
+              size="touch"
               onClick={() => {
                 dispatch({ type: "resume" });
               }}
             >
               Продолжить
             </Button>
-            <Button variant="outline" className="min-h-11 px-5" onClick={quit}>
+            <Button variant="outline" size="touch" onClick={quit}>
               Выйти в меню
             </Button>
           </div>
@@ -230,7 +238,7 @@ export function GameStage() {
           <div className="flex flex-wrap gap-3">
             {phase === "level-won" && (
               <Button
-                className="min-h-11 px-5"
+                size="touch"
                 onClick={() => {
                   dispatch({ type: "next-level" });
                 }}
@@ -238,7 +246,7 @@ export function GameStage() {
                 Следующий уровень
               </Button>
             )}
-            <Button variant="outline" className="min-h-11 px-5" onClick={quit}>
+            <Button variant="outline" size="touch" onClick={quit}>
               Выйти в меню
             </Button>
           </div>

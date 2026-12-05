@@ -46,6 +46,9 @@ jobs:
       - name: Format check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run format:check 2>&1 | tee ci-logs/format.log || { bash scripts/ci/explain-failure.sh format; exit 1; }
+      - name: Unused files, exports and dependencies
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run knip 2>&1 | tee ci-logs/knip.log || { bash scripts/ci/explain-failure.sh knip; exit 1; }
       - name: Unit tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run test 2>&1 | tee ci-logs/test.log || { bash scripts/ci/explain-failure.sh test; exit 1; }

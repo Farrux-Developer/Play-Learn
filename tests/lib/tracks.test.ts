@@ -5,9 +5,11 @@ import {
   courseXp,
   findLesson,
   findTrack,
+  lessonPath,
   lessonRef,
   sitePaths,
   trackLessons,
+  trackPath,
   trackSummary,
 } from "@/lib/tracks";
 
@@ -104,6 +106,13 @@ describe("courseXp", () => {
   it("adds up everything the course can give", () => {
     // Three lessons with one task each, 3 × (50 + 30 + 20), and the game's three levels, 3 × 40.
     expect(courseXp(tracks)).toBe(420);
+  });
+});
+
+describe("trackPath and lessonPath", () => {
+  it("give the addresses of a track's page and of a lesson's page under it, from their slugs", () => {
+    expect(trackPath({ slug: "web" })).toBe("/tracks/web");
+    expect(lessonPath({ slug: "web" }, { slug: "first-page" })).toBe("/tracks/web/first-page");
   });
 });
 

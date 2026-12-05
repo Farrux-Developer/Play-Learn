@@ -16,7 +16,7 @@ export const completionKinds = [
   "game_level",
 ] as const;
 
-export type CompletionKind = (typeof completionKinds)[number];
+type CompletionKind = (typeof completionKinds)[number];
 
 const kindByKey: Record<CompletionKey, CompletionKind> = {
   completedTasks: "task",
@@ -26,7 +26,7 @@ const kindByKey: Record<CompletionKey, CompletionKind> = {
   completedGameLevels: "game_level",
 };
 
-export type CompletionRow = {
+type CompletionRow = {
   kind: CompletionKind;
   item_id: string;
   completed_at: string;

@@ -20,7 +20,7 @@ export function isAcceptedText(accept: readonly string[], value: string): boolea
 }
 
 // Reads "1 000", "0,5" and "−2" too.
-export function parseNumber(text: string): number | undefined {
+function parseNumber(text: string): number | undefined {
   const cleaned = text.replace(/\s/g, "").replace("−", "-").replace(",", ".");
 
   return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(cleaned) ? Number(cleaned) : undefined;
