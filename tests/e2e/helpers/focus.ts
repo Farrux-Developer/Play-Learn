@@ -12,9 +12,16 @@ type Measured = FocusStop & { key: string; frame: boolean };
 // Runs in the page. Measures the focus indicator of the focused element: a solid outline at least
 // 2px wide, or else the first visible layer of its box-shadow. The browser's own `auto` outline
 // does not count.
-function measureFocus(): Measured | null {
+async function measureFocus(): Promise<Measured | null> {
   const element = document.activeElement;
   if (!(element instanceof HTMLElement) || element === document.body) return null;
+
+  // An indicator that fades in (the buttons' ring has a transition) is measured once it has, as a
+  // person sees it; an endless animation gets a second.
+  const settled = Promise.all(
+    element.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+  );
+  await Promise.race([settled, new Promise((resolve) => setTimeout(resolve, 1000))]);
 
   // Paints CSS colors over each other on one pixel and reads back red, green, blue and alpha. A
   // color the canvas cannot parse paints nothing.
