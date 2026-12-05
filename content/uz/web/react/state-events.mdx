@@ -1,0 +1,138 @@
+## Oʻzgarib turadigan interfeys
+
+Avval yozgan barcha komponentlaringiz “qotib qolgan” edi: maʼlumotni oldi va chizdi. Lekin haqiqiy ilova harakatlarga javob beradi: tugma bosildi — son oʻzgardi, matn kiritildi — koʻrsatma yangilandi. Demak, komponentga **xotira** kerak: oʻzgarib turadigan maʼlumotlar saqlanadigan joy. Bu xotira **holat** (_state_) deb ataladi.
+
+## Nega oddiy oʻzgaruvchi toʻgʻri kelmaydi
+
+Sanagichni “toʻgʻridan-toʻgʻri” yozib koʻramiz:
+
+```jsx
+function Counter() {
+  let count = 0;
+
+  return (
+    <button
+      onClick={() => {
+        count = count + 1;
+      }}
+    >
+      {count}
+    </button>
+  );
+}
+```
+
+U ikki sababga koʻra ishlamaydi. Birinchidan, oddiy oʻzgaruvchining oʻzgarishi Reactga rasmni yangilash kerakligini **bildirmaydi**. Ikkinchidan, komponent — har bir qayta chizishda boshidan bajariladigan funksiya, shuning uchun `count` har safar yana nolga aylanadi.
+
+## useState huki
+
+Reactda xotira uchun maxsus funksiyalar — **huklar** bor. Ularning birinchisi — `useState`:
+
+```jsx
+import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return <button onClick={() => setCount(count + 1)}>Bosildi: {count}</button>;
+}
+```
+
+`const [count, setCount] = useState(0);` yozuvini tahlil qilamiz:
+
+- `useState(0)` Reactdan boshlangʻich qiymati 0 boʻlgan xotira katagini soʻraydi;
+- javob sifatida **ikki elementli massiv** keladi: joriy qiymat va uni almashtiradigan funksiya;
+- nomlarni oʻzingiz oʻylab topasiz; `[nimadir, setNimadir]` deb yozish odat tusiga kirgan.
+
+`setCount(5)` ni chaqirganingizda quyidagi ketma-ketlik sodir boʻladi:
+
+1. React yangi qiymatni eslab qoladi;
+2. komponentni **qaytadan** chaqiradi;
+3. bu safar `useState` 5 ni beradi va ekran yangilanadi.
+
+<Callout type="analogy">
+
+Komponent — sahnaga har chiqqanida rolini “toza varaqdan” oʻynaydigan aktyor. Holat esa suflyorning choʻntagidagi qogʻozcha: “oʻtgan safar hisob 4 edi”. Aktyor har chiqishida shu qogʻozchani soʻraydi va shunga qarab oʻynaydi.
+
+</Callout>
+
+<Callout type="warning">
+
+Huklar qoidasi: ularni faqat komponentning yuqori darajasida chaqiring — shartlar, sikllar va ichki funksiyalar ichida emas. React huklarni chaqirilish tartibiga qarab ajratadi va bu tartib har bir chizishda bir xil boʻlishi kerak.
+
+</Callout>
+
+## Hodisalar
+
+Hodisani qayta ishlovchi atribut orqali uzatiladi: `onClick`, `onChange`, `onSubmit`. Nom kichik `on` bilan va hodisaning katta harfi bilan yoziladi. Qiymati — **funksiya**:
+
+```jsx
+<button onClick={() => setCount(0)}>Nolga qaytarish</button>
+```
+
+Koʻp uchraydigan xato — funksiyani uzatish oʻrniga uni chaqirib yuborish:
+
+```jsx
+<button onClick={setCount(0)}>Nolga qaytarish</button>   // xato: chaqiruv chizish paytida sodir boʻladi
+<button onClick={() => setCount(0)}>Nolga qaytarish</button>   // toʻgʻri
+```
+
+Chaqiruv yozilsa, u chizish paytida bajariladi, holatni oʻzgartiradi, yangi chizishni keltirib chiqaradi va shu tariqa cheksiz davom etadi.
+
+### Avvalgi qiymat asosida yangilash
+
+Yangi qiymat eskisidan hisoblansa, funksiya uzatish ishonchliroq:
+
+```jsx
+setCount((current) => current + 1);
+```
+
+React eng yangi qiymatni oʻzi qoʻyib beradi. Bu ketma-ket bir nechta yangilanish boʻlganda muhim.
+
+## Boshqariladigan kiritish maydonlari
+
+Kiritish maydonini holat bilan shunday bogʻlash mumkinki, holat yagona haqiqat manbai boʻladi:
+
+```jsx
+function LiveGreeting() {
+  const [name, setName] = useState("");
+
+  return (
+    <div>
+      <input value={name} onChange={(event) => setName(event.target.value)} />
+      <p>{name === "" ? "Ismingizni kiriting" : `Salom, ${name}!`}</p>
+    </div>
+  );
+}
+```
+
+Bu yerda ikkita atribut bor va ular doim juft yuradi: `value={name}` — “holatdagini koʻrsat” va `onChange` — “odam yozganda holatni yangila”. `event.target.value` — maydondagi joriy matn. Bunday maydon **boshqariladigan** maydon deb ataladi.
+
+## Holatni “joyida” oʻzgartirib boʻlmaydi
+
+React oʻzgarishni faqat unga **yangi** qiymat berilgandagina sezadi. Shuning uchun holatdagi massiv va obyektlar toʻgʻridan-toʻgʻri oʻzgartirilmaydi, ularning nusxasi yaratiladi:
+
+```jsx
+// Avval
+const [items, setItems] = useState(["non"]);
+
+// Notoʻgʻri: eski massiv oʻzgartirildi, React esa buni sezmaydi
+items.push("sut");
+setItems(items);
+
+// Toʻgʻri: yangi massiv
+setItems([...items, "sut"]); // qoʻshish
+setItems(items.filter((item) => item !== "non")); // oʻchirish
+setItems(items.map((item) => (item === "non" ? "patir" : item))); // almashtirish
+```
+
+Uch nuqta `...items` eski massiv elementlarini yangisiga “sochib” beradi. Obyektlarda ham xuddi shunday: `setUser({ ...user, age: 28 })`.
+
+## Eng muhimi
+
+- Holat — komponentning xotirasi: `const [qiymat, setQiymat] = useState(boshlangich)`.
+- Setterni chaqirish qiymatni eslab qoladi va Reactni komponentni qayta chizishga majbur qiladi.
+- `onClick`, `onChange` va boshqa qayta ishlovchilarga funksiyaning chaqiruvi emas, oʻzi uzatiladi.
+- Kiritish maydoni holat bilan `value` va `onChange` juftligi orqali bogʻlanadi.
+- Holatdagi massiv va obyektlar oʻzgartirilmaydi, nusxa bilan almashtiriladi: `[...items, yangi]`, `filter`, `map`.
+- Huklar faqat komponentning yuqori darajasida chaqiriladi.

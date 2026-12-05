@@ -1,0 +1,137 @@
+## Why React was invented
+
+While a page is simple, it is easy to write it in HTML and bring it to life with small scripts. But picture the feed of a social network: hundreds of cards, each with a counter of likes, buttons, pop-up menus. If every detail is changed by hand (“find this paragraph and replace the number in it”), the code soon turns into a tangle.
+
+**React** is a JavaScript library that offers another approach: you describe **how the interface should look** for the current data, and React itself changes only what has changed on the page.
+
+<Callout type="analogy">
+
+Without React you are a painter who runs around the house touching up spots. With React you bring a new drawing of the room, and the crew decides what to repaint.
+
+</Callout>
+
+A **library** is ready code, written by other people, that you plug into your own program.
+
+## A component is a function
+
+An interface in React is built out of **components**. A component is an ordinary JavaScript function that returns markup.
+
+```jsx
+function Greeting() {
+  return <h1>Good afternoon!</h1>;
+}
+```
+
+A **function** is a named set of instructions; the word `return` means “here is the result”. The JavaScript module tells you more about functions.
+
+Two rules:
+
+1. The name of a component starts with a **capital letter**.
+2. A component **returns** markup (or `null` when there is nothing to show).
+
+## JSX: markup inside JavaScript
+
+What comes after `return` looks like HTML, but it is **JSX**, an extension of JavaScript. Before the code runs, a special program turns JSX into ordinary function calls, so the browser understands it all.
+
+The differences from HTML that people trip over most:
+
+| HTML           | JSX                | Why                               |
+| -------------- | ------------------ | --------------------------------- |
+| `class="card"` | `className="card"` | `class` is taken in JavaScript    |
+| `<br>`         | `<br />`           | every tag has to be closed        |
+| `for="email"`  | `htmlFor="email"`  | `for` is a loop                   |
+
+If the markup takes several lines, wrap it in round brackets:
+
+```jsx
+function Profile() {
+  return (
+    <div className="card">
+      <h2>Marina</h2>
+      <p>A photographer from York</p>
+    </div>
+  );
+}
+```
+
+## One root element
+
+A component returns **one** element. If there are several side by side, wrap them in a common `div` or in a **fragment**: empty tags that do not appear on the page.
+
+```jsx
+function Title() {
+  return (
+    <>
+      <h1>My blog</h1>
+      <p>I write about travel</p>
+    </>
+  );
+}
+```
+
+## Curly braces: a window into JavaScript
+
+Inside markup, `{ }` can hold any **expression**, that is, anything that gives a value: a variable, a calculation, a function call.
+
+```jsx
+function Order() {
+  const price = 250;
+  const count = 4;
+
+  return (
+    <p>
+      Items: {count}. To pay: {price * count} pence.
+    </p>
+  );
+}
+```
+
+The braces work in attributes too: `<img src={photoUrl} alt={name} />`.
+
+<Callout type="warning">
+
+Quotes and curly braces are not mixed. `alt="{name}"` shows the literal text `{name}`. The right way is `alt={name}`.
+
+</Callout>
+
+## Components made of components
+
+The main strength of React is reuse. A finished component is written like a tag:
+
+```jsx
+function Cat() {
+  return <span>🐈</span>;
+}
+
+function CatShelter() {
+  return (
+    <div>
+      <h2>Our shelter</h2>
+      <Cat />
+      <Cat />
+      <Cat />
+    </div>
+  );
+}
+```
+
+The tag `<Cat />` means “run the function `Cat` and put here what it returned”. A large application is a tree of such components: a page is made of a header and a feed, the feed of cards, a card of an avatar and buttons.
+
+## How it gets onto the page
+
+In a real project you say once where to put the main component:
+
+```jsx
+import { createRoot } from "react-dom/client";
+
+createRoot(document.getElementById("root")).render(<App />);
+```
+
+In the tasks there is no need to do this: the check draws your component itself and looks at what came out.
+
+## Key points
+
+- React describes an interface through components: functions that return markup.
+- The names of components start with a capital letter and are used like tags: `<Cat />`.
+- JSX is almost HTML, but with `className`, tags that must be closed, and one root element.
+- JavaScript values are put in with curly braces.

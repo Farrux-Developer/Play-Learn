@@ -135,7 +135,7 @@ form.addEventListener("submit", (event) => {
   ],
   quiz: [
     {
-      prompt: "DOM nima?",
+      prompt: "DOM deganda nima tushuniladi?",
       options: [
         "Sahifani bezash tili",
         "Brauzer HTMLni aylantiradigan va JavaScript boshqaradigan obyektlar daraxti",

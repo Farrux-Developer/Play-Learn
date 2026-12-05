@@ -1,0 +1,139 @@
+## Belgilashdan tashqarida sodir boʻladigan hamma narsa
+
+Reactda komponent bir ishni qilishi kerak: maʼlumotga qarab belgilashni qaytarishi. Lekin ilovalarga boshqa narsalar ham kerak: varaq sarlavhasini oʻzgartirish, taymerni ishga tushirish, serverdan maʼlumot yuklash, oyna oʻlchami oʻzgarishiga obuna boʻlish. Bunday amallar **qoʻshimcha effektlar** deb ataladi — ular komponentdan tashqaridagi dunyoga tegadi.
+
+Ularni toʻgʻridan-toʻgʻri komponent tanasida bajarsangiz, har bir qayta chizishda takrorlanadi, hatto uni buzib ham qoʻyadi. Effektlar uchun alohida joy bor — **`useEffect`** huki.
+
+## useEffect
+
+```jsx
+import { useEffect, useState } from "react";
+
+function TitleSync() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = `Bosishlar: ${count}`;
+  }, [count]);
+
+  return <button onClick={() => setCount(count + 1)}>Bosildi: {count}</button>;
+}
+```
+
+`useEffect` ikkita argument oladi:
+
+1. **effekt funksiyasi** — React uni komponentni ekranga chizib boʻlgandan **keyin** chaqiradi;
+2. **bogʻliqliklar massivi** — effekt bogʻliq boʻlgan qiymatlar roʻyxati.
+
+Massiv effekt qachon qayta bajarilishini boshqaradi:
+
+| Massiv                 | Effekt qachon ishga tushadi                                  |
+| ---------------------- | ------------------------------------------------------------ |
+| `[]` (boʻsh)           | bir marta, birinchi chizishdan keyin                         |
+| `[count]`              | birinchi chizishdan keyin va `count` har oʻzgarganidan keyin |
+| umuman koʻrsatilmagan  | har bir chizishdan keyin (bu deyarli hech qachon kerak emas) |
+
+Qoida oddiy: effekt komponentdagi oʻzgaruvchidan (holat, xossa) foydalansa, uni bogʻliqliklarda koʻrsatish kerak.
+
+<Callout type="warning">
+
+Bogʻliqliklar massivi yoʻq effektda holatni yangilamang: `setCount` qayta chizishni chaqiradi, qayta chizish effektni yana ishga tushiradi va shu tariqa cheksiz davom etadi. Massivni har doim bering.
+
+</Callout>
+
+## Oʻzidan keyin yigʻishtirish
+
+Effekt biror narsani — taymerni, obunani — ishga tushirsa, komponent sahifadan olib tashlanganda uni toʻxtatish kerak. Aks holda taymer ishlayveradi va konsolda endi yoʻq narsani yangilashga urinish haqidagi xatolar paydo boʻladi.
+
+Buning uchun effektdan **tozalash funksiyasi qaytariladi**. React uni effekt qayta ishga tushishidan oldin va komponent olib tashlanganda chaqiradi:
+
+```jsx
+function Stopwatch({ delay = 1000 }) {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSeconds((current) => current + 1);
+    }, delay);
+
+    return () => clearInterval(id); // yigʻishtirish
+  }, [delay]);
+
+  return <output>{seconds}</output>;
+}
+```
+
+Bu yerda `setInterval` funksiyani har `delay` millisekundda chaqiradi, `clearInterval(id)` esa taymerni toʻxtatadi. Eʼtibor bering: son `setSeconds((current) => current + 1)` yozuvi bilan yangilanadi. `setSeconds(seconds + 1)` deb yozilsa, taymer birinchi qiymatni “eslab qoladi” va bitta sonni qayta-qayta yozaveradi.
+
+<Callout type="analogy">
+
+Effekt — joyiga borib tayyorlanadigan reportaj: yetib keldingiz, uskunalarni oʻrnatdingiz va ishni boshladingiz. Tozalash funksiyasi — uskunalarni yigʻishtirib, uyga qaytish. Yigʻishtirmasdan ketsangiz, joyida kabellar qolib ketadi.
+
+</Callout>
+
+## Reactda formalar
+
+JavaScript modulida forma bilan shunday ishlagan edingiz: uni `querySelector` orqali topdingiz, `submit` hodisasiga obuna boʻldingiz. Reactda forma ham komponent, maydonlari esa **boshqariladigan** maydonlar, yaʼni ularning qiymatlari holatda turadi:
+
+```jsx
+function SubscribeForm() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault(); // sahifani qayta yuklamaslik
+    setSent(true);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Pochta
+        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+      </label>
+      <button type="submit">Obuna boʻlish</button>
+      {sent && <p>Rahmat, {email}!</p>}
+    </form>
+  );
+}
+```
+
+Barcha usullar sizga tanish: matn uchun `useState`, yangilash uchun `onChange`, `preventDefault` chaqirilgan `onSubmit`, yuborilgandan keyin xabarni koʻrsatish uchun esa `&&`.
+
+## Mini-ilovani yigʻamiz
+
+Ishlar roʻyxati — klassik oʻquv masalasi, chunki unda barcha asosiy gʻoyalar uchraydi:
+
+- **holat**: maydondagi matn va ishlar massivi;
+- **hodisalar**: formani yuborish va “Oʻchirish” tugmasini bosish;
+- **roʻyxatlar va kalitlar**: massiv boʻyicha `map`, har bir ishning noyob `id` qiymati;
+- **shartlar**: boʻsh ishlar qoʻshilmaydi;
+- **oʻzgarmaslik**: massiv “joyida” tuzatilmaydi, yangisi bilan almashtiriladi.
+
+Holatdagi massiv ustida bajariladigan odatiy amallar:
+
+```jsx
+setTasks([...tasks, newTask]); // qoʻshish
+setTasks(tasks.filter((task) => task.id !== id)); // oʻchirish
+setTasks(tasks.map((task) => (task.id === id ? { ...task, done: true } : task))); // oʻzgartirish
+```
+
+## Bundan keyin qayerga
+
+Siz boʻsh fayldan ishlaydigan interfeysgacha boʻlgan yoʻlni bosib oʻtdingiz. Bundan keyin quyidagilarni oʻrganish mumkin:
+
+- **marshrutlash**: bitta ilovada bir nechta sahifa;
+- **maʼlumot yuklash**: serverdan maʼlumotni qanday olish va koʻrsatish;
+- **murakkabroq holat**: maʼlumot birdaniga koʻp komponentga kerak boʻlganda;
+- **Next.js**: React asosidagi freymvork, Play-Learnning oʻzi ham shunda yasalgan;
+- **TypeScript**: xatolarni ishga tushirishdan oldin tutadigan turlar tekshiruvi.
+
+Eng foydalisi esa: oʻzingiz uchun kichik ilova oʻylab toping (odatlar kundaligi, filmlar roʻyxati, kalkulyator) va uni yasang. Loyiha har qanday darsdan yaxshiroq oʻrgatadi.
+
+## Eng muhimi
+
+- Qoʻshimcha effektlar — belgilashdan tashqaridagi amallar; ular `useEffect` ichida bajariladi.
+- Effekt chizishdan keyin ishga tushadi; uni qachon qayta ishga tushirishni bogʻliqliklar massivi hal qiladi.
+- Effektdan taymer va obunalarni toʻxtatadigan tozalash funksiyasi qaytariladi.
+- Reactda forma — boshqariladigan maydonlar hamda `event.preventDefault()` chaqirilgan `onSubmit`.
+- Mini-ilova holat, hodisalar, roʻyxatlar, shartlar va massivlarni nusxa bilan almashtirishdan yigʻiladi.

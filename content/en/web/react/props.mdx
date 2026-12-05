@@ -1,0 +1,121 @@
+## One component, many faces
+
+In the last lesson you wrote the component `Cat`, which always shows the same thing. But a real interface is hundreds of parts that look alike and differ in content: a product card, a comment, an avatar. Nobody writes a separate component for every comment!
+
+The answer is **props** (short for _properties_). They are the data that a parent passes to a component. The component stays one and the same, and how it looks depends on what was passed into it.
+
+<Callout type="analogy">
+
+A component is a biscuit cutter, and props are the dough. There is one cutter, but the biscuits come out of different dough: with cinnamon, with chocolate, with nuts.
+
+</Callout>
+
+## How to pass them and how to receive them
+
+Props are written in the markup like HTML attributes:
+
+```jsx
+<Greeting name="Anna" />
+<Greeting name="Leo" />
+```
+
+And the component receives them as **one object**, the first argument of the function:
+
+```jsx
+function Greeting(props) {
+  return <h2>Hello, {props.name}!</h2>;
+}
+```
+
+The result is “Hello, Anna!” and “Hello, Leo!”. There is one function, called twice with different data.
+
+## Destructuring
+
+Writing `props.` before every prop is tiresome. JavaScript has a short form that takes values out of an object right in the brackets of the function:
+
+```jsx
+function Greeting({ name }) {
+  return <h2>Hello, {name}!</h2>;
+}
+```
+
+The curly braces in the list of parameters mean: “from the object of props, take `name`”. If there are several props, they are listed with commas: `function Card({ title, price })`.
+
+## What can be passed
+
+Strings are written in quotes, and everything else in curly braces:
+
+```jsx
+<Avatar
+  name="Anna" // a string
+  size={48} // a number
+  isOnline={true} // a boolean
+  tags={["friend", "family"]} // an array
+  user={{ id: 7 }} // an object: the outer braces are the “window into JavaScript”, the inner ones the object
+  onClick={() => console.log("click")} // a function
+/>
+```
+
+Notice: `size="48"` passes a **string**, and `size={48}` passes a **number**. They are different types, and you can calculate with a number.
+
+One more shortcut: an attribute without a value means `true`. `<Avatar isOnline />` is the same as `isOnline={true}`.
+
+## Default values
+
+If the parent did not pass a prop, it is `undefined`. For optional props it is handy to set a spare value straight away:
+
+```jsx
+function Button({ label = "Press", size = 16 }) {
+  return <button style={{ fontSize: size }}>{label}</button>;
+}
+
+<Button />                 // “Press”, 16
+<Button label="Buy" />     // “Buy”, 16
+```
+
+## children: nested content
+
+Sometimes a component needs to be given not one value but a whole piece of markup, the way it is done with ordinary tags: `<div>…</div>`. Everything written between the opening and the closing tag of a component arrives in the special prop **`children`**:
+
+```jsx
+function Panel({ title, children }) {
+  return (
+    <section className="panel">
+      <h2>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <Panel title="News">
+      <p>The exhibition opens today.</p>
+      <p>Entry is free.</p>
+    </Panel>
+  );
+}
+```
+
+The panel does not know in advance what will be inside, and it does not care: it simply draws the heading and shows `children`. That is how frames, cards, modal windows and other general wrappers are made.
+
+## Data flows from top to bottom
+
+The main rule of props: **a component only reads them**. You cannot write `props.name = "Leo"` inside `Greeting`. The parent decides what to pass, and the child only shows what it got.
+
+This order is called **one-way data flow**. It makes a program predictable: if something on the screen is wrong, it is enough to look at where the data came from, because the path is always one, from top to bottom. And how do you make data that changes over time, such as a counter of likes? For that a component has state. We will meet it in one of the next lessons.
+
+<Callout type="tip">
+
+The name of a prop should explain its meaning: `price` is better than `p`, and `isOnline` is clearer than `status`. By tradition, boolean props start with `is` or `has`.
+
+</Callout>
+
+## Key points
+
+- Props are the data that a parent passes to a component through attributes.
+- A component receives them as an object; it is handy to take them apart in the brackets: `function Card({ title })`.
+- Strings go in quotes and the rest in `{ }`; `size="48"` and `size={48}` are different types.
+- Optional props are given a default value.
+- Everything between the tags of a component arrives in `children`.
+- Props are only read: it is the parent that changes them.
