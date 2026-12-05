@@ -7,6 +7,20 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+// axe cannot judge the contrast of text over a gradient, an image or another element: it files
+// such text as "incomplete". The body's glow is a gradient behind the top of every page, so for the
+// scan the body takes the glow's brightest colour, the worst it can put behind text.
+const glowAsSolid =
+  "body { background: color-mix(in srgb, var(--primary) 15%, var(--background)) !important; }";
+
+// Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
+// case worked out.
+const checkedByHand = [
+  // The hero's labels: --foreground on --card at 80% over the scene. Over pure white, the brightest
+  // thing the scene could show, that is 8.4:1.
+  "[data-direction] > span",
+];
+
 // The page's window once axe-core's script has run in it.
 type AxeWindow = Window & {
   axe?: { run: (context: Document, options: RunOptions) => Promise<AxeResults> };
@@ -33,32 +47,50 @@ function isLargeText(node: NodeResult): boolean {
 }
 
 // Every problem axe finds on the page as it is now, one line per element: the rules of WCAG A and
-// AA, and 4.5:1 contrast for large text as well, which the WCAG AA rule holds only to 3:1.
+// AA; 4.5:1 contrast for large text as well, which the WCAG AA rule holds only to 3:1; and text
+// whose contrast axe could not judge, unless it is checked by hand above.
 export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   if (!(await page.evaluate(() => (window as AxeWindow).axe !== undefined))) {
     await page.addScriptTag({ path: axeSource });
   }
+  const glow = await page.addStyleTag({ content: glowAsSolid });
 
-  const [standard, enhanced] = await page.evaluate(async (tags) => {
-    const axe = (window as AxeWindow).axe;
-    if (!axe) throw new Error("axe-core did not load.");
-    // One run at a time: axe refuses to start while another run is going.
-    const wcag = await axe.run(document, {
-      iframes: false,
-      runOnly: { type: "tag", values: tags },
-    });
-    const contrast = await axe.run(document, {
-      iframes: false,
-      runOnly: { type: "rule", values: ["color-contrast-enhanced"] },
-    });
+  const { standard, enhanced, unjudged } = await page.evaluate(
+    async ({ tags, handChecked }) => {
+      const axe = (window as AxeWindow).axe;
+      if (!axe) throw new Error("axe-core did not load.");
+      // One run at a time: axe refuses to start while another run is going.
+      const wcag = await axe.run(document, {
+        iframes: false,
+        runOnly: { type: "tag", values: tags },
+      });
+      const contrast = await axe.run(document, {
+        iframes: false,
+        runOnly: { type: "rule", values: ["color-contrast-enhanced"] },
+      });
+      const notJudged = wcag.incomplete.find((rule) => rule.id === "color-contrast")?.nodes ?? [];
 
-    return [wcag, contrast];
-  }, wcagTags);
+      return {
+        standard: wcag,
+        enhanced: contrast,
+        unjudged: notJudged.filter((node) => {
+          const [selector] = node.target;
+          const element = typeof selector === "string" ? document.querySelector(selector) : null;
+          return !element || element.closest(handChecked) === null;
+        }),
+      };
+    },
+    { tags: wcagTags, handChecked: checkedByHand.join(", ") },
+  );
+  await glow.evaluate((element) => {
+    if (element instanceof Element) element.remove();
+  });
 
   return [
     ...standard.violations.flatMap((rule) => rule.nodes.map((node) => describe(rule.id, node))),
     ...enhanced.violations.flatMap((rule) =>
       rule.nodes.filter(isLargeText).map((node) => describe(rule.id, node)),
     ),
+    ...unjudged.map((node) => describe("color-contrast (unjudged)", node)),
   ];
 }
