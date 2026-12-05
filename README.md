@@ -219,8 +219,8 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run knip
-npm run test        # 750+ unit tests
-npm run test:e2e    # 190+ browser tests against a production build
+npm run test        # 2200+ unit tests
+npm run test:e2e    # 390+ browser tests against a production build
 ```
 
 CI adds two jobs that need more than a laptop usually has ready:
