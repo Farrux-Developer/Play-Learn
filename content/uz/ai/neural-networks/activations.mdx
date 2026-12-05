@@ -1,0 +1,96 @@
+## Neyron yigʻindini chiqaradi, keyin-chi
+
+Oldingi darsda neyron vaznli yigʻindini hisoblab, darhol hal qilar edi: noldan kattami yoki yoʻqmi. Bu faollashtirishning eng qoʻpol shakli — “pogʻona”: 0 yoki 1, hech qanday oraliq tuslarsiz. Haqiqiy tarmoqlarga ravonroq va moslashuvchanroq funksiyalar kerak. Ular **faollashtirish funksiyalari** deb ataladi va har bir neyronning vaznli yigʻindisidan keyin turadi.
+
+## Egilish nima uchun kerak
+
+Avval asosiy savol: faollashtirishsiz ish bitmaydimi? Bitmaydi, mana nima uchun. Aytaylik, birinchi qatlam `y = 2x + 1` ni, ikkinchisi esa `z = 3y − 4` ni hisoblaydi. Oʻrniga qoʻyamiz: `z = 3(2x + 1) − 4 = 6x − 1`. Yana toʻgʻri chiziq chiqdi! Qancha chiziqli qatlam qoʻymang, ular bitta chiziqli formulaga yigʻilib qoladi va toʻgʻri chiziqdan murakkabroq hech narsani oʻrgana olmaydi.
+
+Tarmoq murakkab bogʻliqliklarni oʻrganishi uchun qatlamlar orasiga **nochiziqlilik** qoʻyiladi: chiziqni “sindiradigan” funksiya. Faollashtirish funksiyasi — aynan shu.
+
+<Callout type="analogy">
+
+Bir nechta tekis taxtani uchma-uch istalgan burchak ostida ulang — siniq chiziq hosil boʻladi. Yetarlicha koʻp kalta kesmalardan istalgan ravon egri chiziqni terib chiqish mumkin. Tarmoqdagi nochiziqlilik — “sinish joylari”, neyronlar esa — egri chiziq quriladigan kesmalar.
+
+</Callout>
+
+## Mashhur funksiyalar
+
+### Sigmoida
+
+```javascript
+function sigmoid(x) {
+  return 1 / (1 + Math.exp(-x));
+}
+```
+
+Istalgan sonni 0 dan 1 gacha boʻlgan qiymatga ravon aylantiradi. Nolda — 0.5, katta musbat sonlarda — deyarli 1, katta manfiy sonlarda — deyarli 0. “Ehtimollik” olish kerak boʻlganda qulay — masalan, “ha yoki yoʻq” deb hal qiladigan tarmoqning oxirida. Kamchiligi: moduli katta qiymatlarda grafik deyarli gorizontal boʻlib qoladi va oʻqitish sekinlashadi.
+
+### ReLU
+
+```javascript
+function relu(x) {
+  return Math.max(0, x);
+}
+```
+
+ReLU (_rectified linear unit_): manfiy boʻlgan hamma narsa nolga aylanadi, musbati oʻzgarishsiz oʻtadi. Bu juda sodda funksiya va aynan shuning uchun chuqur tarmoqlarda standartga aylangan: uni hisoblash tez, oʻqitishni esa sekinlashtirmaydi. ReLU li neyron yigʻindi manfiy boʻlganda “jim turadi”, musbat boʻlganda esa unga mutanosib ravishda “gapiradi”.
+
+### Giperbolik tangens
+
+`tanh` sigmoidaga oʻxshaydi, lekin −1 dan 1 gacha boʻlgan qiymatlarni chiqaradi va nolga nisbatan simmetrik. Ilgari undan yashirin qatlamlarda koʻp foydalanilgan.
+
+## Softmax: bir nechtasidan birini tanlaymiz
+
+Koʻp sinfdan birini (mushuk, it, qush) tanlash kerak boʻlsa, tarmoq oxirgi qatlamda har bir sinfga bittadan son — “ball” chiqaradi. Lekin ballarni talqin qilish qiyin: 2.3, −0.4, 1.1. Ehtimolliklar boʻlgani yaxshi. Buning uchun **softmax** bor:
+
+```
+ehtimollik_i = e^(ball_i) / (e^(ball_1) + e^(ball_2) + …)
+```
+
+Har bir ball eksponentaga koʻtariladi (shunda u musbat boʻladi), soʻng yakunda bir chiqishi uchun umumiy yigʻindiga boʻlinadi.
+
+```javascript
+function softmax(scores) {
+  const max = Math.max(...scores);
+  const exps = scores.map((score) => Math.exp(score - max));
+  const total = exps.reduce((sum, value) => sum + value, 0);
+  return exps.map((value) => value / total);
+}
+
+console.log(softmax([2, 1, 0.1])); // ≈ [0.659, 0.242, 0.099]
+```
+
+`max` turgan satrga eʼtibor bering. Eksponenta shiddat bilan oʻsadi: `e¹⁰⁰⁰` ni kompyuter endi ifodalay olmaydi va cheksizlik chiqaradi, cheksizlikni cheksizlikka boʻlish esa `NaN` beradi. Barcha ballardan eng kattasi ayirilsa, natija oʻzgarmaydi (umumiy koʻpaytuvchi qisqarib ketadi), lekin sonlar kichikligicha qoladi. Bunday usul **sonli barqarorlik** deb ataladi va mashinali oʻqitishda doim uchraydi.
+
+Javobni topish uchun eng katta ehtimollikning oʻrni olinadi — bu **argmax**:
+
+```javascript
+let best = 0;
+for (let i = 1; i < probabilities.length; i++) {
+  if (probabilities[i] > probabilities[best]) best = i;
+}
+```
+
+## Faollashtirishni qanday tanlash kerak
+
+| Qayerda                    | Nima olinadi            | Nima uchun                                          |
+| -------------------------- | ----------------------- | --------------------------------------------------- |
+| Yashirin qatlamlar         | ReLU (yoki variantlari) | sodda va tez, yaxshi oʻqitiladi                     |
+| “Ha/yoʻq” chiqishi         | sigmoida                | 0 dan 1 gacha natija ehtimollik sifatida            |
+| “Koʻpdan bittasi” chiqishi | softmax                 | barcha sinflar boʻyicha ehtimolliklar, yigʻindisi 1 |
+| “Son” chiqishi             | faollashtirishsiz       | istalgan son kerak, jumladan manfiysi ham           |
+
+<Callout type="tip">
+
+Faollashtirish **har bir neyronga alohida** qoʻllanadi, softmax esa butun qatlamga birdaniga, chunki ehtimolliklar bir-biriga bogʻliq: biri oshsa, qolganlari kamayishi shart.
+
+</Callout>
+
+## Eng muhimi
+
+- Nochiziqli faollashtirishsiz har qanday tarmoq bitta toʻgʻri chiziqqa keladi; faollashtirish tarmoqqa moslashuvchanlik beradi.
+- Sigmoida sonni 0 dan 1 gacha oraliqqa oʻtkazadi, ReLU manfiy qiymatlarni nolga aylantiradi.
+- Softmax sinflarning ballarini yigʻindisi 1 boʻlgan ehtimolliklarga aylantiradi; javob — ehtimolligi eng katta sinf (argmax).
+- `exp` dan oldin toʻlib ketmasligi uchun ballardan eng kattasi ayiriladi.
+- Yashirin qatlamlarda odatda ReLU ishlatiladi, chiqish qatlami esa masalaga qarab tanlanadi.

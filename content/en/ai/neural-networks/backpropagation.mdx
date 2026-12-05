@@ -1,0 +1,111 @@
+## The main question of training a network
+
+We have a network with thousands of weights. We ran it on an example, and it was wrong. How do we find out **exactly which** weights are to blame, and which way to change them? Trying every weight by hand is impossible. We need a way that gives the answer for all the weights at once. It is called **backpropagation of the error**, and it is perhaps the most important idea of neural networks.
+
+<Callout type="analogy">
+
+A factory has turned out a faulty batch. The director asks the head of the shop, who asks the foremen, who ask the workers: “What part of the faulty goods is down to you?” The blame “flows” from the result back along the chain, and everyone gets a share. It is the same in a network: the error at the output is shared out among the layers until it reaches every weight.
+
+</Callout>
+
+## The derivative: how the result reacts to a weight
+
+Recall gradient descent: to improve a parameter you need its **derivative**, that is, how much and which way the error changes if the parameter is moved a tiny bit.
+
+A derivative can be estimated “by feel”: move the value forward and back and look at the difference:
+
+```javascript
+function numericalGradient(f, x, h = 0.00001) {
+  return (f(x + h) - f(x - h)) / (2 * h);
+}
+
+console.log(numericalGradient((x) => x * x, 3)); // ≈ 6
+```
+
+To estimate the gradient of a network of a million weights this way, the network would have to be run a million times. That is too costly. So derivatives are derived as formulas, and the numerical estimate is kept for checking.
+
+## The chain rule
+
+A network is a chain of nested operations: input → sum → activation → error. How do we find out how a change in the first link affects the last? The **chain rule** says: multiply the effect of every link.
+
+Take one neuron: `out = sigmoid(w·x + b)`, and the error is `E = (out − y)²`. The chain:
+
+```
+w  →  the sum z = w·x + b  →  out = sigmoid(z)  →  E = (out − y)²
+```
+
+The effect of every link on the next:
+
+- `E` on `out`: `2 · (out − y)`;
+- `out` on `z`: `out · (1 − out)` (that is what the derivative of the sigmoid looks like);
+- `z` on `w`: `x`.
+
+Multiply them, and you have the effect of `w` on the error:
+
+```
+dE/dw = 2·(out − y) · out·(1 − out) · x
+dE/db = 2·(out − y) · out·(1 − out) · 1
+```
+
+In code:
+
+```javascript
+function neuronGradients(x, y, w, b) {
+  const out = sigmoid(w * x + b);
+  const common = 2 * (out - y) * out * (1 - out);
+  return { dw: common * x, db: common };
+}
+```
+
+The common factor `common` is worked out once and used for both parameters: the efficiency of the method lies exactly in this kind of reuse.
+
+## How it works in a network of many layers
+
+For a network of several layers the same thing is done layer after layer, **from the end**:
+
+1. **The forward pass.** We run the network on an example and remember the values of every layer on the way. We get the answer and the error.
+2. **The backward pass.** We go from the last layer to the first. For every layer, knowing how the error depends on its output, we work out how it depends on its weights (and on its input, to pass that back).
+3. **The update.** We move every weight against its derivative, as in gradient descent.
+
+The great achievement of the method is that **one backward pass gives the gradients for all the weights at once**, and it costs about as much as one forward pass. That is why networks with billions of parameters can be trained at all.
+
+In practice derivatives do not have to be programmed by hand. Libraries (PyTorch, TensorFlow, JAX) do it themselves: they record all the operations of the forward pass and then “unwind” the chain backwards automatically. This is called **automatic differentiation**. But to understand what happens inside, it is worth going the way by hand once, as you have done.
+
+## Training a neuron
+
+Let us put it all together: for the neuron of the example, at every epoch we average the gradients over the examples and move the parameters.
+
+```javascript
+function trainNeuron(data, epochs, learningRate) {
+  let w = 0;
+  let b = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    let sumW = 0;
+    let sumB = 0;
+    for (const { x, y } of data) {
+      const { dw, db } = neuronGradients(x, y, w, b);
+      sumW += dw;
+      sumB += db;
+    }
+    w -= (learningRate * sumW) / data.length;
+    b -= (learningRate * sumB) / data.length;
+  }
+  return { w, b };
+}
+```
+
+Given the examples `x = 0, 1` with the answer 0 and `x = 2, 3` with the answer 1, the neuron finds the border near `x = 1.5` by itself: after training it gives values below 0.5 for small numbers and above it for large ones.
+
+## Pitfalls
+
+- **The vanishing gradient.** In the “tails” of the sigmoid the derivative is almost zero. In a deep network the gradient, multiplied layer after layer by small numbers, can vanish, and the early layers stop learning. This is one of the reasons why ReLU pushed the sigmoid out of hidden layers.
+- **The exploding gradient.** The opposite case: the numbers grow from layer to layer, and training “explodes”. Careful initialisation and clipping the gradient help.
+- **Mistakes in the formulas.** Check them with a numerical estimate, as you did.
+
+## Key points
+
+- Backpropagation works out the gradient of the error for every weight of the network in one pass backwards.
+- The method rests on the chain rule: the effects of the links of the chain are multiplied.
+- The algorithm: a forward pass, a backward pass, moving the parameters against the gradient.
+- A numerical estimate of the derivative is no good for training, but it checks formulas very well.
+- In real projects a library works out the derivatives: automatic differentiation.
