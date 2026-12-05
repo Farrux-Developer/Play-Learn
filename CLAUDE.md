@@ -14,7 +14,7 @@ email magic-link sign-in. The design and its reasons are in
 `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
 
 The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
-AI, Backend, Game Dev), joined by glowing paths, with a "Начать обучение" button. The server
+AI, Backend, Game Dev), joined by glowing paths, with a "Start learning" button. The server
 draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
@@ -149,10 +149,10 @@ Pages:
   design system.
 - `app/[locale]/error.tsx` stands in for a page that fails while rendering; the layout, with the
   header, stays. `app/global-error.tsx` stands in for a failure of the layout itself, so it brings
-  its own document, styles and fonts (`app/fonts.ts` serves both documents), and is built from
-  plain elements: whatever it imported from the app would be downloaded twice.
-  `app/[locale]/not-found.tsx` is the only 404 page. All three are a `ProblemPage`. The error pages take `retry`, which fetches the
-  failed part again; `reset` only renders it again.
+  its own document, styles and fonts (`app/fonts.ts` serves both documents), and is built from plain
+  elements: whatever it imported from the app would be downloaded twice.
+  `app/[locale]/not-found.tsx` is the only 404 page. All three are a `ProblemPage`. The error pages
+  take `retry`, which fetches the failed part again; `reset` only renders it again.
 - An unknown track or lesson answers 200 on its first request and 404 afterwards: Cache Components
   sends the page's shell before the page can say that it does not exist. Next.js marks it
   `noindex` either way.
@@ -292,9 +292,9 @@ The game (Code Quest):
   from the score, so replaying cannot add XP and two devices still merge by union.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
-- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Play"
-  loads the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's
-  questions in the page's language (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
+- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Play" loads
+  the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's questions in
+  the page's language (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
 - Physics runs at a fixed step of 1/60 s. Moving platforms are placed from the step count, and the
   ground under the character is worked out from the level's data, so a slow frame cannot change a
   level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
@@ -314,13 +314,14 @@ The game (Code Quest):
   mirrors them for Three.js, and a test fails when the two drift apart.
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
-- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to
-  `h6` use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in
-  their `latin` subset; a browser test fails if a font without them takes their place. Space
-  Grotesk has no Cyrillic glyphs, so Cyrillic headings fall back to Inter. For that, nothing may stand between the two in the font list:
-  `app/fonts.ts` turns off the stand-in that next/font would add for Space Grotesk, a local Arial,
-  which has Cyrillic and would take those letters on every machine with Arial. CI's machines have
-  no Arial, so only the list itself can be tested (`tests/e2e/home.spec.ts`).
+- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to `h6`
+  use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
+  `latin` subset; a browser test fails if a font without them takes their place. Space Grotesk has
+  no Cyrillic glyphs, so Cyrillic headings fall back to Inter. For that, nothing may stand between
+  the two in the font list: `app/fonts.ts` turns off the stand-in that next/font would add for Space
+  Grotesk, a local Arial, which has Cyrillic and would take those letters on every machine with
+  Arial. CI's machines have no Arial, so only the list itself can be tested
+  (`tests/e2e/home.spec.ts`).
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
   and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
   imported by `app/globals.css`, are what those components animate and vary with: keep them.
@@ -421,9 +422,8 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 - Write for a reader who has never coded: define every term at its first use, and start with an
   everyday analogy.
 - Write currency in words («руб.», “soʻm”), and keep Latin letters within Latin-1, the two Uzbek
-  signs aside. One ₽, or a letter
-  such as ā, makes the page download Inter's latin-ext font (85 KB); `tests/content/fonts.test.ts`
-  enforces it.
+  signs aside. One ₽, or a letter such as ā, makes the page download Inter's latin-ext font (85 KB);
+  `tests/content/fonts.test.ts` enforces it.
 - Each lesson has three or more tasks and exactly five quiz questions. Every `code` and `sql`
   task has a starter and a solution, and `tests/content/solutions.test.ts` runs them in Node with
   the real esbuild, sql.js, linkedom, React and three: the solution must pass every test and the

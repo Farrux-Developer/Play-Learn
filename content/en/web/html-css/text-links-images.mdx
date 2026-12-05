@@ -1,0 +1,139 @@
+## Marking meaning inside text
+
+In the last lesson you wrote headings and paragraphs. But a real text has words that matter more than the rest. HTML has separate tags for them:
+
+| Tag      | What it means              | How it usually looks |
+| -------- | -------------------------- | -------------------- |
+| `strong` | “very important”           | bold                 |
+| `em`     | “said with stress”         | italic               |
+| `br`     | a line break               | —                    |
+| `hr`     | a border between topics    | a horizontal line    |
+
+```html
+<p>Do not leave <strong>the iron switched on</strong>. It is <em>really</em> dangerous.</p>
+<p>Address:<br />5 Garden Street<br />Bristol</p>
+<hr />
+```
+
+The `br` and `hr` tags do not wrap any text, so they have no closing tag. Such tags are called **empty**.
+
+<Callout type="tip">
+
+Do not reach for `strong` just to get bold letters. If all you need is to set a word apart by colour or by the look of its letters, that is a job for CSS (the next lessons are about it). A tag should answer the question “what does this mean?”, not “how does this look?”.
+
+</Callout>
+
+## Lists
+
+Lists are the most common thing on websites: menus, the steps of an instruction, goods in a shop. There are two kinds.
+
+- `ul` (_unordered list_) is a bulleted list, where the order does not matter.
+- `ol` (_ordered list_) is a numbered list, where the order matters.
+
+Every item is an `li` (_list item_) element of its own. The items go **inside** `ul` or `ol`:
+
+```html
+<h2>What to take on a hike</h2>
+<ul>
+  <li>A tent</li>
+  <li>A sleeping bag</li>
+  <li>A torch</li>
+</ul>
+
+<h2>How to light a campfire</h2>
+<ol>
+  <li>Gather dry twigs</li>
+  <li>Stack them like a little hut</li>
+  <li>Light the paper from below</li>
+</ol>
+```
+
+Anything can go inside an `li`, another list included. That is how lists with several levels are made:
+
+```html
+<ul>
+  <li>
+    Fruit
+    <ul>
+      <li>Apples</li>
+      <li>Pears</li>
+    </ul>
+  </li>
+  <li>Vegetables</li>
+</ul>
+```
+
+## Links
+
+The word **hypertext** in the name of HTML means exactly this: text with links. A link is made with the `a` tag (from _anchor_). Where it leads is given by the `href` attribute:
+
+```html
+<a href="https://developer.mozilla.org/en-US/">The MDN reference</a>
+```
+
+The text between the tags is what a person sees and presses. Make it mean something: “Download the timetable” is better than “click here”.
+
+A link can also sit inside a paragraph:
+
+```html
+<p>Read the details in the <a href="rules.html">rules</a> of the contest.</p>
+```
+
+To make a link open in a new tab, add `target="_blank"` and `rel="noopener"`. The second attribute is there for safety: the page that opens gets no access to yours.
+
+```html
+<a href="https://example.com" target="_blank" rel="noopener">Open in a new tab</a>
+```
+
+## Pictures
+
+A picture is put in with the empty tag `img`:
+
+```html
+<img src="/lessons/cat.svg" alt="A ginger cat is looking at you" />
+```
+
+- `src` (_source_) says where to take the file from.
+- `alt` is a description in text. It is **required**: it is read aloud to blind people, and if the picture does not load, the browser shows this text.
+
+A good description answers the question “what is drawn here?”, not “a picture”. If a picture is pure decoration, write an empty `alt=""`, and screen readers will skip it.
+
+A caption for a picture is made with the pair `figure` and `figcaption`:
+
+```html
+<figure>
+  <img src="/lessons/cat.svg" alt="A ginger cat with green eyes" />
+  <figcaption>Marmalade on the windowsill</figcaption>
+</figure>
+```
+
+## Addresses: full and relative
+
+The address of a file can be written in two ways.
+
+A **full (absolute)** address starts with `https://` and names the whole site: `https://example.com/images/cat.png`. It works from anywhere.
+
+A **relative** address is counted from the place where your page lies. Imagine giving someone directions:
+
+| Address           | How to read it                                    |
+| ----------------- | ------------------------------------------------- |
+| `cat.png`         | the file next to this page                        |
+| `images/cat.png`  | go into the `images` folder and take `cat.png`    |
+| `../cat.png`      | go up one folder and take `cat.png`               |
+| `/images/cat.png` | start at the root of the site and go to `images`  |
+
+Relative addresses are convenient: the site can be moved to another domain, and nothing breaks.
+
+<Callout type="warning">
+
+The most common beginner's mistake is a picture that does not show. Check in order: is the file name written correctly (capital and small letters differ), is the folder in its place, is there an extra dot or slash.
+
+</Callout>
+
+## Key points
+
+- `strong` and `em` mark meaning, while `br` and `hr` are empty tags that are never closed.
+- A list is `ul` (bullets) or `ol` (numbers), and its items are the `li` elements inside.
+- A link is the `a` tag with the address in `href`; give the link a text that means something.
+- A picture `img` has `src` and a required `alt`.
+- A relative address is counted from the place where the page lies.

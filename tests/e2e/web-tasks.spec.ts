@@ -16,7 +16,9 @@ const messages = { uz, ru, en };
 const webTasks = languages.flatMap((locale) =>
   tracksIn(locale).flatMap((track) =>
     trackLessons(track).flatMap((lesson) =>
-      lesson.tasks.flatMap((task) => (task.type === "web" ? [{ locale, track, lesson, task }] : [])),
+      lesson.tasks.flatMap((task) =>
+        task.type === "web" ? [{ locale, track, lesson, task }] : [],
+      ),
     ),
   ),
 );

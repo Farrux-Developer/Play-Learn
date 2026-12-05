@@ -1,0 +1,147 @@
+## What CSS is for
+
+Without styling, a page looks like a document from the eighties: black text on a white background. Looks are the job of **CSS** (_Cascading Style Sheets_). HTML says **what** is on the page, and CSS says **how it looks**: colours, fonts, spacing, layout.
+
+<Callout type="analogy">
+
+HTML is the skeleton and muscles of a house: walls, windows, doors. CSS is the finish: paint, wallpaper, furniture. A house can be repainted without breaking its walls.
+
+</Callout>
+
+## What a rule looks like
+
+CSS is made of rules. Every rule answers two questions: **what** to apply it to and **what** to do.
+
+```css
+h1 {
+  color: tomato;
+  text-align: center;
+}
+```
+
+- `h1` is the **selector**: which elements the rule is about.
+- In the curly braces are the **declarations**.
+- `color` is a **property** and `tomato` is its **value**; a colon stands between them.
+- Every declaration ends with a semicolon.
+
+On a real page the styles go into a separate file, `style.css`, which is linked in `head` with the line `<link rel="stylesheet" href="style.css">`. In the tasks CSS has a window of its own, and there is nothing to link.
+
+## Selectors: how to pick what you need
+
+| Selector            | What it picks                                       | Example        |
+| ------------------- | --------------------------------------------------- | -------------- |
+| the name of a tag   | every such element                                  | `p { … }`      |
+| `.class`            | elements with `class="class"`                       | `.note { … }`  |
+| `#name`             | the element with `id="name"` (one on a page)        | `#logo { … }`  |
+| `parent descendant` | the descendants inside the parent                   | `nav a { … }`  |
+| `a, b`              | a group: both the one and the other                 | `h1, h2 { … }` |
+
+The class is the main tool: in HTML you write `class="note"`, and in CSS `.note`. An element can have several classes, separated by spaces.
+
+```html
+<p class="note">An important note</p>
+<p class="note small">A smaller note</p>
+```
+
+```css
+.note {
+  background-color: #fef3c7;
+}
+.small {
+  font-size: 14px;
+}
+```
+
+## Colours
+
+A colour can be given in three ways:
+
+- **by name**: `red`, `tomato`, `navy` (there are about 140 ready names);
+- **by a hexadecimal code**: `#2563eb` is the red, green and blue parts in hexadecimal notation;
+- **by a function**: `rgb(37, 99, 235)`; with transparency, `rgb(37 99 235 / 50%)`.
+
+The colour of text is `color`, the colour of the background is `background-color`.
+
+## Text and units of measure
+
+```css
+p {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: bold;
+}
+```
+
+- `font-family` is a list of fonts: if the first is missing, the next is taken;
+- `line-height` is the height of a line, and the number `1.5` means “one and a half heights of the letters”;
+- `font-weight` is how bold the letters are.
+
+Sizes come in different units:
+
+| Unit  | What it is                                                           |
+| ----- | -------------------------------------------------------------------- |
+| `px`  | a pixel, a dot of the screen                                         |
+| `rem` | the font size of the page (usually 16px), handy for flexible layouts |
+| `%`   | a share of the parent's size                                         |
+
+## The box model
+
+To the browser every element is a **rectangular box**. A box has four layers, from the inside out:
+
+1. **content** is the content itself: text or a picture;
+2. **padding** is the space between the content and the border;
+3. **border** is the frame;
+4. **margin** is the space outside, the distance to the neighbours.
+
+```css
+.card {
+  width: 280px;
+  padding: 20px;
+  border: 2px solid #1f2937;
+  border-radius: 12px;
+  margin: 24px;
+}
+```
+
+`padding: 20px` sets the space on all four sides. It can differ by side: `padding: 10px 20px` is 10 at the top and bottom and 20 at the left and right.
+
+There is a catch: by default `width` means the width of the **content**, and the padding and the border are added to it. A block with `width: 280px` and `padding: 20px` takes up 320px. To make the number in `width` mean the width of the whole block, write:
+
+```css
+.card {
+  box-sizing: border-box;
+}
+```
+
+Many people apply this rule to every element straight away: `* { box-sizing: border-box; }`.
+
+## The cascade: when rules argue
+
+If two rules want to paint one element differently, the more **specific** one wins: an `id` is stronger than a class, and a class is stronger than a tag. When they are equally strong, the rule written **lower** wins.
+
+```css
+p {
+  color: black;
+}
+.note {
+  color: red;
+} /* stronger than p */
+```
+
+That is why it is best to style with classes and not fight the cascade with tricks.
+
+<Callout type="tip">
+
+Open the developer tools in your browser (the F12 key), point at an element and look at the tab with its styles. It shows which rules were applied, which are crossed out, and why. It is the main way to find out where a look came from.
+
+</Callout>
+
+## Key points
+
+- CSS describes looks: a rule is a selector and declarations of the form `property: value;`.
+- Elements are picked by tag, by `.class`, by `#id` and by nesting.
+- Colours are given by names, by `#rrggbb` codes and by the function `rgb()`.
+- Every element is a box: content, padding, border, margin.
+- `box-sizing: border-box` makes `width` the width of the whole block.
+- In a conflict the more specific rule wins, and between equals, the lower one.

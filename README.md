@@ -236,7 +236,7 @@ CI adds two jobs that need more than a laptop usually has ready:
 ## Project layout
 
 ```
-app/          Routes, under [locale]/: the home page, /tracks, a track, a lesson, /game, the error pages
+app/          Routes, under [locale]/: the home page, /tracks, a track, a lesson, /game, error pages
 components/   UI: lesson/, game/, hero/, progress/, tracks/, three/ (the 3D scenes), ui/ (shadcn/ui)
 content/      The course: schema.ts and <language>/<track>/<module>/<lesson>.{ts,mdx}
 messages/     The words of the interface: uz.json, ru.json, en.json
