@@ -96,7 +96,7 @@ describe.each(translated)("$name", ({ locale, lesson, theory }) => {
       if (task.type === "web") {
         expect(task.solution, task.id).not.toEqual(task.starter);
         for (const item of task.checks) {
-          if (item.type === "text") expect(task.solution.html, `${task.id}: ${item.label}`).toContain(item.includes);
+          if (item.type === "text") expect(task.solution.html.replace(/<[^>]*>/g, ""), `${task.id}: ${item.label}`).toContain(item.includes);
         }
       }
     }
