@@ -19,6 +19,11 @@ const checkedByHand = [
   // The hero's labels: --foreground on --card at 80% over the scene. Over pure white, the brightest
   // thing the scene could show, that is 8.4:1.
   "[data-direction] > span",
+  // The hero's heading and subtitle, over its 3D canvas. The canvas is clear where it draws
+  // nothing; its islands and paths stay in the stage, beside or above the copy, and only a few
+  // small sparkles drift past. Behind the copy is the page with its glow: at the glow's brightest,
+  // 15:1 for the heading (--foreground) and 6.4:1 for the subtitle (--muted-foreground).
+  "#hero-title, #hero-title ~ p",
 ];
 
 // The page's window once axe-core's script has run in it.
@@ -76,7 +81,7 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
         unjudged: notJudged.filter((node) => {
           const [selector] = node.target;
           const element = typeof selector === "string" ? document.querySelector(selector) : null;
-          return !element || element.closest(handChecked) === null;
+          return !element?.closest(handChecked);
         }),
       };
     },
@@ -91,6 +96,11 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
     ...enhanced.violations.flatMap((rule) =>
       rule.nodes.filter(isLargeText).map((node) => describe(rule.id, node)),
     ),
-    ...unjudged.map((node) => describe("color-contrast (unjudged)", node)),
+    ...unjudged.map((node) => {
+      // The elements that stood in axe's way, such as one that covers part of the text.
+      const related = node.any.flatMap((check) => check.relatedNodes ?? []);
+      const blockers = related.map((other) => other.target.join(" ")).join(", ");
+      return `${describe("color-contrast (unjudged)", node)}${blockers ? ` (${blockers})` : ""}`;
+    }),
   ];
 }
