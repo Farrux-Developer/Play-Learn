@@ -10,7 +10,7 @@ import type { DirectionId } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 
-export type HeroLabel = {
+type HeroLabel = {
   id: DirectionId;
   title: string;
   // The resting position, as fractions of the stage.

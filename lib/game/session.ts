@@ -17,11 +17,11 @@ export const levelRules: readonly LevelRules[] = [
   { fragments: 5, seconds: 20 },
 ];
 
-export const RIGHT_ANSWER_POINTS = 100;
-export const POINTS_PER_SECOND_LEFT = 2;
-export const WRONG_ANSWER_COST = 25;
+const RIGHT_ANSWER_POINTS = 100;
+const POINTS_PER_SECOND_LEFT = 2;
+const WRONG_ANSWER_COST = 25;
 
-export type Phase = "lobby" | "playing" | "question" | "paused" | "level-won" | "finished";
+type Phase = "lobby" | "playing" | "question" | "paused" | "level-won" | "finished";
 
 export type Feedback = {
   isRight: boolean;
