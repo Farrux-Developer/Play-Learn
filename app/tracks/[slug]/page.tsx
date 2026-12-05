@@ -1,6 +1,8 @@
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cardVariants } from "@/components/card";
+import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { LessonState } from "@/components/tracks/lesson-state";
@@ -8,6 +10,7 @@ import { TrackProgress } from "@/components/tracks/track-progress";
 import { tracks } from "@/content";
 import { plural } from "@/lib/plural";
 import { findTrack, lessonRef, trackLessons } from "@/lib/tracks";
+import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
   return tracks.map((track) => ({ slug: track.slug }));
@@ -27,14 +30,14 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">)
   const lessons = trackLessons(track);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-8">
-      <div className="flex flex-col gap-3">
+    <PageShell>
+      <PageHeader>
         <Breadcrumbs items={[{ label: "Треки", href: "/tracks" }, { label: track.title }]} />
         <DifficultyBadge difficulty={track.difficulty} />
-        <h1 className="text-3xl font-bold sm:text-4xl">{track.title}</h1>
-        <p className="max-w-2xl leading-7 text-muted-foreground">{track.description}</p>
+        <PageTitle>{track.title}</PageTitle>
+        <PageLead>{track.description}</PageLead>
         <TrackProgress title={track.title} lessonIds={lessons.map((lesson) => lesson.id)} />
-      </div>
+      </PageHeader>
       {track.modules.map((module, moduleIndex) => (
         <section key={module.id} aria-labelledby={`${module.id}-title`}>
           <h2 id={`${module.id}-title`} className="text-2xl">
@@ -45,7 +48,10 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">)
             {module.lessons.map((lesson) => (
               <li
                 key={lesson.id}
-                className="relative flex flex-col gap-1 rounded-xl border bg-card p-4 transition-colors focus-within:border-ring hover:border-primary sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                className={cn(
+                  cardVariants({ padding: "compact", interactive: true }),
+                  "flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+                )}
               >
                 <div className="flex min-w-0 gap-3">
                   <span aria-hidden="true" className="w-6 shrink-0 text-muted-foreground">
@@ -66,7 +72,9 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">)
                     </p>
                   </div>
                 </div>
-                <span className="pl-9 sm:pl-0">
+                {/* On a phone the state shares the last line of the row, at its right end: a line of
+                    its own would stay empty for every lesson not started yet. */}
+                <span className="pointer-events-none absolute right-4 bottom-4 sm:static">
                   <LessonState lesson={lessonRef(lesson)} />
                 </span>
               </li>
@@ -74,6 +82,6 @@ export default async function TrackPage({ params }: PageProps<"/tracks/[slug]">)
           </ol>
         </section>
       ))}
-    </main>
+    </PageShell>
   );
 }

@@ -9,7 +9,7 @@ defaults:
   run:
     shell: bash
 jobs:
-  setup:
+  static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -19,22 +19,107 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - name: shadcn's stylesheet
+      - name: Typecheck
         run: |
-          echo "SHADCNCSS-BEGIN"; cat node_modules/shadcn/dist/tailwind.css; echo; echo "SHADCNCSS-END"
-      - name: The skeleton, as the shadcn CLI writes it
+          echo "TYPECHECK-BEGIN"; npm run typecheck 2>&1 | tail -150 || true; echo "TYPECHECK-END"
+      - name: Lint
+        if: ${{ !cancelled() }}
         run: |
-          npx shadcn add skeleton --yes || true
-          npx prettier --write components/ui/skeleton.tsx || true
-          echo "SKELETON-BEGIN"; cat components/ui/skeleton.tsx; echo "SKELETON-END"
-          git status --short | head -20
-          git checkout -- . ; git clean -fdq components
-      - name: Lockfile for knip in, tw-animate-css out
+          echo "LINT-BEGIN"; npm run lint 2>&1 | tail -200 || true; echo "LINT-END"
+      - name: Knip
+        if: ${{ !cancelled() }}
         run: |
-          npm install --package-lock-only --ignore-scripts -D knip@^6.51.1
-          npm uninstall --package-lock-only --ignore-scripts tw-animate-css
-          git diff package.json package-lock.json | gzip -9 > /tmp/lock.diff.gz
-          echo "LOCKDIFF-BEGIN"; base64 -w 200 /tmp/lock.diff.gz; echo "LOCKDIFF-END"
+          echo "KNIP-BEGIN"; npm run knip 2>&1 | tail -80 || true; echo "KNIP-END"
+          echo "KNIPPROD-BEGIN"; npx knip --production 2>&1 | grep -v "^content/tracks" | tail -80 || true; echo "KNIPPROD-END"
+      - name: Unit tests
+        if: ${{ !cancelled() }}
+        run: |
+          echo "UNIT-BEGIN"; npm run test 2>&1 | grep -v "^ ✓\|^   ✓\|^     ✓" | tail -150 || true; echo "UNIT-END"
+      - name: Format
+        if: ${{ !cancelled() }}
+        run: |
+          npx prettier --write . > /dev/null || true
+          git diff -- . ':!package-lock.json' | gzip -9 > /tmp/fmt.diff.gz
+          echo "FMTDIFF-BEGIN"; base64 -w 200 /tmp/fmt.diff.gz; echo "FMTDIFF-END"
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: |
+          echo "E2E-BEGIN"
+          npx playwright test --project=chromium --reporter=list 2>&1 | grep -v "^  ✓\|^\s*✓" | tail -400 || true
+          echo "E2E-END"
+  supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.5.0
+      - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,realtime,storage-api,postgres-meta > /tmp/supabase.log 2>&1 || { tail -30 /tmp/supabase.log; exit 1; }
+      - run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "E2E_SUPABASE=1"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
+            echo "E2E_MAILBOX_URL=${MAILPIT_URL:-${INBUCKET_URL:-}}"
+          } >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests against Supabase
+        run: |
+          echo "SUPA-BEGIN"
+          npx playwright test --project=supabase --reporter=list 2>&1 | tail -300 || true
+          echo "SUPA-END"
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Build
+        run: |
+          echo "BUILD-BEGIN"; npm run build 2>&1 | tail -60 || true; echo "BUILD-END"
+      - name: What the server sends
+        run: |
+          npm run start -- --port 3100 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3100/ > /dev/null && break; sleep 1; done
+          echo "HTML-BEGIN"
+          grep -rn "progressiveChunkSize" node_modules/next/dist/server/app-render/*.js | cut -c1-300 | head -10 || true
+          for path in /tracks/web /tracks/web/first-page /game /; do
+            curl -s "http://localhost:3100$path" > /tmp/page.html
+            echo "$path: $(wc -c < /tmp/page.html) bytes; templates B: $(grep -o '<template id="B:' /tmp/page.html | wc -l); hidden S: $(grep -o '<div hidden id="S:' /tmp/page.html | wc -l); loading text: $(grep -c 'Загружаю' /tmp/page.html); skeletons: $(grep -o 'data-slot="skeleton"' /tmp/page.html | wc -l); h1 at byte $(grep -bo '<h1' /tmp/page.html | head -1 | cut -d: -f1)"
+          done
+          echo "HTML-END"
+      - name: Screenshots
+        run: |
+          node probe/shots.mjs || { echo "shots failed"; tail -50 /tmp/server.log; }
+          tar -czf /tmp/shots.tgz shots
+          ls -la /tmp/shots.tgz
+          echo "SHOTS-BEGIN"; base64 -w 200 /tmp/shots.tgz; echo "SHOTS-END"
   dev:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -53,5 +138,5 @@ jobs:
           echo "DEV-BEGIN"
           node probe/dev.mjs || echo "dev probe failed"
           echo "--- server log"
-          tail -120 /tmp/dev.log
+          grep -v "^ GET \|^○\|^ ✓" /tmp/dev.log | tail -150
           echo "DEV-END"

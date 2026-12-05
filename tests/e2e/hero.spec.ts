@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "@/tests/e2e/helpers/focus";
 
 const directions = ["Web", "AI", "Backend", "Game Dev"];
 
@@ -28,8 +29,8 @@ test.describe("hero section", () => {
   });
 
   test("can be used from the keyboard", async ({ page }) => {
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: "Начать обучение" })).toBeFocused();
+    // The header's links come first in the Tab order, then the call to action.
+    await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
 
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/tracks$/);

@@ -1,6 +1,7 @@
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import { cardVariants } from "@/components/card";
 import { Callout } from "@/components/lesson/callout";
 import { isInternalHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,8 @@ const components: MDXComponents = {
     <pre
       tabIndex={0}
       className={cn(
-        "my-4 overflow-x-auto rounded-xl border bg-card p-4 text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
+        cardVariants({ padding: "compact" }),
+        "my-4 overflow-x-auto text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
         className,
       )}
       {...props}

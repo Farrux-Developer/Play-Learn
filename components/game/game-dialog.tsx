@@ -1,6 +1,8 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { cardVariants } from "@/components/card";
+import { cn } from "@/lib/utils";
 
 // A modal dialog over the game. The browser's own <dialog> keeps focus inside it and gives it
 // back afterwards. Escape is left to the game, which decides what it means (components/game/
@@ -25,7 +27,10 @@ export function GameDialog({ labelledBy, children }: { labelledBy: string; child
       onCancel={(event) => {
         event.preventDefault();
       }}
-      className="m-auto flex max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto rounded-xl border bg-card p-5 text-card-foreground backdrop:bg-black/70"
+      className={cn(
+        cardVariants(),
+        "m-auto flex max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto backdrop:bg-black/70",
+      )}
     >
       {children}
     </dialog>

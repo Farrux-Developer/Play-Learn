@@ -13,7 +13,7 @@ const loaders: Record<CodeLanguage, "js" | "ts" | "jsx" | "tsx"> = {
   tsx: "tsx",
 };
 
-export function transformOptions(language: CodeLanguage): TransformOptions {
+function transformOptions(language: CodeLanguage): TransformOptions {
   return {
     loader: loaders[language],
     format: "cjs",

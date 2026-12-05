@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 import { LessonCompletion } from "@/components/lesson/lesson-completion";
 import { Quiz } from "@/components/lesson/quiz";
 import { TaskCard } from "@/components/lesson/task-card";
+import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { buttonVariants } from "@/components/ui/button";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { LessonState } from "@/components/tracks/lesson-state";
@@ -80,8 +81,8 @@ export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[
   )) as { default: ComponentType };
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-8">
-      <header className="flex flex-col gap-3">
+    <PageShell>
+      <PageHeader>
         <Breadcrumbs
           items={[
             { label: "Треки", href: "/tracks" },
@@ -89,8 +90,8 @@ export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[
             { label: module.title },
           ]}
         />
-        <h1 className="text-3xl font-bold sm:text-4xl">{lesson.title}</h1>
-        <p className="leading-7 text-muted-foreground">{lesson.summary}</p>
+        <PageTitle>{lesson.title}</PageTitle>
+        <PageLead>{lesson.summary}</PageLead>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
           <p>
             Урок {number} из {trackLessons(track).length} · ≈{" "}
@@ -99,8 +100,10 @@ export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[
           </p>
           <LessonState lesson={ref} />
         </div>
-      </header>
-      <article aria-label="Теория">
+      </PageHeader>
+      {/* Text that is read at length keeps a narrower column; the tasks below use the full width
+          for their editors. */}
+      <article aria-label="Теория" className="max-w-reading">
         <Theory />
       </article>
       <section aria-labelledby="practice-title" className="flex flex-col gap-4">
@@ -122,6 +125,6 @@ export default async function LessonPage({ params }: PageProps<"/tracks/[slug]/[
         {previous && <Neighbour track={track} lesson={previous} direction="previous" />}
         {next && <Neighbour track={track} lesson={next} direction="next" />}
       </nav>
-    </main>
+    </PageShell>
   );
 }

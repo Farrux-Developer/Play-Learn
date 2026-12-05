@@ -1,10 +1,12 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { cardVariants } from "@/components/card";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { TrackProgress } from "@/components/tracks/track-progress";
 import type { Track } from "@/content/schema";
 import { plural } from "@/lib/plural";
 import { trackLessons, trackSummary } from "@/lib/tracks";
+import { cn } from "@/lib/utils";
 
 function TrackCard({ track, headingLevel }: { track: Track; headingLevel: "h2" | "h3" }) {
   const Heading = headingLevel;
@@ -12,7 +14,7 @@ function TrackCard({ track, headingLevel }: { track: Track; headingLevel: "h2" |
   const hours = Math.max(1, Math.round(summary.minutes / 60));
 
   return (
-    <li className="relative flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground transition-colors focus-within:border-ring hover:border-primary sm:p-5">
+    <li className={cn(cardVariants({ interactive: true }), "flex flex-col gap-3")}>
       <DifficultyBadge difficulty={track.difficulty} />
       <Heading className="text-xl">
         {/* The link covers the whole card. */}

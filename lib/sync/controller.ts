@@ -1,5 +1,6 @@
-// Decides when to synchronise: after sign-in, a little after progress changes, and on request
-// (the connection came back, the tab became visible). Only one round runs at a time.
+// Decides when to synchronise: after sign-in, a little after progress changes, on request (the
+// connection came back, the tab became visible), and again after a round that failed. Only one
+// round runs at a time.
 
 import { type LocalProgress, type ProgressRemote, syncProgress } from "@/lib/sync/sync";
 import type { SyncStatus } from "@/store/sync-store";
@@ -9,7 +10,7 @@ export type SyncUser = {
   email: string;
 };
 
-export type SyncAuth = {
+type SyncAuth = {
   // Reports who is signed in, now and after every change. Returns a function that stops.
   onUserChange: (listener: (user: SyncUser | null) => void) => () => void;
 };
@@ -21,16 +22,25 @@ type SyncControllerOptions = {
     subscribe: (listener: () => void) => () => void;
   };
   report: (status: SyncStatus) => void;
+  // Told why a round failed. The learner is told only that it did.
+  onError?: (error: unknown) => void;
   // How long to wait after a change, so that quick ones share an upload.
   delayMs?: number;
+  retryDelaysMs?: readonly number[];
 };
+
+// How long to wait before trying again after a failed round: longer each time, and then every
+// five minutes for as long as rounds keep failing.
+const RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000, 300_000];
 
 export function createSyncController({
   auth,
   remoteFor,
   local,
   report,
+  onError,
   delayMs = 2000,
+  retryDelaysMs = RETRY_DELAYS_MS,
 }: SyncControllerOptions) {
   // Undefined until the first notice about who is signed in.
   let user: SyncUser | null | undefined;
@@ -39,6 +49,8 @@ export function createSyncController({
   let again = false;
   let applying = false;
   let stopped = false;
+  // Rounds that have failed in a row.
+  let failures = 0;
 
   // Changes made by the sync itself must not start another round.
   const guarded: LocalProgress = {
@@ -70,18 +82,26 @@ export function createSyncController({
     }
     running = true;
     const isCurrent = () => !stopped && user?.id === account.id;
+    let failed = false;
     report({ state: "syncing", email: account.email });
     try {
       await syncProgress(remoteFor(account.id), guarded, account.id, isCurrent);
+      failures = 0;
       if (isCurrent()) report({ state: "synced", email: account.email });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (isCurrent()) report({ state: "error", email: account.email, message });
+      failed = true;
+      if (isCurrent()) {
+        report({ state: "error", email: account.email });
+        onError?.(error);
+      }
     } finally {
       running = false;
       if (again) {
         again = false;
         schedule(0);
+      } else if (failed && isCurrent()) {
+        schedule(retryDelaysMs[Math.min(failures, retryDelaysMs.length - 1)] ?? delayMs);
+        failures += 1;
       }
     }
   }
@@ -89,6 +109,7 @@ export function createSyncController({
   const stopAuth = auth.onUserChange((next) => {
     if (stopped || (user !== undefined && user?.id === next?.id)) return;
     user = next;
+    failures = 0;
     if (next) {
       schedule(0);
     } else {

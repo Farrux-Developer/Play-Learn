@@ -3,8 +3,11 @@
 import { Check, Lock } from "lucide-react";
 import Link from "next/link";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { cardVariants } from "@/components/card";
+import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { GameStage } from "@/components/game/game-stage";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { GAME_LEVELS, levelState } from "@/lib/game/ids";
 import { loadTrack } from "@/lib/game/load-track";
@@ -18,16 +21,26 @@ import {
 import { levelRules } from "@/lib/game/session";
 import { plural } from "@/lib/plural";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
+import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 import { useGameStore } from "@/store/game-store";
 import { useProgressStore } from "@/store/progress-store";
 
-const levelNumbers = Array.from({ length: GAME_LEVELS }, (_, index) => index + 1);
-
 const PLAY_BUTTON_ID = "quest-play";
 
-const choice =
-  "flex min-h-11 items-center gap-3 rounded-lg border bg-background px-3 py-2 has-checked:border-primary has-disabled:text-muted-foreground";
+const levelNumbers = Array.from({ length: GAME_LEVELS }, (_, index) => index + 1);
+
+// Stands in for the choices of a group while saved progress is read: which track is the
+// learner's, and which levels are open, is not known before that.
+function ChoicesSkeleton({ rows, className }: { rows: number; className: string }) {
+  return (
+    <div aria-hidden="true" className={className}>
+      {Array.from({ length: rows }, (_, index) => (
+        <Skeleton key={index} className="rounded-lg" />
+      ))}
+    </div>
+  );
+}
 
 // Where a game is set up: the track whose lessons it asks about, and the level. It holds no
 // Three.js: the scene loads when "Играть" is pressed.
@@ -42,8 +55,7 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
   const [status, setStatus] = useState<"idle" | "loading" | "no-webgl" | "failed">("idle");
   const wasPlaying = useRef(false);
 
-  // Saved progress is unknown until it is read, so the first render picks the first track.
-  const trackSlug = pickedTrack ?? (isHydrated ? currentTrack(tracks, passedQuizzes) : undefined);
+  const trackSlug = pickedTrack ?? currentTrack(tracks, passedQuizzes);
   const track = tracks.find((candidate) => candidate.slug === trackSlug) ?? tracks.at(0);
   const states = levelNumbers.map((level) => levelState(wonLevels, track?.slug ?? "", level));
   // The first level not won yet, unless the learner picked one that is open.
@@ -96,27 +108,41 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
   };
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={start}>
-      <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="mb-2 font-heading text-xl font-bold">Трек</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {tracks.map((candidate) => (
-            <label key={candidate.slug} className={`${choice} cursor-pointer`}>
-              <input
-                type="radio"
-                name="quest-track"
-                checked={candidate.slug === track.slug}
-                onChange={() => {
-                  setPickedTrack(candidate.slug);
-                  setPickedLevel(undefined);
-                }}
-                className="size-4 shrink-0 accent-primary"
-              />
-              {candidate.title}
-            </label>
-          ))}
-        </div>
-        <p className="text-sm text-muted-foreground">
+    <form className="flex flex-col gap-4" aria-busy={!isHydrated} onSubmit={start}>
+      <section
+        aria-labelledby="quest-track-title"
+        className={cn(cardVariants(), "flex flex-col gap-4")}
+      >
+        <h2 id="quest-track-title" className="text-lg">
+          Трек
+        </h2>
+        {isHydrated ? (
+          <div
+            role="radiogroup"
+            aria-labelledby="quest-track-title"
+            className="grid gap-2 sm:grid-cols-2"
+          >
+            {tracks.map((candidate) => (
+              <ChoiceRow key={candidate.slug}>
+                <input
+                  type="radio"
+                  name="quest-track"
+                  checked={candidate.slug === track.slug}
+                  onChange={() => {
+                    setPickedTrack(candidate.slug);
+                    setPickedLevel(undefined);
+                  }}
+                  className={choiceInput}
+                />
+                {candidate.title}
+              </ChoiceRow>
+            ))}
+          </div>
+        ) : (
+          <ChoicesSkeleton rows={tracks.length} className="grid gap-2 sm:grid-cols-2 *:h-11" />
+        )}
+        {/* Tall enough for the longest of its texts, so that nothing below moves when it arrives. */}
+        <p className="min-h-15 text-sm text-muted-foreground sm:min-h-10">
           {!isHydrated ? (
             "Вопросы берутся из уроков, которые вы прошли в этом треке."
           ) : passed > 0 ? (
@@ -136,53 +162,63 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
             </>
           )}
         </p>
-      </fieldset>
+      </section>
 
-      <fieldset className="flex min-w-0 flex-col gap-2">
-        <legend className="mb-2 font-heading text-xl font-bold">Уровень</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {levelNumbers.map((number) => {
-            const state = states[number - 1];
-            const rules = levelRules[number - 1];
+      <section
+        aria-labelledby="quest-level-title"
+        className={cn(cardVariants(), "flex flex-col gap-4")}
+      >
+        <h2 id="quest-level-title" className="text-lg">
+          Уровень
+        </h2>
+        {isHydrated ? (
+          <div
+            role="radiogroup"
+            aria-labelledby="quest-level-title"
+            className="grid gap-2 sm:grid-cols-3"
+          >
+            {levelNumbers.map((number) => {
+              const state = states[number - 1];
+              const rules = levelRules[number - 1];
 
-            return (
-              <label
-                key={number}
-                className={`${choice} ${state === "locked" ? "" : "cursor-pointer"}`}
-              >
-                <input
-                  type="radio"
-                  name="quest-level"
-                  checked={number === level}
-                  disabled={state === "locked"}
-                  onChange={() => {
-                    setPickedLevel(number);
-                  }}
-                  className="size-4 shrink-0 accent-primary"
-                />
-                <span className="flex min-w-0 flex-col">
-                  <span className="flex items-center gap-1.5 font-medium">
-                    Уровень {number}
-                    {state === "won" && (
-                      <Check aria-hidden="true" className="size-4 text-success" />
-                    )}
-                    {state === "locked" && <Lock aria-hidden="true" className="size-4" />}
+              return (
+                <ChoiceRow key={number} className="has-disabled:text-muted-foreground">
+                  <input
+                    type="radio"
+                    name="quest-level"
+                    checked={number === level}
+                    disabled={state === "locked"}
+                    onChange={() => {
+                      setPickedLevel(number);
+                    }}
+                    className={choiceInput}
+                  />
+                  <span className="flex min-w-0 flex-col">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      Уровень {number}
+                      {state === "won" && (
+                        <Check aria-hidden="true" className="size-4 text-success" />
+                      )}
+                      {state === "locked" && <Lock aria-hidden="true" className="size-4" />}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {state === "locked"
+                        ? `Откроется после уровня ${number - 1}`
+                        : `${plural(rules.fragments, ["фрагмент", "фрагмента", "фрагментов"])}, ${rules.seconds} с на вопрос${state === "won" ? ", пройден" : ""}`}
+                    </span>
                   </span>
-                  <span className="text-sm text-muted-foreground">
-                    {state === "locked"
-                      ? `Откроется после уровня ${number - 1}`
-                      : `${plural(rules.fragments, ["фрагмент", "фрагмента", "фрагментов"])}, ${rules.seconds} с на вопрос${state === "won" ? ", пройден" : ""}`}
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
+                </ChoiceRow>
+              );
+            })}
+          </div>
+        ) : (
+          <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 sm:grid-cols-3 *:h-15" />
+        )}
         <p className="text-sm text-muted-foreground">
           За первое прохождение каждого уровня — {GAME_LEVEL_XP} XP. Повторять уровни можно сколько
           угодно: это тренировка, XP за неё не добавляется.
         </p>
-      </fieldset>
+      </section>
 
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
@@ -193,8 +229,9 @@ export function GameLobby({ tracks }: { tracks: readonly TrackOutline[] }) {
           <Button
             id={PLAY_BUTTON_ID}
             type="submit"
-            className="min-h-11 px-6 text-base"
-            disabled={status === "loading"}
+            size="touch"
+            className="text-base"
+            disabled={!isHydrated || status === "loading"}
           >
             Играть
           </Button>
