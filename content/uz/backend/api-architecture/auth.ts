@@ -28,7 +28,8 @@ export const auth: Lesson = {
   id: "backend-auth",
   slug: "auth",
   title: "Autentifikatsiya va avtorizatsiya",
-  summary: "Server kimligingizni qanday biladi, parollarni qanday saqlaydi va sizga nimalar ruxsat etilgan.",
+  summary:
+    "Server kimligingizni qanday biladi, parollarni qanday saqlaydi va sizga nimalar ruxsat etilgan.",
   minutes: 60,
   tasks: [
     {
@@ -48,7 +49,8 @@ iz boʻyicha matnni tiklab boʻlmaydi. \`fnv1a(text)\` oʻquv funksiyasini yozin
         "`^=` — oʻzlashtirishli bitma-bit “istisno qiluvchi YOKI”, `Math.imul` — 32 bitli butun sonlarni koʻpaytirish.",
         "`>>> 0` natijani musbat 32 bitli songa, `.toString(16)` esa 16 asosli yozuvga aylantiradi.",
       ],
-      starter: "function fnv1a(text) {\n  // Sakkizta oʻn oltilik raqamdan iborat satrni qaytaring\n}\n",
+      starter:
+        "function fnv1a(text) {\n  // Sakkizta oʻn oltilik raqamdan iborat satrni qaytaring\n}\n",
       solution: fnv,
       tests: [
         {
@@ -301,7 +303,8 @@ Qoidalar:
         "500 Internal Server Error",
       ],
       correct: 0,
-      explanation: "401 “oʻzingizni tanitmadingiz” degani, 403 esa — “siz maʼlumsiz, lekin bu sizga mumkin emas”.",
+      explanation:
+        "401 “oʻzingizni tanitmadingiz” degani, 403 esa — “siz maʼlumsiz, lekin bu sizga mumkin emas”.",
     },
   ],
 };

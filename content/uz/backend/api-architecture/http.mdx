@@ -31,13 +31,13 @@ Authorization: Bearer abc123
 
 **Metod** serverga nima qilish kerakligini aytadi.
 
-| Metod | Maʼnosi | Maʼlumotni oʻzgartiradimi? |
-| -------- | ----------------- | -------------- |
-| `GET` | olish | yoʻq |
-| `POST` | yaratish | ha |
-| `PUT` | toʻliq almashtirish | ha |
-| `PATCH` | qisman oʻzgartirish | ha |
-| `DELETE` | oʻchirish | ha |
+| Metod    | Maʼnosi             | Maʼlumotni oʻzgartiradimi? |
+| -------- | ------------------- | -------------------------- |
+| `GET`    | olish               | yoʻq                       |
+| `POST`   | yaratish            | ha                         |
+| `PUT`    | toʻliq almashtirish | ha                         |
+| `PATCH`  | qisman oʻzgartirish | ha                         |
+| `DELETE` | oʻchirish           | ha                         |
 
 `GET` hech qachon hech narsani oʻzgartirmasligi kerak: uni brauzerlar, keshlar va qidiruv robotlari takrorlashi mumkin va hech kim ulardan qoʻshimcha taʼsir kutmaydi.
 
@@ -72,13 +72,13 @@ Content-Length: 25
 
 Uch xonali kod natijani bildiradi. Birinchi raqam — oila:
 
-| Oila | Maʼnosi | Muhim kodlar |
-| --------- | ------------------ | ------------------------------------------------------ |
-| 1xx | axborot kodlari | `101` protokolni almashtirish |
-| 2xx | muvaffaqiyat | `200 OK`, `201 Created`, `204 No Content` |
-| 3xx | yoʻnaltirish | `301 Moved Permanently`, `304 Not Modified` |
-| 4xx | **mijoz xatosi** | `400 Bad Request`, `401`, `403`, `404`, `409`, `429` |
-| 5xx | **server xatosi** | `500 Internal Server Error`, `503 Service Unavailable` |
+| Oila | Maʼnosi           | Muhim kodlar                                           |
+| ---- | ----------------- | ------------------------------------------------------ |
+| 1xx  | axborot kodlari   | `101` protokolni almashtirish                          |
+| 2xx  | muvaffaqiyat      | `200 OK`, `201 Created`, `204 No Content`              |
+| 3xx  | yoʻnaltirish      | `301 Moved Permanently`, `304 Not Modified`            |
+| 4xx  | **mijoz xatosi**  | `400 Bad Request`, `401`, `403`, `404`, `409`, `429`   |
+| 5xx  | **server xatosi** | `500 Internal Server Error`, `503 Service Unavailable` |
 
 4xx bilan 5xx ning farqi prinsipial: 4xx “siz nimanidir notoʻgʻri yubordingiz, xuddi shunday takrorlash befoyda” degani, 5xx esa — “bizda nimadir buzildi, ehtimol takrorlash yordam berar”.
 
@@ -99,13 +99,13 @@ Eng koʻp uchraydiganlarini eslab qoling:
 
 Sarlavhalar — soʻrov va javobning “konverti”. Eng muhimlari:
 
-| Sarlavha | Nimani bildiradi |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `Content-Type` | tana formati: `application/json`, `text/html`, `image/png` |
-| `Content-Length` | tananing **baytlardagi** hajmi |
-| `Accept` | mijoz javobni qaysi formatda olishni xohlashi |
-| `Authorization` | mijoz kimligini nima bilan isbotlashi (token) |
-| `Cache-Control` | javobni keshda qancha vaqt saqlash mumkinligi |
+| Sarlavha                 | Nimani bildiradi                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `Content-Type`           | tana formati: `application/json`, `text/html`, `image/png`                                    |
+| `Content-Length`         | tananing **baytlardagi** hajmi                                                                |
+| `Accept`                 | mijoz javobni qaysi formatda olishni xohlashi                                                 |
+| `Authorization`          | mijoz kimligini nima bilan isbotlashi (token)                                                 |
+| `Cache-Control`          | javobni keshda qancha vaqt saqlash mumkinligi                                                 |
 | `Set-Cookie` va `Cookie` | server kichik maʼlumotni eslab qolishni soʻraydi va brauzer uni har bir soʻrov bilan yuboradi |
 
 Baytlar va harflarga eʼtibor bering: UTF-8 kodlashida ingliz harfi bir bayt, ʻ va ʼ belgilari esa ikki bayt egallaydi. Shuning uchun oʻzbekcha soʻzli tananing `Content-Length` qiymati belgilar sonidan katta boʻladi.

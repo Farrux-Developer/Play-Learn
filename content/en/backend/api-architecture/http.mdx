@@ -31,13 +31,13 @@ Authorization: Bearer abc123
 
 The **method** tells the server what has to be done.
 
-| Method | Meaning | Does it change data? |
-| -------- | ----------------- | -------------- |
-| `GET` | get | no |
-| `POST` | create | yes |
-| `PUT` | replace as a whole | yes |
-| `PATCH` | change in part | yes |
-| `DELETE` | delete | yes |
+| Method   | Meaning            | Does it change data? |
+| -------- | ------------------ | -------------------- |
+| `GET`    | get                | no                   |
+| `POST`   | create             | yes                  |
+| `PUT`    | replace as a whole | yes                  |
+| `PATCH`  | change in part     | yes                  |
+| `DELETE` | delete             | yes                  |
 
 `GET` must never change anything: browsers, caches and search robots may repeat it, and nobody expects side effects from them.
 
@@ -72,13 +72,13 @@ Content-Length: 25
 
 A three-digit code reports the result. The first digit is the family:
 
-| Family | Meaning | Important codes |
-| --------- | ------------------ | ------------------------------------------------------ |
-| 1xx | informational | `101` switching protocols |
-| 2xx | success | `200 OK`, `201 Created`, `204 No Content` |
-| 3xx | redirection | `301 Moved Permanently`, `304 Not Modified` |
-| 4xx | **a client error** | `400 Bad Request`, `401`, `403`, `404`, `409`, `429` |
-| 5xx | **a server error** | `500 Internal Server Error`, `503 Service Unavailable` |
+| Family | Meaning            | Important codes                                        |
+| ------ | ------------------ | ------------------------------------------------------ |
+| 1xx    | informational      | `101` switching protocols                              |
+| 2xx    | success            | `200 OK`, `201 Created`, `204 No Content`              |
+| 3xx    | redirection        | `301 Moved Permanently`, `304 Not Modified`            |
+| 4xx    | **a client error** | `400 Bad Request`, `401`, `403`, `404`, `409`, `429`   |
+| 5xx    | **a server error** | `500 Internal Server Error`, `503 Service Unavailable` |
 
 The difference between 4xx and 5xx is one of principle: 4xx means “you sent something wrong, and repeating it the same way is pointless”, and 5xx means “something broke on our side, and a repeat may help”.
 
@@ -99,13 +99,13 @@ Remember the most common ones:
 
 Headers are the “envelope” of a request and a response. The most important ones:
 
-| Header | What it says |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `Content-Type` | the format of the body: `application/json`, `text/html`, `image/png` |
-| `Content-Length` | the size of the body **in bytes** |
-| `Accept` | in what format the client wants the response |
-| `Authorization` | how the client proves who it is (a token) |
-| `Cache-Control` | how long the response may be kept in a cache |
+| Header                    | What it says                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Content-Type`            | the format of the body: `application/json`, `text/html`, `image/png`                            |
+| `Content-Length`          | the size of the body **in bytes**                                                               |
+| `Accept`                  | in what format the client wants the response                                                    |
+| `Authorization`           | how the client proves who it is (a token)                                                       |
+| `Cache-Control`           | how long the response may be kept in a cache                                                    |
 | `Set-Cookie` and `Cookie` | the server asks for a little data to be remembered, and the browser sends it with every request |
 
 Mind the bytes and the letters: in the UTF-8 encoding an English letter takes one byte, and a letter such as é takes two. So for a body with such letters `Content-Length` is larger than the number of characters.

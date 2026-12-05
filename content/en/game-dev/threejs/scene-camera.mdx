@@ -1,0 +1,110 @@
+## 3D in the browser
+
+Everything you see on a screen is a flat picture made of dots, pixels. **Three-dimensional graphics** is a way of working out such a picture from a description of a world with depth: where the things stand, where they are looked at from and how the light falls.
+
+The technology **WebGL** lets a browser draw 3D, but writing in it directly takes long: even one triangle needs tens of lines. **Three.js** is a JavaScript library that takes this rough work on itself.
+
+<Callout type="analogy">
+
+It is a film set. There is **the scenery with the actors** (the scene), **the operator with a camera** (the camera) and **the developing of the film**, after which there is a frame (the renderer).
+
+</Callout>
+
+## Bringing in the library
+
+```javascript
+import * as THREE from "three";
+```
+
+The word `import` brings someone else's code into the program. Now everything in Three.js is available under the name `THREE`.
+
+## The scene
+
+A **scene** is a container for everything there is in the world: things, sources of light.
+
+```javascript
+const scene = new THREE.Scene();
+```
+
+`new` creates a new **object**, a set of data and of actions on them. `Scene` here is the “blueprint” the object is built from.
+
+## The coordinate system
+
+The position of any point is described by three numbers `(x, y, z)`:
+
+| Axis | Where it grows | Example |
+| --- | ----------- | ----------------------------------- |
+| X | to the right | `x = -2` is two units to the left of the centre |
+| Y | up | `y = 3` is three units above the floor |
+| Z | towards the viewer | `z = 5` is closer to you |
+
+The point `(0, 0, 0)` is called the **origin**. The units are a convention: agree, for example, that one unit is a metre, and keep to it.
+
+In Three.js three numbers are kept by a `Vector3`:
+
+```javascript
+const point = new THREE.Vector3(1, 2, 3);
+console.log(point.y); // 2
+console.log(point.length()); // the distance from the origin
+```
+
+## The camera
+
+A **camera** decides what we see and from where. Most often a perspective camera is taken: in it distant things seem smaller, as in life.
+
+```javascript
+const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 100);
+```
+
+The four numbers in order:
+
+1. `fov` is the vertical field of view in degrees. Usually 45–75.
+2. `aspect` is the ratio of the picture's width to its height. If you get it wrong, everything is stretched.
+3. `near` is the near plane: what is closer is not drawn.
+4. `far` is the far plane: what is further is not drawn either.
+
+A new camera stands at the origin, the same place where new things appear. So it is moved back and pointed at a target:
+
+```javascript
+camera.position.set(0, 2, 5); // higher and closer to the viewer
+camera.lookAt(0, 0, 0); // we look at the centre
+```
+
+## The renderer
+
+A **renderer** takes the scene and the camera and draws a frame on a `canvas` element, the “canvas” of a web page.
+
+```javascript
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+renderer.render(scene, camera);
+```
+
+- `antialias: true` smooths the “staircase” on the edges.
+- `setSize` sets the size of the picture in pixels.
+- `render` draws **one** frame. For the picture to move, frames are drawn many times a second; there is a separate lesson about that.
+
+## When the screen is black
+
+This is a beginner's most common problem. Go through the list:
+
+- the object is added to the scene: `scene.add(cube)`;
+- the camera is not inside the object;
+- the object is between `near` and `far` and in the camera's field of view;
+- `renderer.render(scene, camera)` is called;
+- materials that react to light have a source of light.
+
+<Callout type="tip">
+
+In the tasks no picture is drawn: the check looks at the objects you created. Scenes, cameras and coordinates work perfectly well without a screen.
+
+</Callout>
+
+## Key points
+
+- You need a scene (what there is), a camera (where we look from) and a renderer (it draws).
+- The axes: X to the right, Y up, Z towards the viewer.
+- A perspective camera: `fov`, `aspect`, `near`, `far`.
+- The camera is moved away from the origin and pointed with the method `lookAt`.

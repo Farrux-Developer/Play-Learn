@@ -1,0 +1,117 @@
+## What a thing in 3D consists of
+
+In the last lesson we set up a scene, a camera and a renderer, but the scene stayed empty: there was nothing to show. It is time to fill it with things. Any visible thing in Three.js is a **mesh**. It is put together from two parts.
+
+- The **geometry** is the shape: where the vertices are and how the faces are made from them.
+- The **material** is the look: the colour, the shine, the transparency, how the thing reacts to light.
+
+<Callout type="analogy">
+
+The geometry is the clay mould of a figurine, and the material is the paint and the glaze. From one mould you can cast a hundred figures and paint each in its own way. And the other way round: one and the same material suits figurines of any shape.
+
+</Callout>
+
+## Geometries
+
+A three-dimensional figure really consists of **triangles**: they are what graphics cards can work with quickly. A cube is 12 triangles (two for each of its six faces), and a ball is hundreds. You do not have to list the vertices by hand: Three.js has ready-made geometries.
+
+| Geometry | What it builds |
+| ------------------------------------ | --------------------------------------- |
+| `BoxGeometry(w, h, d)` | a box; a cube if the sides are equal |
+| `SphereGeometry(r, wSeg, hSeg)` | a ball of the radius `r` |
+| `PlaneGeometry(w, h)` | a plane (a floor, a wall, a picture) |
+| `CylinderGeometry(rTop, rBottom, h)` | a cylinder or a cone |
+| `TorusGeometry(r, tube)` | a “doughnut” |
+
+A ball has two numbers of segments. The **more segments**, the smoother the ball, but the more triangles have to be drawn. For a small ball 16 × 8 is enough, and for a large one 64 × 32.
+
+```javascript
+const box = new THREE.BoxGeometry(2, 1, 1);
+const ball = new THREE.SphereGeometry(1, 32, 16);
+```
+
+## Materials
+
+A material decides how a surface looks.
+
+| Material | What is special |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `MeshBasicMaterial` | just a colour, **no light needed**; nothing is shaded |
+| `MeshStandardMaterial` | physically plausible: it reacts to light, and has shine and roughness |
+| `MeshPhongMaterial`, `MeshLambertMaterial` | simpler and faster materials with lighting |
+
+Two are enough to begin with: `MeshBasicMaterial` for debugging and `MeshStandardMaterial` for beautiful things.
+
+```javascript
+const red = new THREE.MeshStandardMaterial({ color: 0xff0000 });
+```
+
+A **colour** can be given as a number in hexadecimal notation (`0xff0000` is red; `0x2563eb` is blue), as a word (`"tomato"`) or as an object `new THREE.Color(...)`.
+
+## A mesh: joining the shape and the look
+
+```javascript
+function createCube(size, color) {
+  const geometry = new THREE.BoxGeometry(size, size, size);
+  const material = new THREE.MeshStandardMaterial({ color });
+  return new THREE.Mesh(geometry, material);
+}
+```
+
+Such a mesh is not seen anywhere yet. For it to appear, it has to be **added to the scene**: `scene.add(cube)`. Its position is set with the property `position`:
+
+```javascript
+const cube = createCube(1, 0x2563eb);
+cube.position.set(2, 0, 0); // two steps to the right of the centre
+scene.add(cube);
+```
+
+To take a thing out of the scene, use `scene.remove(cube)`. Meshes can be added and removed at any moment, which is an everyday matter in games: an enemy has appeared, a coin has been picked up.
+
+<Callout type="warning">
+
+If there is black emptiness on the screen, check in order: is the mesh added to the scene? is the camera outside the cube and looking at it? does the `MeshStandardMaterial` have a light in the scene? is `renderer.render` called?
+
+</Callout>
+
+## Memory: tidy up after yourself
+
+Geometries and materials live not only in JavaScript's memory but also on the **graphics card**. The garbage collector does not reach them, so when a mesh is no longer needed, its resources have to be freed by hand:
+
+```javascript
+function removeMesh(scene, mesh) {
+  scene.remove(mesh);
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+}
+```
+
+If you forget `dispose()`, you get a **memory leak**: the game will run slower and slower and in the end crash. In games where tens of things are created and disappear every second, this matters especially.
+
+It is simpler still to save by **not creating anything extra**: meshes can use one shared geometry and one shared material. A hundred cubes that look the same can be made from one `BoxGeometry` and one material:
+
+```javascript
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshStandardMaterial({ color: 0x10b981 });
+
+for (let i = 0; i < 100; i++) {
+  const cube = new THREE.Mesh(geometry, material); // a shared shape and look
+  cube.position.x = i * 1.5;
+  scene.add(cube);
+}
+```
+
+For thousands of identical things (grass, particles, coins) Three.js has `InstancedMesh`: it draws a multitude of copies of one shape in one call to the graphics card. You can read about it in detail in the Three.js documentation when you need it.
+
+## The wireframe and debugging
+
+To see the grid of triangles, turn on the **wireframe mode**: `new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })`. It is an excellent way of understanding how a geometry is built and how many triangles it has.
+
+## Key points
+
+- A thing in 3D is a mesh: a geometry (the shape) plus a material (the look); it is added to the scene with `scene.add`.
+- Ready-made geometries: `BoxGeometry`, `SphereGeometry`, `PlaneGeometry`, `CylinderGeometry`, `TorusGeometry`; more segments are smoother but cost more.
+- `MeshBasicMaterial` needs no light, and `MeshStandardMaterial` reacts to light and looks black without it.
+- A colour is given as a number `0xRRGGBB`, a word or a `Color` object.
+- Geometries and materials that are no longer needed are freed with `dispose()`, or the graphics card's memory will leak.
+- Identical things can share one geometry and one material.

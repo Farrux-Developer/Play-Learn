@@ -63,7 +63,8 @@ Masalan, \`matchRoute("/users/:id", "/users/42")\` \`{ id: "42" }\` ni beradi. P
         "Qismlar soni har xil boʻlsa — darhol `null`. Soʻng juft-juft solishtiring: qolipning `:` li qismi — parametr, aks holda qismlar mos kelishi kerak.",
         "Parametrning nomi — ikki nuqtasiz qism: `expected.slice(1)`.",
       ],
-      starter: "function matchRoute(pattern, path) {\n  // Parametrlar obyektini yoki null ni qaytaring\n}\n",
+      starter:
+        "function matchRoute(pattern, path) {\n  // Parametrlar obyektini yoki null ni qaytaring\n}\n",
       solution: matchRouteCode,
       tests: [
         {

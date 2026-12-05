@@ -1,0 +1,117 @@
+## 3D dagi buyum nimalardan iborat
+
+Oʻtgan darsda biz sahna, kamera va rendererni sozladik, lekin sahna boʻsh qoldi: koʻrsatadigan narsa yoʻq edi. Uni buyumlar bilan toʻldirish vaqti keldi. Three.js dagi har qanday koʻrinadigan buyum — bu **mesh** (_mesh_, “toʻr”). U ikki qismdan yigʻilgan.
+
+- **Geometriya** (_geometry_) — shakl: uchlar qayerda joylashgan va yoqlar ulardan qanday tuzilgan.
+- **Material** (_material_) — tashqi koʻrinish: rang, yaltiroqlik, shaffoflik, buyum yorugʻlikka qanday javob berishi.
+
+<Callout type="analogy">
+
+Geometriya — haykalchaning loy qolipi, material esa — boʻyoq va sir. Bitta qolipdan yuzta haykalcha quyib, har birini oʻzgacha boʻyash mumkin. Aksincha ham: bir xil material har qanday shakldagi haykalchalarga toʻgʻri keladi.
+
+</Callout>
+
+## Geometriyalar
+
+Uch oʻlchamli shakl aslida **uchburchaklardan** iborat: videokartalar aynan ular bilan tez ishlay oladi. Kub — 12 ta uchburchak (olti yoqning har biriga ikkitadan), shar — yuzlab. Uchlarni qoʻlda sanab chiqish shart emas: Three.js da tayyor geometriyalar bor.
+
+| Geometriya | Nima quradi |
+| ------------------------------------ | --------------------------------------- |
+| `BoxGeometry(w, h, d)` | parallelepiped; tomonlari teng boʻlsa, kub |
+| `SphereGeometry(r, wSeg, hSeg)` | `r` radiusli shar |
+| `PlaneGeometry(w, h)` | tekislik (pol, devor, rasm) |
+| `CylinderGeometry(rTop, rBottom, h)` | silindr yoki konus |
+| `TorusGeometry(r, tube)` | “teshik kulcha” |
+
+Sharda ikkita segment soni bor. **Segmentlar qancha koʻp** boʻlsa, shar shuncha silliq, lekin shuncha koʻp uchburchak chizishga toʻgʻri keladi. Kichik sharcha uchun 16 × 8 yetadi, kattasi uchun — 64 × 32.
+
+```javascript
+const box = new THREE.BoxGeometry(2, 1, 1);
+const ball = new THREE.SphereGeometry(1, 32, 16);
+```
+
+## Materiallar
+
+Material sirt qanday koʻrinishini belgilaydi.
+
+| Material | Xususiyati |
+| ------------------------------------------ | ----------------------------------------------------------------------- |
+| `MeshBasicMaterial` | shunchaki rang, **yorugʻlik kerak emas**; hech narsa soyalanmaydi |
+| `MeshStandardMaterial` | fizik jihatdan ishonarli: yorugʻlikka javob beradi, yaltiroqlik va gʻadir-budurlik bor |
+| `MeshPhongMaterial`, `MeshLambertMaterial` | yoritishli soddaroq va tezroq materiallar |
+
+Boshlanishiga ikkitasi yetadi: nosozliklarni izlash uchun `MeshBasicMaterial` va chiroyli buyumlar uchun `MeshStandardMaterial`.
+
+```javascript
+const red = new THREE.MeshStandardMaterial({ color: 0xff0000 });
+```
+
+**Rangni** oʻn oltilik yozuvdagi son bilan (`0xff0000` — qizil; `0x2563eb` — koʻk), soʻz bilan (`"tomato"`) yoki `new THREE.Color(...)` obyekti bilan berish mumkin.
+
+## Mesh: shakl va koʻrinishni birlashtiramiz
+
+```javascript
+function createCube(size, color) {
+  const geometry = new THREE.BoxGeometry(size, size, size);
+  const material = new THREE.MeshStandardMaterial({ color });
+  return new THREE.Mesh(geometry, material);
+}
+```
+
+Bunday mesh hozircha hech qayerda koʻrinmaydi. U paydo boʻlishi uchun uni **sahnaga qoʻshish** kerak: `scene.add(cube)`. Joylashuv `position` xossasi bilan beriladi:
+
+```javascript
+const cube = createCube(1, 0x2563eb);
+cube.position.set(2, 0, 0); // markazdan ikki qadam oʻngda
+scene.add(cube);
+```
+
+Buyumni sahnadan olib tashlash — `scene.remove(cube)`. Meshlarni istalgan paytda qoʻshish va olib tashlash mumkin, oʻyinlarda bu odatiy ish: dushman paydo boʻldi, tanga olindi.
+
+<Callout type="warning">
+
+Ekranda qop-qora boʻshliq boʻlsa, tartib bilan tekshiring: mesh sahnaga qoʻshilganmi? kamera kubning ichida emasmi va unga qarayaptimi? `MeshStandardMaterial` uchun sahnada yorugʻlik bormi? `renderer.render` chaqirilganmi?
+
+</Callout>
+
+## Xotira: ortingizdan yigʻishtiring
+
+Geometriya va materiallar faqat JavaScript xotirasida emas, **videokartada** ham yashaydi. Axlat yigʻuvchi ularga yetib bormaydi, shuning uchun mesh endi kerak boʻlmaganda uning resurslarini qoʻlda boʻshatish kerak:
+
+```javascript
+function removeMesh(scene, mesh) {
+  scene.remove(mesh);
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+}
+```
+
+`dispose()` ni unutsangiz, **xotira sizib chiqadi**: oʻyin tobora sekinlashadi va oxir-oqibat qulaydi. Har soniyada oʻnlab buyum yaratilib, yoʻqolib turadigan oʻyinlarda bu ayniqsa muhim.
+
+**Ortiqcha narsa yaratmaslik** bilan tejash yanada oson: meshlar bitta umumiy geometriya va bitta umumiy materialdan foydalanishi mumkin. Bir xil koʻrinishdagi yuzta kubni bitta `BoxGeometry` va bitta materialdan yasash mumkin:
+
+```javascript
+const geometry = new THREE.BoxGeometry(1, 1, 1);
+const material = new THREE.MeshStandardMaterial({ color: 0x10b981 });
+
+for (let i = 0; i < 100; i++) {
+  const cube = new THREE.Mesh(geometry, material); // umumiy shakl va koʻrinish
+  cube.position.x = i * 1.5;
+  scene.add(cube);
+}
+```
+
+Minglab bir xil buyumlar (oʻt, zarrachalar, tangalar) uchun Three.js da `InstancedMesh` bor: u bitta shaklning koʻplab nusxasini videokartaga bitta chaqiruvda chizadi. Kerak boʻlganda u haqida Three.js hujjatlarida batafsil oʻqishingiz mumkin.
+
+## Karkas va nosozliklarni izlash
+
+Uchburchaklar toʻrini koʻrish uchun **karkas rejimini** yoqing: `new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })`. Bu geometriya qanday tuzilganini va unda nechta uchburchak borligini tushunishning ajoyib usuli.
+
+## Eng muhimi
+
+- 3D dagi buyum — mesh: geometriya (shakl) va material (tashqi koʻrinish); u sahnaga `scene.add` buyrugʻi bilan qoʻshiladi.
+- Tayyor geometriyalar: `BoxGeometry`, `SphereGeometry`, `PlaneGeometry`, `CylinderGeometry`, `TorusGeometry`; segment koʻp boʻlsa — silliqroq, lekin qimmatroq.
+- `MeshBasicMaterial` yorugʻlik talab qilmaydi, `MeshStandardMaterial` yorugʻlikka javob beradi va usiz qop-qora koʻrinadi.
+- Rang `0xRRGGBB` soni, soʻz yoki `Color` obyekti bilan beriladi.
+- Keraksiz geometriya va materiallar `dispose()` orqali boʻshatiladi, aks holda videokarta xotirasi sizib chiqadi.
+- Bir xil buyumlar bitta geometriya va bitta materialni boʻlishishi mumkin.

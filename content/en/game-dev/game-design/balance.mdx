@@ -1,0 +1,104 @@
+## The magic of numbers
+
+Imagine two games with the same rules. In the first the enemies are already weak beside the hero by the fifth level, and the game turns into a stroll. In the second the enemies on the third level are so strong that even the best skill cannot beat them. The idea is the same, but only a third version, where the numbers are chosen **well**, is interesting to play.
+
+Choosing the numbers (health, damage, prices, chances) is called **balance**. Good balance is invisible: the game simply seems fair to the player. Bad balance is noticed at once, and in different ways: “too easy”, “too expensive”, “one strategy is stronger than all the others”.
+
+<Callout type="analogy">
+
+Balance is like tuning a guitar. If all the strings are a little too tight or too slack, it sounds false. The designer turns the pegs: a little here, a little there, until the game sounds right.
+
+</Callout>
+
+## Difficulty curves
+
+In a good game the difficulty **grows together with the player**. The law of that growth is called the difficulty curve.
+
+- **Linear growth**: every level is harder by a fixed number (+10 health). It is simple, but the player soon becomes stronger than the enemies, because the player's strength grows faster.
+- **Exponential growth**: every level is greater by a fixed **percentage** (+15%). That is how the player's strength grows, so the enemies have to get tougher in the same way.
+- **An S-shaped curve**: gently at first, then quickly, and near the finale the growth slows down. It helps a soft start and a finale that lets you breathe out.
+
+```javascript
+function enemyHealth(level, base = 50, growth = 1.15) {
+  return Math.round(base * growth ** (level - 1));
+}
+
+console.log(enemyHealth(1)); // 50
+console.log(enemyHealth(10)); // 176
+```
+
+The operator `**` raises to a power. The formula is simple: the health on the first level is multiplied by `1.15` for every level after it. In nine steps it more than triples. The main advantage of writing it this way is that the balance is tuned with **two numbers**: `base` (the start) and `growth` (the speed of growth). There is no need to edit every level by hand.
+
+But “harder with every level” does not mean “with no rests”. A good game alternates tension and rest: a hard battle is followed by a calm level, so that the player can catch their breath.
+
+## The economy: sources and sinks
+
+In games with resources (coins, fuel, crystals) two forces are at work:
+
+- **sources** give the player resources: rewards, loot, daily gifts;
+- **sinks** take them away: purchases, repairs, upgrades.
+
+If there are more sources than sinks, too many resources pile up, they lose their value, and there is nothing left to buy. If there are more sinks, the player grows poor and gives the game up. An economy is tuned like the tap and the drain of a bath: the inflow and the outflow have to be close.
+
+### The prices of upgrades
+
+So that the player cannot buy everything at once, upgrades cost more each time. Usually the price grows by a percentage as well:
+
+```javascript
+function upgradeCost(level, base, growth) {
+  return Math.round(base * growth ** level);
+}
+
+function upgradesAffordable(coins, base, growth) {
+  let level = 0;
+  let money = coins;
+  while (money >= upgradeCost(level, base, growth)) {
+    money -= upgradeCost(level, base, growth);
+    level += 1;
+  }
+  return level;
+}
+```
+
+With `base = 10` and `growth = 1.5` the prices go like this: 10, 15, 23, 34, 51… A player with 60 coins will buy three upgrades (10 + 15 + 23 = 48) and will not reach the fourth. Designers use a function like this to answer the question “how many upgrades will a player manage to buy by the end of the first hour?” and to adjust the numbers.
+
+## The balance of “rock, paper, scissors”
+
+What do you do if one of the strategies turns out to be stronger than all the others? Everyone will start using only that one, and the rest will lose their point. To fight this, **intransitive balance** is used: option A beats B, B beats C, and C beats A. As in the children's game.
+
+```javascript
+function elementDuel(first, second) {
+  const beats = { fire: "grass", grass: "water", water: "fire" };
+  if (first === second) return "draw";
+  return beats[first] === second ? "first" : "second";
+}
+```
+
+There is no “best element” here: each is strong against one and weak against another. So players choose with an eye on the opponent, and every option stays needed. All the depth of many competitive games is built on such “circles”.
+
+## Balance is an experiment
+
+Calculations in a table show how the numbers behave in theory. How they **feel**, only a player finds out. So balance is tuned in iterations:
+
+1. set the numbers by calculation;
+2. let real people play (a **playtest**) and watch;
+3. collect data: where they lose, where they get bored, what they buy most often;
+4. correct the numbers and repeat.
+
+If players buy only one thing, it has to be weakened (a _nerf_) or the others strengthened (a _buff_). If everyone gets stuck on one level, it is too hard.
+
+Do not forget that players differ: a beginner and a master need different difficulty. So games often offer a **choice of difficulty** or adjust it automatically: someone who loses many times in a row is given a slightly easier time.
+
+<Callout type="tip">
+
+Keep all the numbers of the balance in one place (a table or a settings file) and do not hide them in the code. Then any member of the team can change the numbers and try the result at once, without waiting for a programmer.
+
+</Callout>
+
+## Key points
+
+- Balance is choosing the numbers so that the game is fair and interesting; bad balance is noticed at once.
+- Difficulty grows together with the player, most often faster and faster: `base × growth^(level − 1)`; moments of rest are needed too.
+- In an economy watch the ratio of the sources and sinks of resources; the prices of upgrades grow by a percentage.
+- Intransitive balance (“rock, paper, scissors”) leaves every option its point.
+- Balance is tuned in iterations: calculations, a playtest, data, changes.

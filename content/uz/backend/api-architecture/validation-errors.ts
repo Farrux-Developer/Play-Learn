@@ -34,7 +34,8 @@ Xatolar maydonlar tartibida keladi: \`name\`, \`email\`, \`age\`.`,
         'Tur `typeof` operatori bilan tekshiriladi: `typeof data.name === "string"`. Butun sonlar uchun — `Number.isInteger(data.age)`.',
         "`data` boʻsh obyekt `{}` boʻlib kelishi mumkinligini unutmang: unda `name` va `email` — `undefined`.",
       ],
-      starter: "function validateUser(data) {\n  // { field, message } xatolari massivini qaytaring\n}\n",
+      starter:
+        "function validateUser(data) {\n  // { field, message } xatolari massivini qaytaring\n}\n",
       solution: `function validateUser(data) {
   const errors = [];
 

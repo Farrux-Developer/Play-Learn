@@ -34,7 +34,8 @@ The errors come in the order of the fields: \`name\`, \`email\`, \`age\`.`,
         'A type is checked with the operator `typeof`: `typeof data.name === "string"`. For whole numbers, `Number.isInteger(data.age)`.',
         "Do not forget that `data` may arrive as an empty object `{}`: then `name` and `email` are `undefined`.",
       ],
-      starter: "function validateUser(data) {\n  // Return an array of errors { field, message }\n}\n",
+      starter:
+        "function validateUser(data) {\n  // Return an array of errors { field, message }\n}\n",
       solution: `function validateUser(data) {
   const errors = [];
 

@@ -1,0 +1,92 @@
+## Oʻyin boshqa hamma narsadan nimasi bilan farq qiladi
+
+Oʻyin nima ekanini hammamiz bilamiz, lekin buni tushuntirish oson emas. Futbol — oʻyin, shaxmat — oʻyin, xonani yigʻishtirish esa — yoʻq. Biroq yigʻishtirishni “oʻyinchoqlarni kim tezroq yigʻadi” musobaqasiga aylantirsangiz, u darhol oʻyinga aylanadi. Nima oʻzgardi?
+
+Tadqiqotchilar har qanday oʻyinda bir nechta umumiy unsur borligiga qoʻshiladi. Ularni koʻrib chiqamiz, chunki oʻyin yasaydigan odam ular nimalardan tashkil topganini tushunishi kerak.
+
+## Oʻyinning besh belgisi
+
+### 1. Maqsad
+
+Oʻyinchining **maqsadi** — u intiladigan narsa bor: koʻproq gol urish, barcha kristallarni yigʻish, chiqish joyiga yetib borish, raqibni yengish. Maqsad har qanday harakatga maʼno beradi. Usiz oʻyin “qum maydonchasi”ga aylanadi — u ham qiziq, lekin boshqacha.
+
+### 2. Qoidalar
+
+**Qoidalar** maqsadga erishish yoʻllarini cheklaydi. Bu oʻyinning eng muhim va eng gʻayrioddiy xususiyati. Oddiy hayotda biz iloji boricha samarali harakat qilishga intilamiz, oʻyinda esa ataylab **qiyin yoʻlni** tanlaymiz. Futbolda toʻpga qoʻl tekkizib boʻlmaydi, garchi shunday qilish osonroq boʻlsa ham. Yugurishda velosipedga oʻtirib boʻlmaydi. Aynan cheklov odamlar oʻynashiga sabab boʻladigan sinovni yaratadi.
+
+### 3. Qayta aloqa
+
+Oʻyinchi **ishlar qanday ketayotganini** koʻrishi kerak: ochkolar, sogʻliq shkalasi, nishonga tekkandagi tovush, “issiq — sovuq” ishorasi. **Qayta aloqa** “harakatim ish berdimi?” va “maqsadga yaqinlashyapmanmi?” degan savollarga javob beradi. Usiz oʻyin soqov va tushunarsiz tuyuladi.
+
+```javascript
+function checkGuess(secret, guess) {
+  if (guess === secret) return "topdingiz";
+  return guess < secret ? "katta" : "kichik";
+}
+```
+
+Bu mitti funksiya — “sonni top” oʻyini uchun toʻlaqonli qayta aloqa. Har bir ishora tanlovni toraytiradi va oʻyinchi maqsadga yaqinlashayotganini his qiladi.
+
+### 4. Sinov
+
+Oʻyin **juda oson ham, juda qiyin ham boʻlmasligi** kerak. Gʻalaba kafolatlangan boʻlsa, qiziqish yoʻq. Yengib boʻlmasa, qiziqish tez soʻnadi. Qiyinlikni tanlash — dizaynerning asosiy mahorati (unga muvozanat haqidagi darsda qaytamiz).
+
+### 5. Ixtiyoriylik
+
+Oʻyinni **oʻz xohishi bilan** oʻynashadi. Odamni xuddi shu ishni majburan qilishga undasangiz, u ishga aylanadi. Shuning uchun yaxshi dizayner majburlamaydi, balki taklif qiladi.
+
+<Callout type="analogy">
+
+Oʻyin — bu “ixtiyoriy ravishda yengib oʻtiladigan keraksiz toʻsiq”. Qoyaga tirmashayotgan odam choʻqqiga soʻqmoqdan chiqib borishi mumkin edi. Lekin u qiyinroq yoʻlni tanladi, chunki uddalay olishi unga qiziq.
+
+</Callout>
+
+## Gʻalaba va magʻlubiyat shartlari
+
+Oʻyin qanday tugashini aniq bildirishi kerak. Gʻalaba va magʻlubiyat shartlari aniq qoidalar sifatida yoziladi, dastur esa ularni har bir harakatdan soʻng tekshiradi:
+
+```javascript
+function gameStatus(state) {
+  if (state.collected >= state.target) return "win";
+  if (state.lives <= 0) return "lose";
+  return "playing";
+}
+```
+
+Tekshiruvlar tartibiga eʼtibor bering. Oʻyinchi oxirgi kristallni yigʻib, shu lahzada oxirgi jonini yoʻqotsa, nimani hisobga olish kerak? Dizayner buni oldindan hal qiladi. Bunday mayda-chuydalar arzimasdek tuyuladi, lekin aynan ularning yoʻqligi oʻyinchilar orasida bahs va xafagarchilik keltirib chiqaradi.
+
+## Uch qatlam: mexanikalar, dinamika, estetika
+
+Tajribali dizaynerlar **MDA** modelidan — oʻyinning uch qatlamidan foydalanadi:
+
+| Qatlam | Bu nima | Misol |
+| --------------------------- | ------------------------------------------------------------ | --------------------------------------------------------- |
+| **Mexanikalar** (_Mechanics_) | siz belgilagan qoidalar va harakatlar | sakrash, tangalarni yigʻish, mahsulot narxi |
+| **Dinamika** (_Dynamics_) | tizim oʻyinda oʻzini qanday tutadi, qanday vaziyatlar oʻz-oʻzidan paydo boʻladi | oʻyinchilar tangalar ortidan quvadi, raqiblar esa pistirma qoʻyadi |
+| **Estetika** (_Aesthetics_) | oʻyinchi his qiladigan tuygʻular | hayajon, qiziquvchanlik, gʻurur, taranglik |
+
+Ishlab chiquvchi **mexanikalarni** — “konstruktor detallarini” belgilaydi. Oʻyinchi esa **estetikani** — kechinmalarni oladi. Ular orasida **dinamika** bor: oʻyin paytida mexanikalardan paydo boʻladigan narsa. Masalan, siz “toʻqnashuvda tangalar sochilib ketadi” degan qoida belgiladingiz (mexanika), oʻyinchilar esa bir-birini ovlashni oʻzlari oʻylab topdi (dinamika), shu sababli oʻyin tarang va hayajonli boʻldi (estetika).
+
+Shuning uchun dono dizayner **oxiridan boshiga** qarab yuradi: avval “oʻyin qanday tuygʻu uygʻotishi kerak?”, keyin “oʻyinchilarning qanday xatti-harakati bunga olib keladi?” va shundan keyingina “uni qanday qoidalar keltirib chiqaradi?” deb soʻraydi.
+
+## Oʻyinchilar qanday boʻladi
+
+Odamlar turli narsalar uchun oʻynaydi: birlariga gʻalaba qozonish, boshqalariga dunyoni oʻrganish, uchinchilariga muloqot, toʻrtinchilariga kolleksiya yigʻish yoqadi. Birdaniga hammaga moʻljallangan oʻyin koʻpincha hech kimni quvontirmaydi. Oʻyinni **kim uchun** qilayotganingizni hal qiling va mexanikalarni shularga moslab tanlang.
+
+## Prototipdan boshlang
+
+Eng asosiy qoida: **gʻoyani iloji boricha ertaroq va arzonroq tekshiring**. Maydonni qogʻozga chizing, tanga va donachalar oling, doʻstingizni chaqiring. Oddiy varianti qiziq boʻlmasa, chiroyli grafika uni qutqarmaydi. Qiziq boʻlsa, qolganiga bemalol kuch sarflaysiz.
+
+<Callout type="tip">
+
+Boshlovchilar uchun qoida: avval oʻyinni **eng xunuk koʻrinishida** (personajlar oʻrnida doirachalar, tovushsiz) oʻynash qiziq boʻladigan qiling. Qolgan hammasi — bezak.
+
+</Callout>
+
+## Eng muhimi
+
+- Har qanday oʻyinda maqsad, qoidalar, qayta aloqa, sinov va ixtiyoriy ishtirok bor.
+- Qoidalar oʻyinchini ataylab cheklaydi: odamlar aynan cheklovlarni yengish uchun oʻynaydi.
+- Qayta aloqa harakat ish berganini va ishlar qanday ketayotganini bildiradi; gʻalaba va magʻlubiyat shartlarini aniq yozib qoʻyish kerak.
+- MDA modeli: mexanikalar (qoidalar) dinamikani (xatti-harakatni) keltirib chiqaradi, u esa estetikani (tuygʻularni) uygʻotadi.
+- Chizish va dasturlashni boshlashdan oldin gʻoyaning prototipini qogʻozda yasang.

@@ -20,14 +20,14 @@ A **resource** is any object the API talks about: a user, an order, a comment. E
 
 No verb is added to the address. What to do with the resource is said by the method:
 
-| Request | What it does | Successful response |
-| ------------------ | --------------------- | ----------------- |
-| `GET /users` | the list of users | `200` + an array |
-| `GET /users/42` | one user | `200` + an object |
-| `POST /users` | creates a user | `201` + the created user |
-| `PUT /users/42` | replaces a user | `200` |
-| `PATCH /users/42` | changes some of the fields | `200` |
-| `DELETE /users/42` | deletes | `204` with no body |
+| Request            | What it does               | Successful response      |
+| ------------------ | -------------------------- | ------------------------ |
+| `GET /users`       | the list of users          | `200` + an array         |
+| `GET /users/42`    | one user                   | `200` + an object        |
+| `POST /users`      | creates a user             | `201` + the created user |
+| `PUT /users/42`    | replaces a user            | `200`                    |
+| `PATCH /users/42`  | changes some of the fields | `200`                    |
+| `DELETE /users/42` | deletes                    | `204` with no body       |
 
 Compare: `POST /createUser` and `GET /getUser?id=42` are clumsy. In REST the same is said without needless words: `POST /users` and `GET /users/42`.
 

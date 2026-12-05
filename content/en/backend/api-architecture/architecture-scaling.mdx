@@ -6,13 +6,13 @@ A small application can be written in one file: take a request, go to the databa
 
 If everything is dumped into one function (parsing the request, checking the data, business rules, SQL), changing anything is frightening: you will touch the wrong thing. The way out is to split the code into **layers**, each with its own responsibility.
 
-| Layer | What it does |
-| ----------------- | --------------------------------------------------- |
-| **The router** | chooses a handler by the method and the address |
+| Layer              | What it does                                             |
+| ------------------ | -------------------------------------------------------- |
+| **The router**     | chooses a handler by the method and the address          |
 | **The controller** | parses the request, checks the data, builds the response |
-| **The service** | business logic: the rules of the subject area |
-| **The repository** | reads and writes data, and knows about the database |
-| **The database** | stores |
+| **The service**    | business logic: the rules of the subject area            |
+| **The repository** | reads and writes data, and knows about the database      |
+| **The database**   | stores                                                   |
 
 A request moves from top to bottom, and the response goes back:
 

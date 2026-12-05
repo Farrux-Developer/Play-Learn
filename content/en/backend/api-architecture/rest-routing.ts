@@ -63,7 +63,8 @@ with the function \`decodeURIComponent\`. The address and the pattern must have 
         "If the numbers of parts differ, it is `null` at once. Then compare pair by pair: a part of the pattern with `:` is a parameter, and otherwise the parts have to be the same.",
         "The name of a parameter is the part without the colon: `expected.slice(1)`.",
       ],
-      starter: "function matchRoute(pattern, path) {\n  // Return an object of the parameters or null\n}\n",
+      starter:
+        "function matchRoute(pattern, path) {\n  // Return an object of the parameters or null\n}\n",
       solution: matchRouteCode,
       tests: [
         {

@@ -103,12 +103,12 @@ Token maʼlumoti **shifrlanmagan**, faqat kodlangan va imzolangan: uni istalgan 
 
 Server kimligingizni bilgach, sizga nima ruxsat etilganini hal qiladi. Huquqlar koʻpincha **rollar** asosida quriladi (_RBAC_, _role-based access control_): har bir foydalanuvchiga rol tayinlangan, rolning esa ruxsatlar toʻplami bor.
 
-| Rol | Oʻqish | Tahrirlash | Oʻchirish |
-| ------------- | --------------------- | ------- | ------- |
-| mehmon | eʼlon qilinganini | yoʻq | yoʻq |
-| aʼzo | eʼlon qilinganini va oʻzinikini | oʻzinikini | oʻzinikini |
-| muharrir | hammasini | hammasini | oʻzinikini |
-| administrator | hammasini | hammasini | hammasini |
+| Rol           | Oʻqish                          | Tahrirlash | Oʻchirish  |
+| ------------- | ------------------------------- | ---------- | ---------- |
+| mehmon        | eʼlon qilinganini               | yoʻq       | yoʻq       |
+| aʼzo          | eʼlon qilinganini va oʻzinikini | oʻzinikini | oʻzinikini |
+| muharrir      | hammasini                       | hammasini  | oʻzinikini |
+| administrator | hammasini                       | hammasini  | hammasini  |
 
 ```javascript
 function canAccess(user, action, post) {

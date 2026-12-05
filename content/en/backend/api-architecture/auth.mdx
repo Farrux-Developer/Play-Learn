@@ -103,12 +103,12 @@ The data of a token is **not encrypted**, only encoded and signed: anybody can r
 
 Once the server knows who you are, it decides what you may do. Most often rights are built on **roles** (_RBAC_, _role-based access control_): every user is given a role, and a role has a set of permissions.
 
-| Role | Read | Edit | Delete |
-| ------------- | --------------------- | ------- | ------- |
-| guest | what is published | no | no |
-| member | what is published, and their own | their own | their own |
-| editor | everything | everything | their own |
-| administrator | everything | everything | everything |
+| Role          | Read                             | Edit       | Delete     |
+| ------------- | -------------------------------- | ---------- | ---------- |
+| guest         | what is published                | no         | no         |
+| member        | what is published, and their own | their own  | their own  |
+| editor        | everything                       | everything | their own  |
+| administrator | everything                       | everything | everything |
 
 ```javascript
 function canAccess(user, action, post) {

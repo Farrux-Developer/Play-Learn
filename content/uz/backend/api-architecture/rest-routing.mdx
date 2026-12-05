@@ -20,14 +20,14 @@ Bunday APIlarning eng keng tarqalgan uslubi **REST** (_Representational State Tr
 
 Manzilga feʼl qoʻshilmaydi. Resurs bilan nima qilish kerakligini metod aytadi:
 
-| Soʻrov | Nima qiladi | Muvaffaqiyatli javob |
-| ------------------ | --------------------- | ----------------- |
-| `GET /users` | foydalanuvchilar roʻyxati | `200` + massiv |
-| `GET /users/42` | bitta foydalanuvchi | `200` + obyekt |
-| `POST /users` | foydalanuvchi yaratish | `201` + yaratilgani |
-| `PUT /users/42` | foydalanuvchini almashtirish | `200` |
-| `PATCH /users/42` | maydonlarning bir qismini oʻzgartirish | `200` |
-| `DELETE /users/42` | oʻchirish | tanasiz `204` |
+| Soʻrov             | Nima qiladi                            | Muvaffaqiyatli javob |
+| ------------------ | -------------------------------------- | -------------------- |
+| `GET /users`       | foydalanuvchilar roʻyxati              | `200` + massiv       |
+| `GET /users/42`    | bitta foydalanuvchi                    | `200` + obyekt       |
+| `POST /users`      | foydalanuvchi yaratish                 | `201` + yaratilgani  |
+| `PUT /users/42`    | foydalanuvchini almashtirish           | `200`                |
+| `PATCH /users/42`  | maydonlarning bir qismini oʻzgartirish | `200`                |
+| `DELETE /users/42` | oʻchirish                              | tanasiz `204`        |
 
 Solishtiring: `POST /createUser` va `GET /getUser?id=42` — qoʻpol. RESTda xuddi shu narsa ortiqcha soʻzlarsiz ifodalanadi: `POST /users` va `GET /users/42`.
 

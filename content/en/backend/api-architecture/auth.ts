@@ -28,7 +28,8 @@ export const auth: Lesson = {
   id: "backend-auth",
   slug: "auth",
   title: "Authentication and authorisation",
-  summary: "How a server learns who you are, how it keeps passwords, and what you are allowed to do.",
+  summary:
+    "How a server learns who you are, how it keeps passwords, and what you are allowed to do.",
   minutes: 60,
   tasks: [
     {
@@ -56,7 +57,10 @@ and the text cannot be restored from the fingerprint. Write a learning function 
           code: 'expect(fnv1a("")).toBe("811c9dc5");',
         },
         { name: "The hash of the letter “a”", code: 'expect(fnv1a("a")).toBe("e40c292c");' },
-        { name: "The hash of the word “foobar”", code: 'expect(fnv1a("foobar")).toBe("bf9cf968");' },
+        {
+          name: "The hash of the word “foobar”",
+          code: 'expect(fnv1a("foobar")).toBe("bf9cf968");',
+        },
         {
           name: "Any change to the text changes the fingerprint",
           code: 'expect(fnv1a("password1")).not.toBe(fnv1a("password2")); expect(fnv1a("password1")).toBe(fnv1a("password1"));',
@@ -301,7 +305,8 @@ Return \`true\` or \`false\`.`,
         "500 Internal Server Error",
       ],
       correct: 0,
-      explanation: "401 means “you have not introduced yourself”, and 403 means “you are known, but you may not do this”.",
+      explanation:
+        "401 means “you have not introduced yourself”, and 403 means “you are known, but you may not do this”.",
     },
   ],
 };

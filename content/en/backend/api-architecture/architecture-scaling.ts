@@ -4,8 +4,7 @@ export const architectureScaling: Lesson = {
   id: "backend-architecture-scaling",
   slug: "architecture-scaling",
   title: "Architecture: layers, the cache and protection from overload",
-  summary:
-    "How to build a server application so that it is clear, fast and stands up to load.",
+  summary: "How to build a server application so that it is clear, fast and stands up to load.",
   minutes: 60,
   tasks: [
     {
