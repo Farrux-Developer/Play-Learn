@@ -167,9 +167,10 @@ turned down and why.
 - **Tailwind CSS 4 and shadcn/ui** (on Base UI). One set of design tokens as CSS variables, used
   by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into
   the repository, so there is no component library to fight or to ship whole.
-- **Zustand.** Progress has to be read outside React's render cycle (the 3D scenes read it every
-  frame) and persisted to `localStorage`. A small store does both; a context would re-render the
-  tree.
+- **Zustand.** Progress is read and written outside React as well as inside it: the sync manager
+  merges an account into it, the game reports a won level to it, and it saves itself to
+  `localStorage`. A small store does that without a provider, and a component re-renders only
+  for the part it reads.
 - **Supabase.** Sign-in by magic link means no passwords to keep. Postgres with Row Level
   Security lets the browser talk to the database directly, so the app has no API layer to write,
   host or secure.
@@ -210,9 +211,9 @@ CI adds two jobs that need more than a laptop usually has ready:
   magic link, finishes a lesson, signs in from a second browser and finds the same XP there. To
   run it yourself, start Docker and follow "Commands" in `CLAUDE.md`.
 - **Lighthouse on every page.** All 67 pages of the sitemap, on the mobile preset, five runs
-  each. When this was written they scored 93 to 98 for Performance, and 100 for Accessibility,
-  Best Practices and SEO on every page. The rule in this repository is "fix the page, never the
-  gate".
+  each. In the two runs before this was written every page scored between 91 and 98 for
+  Performance, and 100 for Accessibility, Best Practices and SEO. The rule in this repository is
+  "fix the page, never the gate".
 
 ## Project layout
 
