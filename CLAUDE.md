@@ -315,6 +315,11 @@ npm run test:e2e
   They flag deprecated APIs too, so fix those rather than disabling the rule.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
+- `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
+  4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
+  image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
+  worst case worked out by hand. `tests/e2e/keyboard.spec.ts` walks pages with Tab: every stop needs
+  a focus indicator with 3:1 contrast, and focus must come back around.
 
 ## Continuous integration
 
@@ -346,6 +351,9 @@ The Lighthouse gate:
 - `scripts/lighthouse/summary.ts` writes a table of the shard's pages to the job summary, and one
   annotation that names every shortfall, a page without a result included. The reports are kept as
   artifacts for 14 days.
+- Two steps judge each shard: the summary, on the run that Lighthouse CI marks as representative,
+  and `lhci assert`, on its own median run. Either one fails the job. On a page near a threshold
+  they can pick different runs and disagree; the stricter one decides.
 - Fix the page, never the gate. Do not change Lighthouse's settings or the thresholds, leave a page
   out, or rerun a failed run until it passes. If a page's median swings across a threshold on
   unchanged code, raise `numberOfRuns` to 5 for every page.
