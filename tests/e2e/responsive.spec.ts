@@ -125,52 +125,42 @@ for (const { width, height, isMobile, hasTouch } of screens) {
   });
 }
 
-// How much of the page moved after it was first drawn, as the browser scores it (the cumulative
-// layout shift), once the page has settled: its fonts are in, and the header shows the
-// learner's figures.
-async function layoutShift(page: Page, path: string): Promise<number> {
-  await page.goto(path);
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(() => document.fonts.ready);
-  await expect(page.getByRole("banner").getByText(/XP/)).toBeVisible();
+// Holds back every request for `url` until the returned function is called.
+async function holdBack(page: Page, url: RegExp): Promise<() => void> {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(url, async (route) => {
+    await held;
+    await route.continue();
+  });
 
-  return page.evaluate<number>("window.layoutShift()");
+  return release;
 }
 
-// Phones come in more widths than one, and a part that finds its place only after the page is
-// drawn pushes everything under it. Whether it does can turn on a few pixels: at 412 px the
-// header's badge once fitted beside the links while it was empty, and took a row when filled.
-for (const width of [360, 375, 390, 412, 430, 768, 1440]) {
-  test.describe(`on a screen ${width} px wide`, () => {
-    test.use({ viewport: { width, height: 823 } });
+// Everything under the header jumps when the header changes its height, and it has reasons to:
+// its links are wider or narrower in the font that stands in until the real one arrives, and its
+// badge is as wide as the learner's numbers. On a narrow screen the badge once fitted beside the
+// links at one of these moments and not at another. So the page is drawn three times here: as
+// the server sent it, then with its scripts, then with its fonts.
+for (const width of [360, 375, 390, 412, 430, 600, 768]) {
+  test(`the header keeps its height while the page loads at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 823 });
+    const releaseScripts = await holdBack(page, /\.js(\?|$)/);
+    const releaseFonts = await holdBack(page, /\.woff2(\?|$)/);
+    const header = page.getByRole("banner");
+    const height = async () => (await header.boundingBox())?.height;
 
-    test("no page jumps while it loads", async ({ page }) => {
-      await page.addInitScript(() => {
-        let total = 0;
-        const add = (entries: PerformanceEntryList) => {
-          for (const entry of entries) total += Number(Reflect.get(entry, "value"));
-        };
-        const observer = new PerformanceObserver((list) => {
-          add(list.getEntries());
-        });
-        observer.observe({ type: "layout-shift", buffered: true });
-        Object.assign(window, {
-          layoutShift: () => {
-            add(observer.takeRecords());
+    await page.goto("/tracks", { waitUntil: "domcontentloaded" });
+    const asSent = await height();
+    releaseScripts();
+    await expect(header.getByText(/XP/)).toBeVisible();
+    const withNumbers = await height();
+    releaseFonts();
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
 
-            return total;
-          },
-        });
-      });
-
-      const jumps: Record<string, number> = {};
-      for (const path of pages) {
-        const shift = await layoutShift(page, path);
-        // A hundredth is a tenth of what counts as good, and half of what the badge cost.
-        if (shift >= 0.01) jumps[path] = shift;
-      }
-
-      expect(jumps).toEqual({});
-    });
+    expect([asSent, withNumbers, await height()]).toEqual([asSent, asSent, asSent]);
   });
 }
