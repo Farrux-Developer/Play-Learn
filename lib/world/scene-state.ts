@@ -1,6 +1,8 @@
 // What a level's diorama shows. The challenge panels produce it (lib/world/mappings.ts) and
 // the scene renders it, so the scene never decides anything on its own.
 
+import type { LevelScene } from "@/content/world-schema";
+
 export type PlankState = "solid" | "cracked" | "missing";
 
 export type SceneState = {
@@ -17,3 +19,15 @@ export type SceneState = {
   // The character has crossed: the level is won.
   crossed: boolean;
 };
+
+// Before the player does anything: an empty bridge, and nothing shaped yet.
+export function initialScene(scene: LevelScene): SceneState {
+  return {
+    planks: Array.from({ length: scene.slots }, () => "missing"),
+    plankColors: Array.from({ length: scene.slots }, () => null),
+    platform: null,
+    stones: [],
+    sign: null,
+    crossed: false,
+  };
+}

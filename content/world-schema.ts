@@ -76,8 +76,10 @@ export type WebChallenge = ChallengeBase & {
   starter: WebSource;
   solution: WebSource;
   checks: WebCheck[];
-  // The selectors the scene measures.
-  measure: string[];
+  // What the scene measures in the learner's page, and what it shows it as: the first element of
+  // `platform` as the platform, each element of `stones` as a stepping stone, the text of
+  // `sign` on the far island's sign.
+  measure: { platform?: string; stones?: string; sign?: string };
 };
 
 export type CodeChallenge = ChallengeBase & {
