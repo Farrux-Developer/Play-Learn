@@ -60,9 +60,7 @@ export async function meanColorAt(
   return page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
     const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-    const context = document
-      .createElement("canvas")
-      .getContext("2d", { willReadFrequently: true });
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     if (!context) throw new Error("No 2D canvas to read pixels with.");
     context.canvas.width = bitmap.width;
     context.canvas.height = bitmap.height;

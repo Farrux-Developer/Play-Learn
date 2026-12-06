@@ -22,6 +22,10 @@ written for someone who has never coded.
   frame. No server ever runs a learner's code, and feedback takes a moment.
 - **No account needed.** Progress lives in the browser. An email magic link, with no password,
   syncs it between devices, and two devices merge without conflicts.
+- **Day and night.** A sun and moon button in the header switches the whole site, the 3D scenes
+  included: stars and a dark sky at night, a warm sunset and soft clouds by day. The choice is
+  remembered and applied before the page paints, so it never flashes the other theme, and both
+  themes are checked for 4.5:1 text contrast on every page.
 - **Fast and readable everywhere.** Every page is prerendered HTML, and a lesson can be read with
   JavaScript turned off. The 3D scenes load only when they are wanted.
 - **Held to its numbers.** CI measures every page of every pull request: Lighthouse on mobile
@@ -182,6 +186,11 @@ turned down and why.
 - **next-intl.** Routing by language, typed messages and links that keep the language, made for
   the App Router. Messages are compiled while the site is built, so the browser gets no ICU
   parser: the home page's scripts grew by 2.4 KB (gzip) for all of it.
+- **next-themes.** Day and night. Its inline script puts the theme's class on `<html>` before the
+  page paints (about 0.7 KB of HTML on a page), which is the part that is easy to get wrong by
+  hand: a script that runs before any element, reads the saved or the system choice, and survives
+  a restart without a flash. Its provider costs about 1 KB (gzip) of client code in the shared
+  chunk; the button's animation is the `motion` the hero already ships.
 - **Tailwind CSS 4 and shadcn/ui** (on Base UI). One set of design tokens as CSS variables, used
   by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into
   the repository, so there is no component library to fight or to ship whole.
