@@ -29,82 +29,6 @@ jobs:
       run: npm run knip 2>&1 | tail -60 || true
     - name: unit tests
       run: npm run test 2>&1 | grep -v "^ *✓" | tail -150 || true
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 26
-        cache: npm
-    - run: npm ci
-    - name: build
-      run: |
-        npm run build > /tmp/build.log 2>&1 || { echo "BUILD FAILED"; tail -150 /tmp/build.log; exit 1; }
-        echo "ROUTES-BEGIN"; grep -v '^$' /tmp/build.log | tail -70; echo "ROUTES-END"
-    - name: smoke
-      run: |
-        npm run start -- --port 3100 > /tmp/start.log 2>&1 &
-        npx wait-on -t 60000 http://localhost:3100/uz || true
-        echo "SMOKE-BEGIN"
-        show() { echo "### $*"; curl -s -o /dev/null -D - "$@" | grep -i -E '^(HTTP|location|set-cookie|link|x-nextjs|cache-control|vary|x-middleware)' ; }
-        show http://localhost:3100/
-        show -H 'Accept-Language: ru-RU,ru;q=0.9' http://localhost:3100/
-        show --cookie 'NEXT_LOCALE=ru' http://localhost:3100/
-        show --cookie 'NEXT_LOCALE=xx' http://localhost:3100/
-        show 'http://localhost:3100/tracks/web?x=1'
-        show http://localhost:3100/uz
-        show http://localhost:3100/ru/tracks
-        show --cookie 'NEXT_LOCALE=ru' http://localhost:3100/uz/tracks
-        show -H 'Sec-Fetch-Dest: document' http://localhost:3100/en/game
-        show http://localhost:3100/uz/nope
-        show http://localhost:3100/uz/nope
-        show http://localhost:3100/uz/tracks/nope
-        show http://localhost:3100/uz/tracks/nope
-        show http://localhost:3100/xx/tracks
-        show http://localhost:3100/foo.bar
-        show http://localhost:3100/foo.bar/baz
-        show http://localhost:3100/sitemap.xml
-        show http://localhost:3100/icon.svg
-        echo "### 404 body"; curl -s http://localhost:3100/uz/nope | grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<title>[^<]*</title>' | head
-        echo "### foo.bar body"; curl -s http://localhost:3100/foo.bar | grep -o -E '<html[^>]*>|<h1[^>]*>[^<]*</h1>|<title>[^<]*</title>' | head
-        echo "### switcher html on /ru/tracks/web"; curl -s http://localhost:3100/ru/tracks/web | grep -o -E '<div role="group"[^>]*>.{0,900}' | head -c 1200; echo
-        echo "### head of /ru"; curl -s http://localhost:3100/ru | grep -o -E '<(title|meta name="description"|link rel="(alternate|canonical|preload)")[^>]*>[^<]*' | head -20
-        node probe/first-load.mjs http://localhost:3100 /uz /ru /ru/tracks /ru/tracks/web /ru/tracks/web/first-page /ru/game
-        echo "### structure of /ru/tracks/web"
-        curl -s http://localhost:3100/ru/tracks/web > /tmp/p.html
-        grep -o -E 'href="/(uz|ru|en)[^"]*"' /tmp/p.html | tr '\n' ' ' | head -c 1500; echo
-        grep -o -E '<template id="[^"]*"|<div hidden[^>]*>|\$RC\("[^)]*\)|\$RS\("[^)]*\)' /tmp/p.html | head -20
-        python3 probe/structure.py /tmp/p.html
-        for u in /uz/nope /uz/tracks/nope /foo.bar; do echo "### body of $u"; curl -s -o /tmp/n.html -w '%{http_code} %{size_download}\n' http://localhost:3100$u; grep -o -E '<html[^>]*>|<body[^>]*>|<h1[^>]*>[^<]*</h1>|<link rel="stylesheet"[^>]*>|<header' /tmp/n.html | head -8; done
-        echo "### chunks of /uz"; node probe/chunks.mjs http://localhost:3100 /uz
-        echo "SMOKE-END"
-        echo "LHPAGES-BEGIN"; node scripts/lighthouse/pages.ts --shard 1/12 --origin http://localhost:3100 > /tmp/lh.txt; echo "exit $?"; wc -l < /tmp/lh.txt; head -4 /tmp/lh.txt; for i in $(seq 12); do node scripts/lighthouse/pages.ts --shard $i/12 --origin http://localhost:3100 | wc -l; done | tr "\n" " "; echo; echo "LHPAGES-END"
-        echo "SMOKE2-BEGIN"
-        echo "### 404 document"; curl -s http://localhost:3100/uz/nope | head -c 1500; echo
-        echo "### start log"; tail -20 /tmp/start.log
-        echo "SMOKE2-END"
-  dev:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 26
-        cache: npm
-    - run: npm ci
-    - run: npx playwright install --with-deps chromium
-    - name: next dev
-      run: |
-        echo "INTL-BEGIN"; node probe/intl.mjs || true; echo "INTL-END"
-        npx next dev --port 3200 > /tmp/dev.log 2>&1 &
-        npx wait-on -t 120000 http://localhost:3200/uz || true
-        echo "DEV-BEGIN"
-        node probe/dev-visit.mjs http://localhost:3200 / /uz /uz/tracks /uz/tracks/web /uz/tracks/web/first-page /uz/game /uz/nope /uz/tracks/nope || true
-        echo "### server log"; tail -80 /tmp/dev.log
-        echo "DEV-END"
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -118,7 +42,8 @@ jobs:
     - run: npx playwright install --with-deps chromium
     - name: e2e
       run: |
-        npx playwright test --project=chromium --reporter=list > /tmp/e2e.log 2>&1 || true
+        ARGS=$(cat probe/e2e-args 2>/dev/null || true)
+        npx playwright test --project=chromium --reporter=list $ARGS > /tmp/e2e.log 2>&1 || true
         echo "E2E-BEGIN"
         grep -v -E "^\s+✓|^\s+ok " /tmp/e2e.log | cut -c1-400 | head -1200
         echo "E2E-END"

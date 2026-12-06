@@ -1,21 +1,58 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { neutrals, palette } from "@/lib/design-tokens";
+import { neutrals, palette, sky } from "@/lib/design-tokens";
+import { parseColor, themeTokens, toHex } from "@/tests/helpers/color";
 
-// The hex values of the named CSS variables in app/globals.css.
-function cssColors(names: readonly string[]) {
-  const css = readFileSync("app/globals.css", "utf8");
-  const declarations = css.matchAll(new RegExp(`--(${names.join("|")}):\\s*(#[0-9a-f]{6});`, "g"));
+const css = readFileSync("app/globals.css", "utf8");
+const night = themeTokens(css, "night");
+const day = themeTokens(css, "day");
 
-  return Object.fromEntries([...declarations].map(([, name, color]) => [name, color]));
+// Whether two hex colours are the same to the eye: one step of 8-bit rounding is allowed, because
+// the stylesheet writes oklch and the scenes write hex.
+function sameColor(one: string, other: string) {
+  const [a, b] = [parseColor(one).rgb, parseColor(other).rgb];
+
+  return a.every((channel, index) => Math.abs(channel - (b[index] ?? 0)) <= 1);
 }
 
+function mirrored(tokens: typeof night, names: readonly string[], hexes: Record<string, string>) {
+  return names.every((name) => {
+    const token = tokens[name];
+    const hex = hexes[name];
+
+    return token !== undefined && hex !== undefined && sameColor(toHex(token.rgb), hex);
+  });
+}
+
+describe("the colour helper", () => {
+  it("reads an oklch token as the hex it was converted from", () => {
+    expect(toHex(parseColor("oklch(0.1802 0.0325 266.62)").rgb)).toBe("#0b1120");
+  });
+});
+
 describe("palette", () => {
-  it("matches the palette tokens in globals.css, so 3D scenes use the colors of the UI", () => {
-    expect(cssColors(Object.keys(palette))).toEqual(palette);
+  it("matches the palette tokens of the night block, so 3D scenes use the colors of the UI", () => {
+    expect(mirrored(night, Object.keys(palette), palette)).toBe(true);
   });
 
   it("mirrors the neutral background and foreground that the scenes blend with", () => {
-    expect(cssColors(Object.keys(neutrals))).toEqual(neutrals);
+    expect(mirrored(night, Object.keys(neutrals), neutrals)).toBe(true);
+  });
+
+  it("mirrors the sky of both themes", () => {
+    expect(
+      mirrored(
+        night,
+        ["sky-top", "sky-horizon"],
+        { "sky-top": sky.night.top, "sky-horizon": sky.night.horizon },
+      ),
+    ).toBe(true);
+    expect(
+      mirrored(
+        day,
+        ["sky-top", "sky-horizon"],
+        { "sky-top": sky.day.top, "sky-horizon": sky.day.horizon },
+      ),
+    ).toBe(true);
   });
 });
