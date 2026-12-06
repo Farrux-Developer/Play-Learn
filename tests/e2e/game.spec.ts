@@ -227,8 +227,9 @@ async function stageBrightness(
   );
 }
 
-// Where the start platform lies under the character, and a corner of the sky.
-const underFoot = { x: 0.45, y: 0.9, width: 0.1, height: 0.07 };
+// Where the start platform lies in front of the character, well inside its edges, and a corner
+// of the sky.
+const underFoot = { x: 0.46, y: 0.82, width: 0.08, height: 0.07 };
 const skyCorner = { x: 0.03, y: 0.05, width: 0.12, height: 0.12 };
 
 for (const theme of ["dark", "light"] as const) {
@@ -249,7 +250,7 @@ for (const theme of ["dark", "light"] as const) {
     // sky is dark and the platform is still a shade lighter than it.
     if (theme === "light") {
       expect(sky).toBeGreaterThan(150);
-      expect(platform).toBeGreaterThan(60);
+      expect(platform).toBeGreaterThan(70);
     } else {
       expect(sky).toBeLessThan(40);
       expect(platform).toBeGreaterThan(sky);

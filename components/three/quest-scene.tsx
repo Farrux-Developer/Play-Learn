@@ -9,8 +9,9 @@ import {
   useAfterPhysicsStep,
   useBeforePhysicsStep,
 } from "@react-three/rapier";
-import { type RefObject, Suspense, useEffect, useRef } from "react";
+import { type RefObject, Suspense, useEffect, useMemo, useRef } from "react";
 import {
+  Color,
   type Group,
   type Mesh,
   type MeshBasicMaterial,
@@ -25,6 +26,7 @@ import {
   SkyFog,
   useDayRef,
   useGlowTexture,
+  useLook,
 } from "@/components/three/atmosphere";
 import { neutrals, palette } from "@/lib/design-tokens";
 import { gameInput, heading } from "@/lib/game/input";
@@ -56,8 +58,13 @@ import { glowAt } from "@/lib/theme/atmosphere";
 const FRAGMENT_SHINE = 0.4;
 const PORTAL_SHINE = 0.8;
 const PORTAL_HALO = 0.35;
+const PORTAL_CLOSED = "#475569";
 // Where the sun stands at night (as it always has) and by day, lower and from the side.
 const SUN_POSITIONS: { night: Vec3; day: Vec3 } = { night: [4, 10, 6], day: [9, 4, 4] };
+// By day the course is lit by a lower, warmer sun, and its dark slate would look black against the
+// bright sky: every colour of the course is mixed this far toward white then.
+const DAY_TINT = 0.5;
+const WHITE = new Color("#ffffff");
 const COYOTE_STEPS = Math.round(COYOTE_SECONDS / STEP_SECONDS);
 // Where the camera sits, relative to the character: behind and above, always the same way round.
 const CAMERA_OFFSET = new Vector3(0, 5.5, 8.5);
@@ -84,6 +91,23 @@ function bodyPosition(platform: Platform, seconds: number): [number, number, num
   const top = platformTop(platform, seconds);
 
   return [top.x, top.y - PLATFORM_THICKNESS / 2, top.z];
+}
+
+// A colour of the course at night, and the lighter one that it has by day.
+function dayPair(base: string): { night: Color; day: Color } {
+  return { night: new Color(base), day: new Color(base).lerp(WHITE, DAY_TINT) };
+}
+
+// The material of a platform: its colour at night, mixed toward its day colour as the day comes.
+function PlatformMaterial({ color, dayRef }: { color: string; dayRef: RefObject<number> }) {
+  const material = useRef<MeshStandardMaterial>(null);
+  const pair = useMemo(() => dayPair(color), [color]);
+
+  useLook(dayRef, (_, day) => {
+    material.current?.color.lerpColors(pair.night, pair.day, day);
+  });
+
+  return <meshStandardMaterial ref={material} color={color} flatShading />;
 }
 
 function Fragment({ spot, dayRef }: { spot: Spot; dayRef: RefObject<number> }) {
@@ -121,11 +145,14 @@ function Portal({
   const ring = useRef<Mesh>(null);
   const material = useRef<MeshStandardMaterial>(null);
   const halo = useRef<MeshBasicMaterial>(null);
+  const pair = useMemo(() => dayPair(isOpen ? palette.success : PORTAL_CLOSED), [isOpen]);
 
   useFrame((_, delta) => {
     if (ring.current && isOpen) ring.current.rotation.z += delta;
 
-    const glow = glowAt(dayRef.current);
+    const day = dayRef.current;
+    const glow = glowAt(day);
+    material.current?.color.lerpColors(pair.night, pair.day, day);
     if (material.current) material.current.emissiveIntensity = (isOpen ? PORTAL_SHINE : 0) * glow;
     if (halo.current) halo.current.opacity = PORTAL_HALO * glow;
   });
@@ -136,7 +163,7 @@ function Portal({
         <torusGeometry args={[0.95, 0.12, 8, 6]} />
         <meshStandardMaterial
           ref={material}
-          color={isOpen ? palette.success : "#475569"}
+          color={isOpen ? palette.success : PORTAL_CLOSED}
           emissive={isOpen ? palette.success : "#000000"}
           flatShading
         />
@@ -325,9 +352,9 @@ function World({
         >
           <mesh>
             <boxGeometry args={[platform.width, PLATFORM_THICKNESS, platform.depth]} />
-            <meshStandardMaterial
+            <PlatformMaterial
               color={platform.move ? palette.secondary : "#334155"}
-              flatShading
+              dayRef={dayRef}
             />
           </mesh>
         </RigidBody>
