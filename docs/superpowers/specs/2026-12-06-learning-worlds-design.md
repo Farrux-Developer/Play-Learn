@@ -231,8 +231,8 @@ A new schema, `content/world-schema.ts`, next to `content/schema.ts`:
   contains the solution's key line (normalised).
 - Hints open in order. The first two are free. Opening the third asks for confirmation, with its
   cost in XP, and records a `hint_opened` fact for the challenge.
-- **(call)** On a level already won, the third hint opens without confirmation and records
-  nothing: replaying to revise is never punished.
+- **(call)** On a level already won in this browser's progress, the third hint opens without
+  confirmation and records nothing: replaying to revise is never punished.
 
 ### XP and progress
 
@@ -242,11 +242,19 @@ A new schema, `content/world-schema.ts`, next to `content/schema.ts`:
   - `hint_opened`, item `<challenge id>`: the third hint of that challenge was opened.
 - `ProgressData` gains `completedWorldLevels` and `openedHints`, merged by union like the others.
   **(call)** Opening a hint does not mark the day as active: it is not progress.
-- `lib/progress/xp.ts`: `WORLD_LEVEL_XP = 60` and `HINT_PENALTY = 20`. **(call)** A won level gives
-  `max(0, 60 - 20 × the number of its hint_opened facts that are no later than the level's
-  completion)`. Comparing times makes a hint opened after the win free on every device, and since
-  merging keeps the earliest time of each fact, two devices agree. A level has at most three
-  challenges, so the floor of 0 is reached with all three last hints.
+- `lib/progress/xp.ts`: `WORLD_LEVEL_XP = 60` and `HINT_PENALTY = 20`. A won level gives
+  `max(0, 60 - 20 × the number of its hint_opened facts)`. A level has at most three challenges,
+  so the floor of 0 is reached with all three last hints. A `hint_opened` fact of a level not won
+  gives nothing and takes nothing.
+- **(call, the user left it to Claude)** The rule does not compare times. The database keeps the
+  time of whichever device uploaded a fact first (`upsert` with `ignoreDuplicates`, and facts are
+  never edited), while browsers keep the earliest time, so any rule that compares times would let
+  the browser and the account card disagree. Without times both count the same facts and agree.
+  The price, accepted: a third hint opened on one device while a win on another has not synced yet
+  still costs XP. The rule above that a level won on this device records no hint makes that rare.
+- **(call)** Accepted as well: a sync can now lower XP, and with it the level, when a hint opened on
+  another device arrives later. Until now XP only rose. The badge and the crystal must show a
+  lower number without breaking (no animation that assumes growth, no "level up" for a fall).
 - The `progress_stats` view repeats exactly this, and `tests/lib/sync/migration.test.ts` is
   extended so that it fails when the two drift.
 - `lib/sync/` sends and reads the two kinds. The migration is applied to the hosted database
@@ -298,7 +306,7 @@ read, its figures keep their place as `Skeleton`s.
   - Solutions: every `blocks` and `code` solution passes and every starter fails, in Node, as
     `tests/content/solutions.test.ts` does for tasks.
   - The mappings in `lib/world/`.
-  - XP: the penalty, its floor, the time rule, and merging.
+  - XP: the penalty, its floor, a hint of a level not won, and merging.
   - The migration test, extended to the two kinds and the penalty.
   - `sitePaths` includes the new pages.
 - Browser (`tests/e2e/`):
