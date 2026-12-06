@@ -2,7 +2,9 @@ import { type Page, expect, test } from "@playwright/test";
 import { emptyProgress } from "@/lib/progress/data";
 import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
+import { brightnessOf, meanColorAt } from "@/tests/e2e/helpers/color";
 import { tracks } from "@/tests/e2e/helpers/site";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const web = tracks.find((track) => track.slug === "web");
 // A newcomer's game asks the questions of the track's first lesson.
@@ -206,6 +208,54 @@ test("the game changes its sky when the theme changes, and the run goes on", asy
   expect((await watch()).at(-1)).toBe(0);
   await expect(canvas).toHaveAttribute("data-day", "0.00");
 });
+
+// The brightness of a part of the stage, from its fractions of the canvas, as drawn.
+async function stageBrightness(
+  page: Page,
+  part: { x: number; y: number; width: number; height: number },
+) {
+  const box = await stage(page).locator("canvas").boundingBox();
+  if (!box) throw new Error("The game's canvas has no box.");
+
+  return brightnessOf(
+    await meanColorAt(page, {
+      x: box.x + box.width * part.x,
+      y: box.y + box.height * part.y,
+      width: box.width * part.width,
+      height: box.height * part.height,
+    }),
+  );
+}
+
+// Where the start platform lies under the character, and a corner of the sky.
+const underFoot = { x: 0.45, y: 0.9, width: 0.1, height: 0.07 };
+const skyCorner = { x: 0.03, y: 0.05, width: 0.12, height: 0.12 };
+
+for (const theme of ["dark", "light"] as const) {
+  test(`the course can be told from the sky in the ${theme} theme`, async ({ page }) => {
+    await startIn(page, theme);
+    await startGame(page);
+    await expect(stage(page).locator("canvas")).toHaveAttribute(
+      "data-day",
+      theme === "light" ? "1.00" : "0.00",
+    );
+    // A few frames of the sky and the light are on screen.
+    await page.waitForTimeout(500);
+
+    const platform = await stageBrightness(page, underFoot);
+    const sky = await stageBrightness(page, skyCorner);
+
+    // By day the sky is bright and the platform must not vanish into black against it; by night the
+    // sky is dark and the platform is still a shade lighter than it.
+    if (theme === "light") {
+      expect(sky).toBeGreaterThan(150);
+      expect(platform).toBeGreaterThan(60);
+    } else {
+      expect(sky).toBeLessThan(40);
+      expect(platform).toBeGreaterThan(sky);
+    }
+  });
+}
 
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 839 } });
