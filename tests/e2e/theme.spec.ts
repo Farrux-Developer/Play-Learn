@@ -184,7 +184,5 @@ test("the button is 44 px and inside the header", async ({ page }) => {
   const box = await toggle(page).boundingBox();
   expect(box?.width).toBe(44);
   expect(box?.height).toBe(44);
-  await expect(page.locator("header").getByRole("button", { name: "Ночной режим" })).toHaveCount(
-    1,
-  );
+  await expect(page.locator("header").getByRole("button", { name: "Ночной режим" })).toHaveCount(1);
 });

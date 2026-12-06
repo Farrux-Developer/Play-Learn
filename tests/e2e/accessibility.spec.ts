@@ -3,7 +3,8 @@ import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
-import { sitePages, tracks } from "@/tests/e2e/helpers/site";
+import { inLanguage, languages, sitePages, tracks } from "@/tests/e2e/helpers/site";
+import { type Theme, startIn } from "@/tests/e2e/helpers/theme";
 
 const firstPage = tracks
   .flatMap((track) => trackLessons(track))
@@ -57,8 +58,41 @@ for (const path of sitePages) {
   });
 }
 
-// The states that only an action brings out.
-test.describe("after an action", () => {
+// The same by day: every page in Uzbek, the default language, and one page of each kind (home,
+// catalog, game, track, lesson, and one that is not there) in the other two.
+const dayPages = [
+  ...sitePages.filter((path) => path === "/uz" || path.startsWith("/uz/")),
+  ...languages
+    .filter((locale) => locale !== "uz")
+    .flatMap((locale) =>
+      ["/", "/tracks", "/game", "/tracks/web", "/tracks/web/first-page", "/no-such-page"].map(
+        (path) => inLanguage(locale, path),
+      ),
+    ),
+];
+
+for (const path of dayPages) {
+  test(`${path} has no accessibility problems in the day theme`, async ({ page }) => {
+    await startIn(page, "light");
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    expect(await findAccessibilityProblems(page)).toEqual([]);
+  });
+}
+
+// The states that only an action brings out, at night and by day.
+const themes = [
+  { theme: "dark", name: "after an action" },
+  { theme: "light", name: "after an action, in the day theme" },
+] as const satisfies readonly { theme: Theme; name: string }[];
+
+for (const { theme, name } of themes) {
+  test.describe(name, () => {
+    test.beforeEach(async ({ page }) => {
+      await startIn(page, theme);
+    });
+
   test("an answered quiz has no accessibility problems", async ({ page }) => {
     if (!firstPage) throw new Error("The course should have first-page.");
     await page.goto("/ru/tracks/web/first-page");
@@ -131,3 +165,4 @@ test.describe("after an action", () => {
     expect(await findAccessibilityProblems(page)).toEqual([]);
   });
 });
+}
