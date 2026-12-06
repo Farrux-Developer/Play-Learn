@@ -3,9 +3,11 @@ import { emptyProgress, mergeProgress, parseProgress, sameProgress } from "@/lib
 import {
   QUIZ_PASS_SCORE,
   lessonStatus,
+  openLastHint,
   solveTask,
   submitQuiz,
   winGameLevel,
+  winWorldLevel,
 } from "@/lib/progress/rules";
 import { totalXp } from "@/lib/progress/xp";
 
@@ -203,5 +205,66 @@ describe("parseProgress", () => {
       completedTasks: { good: "2026-12-07T09:00:00.000Z" },
       activeDays: ["2026-12-07"],
     });
+  });
+});
+
+describe("winWorldLevel", () => {
+  it("records the level once, with its first time, and marks the day", () => {
+    const once = winWorldLevel(emptyProgress(), "world-web-skeleton", monday);
+
+    expect(once.completedWorldLevels).toEqual({ "world-web-skeleton": monday.toISOString() });
+    expect(once.activeDays).toEqual(["2026-12-07"]);
+    expect(winWorldLevel(once, "world-web-skeleton", tuesday)).toBe(once);
+  });
+});
+
+describe("openLastHint", () => {
+  it("records the hint without marking the day", () => {
+    const next = openLastHint(
+      emptyProgress(),
+      "world-web-skeleton",
+      "world-web-skeleton-1",
+      monday,
+    );
+
+    expect(next.openedHints).toEqual({ "world-web-skeleton-1": monday.toISOString() });
+    expect(next.activeDays).toEqual([]);
+  });
+
+  it("records nothing on a level already won, and nothing twice", () => {
+    const won = winWorldLevel(emptyProgress(), "world-web-skeleton", monday);
+    const opened = openLastHint(emptyProgress(), "world-web-styles", "world-web-styles-1", monday);
+
+    expect(openLastHint(won, "world-web-skeleton", "world-web-skeleton-1", tuesday)).toBe(won);
+    expect(openLastHint(opened, "world-web-styles", "world-web-styles-1", tuesday)).toBe(opened);
+  });
+});
+
+describe("world facts", () => {
+  it("merge by union, keeping the earliest time", () => {
+    const phone = {
+      ...emptyProgress(),
+      completedWorldLevels: { "world-web-skeleton": tuesday.toISOString() },
+      openedHints: { "world-web-styles-1": monday.toISOString() },
+    };
+    const laptop = {
+      ...emptyProgress(),
+      completedWorldLevels: { "world-web-skeleton": monday.toISOString() },
+      openedHints: { "world-web-loops-2": tuesday.toISOString() },
+    };
+    const merged = mergeProgress(phone, laptop);
+
+    expect(merged.completedWorldLevels).toEqual({ "world-web-skeleton": monday.toISOString() });
+    expect(Object.keys(merged.openedHints).sort()).toEqual([
+      "world-web-loops-2",
+      "world-web-styles-1",
+    ]);
+  });
+
+  it("read as none from progress saved before they existed", () => {
+    const parsed = parseProgress({ completedTasks: { t1: monday.toISOString() } });
+
+    expect(parsed.completedWorldLevels).toEqual({});
+    expect(parsed.openedHints).toEqual({});
   });
 });

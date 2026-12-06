@@ -35,6 +35,8 @@ export function useLearnerStats() {
       passedQuizzes: state.passedQuizzes,
       perfectQuizzes: state.perfectQuizzes,
       completedGameLevels: state.completedGameLevels,
+      completedWorldLevels: state.completedWorldLevels,
+      openedHints: state.openedHints,
       activeDays: state.activeDays,
     })),
   );

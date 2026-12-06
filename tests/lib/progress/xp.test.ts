@@ -2,13 +2,16 @@ import { describe, expect, it } from "vitest";
 import { emptyProgress } from "@/lib/progress/data";
 import {
   GAME_LEVEL_XP,
+  HINT_PENALTY,
   LESSON_XP,
   PERFECT_QUIZ_BONUS,
   TASK_XP,
+  WORLD_LEVEL_XP,
   growthRatio,
   levelForXp,
   levelProgress,
   totalXp,
+  worldLevelXp,
   xpForLevel,
 } from "@/lib/progress/xp";
 
@@ -92,5 +95,50 @@ describe("growthRatio", () => {
 
   it("is zero when there is nothing to earn", () => {
     expect(growthRatio(50, 0)).toBe(0);
+  });
+});
+
+describe("world levels", () => {
+  const won = { "world-web-skeleton": time };
+  const hints = (count: number) =>
+    Object.fromEntries(
+      Array.from({ length: count }, (_, index) => [
+        `world-web-skeleton-${String(index + 1)}`,
+        time,
+      ]),
+    );
+
+  it("give 60 XP without hints, and cost 20 for each last hint", () => {
+    expect([WORLD_LEVEL_XP, HINT_PENALTY]).toEqual([60, 20]);
+    expect(totalXp({ ...emptyProgress(), completedWorldLevels: won })).toBe(60);
+  });
+
+  it("lose 20 XP for each last hint of the level, never below 0", () => {
+    expect(worldLevelXp("world-web-skeleton", hints(1))).toBe(40);
+    expect(worldLevelXp("world-web-skeleton", hints(3))).toBe(0);
+    expect(worldLevelXp("world-web-skeleton", hints(4))).toBe(0);
+  });
+
+  it("count the level's hints only, and nothing for hints of levels not won", () => {
+    const data = {
+      ...emptyProgress(),
+      completedWorldLevels: won,
+      openedHints: { "world-web-styles-1": time, "world-web-skeletons-1": time },
+    };
+
+    expect(totalXp(data)).toBe(60);
+    expect(totalXp({ ...emptyProgress(), openedHints: hints(2) })).toBe(0);
+  });
+
+  it("can fall after a merge brings a hint, and the level falls with it", () => {
+    const before = {
+      ...emptyProgress(),
+      completedWorldLevels: won,
+      completedTasks: { a: time, b: time },
+    };
+    const after = { ...before, openedHints: hints(1) };
+
+    expect(levelProgress(totalXp(before)).level).toBe(1);
+    expect(levelProgress(totalXp(after)).level).toBe(0);
   });
 });
