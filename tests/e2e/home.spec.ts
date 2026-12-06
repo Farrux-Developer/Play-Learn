@@ -77,9 +77,11 @@ test.describe("home page", () => {
   });
 
   test("paints the primary action in the electric-blue accent", async ({ page }) => {
-    await expectColor(page.getByRole("link", { name: "Начать обучение" }), "background-color", [
-      37, 99, 235,
-    ]);
+    await expectColor(
+      page.getByRole("link", { name: "Начать обучение" }),
+      "background-color",
+      [37, 99, 235],
+    );
   });
 });
 

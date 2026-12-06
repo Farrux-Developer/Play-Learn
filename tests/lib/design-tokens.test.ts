@@ -15,7 +15,11 @@ function sameColor(one: string, other: string) {
   return a.every((channel, index) => Math.abs(channel - (b[index] ?? 0)) <= 1);
 }
 
-function mirrored(tokens: typeof night, names: readonly string[], hexes: Partial<Record<string, string>>) {
+function mirrored(
+  tokens: typeof night,
+  names: readonly string[],
+  hexes: Partial<Record<string, string>>,
+) {
   return names.every((name) => {
     const token = tokens[name];
     const hex = hexes[name];
@@ -41,18 +45,16 @@ describe("palette", () => {
 
   it("mirrors the sky of both themes", () => {
     expect(
-      mirrored(
-        night,
-        ["sky-top", "sky-horizon"],
-        { "sky-top": sky.night.top, "sky-horizon": sky.night.horizon },
-      ),
+      mirrored(night, ["sky-top", "sky-horizon"], {
+        "sky-top": sky.night.top,
+        "sky-horizon": sky.night.horizon,
+      }),
     ).toBe(true);
     expect(
-      mirrored(
-        day,
-        ["sky-top", "sky-horizon"],
-        { "sky-top": sky.day.top, "sky-horizon": sky.day.horizon },
-      ),
+      mirrored(day, ["sky-top", "sky-horizon"], {
+        "sky-top": sky.day.top,
+        "sky-horizon": sky.day.horizon,
+      }),
     ).toBe(true);
   });
 });

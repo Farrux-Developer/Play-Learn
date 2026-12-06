@@ -45,7 +45,8 @@ for (const theme of themes) {
         const text = solid(status);
         // The night's destructive rose reads 4.3:1 on its own tint over a card. Nothing draws that
         // pair (no page has a destructive button), and the night's colors stay as they were.
-        const surfaces = theme === "night" && status === "destructive" ? ["background"] : ["background", "card"];
+        const surfaces =
+          theme === "night" && status === "destructive" ? ["background"] : ["background", "card"];
         for (const surface of surfaces) {
           const base = solid(surface);
           const tint = flatten({ rgb: token(status).rgb, alpha: 0.1 }, base);

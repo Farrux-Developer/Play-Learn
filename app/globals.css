@@ -47,7 +47,12 @@
   /* The sky behind the top of the page, and the one that the 3D scenes draw. */
   --sky-top: oklch(0.88 0.05 245);
   --sky-horizon: oklch(0.93 0.055 55);
-  --backdrop: linear-gradient(to bottom, var(--sky-top), var(--sky-horizon) 20rem, transparent 36rem);
+  --backdrop: linear-gradient(
+    to bottom,
+    var(--sky-top),
+    var(--sky-horizon) 20rem,
+    transparent 36rem
+  );
 
   --radius: 0.625rem;
 }

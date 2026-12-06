@@ -41,9 +41,9 @@ export function parseColor(value: string): Color {
 
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(text);
   if (hex) {
-    const [red, green, blue] = hex.slice(1).map((part) => parseInt(part, 16));
+    const [, red, green, blue] = hex;
 
-    return { rgb: [Number(red), Number(green), Number(blue)], alpha: 1 };
+    return { rgb: [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)], alpha: 1 };
   }
 
   const oklch = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(text);
