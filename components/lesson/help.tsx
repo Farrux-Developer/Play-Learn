@@ -42,7 +42,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               tabIndex={-1}
               className="rounded-lg border border-warning/40 bg-warning/10 p-3"
             >
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="text-sm font-medium text-muted-foreground">
                 {t("hint", { number: index + 1 })}
               </p>
               <RichText text={hint} />
@@ -82,7 +82,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
         <div className="flex w-full flex-col gap-2">
           {solution.map(({ label, code }) => (
             <div key={label}>
-              <p className="text-xs font-medium text-muted-foreground">{label}</p>
+              <p className="text-sm font-medium text-muted-foreground">{label}</p>
               <pre
                 tabIndex={0}
                 className="mt-1 overflow-x-auto rounded-lg border bg-background p-3 text-sm leading-6"

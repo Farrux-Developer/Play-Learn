@@ -36,13 +36,48 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --muted: oklch(0.9378 0.0126 255.51);
-  --muted-foreground: oklch(0.4455 0.0374 257.28);
+  --muted-foreground: oklch(0.42 0.0374 257.28);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --border: oklch(0.2077 0.0398 265.75 / 12%);
   --input: oklch(0.2077 0.0398 265.75 / 20%);
   /* The primary, darker: focus rings and links stand out on light surfaces. */
   --ring: oklch(0.4369 0.1722 262.88);
+
+  /* The four directions, each the same across the site: its island, its cards, its page.
+     `--x` is the colour itself (a fill or a border), `--x-from` and `--x-to` its gradient,
+     `--x-glow` the light it casts, and `--x-ink` the shade that reads as small text, at 4.5:1 on
+     the background and the card. lib/design-tokens.ts mirrors the night's base colours. */
+  --web: oklch(0.5461 0.2152 262.88);
+  --web-from: oklch(0.5461 0.2152 262.88);
+  --web-to: oklch(0.6089 0.1109 221.72);
+  --web-glow: oklch(0.5461 0.2152 262.88 / 28%);
+  --web-ink: oklch(0.4882 0.2172 264.38);
+  --ai: oklch(0.5413 0.2466 293.01);
+  --ai-from: oklch(0.5413 0.2466 293.01);
+  --ai-to: oklch(0.5915 0.2569 322.9);
+  --ai-glow: oklch(0.5413 0.2466 293.01 / 26%);
+  --ai-ink: oklch(0.4907 0.2412 292.58);
+  --backend: oklch(0.596 0.1274 163.23);
+  --backend-from: oklch(0.596 0.1274 163.23);
+  --backend-to: oklch(0.6002 0.1038 184.7);
+  --backend-glow: oklch(0.596 0.1274 163.23 / 26%);
+  --backend-ink: oklch(0.5081 0.1049 165.61);
+  --game: oklch(0.6658 0.1574 58.32);
+  --game-from: oklch(0.6658 0.1574 58.32);
+  --game-to: oklch(0.6461 0.1943 41.12);
+  --game-glow: oklch(0.6658 0.1574 58.32 / 28%);
+  --game-ink: oklch(0.4732 0.1247 46.2);
+  /* Text on the amber fill, which is too bright for white. */
+  --game-foreground: oklch(0.1802 0.0325 266.62);
+
+  /* Depth: three levels of elevation. A surface at rest, one that rises under the pointer, and one
+     that floats over the page (a dialog, a toast). By day they are soft shadows. */
+  --elevation-rest:
+    0 1px 2px oklch(0.2077 0.0398 265.75 / 6%), 0 4px 12px -4px oklch(0.2077 0.0398 265.75 / 8%);
+  --elevation-raised:
+    0 2px 4px oklch(0.2077 0.0398 265.75 / 6%), 0 16px 32px -12px oklch(0.2077 0.0398 265.75 / 18%);
+  --elevation-float: 0 24px 64px -16px oklch(0.2077 0.0398 265.75 / 28%);
 
   /* The sky behind the top of the page, and the one that the 3D scenes draw. */
   --sky-top: oklch(0.88 0.05 245);
@@ -53,8 +88,15 @@
     var(--sky-horizon) 20rem,
     transparent 36rem
   );
+  /* The page's soft patches of colour (components/backdrop.tsx) at their strongest, and the
+     brightest or darkest colour they can leave behind text: what text is judged on. */
+  --blob-strength: 22%;
+  /* The violet's patch at its strongest, the darkest the patches and the sky can make the page. */
+  --backdrop-worst: oklch(0.8753 0.0589 299.33);
+  /* How opaque a glass card is. Text on it is judged on the card over the worst backdrop. */
+  --glass: 78%;
 
-  --radius: 0.625rem;
+  --radius: 0.75rem;
 }
 
 .dark {
@@ -78,13 +120,41 @@
   --popover: var(--card);
   --popover-foreground: var(--foreground);
   --muted: oklch(0.2795 0.0368 260.03);
-  --muted-foreground: oklch(0.7107 0.0351 256.79);
+  --muted-foreground: oklch(0.77 0.0351 256.79);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   /* A light tint of the primary, so focus rings stand out on dark surfaces. */
   --ring: oklch(0.7958 0.0968 262.88);
+
+  --web: oklch(0.5461 0.2152 262.88);
+  --web-from: oklch(0.5461 0.2152 262.88);
+  --web-to: oklch(0.7971 0.1339 211.53);
+  --web-glow: oklch(0.7137 0.1434 254.62 / 45%);
+  --web-ink: oklch(0.8091 0.0956 251.81);
+  --ai: oklch(0.5413 0.2466 293.01);
+  --ai-from: oklch(0.5413 0.2466 293.01);
+  --ai-to: oklch(0.6668 0.2591 322.15);
+  --ai-glow: oklch(0.709 0.1592 293.54 / 45%);
+  --ai-ink: oklch(0.8112 0.1013 293.57);
+  --backend: oklch(0.6959 0.1491 162.48);
+  --backend-from: oklch(0.6959 0.1491 162.48);
+  --backend-to: oklch(0.7845 0.1325 181.91);
+  --backend-glow: oklch(0.7729 0.1535 163.22 / 40%);
+  --backend-ink: oklch(0.8452 0.1299 164.98);
+  --game: oklch(0.7686 0.1647 70.08);
+  --game-from: oklch(0.7686 0.1647 70.08);
+  --game-to: oklch(0.7049 0.1867 47.6);
+  --game-glow: oklch(0.8369 0.1644 84.43 / 40%);
+  --game-ink: oklch(0.879 0.1534 91.61);
+  --game-foreground: oklch(0.1802 0.0325 266.62);
+
+  /* At night a raised surface is lit from inside: a rim of light along its top, and a shadow
+     that sinks into the darker page. */
+  --elevation-rest: inset 0 1px 0 oklch(1 0 0 / 6%), 0 8px 24px -12px oklch(0 0 0 / 50%);
+  --elevation-raised: inset 0 1px 0 oklch(1 0 0 / 10%), 0 24px 48px -16px oklch(0 0 0 / 65%);
+  --elevation-float: inset 0 1px 0 oklch(1 0 0 / 10%), 0 32px 80px -16px oklch(0 0 0 / 75%);
 
   --sky-top: oklch(0.1413 0.0257 264.81);
   --sky-horizon: oklch(0.28 0.0783 265.58);
@@ -94,15 +164,61 @@
     color-mix(in oklab, var(--primary) 15%, transparent),
     transparent
   );
+  --blob-strength: 26%;
+  /* The brightest the patches can make the page: the amber's at its centre, over the
+     background (tests/app/theme-contrast.test.ts works it out from the tokens). */
+  --backdrop-worst: oklch(0.3463 0.0485 76.14);
+  --glass: 72%;
 }
 
 /* Expose the tokens as Tailwind utilities: bg-primary, text-success, font-heading... */
 @theme inline {
-  /* next/font sets --font-inter and --font-space-grotesk in the root layout.
-     Space Grotesk has no Cyrillic glyphs, so headings fall back to Inter for them. */
+  /* next/font sets --font-inter and --font-unbounded in the root layout. Unbounded has Latin
+     with the Uzbek ʻ and ʼ, and Cyrillic, so every heading of every language is set in it. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading:
-    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid sizes: they grow with the window between a phone's and a desktop's, so a heading never
+     needs a breakpoint. Unbounded is wide, so its sizes stay below Inter's would. */
+  --text-display: clamp(2.125rem, 1.35rem + 3.6vw, 4.25rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: clamp(1.75rem, 1.3rem + 2vw, 3rem);
+  --text-title--line-height: 1.12;
+  --text-section: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  --text-section--line-height: 1.2;
+  --text-subhead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-subhead--line-height: 1.3;
+  --text-lead: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+
+  --color-web: var(--web);
+  --color-web-from: var(--web-from);
+  --color-web-to: var(--web-to);
+  --color-web-glow: var(--web-glow);
+  --color-web-ink: var(--web-ink);
+  --color-ai: var(--ai);
+  --color-ai-from: var(--ai-from);
+  --color-ai-to: var(--ai-to);
+  --color-ai-glow: var(--ai-glow);
+  --color-ai-ink: var(--ai-ink);
+  --color-backend: var(--backend);
+  --color-backend-from: var(--backend-from);
+  --color-backend-to: var(--backend-to);
+  --color-backend-glow: var(--backend-glow);
+  --color-backend-ink: var(--backend-ink);
+  --color-game: var(--game);
+  --color-game-from: var(--game-from);
+  --color-game-to: var(--game-to);
+  --color-game-glow: var(--game-glow);
+  --color-game-ink: var(--game-ink);
+  --color-game-foreground: var(--game-foreground);
+
+  /* The three levels of depth, and the glow of a direction under a surface that is lifted. */
+  --shadow-rest: var(--elevation-rest);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-float: var(--elevation-float);
+  --shadow-glow: var(--elevation-raised), 0 18px 48px -18px var(--edge-glow, var(--web-glow));
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -126,6 +242,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sky-top: var(--sky-top);
+  --color-sky-horizon: var(--sky-horizon);
 
   /* Two widths for the whole site. The header and every page share `max-w-page`, so their edges
      line up; text that is read at length, lesson theory, stays within `max-w-reading`. */
@@ -194,23 +312,6 @@
     opacity: calc(1 - 2 * var(--theme-p));
   }
 
-  /* The hero's picture holds both themes (components/hero/hero-illustration.tsx): the night's
-     colours are its attributes, and by day these rules put the day's in their place, and swap the
-     stars for the clouds and soften the islands' glow. */
-  html:not(.dark) .hero-faces > path {
-    fill: var(--d);
-    stroke: var(--d);
-  }
-
-  html:not(.dark) .hero-stars,
-  .dark .hero-clouds {
-    opacity: 0;
-  }
-
-  html:not(.dark) .hero-glow-core {
-    stop-opacity: var(--day-opacity);
-  }
-
   h1,
   h2,
   h3,
@@ -218,5 +319,260 @@
   h5,
   h6 {
     @apply font-heading font-semibold tracking-tight;
+  }
+}
+
+/* The flight from the hero to a direction's page (components/hero/direction-veil.tsx): the veil in
+   the direction's colour that covers the home page becomes the tinted band at the top of the track
+   page. The old page leaves at once, under the veil, and the new one is there at once, under it,
+   so that only the veil moves: nothing flashes between the two pages. */
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-group(.veil-morph) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+html:active-view-transition-type(intro-enter)::view-transition-old(root),
+html:active-view-transition-type(intro-enter)::view-transition-new(root) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01s !important;
+  }
+}
+
+/* The page behind the page (components/backdrop.tsx): soft patches of the four directions'
+   colours and a fine grain over them. The patches drift at different speeds as the page scrolls,
+   by a scroll-driven animation: no script, and nothing where the browser has none. */
+@layer components {
+  .backdrop-blob {
+    position: absolute;
+    border-radius: 9999px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--blob) var(--blob-strength), transparent),
+      transparent
+    );
+  }
+
+  .backdrop-grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    /* Fractal noise, drawn once by the browser from this small SVG and tiled. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .dark .backdrop-grain {
+    opacity: 0.09;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .backdrop-blob {
+        animation: blob-drift linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  /* A glass surface: the card's colour, not quite opaque, over a blur of what is behind. The blur
+     costs the most on a phone, where it is left out: the card is a little more opaque there. */
+  .glass {
+    background-color: color-mix(in srgb, var(--card) calc(var(--glass) + 12%), transparent);
+  }
+
+  @media (width >= 48rem) {
+    .glass {
+      background-color: color-mix(in srgb, var(--card) var(--glass), transparent);
+      backdrop-filter: blur(16px) saturate(140%);
+    }
+  }
+
+  /* A border in a direction's gradient: a layer that is only its edge, so it works on a glass
+     card too. A surface sets --edge-from and --edge-to (the `edge-*` classes below). */
+  .edge {
+    position: relative;
+  }
+
+  .edge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--edge-from), var(--edge-to) 60%, transparent);
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  .edge-web {
+    --edge-from: var(--web-from);
+    --edge-to: var(--web-to);
+    --edge-glow: var(--web-glow);
+    --edge-ink: var(--web-ink);
+  }
+
+  .edge-ai {
+    --edge-from: var(--ai-from);
+    --edge-to: var(--ai-to);
+    --edge-glow: var(--ai-glow);
+    --edge-ink: var(--ai-ink);
+  }
+
+  .edge-backend {
+    --edge-from: var(--backend-from);
+    --edge-to: var(--backend-to);
+    --edge-glow: var(--backend-glow);
+    --edge-ink: var(--backend-ink);
+  }
+
+  .edge-game {
+    --edge-from: var(--game-from);
+    --edge-to: var(--game-to);
+    --edge-glow: var(--game-glow);
+    --edge-ink: var(--game-ink);
+  }
+
+  /* A light tilt toward the pointer (components/tilt-effect.tsx sets the two angles). Only for a
+     mouse, and not for visitors who prefer less motion: there the variables never change. */
+  [data-tilt] {
+    transform: perspective(56rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+      translateY(var(--lift, 0px));
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s ease;
+    will-change: transform;
+  }
+
+  [data-tilt]:hover,
+  [data-tilt]:focus-within {
+    --lift: -3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-tilt] {
+      transform: none;
+    }
+  }
+
+  /* The directions' icons (components/direction-icon.tsx) move a little, all the time, and more
+     under the pointer: the cursor of a browser blinks, a network's nodes pulse, a server's lights
+     blink, a gamepad bobs. */
+  .icon-blink {
+    animation: icon-blink 1.1s steps(1) infinite;
+  }
+
+  .icon-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: icon-pulse 2.4s ease-in-out infinite;
+  }
+
+  .icon-led {
+    animation: icon-led 1.6s ease-in-out infinite;
+  }
+
+  .icon-bob {
+    animation: icon-bob 2.8s ease-in-out infinite;
+  }
+
+  .group:hover .icon-pulse,
+  .group:hover .icon-led,
+  .group:hover .icon-bob {
+    animation-duration: 0.9s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .icon-blink,
+    .icon-pulse,
+    .icon-led,
+    .icon-bob {
+      animation: none;
+    }
+  }
+
+  /* The XP bar fills from where it was, and a light runs along it while it grows. */
+  .xp-fill {
+    background-image: linear-gradient(90deg, var(--web-from), var(--ai-to));
+    transition: width 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .xp-fill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 45%), transparent);
+    transform: translateX(-100%);
+    animation: xp-shine 2.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .xp-fill {
+      transition: none;
+    }
+
+    .xp-fill::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes blob-drift {
+  to {
+    transform: translate3d(0, var(--drift, -20vh), 0);
+  }
+}
+
+@keyframes icon-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes icon-pulse {
+  50% {
+    transform: scale(1.25);
+    opacity: 0.7;
+  }
+}
+
+@keyframes icon-led {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes icon-bob {
+  50% {
+    transform: translateY(-1.5px) rotate(-4deg);
+  }
+}
+
+@keyframes xp-shine {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Sections that appear as they scroll into view (components/reveal.tsx) start hidden; without
+   scripts nothing would show them, so they are never hidden there. */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

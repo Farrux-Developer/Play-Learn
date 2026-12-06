@@ -111,9 +111,10 @@ test.describe("without JavaScript", () => {
   test("the progress summary and the header keep the places of their figures", async ({ page }) => {
     await page.goto("/ru/tracks");
 
+    // Four figures and the seven days of the last week.
     await expect(
       page.locator('section[aria-labelledby="progress-title"] [data-slot="skeleton"]'),
-    ).toHaveCount(4);
+    ).toHaveCount(4 + 7);
     await expect(page.getByRole("banner").locator('[data-slot="skeleton"]')).toHaveCount(1);
   });
 });

@@ -83,14 +83,14 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
   expect(stop?.contrast).toBeGreaterThanOrEqual(3);
 });
 
-test("the home page's call to action leads to the catalog", async ({ page }) => {
+test("the home page's call to action leads to the first task", async ({ page }) => {
   await page.goto("/ru");
   await page.waitForLoadState("networkidle");
 
-  await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
+  await tabTo(page, page.getByRole("link", { name: "Первая задача" }));
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/ru\/tracks$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web\/[\w-]+#web-[\w-]+-1-title$/);
 });
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.

@@ -10,7 +10,7 @@ written for someone who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
-![The home page: four floating islands, one for each track, above the learner's progress](docs/screenshots/home.webp)
+![The home page: "Learn IT by playing", a first task a minute away, and a carousel of four islands, one for each track](docs/screenshots/home.webp)
 
 - **A whole course.** Four tracks (Web, AI and machine learning, Backend, Game Development) of
   three modules and five lessons each: 60 lessons, 208 tasks and 300 quiz questions.
@@ -158,10 +158,12 @@ That is why no route has a `loading.tsx`: a skeleton there would replace prerend
 placeholder that needs a script to go away. Skeletons stand only where the browser itself has to
 wait, such as the figures of saved progress before they are read.
 
-**3D is an enhancement.** The hero's islands are described once, as data and pure functions
-(`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
-same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
-after a lost context, the picture simply stays. Code Quest keeps its rules, levels and physics
+**3D is an enhancement.** The hero's carousel is described once, as data and pure functions
+(`lib/hero/`): the ring, its spin and the camera's flight. The server draws it as four HTML cards
+placed by the camera's own projection; React Three Fiber draws the same ring in the same pose once
+the visitor interacts, and cross-fades in. Both follow one driver, so a drag, a key or a click does
+the same in either. Without WebGL 2, with reduced motion, or after a lost context, the cards simply
+stay, and a click still flies to the direction's page, which a View Transition morphs into place. Code Quest keeps its rules, levels and physics
 maths free of Three.js (`lib/game/`), so a unit test can prove that every level can be finished;
 the scene and the Rapier physics engine (about 2 MB of WebAssembly) load when "Play" is pressed.
 
@@ -191,6 +193,10 @@ turned down and why.
   hand: a script that runs before any element, reads the saved or the system choice, and survives
   a restart without a flash. Its provider costs about 1 KB (gzip) of client code in the shared
   chunk; the button's animation is the `motion` the hero already ships.
+- **@react-three/postprocessing.** The Bloom and the light Vignette of the hero's carousel. The
+  glowing parts are brighter than white, so one Bloom pass picks out exactly them. It loads with
+  the hero's scene, never with the page: the scene's own chunk, post-processing included, is 47 KB
+  (gzip).
 - **Tailwind CSS 4 and shadcn/ui** (on Base UI). One set of design tokens as CSS variables, used
   by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into
   the repository, so there is no component library to fight or to ship whole.
@@ -273,5 +279,5 @@ is sent, and would refuse one it does not know yet.
 - TypeScript tasks are compiled, not type-checked: esbuild only strips the types.
 - In Uzbek a number is written as plain digits (`1250`), not grouped the Uzbek way (`1 250`):
   Chrome ships no Uzbek data for `Intl` and would write it the browser's own way instead.
-- Headings are set in Space Grotesk, which has no Cyrillic, so their Russian letters are set in
-  Inter.
+- Headings are set in Unbounded, which has Latin with the Uzbek signs and Cyrillic, so one font
+  sets the headings of all three languages.

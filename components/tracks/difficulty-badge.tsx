@@ -15,7 +15,7 @@ export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
   return (
     <span
       className={cn(
-        "w-fit rounded-full border px-3 py-0.5 text-xs font-medium",
+        "w-fit rounded-full border px-3 py-0.5 text-sm font-medium",
         borders[difficulty],
       )}
     >

@@ -9,12 +9,13 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 // The animation features arrive after the page, in their own chunk.
-const loadFeatures = () => import("@/components/hero/motion-features").then((mod) => mod.default);
+const loadFeatures = () => import("@/components/motion-features").then((mod) => mod.default);
 
 const MotionLink = m.create(Link);
 
-// `children` is the button's text, which the server has in the page's language.
-export function StartLearningButton({ children }: { children: ReactNode }) {
+// `children` is the button's text, which the server has in the page's language; `href` is where
+// it leads, without a language.
+export function StartLearningButton({ href, children }: { href: string; children: ReactNode }) {
   return (
     <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">
@@ -22,7 +23,8 @@ export function StartLearningButton({ children }: { children: ReactNode }) {
             without, any animation. */}
         <m.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 0.6, delay: 0.5 }}>
           <MotionLink
-            href="/tracks"
+            href={href}
+            prefetch
             className={cn(
               buttonVariants({ size: "lg" }),
               // CSS transitions only for colors: Motion drives the transform.

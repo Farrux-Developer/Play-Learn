@@ -1,48 +1,63 @@
-import { getTranslations } from "next-intl/server";
-import { cacheLife } from "next/cache";
-import { HeroIllustration } from "@/components/hero/hero-illustration";
-import { HeroStage } from "@/components/hero/hero-stage";
+import { getLocale, getTranslations } from "next-intl/server";
+import { type CarouselItem, IntroCarousel } from "@/components/hero/intro-carousel";
 import { StartLearningButton } from "@/components/hero/start-learning-button";
+import { tracksIn } from "@/content";
 import { directions } from "@/lib/content";
-import { buildIllustration, labelAnchors } from "@/lib/hero/illustration";
+import { TASK_XP } from "@/lib/progress/xp";
 import { siteName } from "@/lib/site";
-
-// Three.js stamps each object it creates with a random id, which Cache Components does not allow
-// while prerendering. Cached, the drawing is computed once, at build time.
-async function drawHero() {
-  "use cache";
-  // It only changes with a new build.
-  cacheLife("max");
-
-  // A cached function has to be async, and there is nothing to await here.
-  return Promise.resolve({ art: buildIllustration(), anchors: labelAnchors() });
-}
+import { firstTaskPath, trackPath } from "@/lib/tracks";
 
 export async function HeroSection() {
   const t = await getTranslations("Hero");
-  const { art, anchors } = await drawHero();
-  const labels = directions.map(({ id, title }) => ({ id, title, ...anchors[id] }));
-  const titles = directions.map(({ title }) => title).join(", ");
+  const tracks = tracksIn(await getLocale());
+  const items: CarouselItem[] = directions.flatMap(({ id, title: name }) => {
+    const track = tracks.find((candidate) => candidate.id === id);
+    if (!track) return [];
+
+    return [
+      {
+        id,
+        name,
+        title: track.title,
+        description: track.description,
+        href: trackPath(track),
+        announcement: t("front", { title: track.title }),
+      },
+    ];
+  });
+  // The quickest first reward: the first task of the first track.
+  const firstTrack = tracks.at(0);
 
   return (
-    // `overflow-clip` keeps labels that move with the camera from widening the page. The section
-    // reaches into the page's side padding, so a label at the edge of the stage is not cut off.
-    <section aria-labelledby="hero-title" className="-mx-4 overflow-clip px-4">
-      <HeroStage
-        illustration={<HeroIllustration art={art} />}
-        labels={labels}
-        description={t("islands", { titles })}
-      >
-        <div className="flex flex-col items-center gap-4 text-center lg:items-start lg:text-left">
-          <h1 id="hero-title" className="text-4xl font-bold sm:text-5xl lg:text-6xl">
-            {siteName}
-          </h1>
-          <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">
-            {t("lead")}
-          </p>
-          <StartLearningButton>{t("start")}</StartLearningButton>
+    <section aria-labelledby="hero-title" className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-4 text-center">
+        <p className="flex items-center gap-2 rounded-full border bg-card/60 px-4 py-1.5 text-sm font-semibold tracking-widest uppercase">
+          <span
+            aria-hidden="true"
+            className="size-2 rounded-full bg-linear-to-r from-web to-game"
+          />
+          {siteName}
+        </p>
+        <h1 id="hero-title" className="text-display font-bold text-balance">
+          {t("title")}
+        </h1>
+        <p className="max-w-2xl text-lead text-balance text-muted-foreground">{t("lead")}</p>
+        <div className="flex flex-col items-center gap-2">
+          <StartLearningButton href={firstTrack ? firstTaskPath(firstTrack) : "/tracks"}>
+            {t("start")}
+          </StartLearningButton>
+          <p className="font-medium text-muted-foreground">{t("startNote", { xp: TASK_XP })}</p>
         </div>
-      </HeroStage>
+      </div>
+      <IntroCarousel
+        items={items}
+        labels={{
+          region: t("carousel"),
+          roleDescription: t("carouselRole"),
+          hint: t("hint"),
+          links: t("links"),
+        }}
+      />
     </section>
   );
 }

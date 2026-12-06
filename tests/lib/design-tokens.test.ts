@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { neutrals, palette, sky } from "@/lib/design-tokens";
+import { directionPalette, neutrals, palette, sky } from "@/lib/design-tokens";
 import { parseColor, themeTokens, toHex } from "@/tests/helpers/color";
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -37,6 +37,10 @@ describe("the colour helper", () => {
 describe("palette", () => {
   it("matches the palette tokens of the night block, so 3D scenes use the colors of the UI", () => {
     expect(mirrored(night, Object.keys(palette), palette)).toBe(true);
+  });
+
+  it("mirrors the directions' colours, which the hero's islands are drawn in", () => {
+    expect(mirrored(night, Object.keys(directionPalette), directionPalette)).toBe(true);
   });
 
   it("mirrors the neutral background and foreground that the scenes blend with", () => {

@@ -11,6 +11,7 @@ export default function NotFound() {
 
   return (
     <ProblemPage
+      kind="missing"
       title={t("title")}
       actions={
         <>

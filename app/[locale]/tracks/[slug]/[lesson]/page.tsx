@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ListChecks, SquareTerminal } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { LessonCompletion } from "@/components/lesson/lesson-completion";
 import { Quiz } from "@/components/lesson/quiz";
 import { TaskCard } from "@/components/lesson/task-card";
@@ -59,6 +59,21 @@ export async function generateMetadata({
   };
 }
 
+// The icon before a section's heading, on a tile of a direction's gradient.
+function SectionTile({ className, children }: { className: string; children: ReactNode }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "flex size-10 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-white",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
 function Neighbour({
   track,
   lesson,
@@ -82,7 +97,7 @@ function Neighbour({
         isNext && "ml-auto items-end text-right",
       )}
     >
-      <span className="flex items-center gap-1 text-xs">
+      <span className="flex items-center gap-1 text-sm">
         {!isNext && <ArrowLeft aria-hidden="true" />}
         {label}
         {isNext && <ArrowRight aria-hidden="true" />}
@@ -118,8 +133,8 @@ export default async function LessonPage({
         />
         <PageTitle>{lesson.title}</PageTitle>
         <PageLead>{lesson.summary}</PageLead>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="rounded-full border bg-card/70 px-3 py-1 text-sm font-medium text-muted-foreground">
             {t("meta", {
               number,
               total: trackLessons(track).length,
@@ -139,7 +154,10 @@ export default async function LessonPage({
       {/* The words of the tasks, the checks and the quiz reach the browser with this page only. */}
       <PageMessages namespaces={lessonNamespaces}>
         <section aria-labelledby="practice-title" className="flex flex-col gap-4">
-          <h2 id="practice-title" className="text-2xl">
+          <h2 id="practice-title" className="flex items-center gap-3 text-section">
+            <SectionTile className="from-web-from to-web-to">
+              <SquareTerminal className="size-5" />
+            </SectionTile>
             {t("practice")}
           </h2>
           {lesson.tasks.map((task, index) => (
@@ -147,7 +165,10 @@ export default async function LessonPage({
           ))}
         </section>
         <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
-          <h2 id="quiz-title" className="text-2xl">
+          <h2 id="quiz-title" className="flex items-center gap-3 text-section">
+            <SectionTile className="from-ai-from to-ai-to">
+              <ListChecks className="size-5" />
+            </SectionTile>
             {t("quizTitle")}
           </h2>
           <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />

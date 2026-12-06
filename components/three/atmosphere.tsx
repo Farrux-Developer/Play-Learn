@@ -144,8 +144,7 @@ export function SceneLights({ dayRef, ambient, sun, sunPositions }: SceneLightsP
 
 type SkyProps = { dayRef: RefObject<number>; glow: Texture };
 
-// The night sky: points of light, by default the hero's, placed by the picture's own data
-// (lib/hero/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
+// The night sky: points of light, by default the hero's, placed once (lib/hero/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
 // the sky, so the scene's fog does not touch them.
 export function Stars({ dayRef, glow, field = heroStars }: SkyProps & { field?: readonly Star[] }) {
   const groupRef = useRef<Group>(null);
@@ -251,11 +250,22 @@ function colorUniform(material: ShaderMaterial, name: string): Color | undefined
   return value instanceof Color ? value : undefined;
 }
 
+// A colour the sky leans toward, and how far, 0 to 1: the hero's flight takes the colour of the
+// direction it flies to.
+export type SkyTint = { color: string; amount: number };
+
 // The sky behind everything: a vertical gradient from the horizon's colour at the bottom of the
 // screen to the top's, drawn first, with no depth. It is a screen-space picture, so it needs no
-// size and no place, and it changes colour with the day.
-export function SkyBackdrop({ dayRef }: { dayRef: RefObject<number> }) {
+// size and no place, and it changes colour with the day, and with `tintRef` when one is given.
+export function SkyBackdrop({
+  dayRef,
+  tintRef,
+}: {
+  dayRef: RefObject<number>;
+  tintRef?: RefObject<SkyTint | null>;
+}) {
   const materialRef = useRef<ShaderMaterial>(null);
+  const appliedRef = useRef({ day: Number.NaN, amount: 0 });
   const uniforms = useMemo(
     () => ({
       uTop: { value: new Color(looks.night.sky.top) },
@@ -263,12 +273,28 @@ export function SkyBackdrop({ dayRef }: { dayRef: RefObject<number> }) {
     }),
     [],
   );
+  const tintColor = useMemo(() => new Color(), []);
 
-  useLook(dayRef, (look) => {
-    if (!materialRef.current) return;
+  // Only when the day or the tint has changed: a sky at rest does no work.
+  useFrame(() => {
+    const material = materialRef.current;
+    if (!material) return;
 
-    colorUniform(materialRef.current, "uTop")?.set(look.sky.top);
-    colorUniform(materialRef.current, "uHorizon")?.set(look.sky.horizon);
+    const day = dayRef.current;
+    const tint = tintRef?.current ?? null;
+    const amount = tint?.amount ?? 0;
+    const applied = appliedRef.current;
+    if (day === applied.day && amount === applied.amount) return;
+
+    appliedRef.current = { day, amount };
+    const look = blendLook(day);
+    const top = colorUniform(material, "uTop")?.set(look.sky.top);
+    const horizon = colorUniform(material, "uHorizon")?.set(look.sky.horizon);
+    if (tint && amount > 0) {
+      tintColor.set(tint.color);
+      top?.lerp(tintColor, amount * 0.35);
+      horizon?.lerp(tintColor, amount * 0.55);
+    }
   });
 
   return (

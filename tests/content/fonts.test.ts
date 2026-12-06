@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { courses } from "@/tests/content/courses";
 import { proseOf, withoutCode } from "@/tests/content/prose";
 
-// The pages preload Inter's latin and cyrillic files, and Space Grotesk's latin file. Text with one
+// The pages preload the latin and cyrillic files of Inter and of Unbounded. Text with one
 // character of another subset makes the browser download that subset's file as well: Inter's
 // latin-ext alone is 85 KB. So lessons write currency in words, such as «руб.», and keep Latin
 // letters within Latin-1. Code is set in the system's monospace font, which downloads nothing.
-// The ranges are those of Google Fonts' CSS for Inter and Space Grotesk.
+// The ranges are those of Google Fonts' CSS for Inter and Unbounded, which are the same.
 type Range = readonly [number, number];
 const range = (from: number, to = from): Range => [from, to];
 

@@ -56,11 +56,14 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
             key={index}
             role="radiogroup"
             aria-labelledby={promptId}
-            className={cn(cardVariants(), "min-w-0")}
+            className={cn(cardVariants({ surface: "glass" }), "min-w-0")}
           >
-            <div id={promptId} className="mb-3 flex gap-2 font-medium">
-              <span>{index + 1}.</span>
-              <div className="min-w-0">
+            <div id={promptId} className="mb-4 flex items-start gap-3 text-lg font-semibold">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-ai bg-card font-heading text-sm font-bold text-ai-ink">
+                {index + 1}
+                <span className="sr-only">.</span>
+              </span>
+              <div className="min-w-0 pt-0.5">
                 <RichText text={question.prompt} />
               </div>
             </div>
@@ -82,7 +85,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
               ))}
             </div>
             {result !== undefined && (
-              <div className="mt-3 flex items-start gap-2 text-sm">
+              <div className="mt-4 flex items-start gap-2">
                 {isRight ? (
                   <CircleCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" />
                 ) : (

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
+import { Backdrop } from "@/components/backdrop";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -39,6 +40,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     <html lang={locale} className={`${fontVariables} dark`} suppressHydrationWarning>
       <body className="antialiased">
         <ThemeProvider>
+          <Backdrop />
           {/* The messages that Client Components may use on any page. */}
           <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
             <Providers>

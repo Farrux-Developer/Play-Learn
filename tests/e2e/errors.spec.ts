@@ -61,7 +61,7 @@ test("a page that fails while rendering gives way to the error page, and can be 
   await page.evaluate("window.repair()");
   await page.getByRole("button", { name: "Попробовать снова" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Учись IT, играя" })).toBeVisible();
   await expect(errorTitle(page)).toHaveCount(0);
 });
 

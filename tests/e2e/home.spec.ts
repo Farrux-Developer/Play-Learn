@@ -7,7 +7,7 @@ test.describe("home page", () => {
   });
 
   test("shows the four tracks and the 3D crystal", async ({ page }) => {
-    await expect(page.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Учись IT, играя" })).toBeVisible();
     for (const title of [
       "Web-разработка с нуля",
       "AI и машинное обучение",
@@ -61,24 +61,24 @@ test.describe("home page", () => {
     await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
   });
 
-  test("sets headings in Space Grotesk, and their Cyrillic in Inter", async ({ page }) => {
+  test("sets headings in Unbounded, with Inter behind it", async ({ page }) => {
     const families = await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
       getComputedStyle(heading)
         .fontFamily.split(",")
         .map((name) => name.trim()),
     );
 
-    // Space Grotesk has no Cyrillic, so a letter it lacks goes to the next font in the list, and
-    // that has to be Inter. A stand-in for Space Grotesk made of a local font, which next/font
-    // adds by default, would come first and keep those letters: in Arial, wherever Arial is.
-    expect(families.at(0)).toContain("Space Grotesk");
-    expect(families.at(1)).toContain("Inter");
-    expect(families.at(1)).not.toContain("Fallback");
+    // Unbounded has Latin, the Uzbek signs and Cyrillic, so it sets the headings of all three
+    // languages; next/font's stand-in with its metrics keeps a heading's size while it loads.
+    // Inter comes next, for a letter neither has.
+    expect(families.at(0)).toContain("Unbounded");
+    expect(families.at(1)).toContain("Unbounded Fallback");
+    expect(families.at(2)).toContain("Inter");
   });
 
   test("paints the primary action in the electric-blue accent", async ({ page }) => {
     await expectColor(
-      page.getByRole("link", { name: "Начать обучение" }),
+      page.getByRole("link", { name: "Первая задача" }),
       "background-color",
       [37, 99, 235],
     );
@@ -107,7 +107,7 @@ test("keeps working without WebGL 2, with pictures in place of both scenes", asy
 
   await expect(crystal.getByTestId("crystal-illustration")).toBeVisible();
   await expect(page.getByTestId("hero")).toHaveAttribute("data-scene", "static");
-  await expect(page.getByTestId("hero-illustration")).toHaveCSS("opacity", "1");
+  await expect(page.getByTestId("hero-cards")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
 
   await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();

@@ -28,9 +28,12 @@ test("a new learner registers, picks a track, completes a lesson and keeps the X
   const xp = LESSON_XP + firstPage.tasks.length * TASK_XP + PERFECT_QUIZ_BONUS;
   expect(xp).toBe(140);
 
-  // From the home page to the catalog.
+  // From the home page to the catalog, through the header.
   await page.goto("/ru");
-  await page.getByRole("link", { name: "Начать обучение" }).click();
+  await page
+    .getByRole("navigation", { name: "Основная навигация" })
+    .getByRole("link", { name: "Треки" })
+    .click();
   await expect(page).toHaveURL(/\/ru\/tracks$/);
 
   // Registration: the first magic link creates the account.

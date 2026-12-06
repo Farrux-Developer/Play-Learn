@@ -9,7 +9,7 @@ const SQL_NULL = "NULL";
 function Output({ lines, label }: { lines: string[]; label: string }) {
   return (
     <div>
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="text-sm font-medium text-muted-foreground">{label}</p>
       <pre
         tabIndex={0}
         className="mt-1 max-h-48 overflow-auto rounded-lg border bg-background p-3 text-xs leading-5"

@@ -1,47 +1,69 @@
-import { PerspectiveCamera, type Vector3 } from "three";
-import { STAGE, type Vec3 } from "@/lib/hero/layout";
+// Where the hero's camera stands. Plain numbers, so that the CSS carousel can place its cards as
+// the camera would see them without loading Three.js.
+import { CANONICAL_ASPECT, RING, type Vec3 } from "@/lib/hero/layout";
 
-export const CAMERA: { fov: number; near: number; far: number; position: Vec3; target: Vec3 } = {
-  fov: 32,
+export const CAMERA = {
+  // Vertical field of view, in degrees.
+  fov: 30,
   near: 0.5,
-  far: 60,
-  position: [0, 4.2, 13],
-  target: [0, -0.1, 0],
+  far: 80,
+  height: 3.4,
+  target: [0, -0.3, 0] as Vec3,
+} as const;
+
+const tanHalf = Math.tan(((CAMERA.fov / 2) * Math.PI) / 180);
+
+// How far back the camera stands on a stage of this shape: far enough that the ring's half width
+// fits beside its centre. A narrow stage puts the camera further back.
+export function cameraDistance(aspect: number): number {
+  return RING.halfWidth / (tanHalf * Math.max(aspect, 0.5));
+}
+
+export type CameraPose = { position: Vec3; target: Vec3 };
+
+export function restingPose(aspect: number): CameraPose {
+  return { position: [0, CAMERA.height, cameraDistance(aspect)], target: CAMERA.target };
+}
+
+function sub(a: Vec3, b: Vec3): Vec3 {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+}
+
+function dot(a: Vec3, b: Vec3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function normalize(a: Vec3): Vec3 {
+  const length = Math.hypot(...a);
+
+  return [a[0] / length, a[1] / length, a[2] / length];
+}
+
+function cross(a: Vec3, b: Vec3): Vec3 {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+export type Projected = {
+  // Fractions of the stage from its top left corner.
+  x: number;
+  y: number;
+  // How far along the camera's view the point lies.
+  distance: number;
 };
 
-// The camera before any parallax. The illustration is drawn exactly as this camera sees.
-export function createRestingCamera(): PerspectiveCamera {
-  const camera = new PerspectiveCamera(
-    CAMERA.fov,
-    STAGE.width / STAGE.height,
-    CAMERA.near,
-    CAMERA.far,
-  );
-  camera.position.set(...CAMERA.position);
-  camera.lookAt(...CAMERA.target);
-  camera.updateMatrixWorld();
+// Where `point` appears to a camera in `pose` on a stage of `aspect`, as Three.js's
+// `Vector3.project` would put it.
+export function project(point: Vec3, pose: CameraPose, aspect: number): Projected {
+  const forward = normalize(sub(pose.target, pose.position));
+  const right = normalize(cross(forward, [0, 1, 0]));
+  const up = cross(right, forward);
+  const offset = sub(point, pose.position);
+  const distance = dot(offset, forward);
+  const ndcX = dot(offset, right) / (distance * tanHalf * aspect);
+  const ndcY = dot(offset, up) / (distance * tanHalf);
 
-  return camera;
+  return { x: (ndcX + 1) / 2, y: (1 - ndcY) / 2, distance };
 }
 
-// Where a point of the scene appears to `camera`, as fractions from the top left corner.
-export function stageFraction(point: Vector3, camera: PerspectiveCamera) {
-  const projected = point.clone().project(camera);
-
-  return { x: (projected.x + 1) / 2, y: (1 - projected.y) / 2 };
-}
-
-export type Rect = { left: number; top: number; width: number; height: number };
-
-// The arguments for `PerspectiveCamera.setViewOffset` that make a canvas larger than the stage
-// show the resting view exactly over the stage.
-export function stageViewOffset(canvas: Rect, stage: Rect) {
-  return {
-    fullWidth: stage.width,
-    fullHeight: stage.height,
-    x: canvas.left - stage.left,
-    y: canvas.top - stage.top,
-    width: canvas.width,
-    height: canvas.height,
-  };
-}
+// The camera of the CSS carousel, which never moves.
+export const canonicalPose = restingPose(CANONICAL_ASPECT);

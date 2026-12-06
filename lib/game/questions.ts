@@ -50,6 +50,7 @@ export function shuffled<Item>(items: readonly Item[], random: () => number): It
 
 // What the lobby needs to know about a track, without its tasks and questions.
 export type TrackOutline = {
+  id: string;
   slug: string;
   title: string;
   lessons: readonly { id: string; slug: string; title: string }[];
@@ -57,6 +58,7 @@ export type TrackOutline = {
 
 export function trackOutline(track: Track): TrackOutline {
   return {
+    id: track.id,
     slug: track.slug,
     title: track.title,
     lessons: track.modules

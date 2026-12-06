@@ -19,12 +19,26 @@
     }
   },
   "Home": {
-    "tracks": "Learning tracks"
+    "howTitle": "How it works",
+    "step1Title": "Pick a direction",
+    "step1Text": "Websites, artificial intelligence, servers or games: start with whatever interests you.",
+    "step2Title": "Solve a task in a minute",
+    "step2Text": "Write code right on the page: the browser checks it at once, with nothing to install.",
+    "step3Title": "Earn XP and levels",
+    "step3Text": "Tasks, lessons and quizzes give you experience, and the Code Quest mini-game helps you review.",
+    "pathTitle": "The path from zero to professional",
+    "pathLead": "Four directions of three modules each: from the first steps to confident work."
   },
   "Hero": {
-    "lead": "Learn IT from scratch to professional level, one lesson at a time.",
-    "start": "Start learning",
-    "islands": "Floating islands of the learning directions: {titles}"
+    "title": "Learn IT by playing",
+    "lead": "Four directions, from your first line of code to a profession. Tasks are checked right in the browser, and each one earns you XP and new levels.",
+    "start": "First task",
+    "startNote": "about a minute · +{xp, number} XP · no sign-up",
+    "carousel": "Learning directions",
+    "carouselRole": "carousel",
+    "hint": "Drag to turn, or press ← and →, then Enter",
+    "links": "Directions",
+    "front": "In front: {title}"
   },
   "Progress": {
     "level": "Level {level, number}",
@@ -41,7 +55,28 @@
     "toNext": "{xp, number} XP to go until level {level, number}.",
     "bestStreak": "Best streak: {count, plural, one {# day} other {# days}}.",
     "streakAtRisk": "Solve at least one task today to keep your streak going.",
-    "crystal": "A crystal that grows as you gain experience"
+    "crystal": "A crystal that grows as you gain experience",
+    "profileTitle": "Your profile",
+    "rankLabel": "Rank",
+    "rank": {
+      "novice": "Novice",
+      "apprentice": "Apprentice",
+      "intern": "Intern",
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "pro": "Professional"
+    },
+    "directionsLabel": "Progress by direction",
+    "directionProgress": "{title}: {done, number} of {total, number} lessons",
+    "continue": "Continue",
+    "startFirst": "Begin the course",
+    "sound": "Sounds",
+    "levelUp": "Level up!",
+    "levelUpText": "Level {level, number}: {rank}",
+    "week": "This week’s activity",
+    "dayActive": "{day}: you studied",
+    "dayIdle": "{day}: no study"
   },
   "Sync": {
     "title": "Progress sync",
@@ -93,7 +128,17 @@
     "tracks": "Tracks",
     "module": "Module {number, number}. {title}",
     "minutes": "≈ {minutes, plural, one {# minute} other {# minutes}}",
-    "notFound": "Track not found"
+    "notFound": "Track not found",
+    "firstStep": "First step · about a minute",
+    "nextStep": "Next step",
+    "stepReward": "+{xp, number} XP for solving it",
+    "stepFrom": "Lesson “{lesson}”",
+    "firstStepAction": "Solve the task",
+    "nextStepAction": "Continue",
+    "doneStep": "Every task of the track is solved",
+    "doneStepText": "Review what you have learned in the Code Quest game.",
+    "doneStepAction": "Play",
+    "path": "Modules of the “{title}” track"
   },
   "NotFound": {
     "metaTitle": "Page not found",

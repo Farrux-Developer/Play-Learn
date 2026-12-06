@@ -8,28 +8,31 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". Behind the top of every page is a gradient, the night's glow or the
-// day's sky, so for the scan the body takes the colour of it that is worst for text: the glow's
-// brightest at night (light text on it), the sky's darker end by day (dark text on it).
-const glowAsSolid =
-  "body { background: color-mix(in srgb, var(--primary) 15%, var(--background)) !important; }";
-const skyAsSolid = "body { background: var(--sky-top) !important; }";
+// such text as "incomplete". Behind every page are gradients: the night's glow or the day's sky at
+// the top, and the soft patches of the directions' colours (components/backdrop.tsx). For the scan
+// the patches are hidden and the body takes the colour that is worst for text, --backdrop-worst:
+// the brightest the page can get at night, the darkest by day. tests/app/theme-contrast.test.ts
+// proves that no patch is worse.
+// Sections that rise into view as they scroll (components/reveal.tsx) are judged as they end up,
+// wherever they are on the page. The gradient borders of cards are hidden too, for the reason
+// given at their rule.
+const backdropAsSolid = [
+  "[data-backdrop] { display: none !important; }",
+  "body { background: var(--backdrop-worst) !important; }",
+  "[data-reveal] { opacity: 1 !important; transform: none !important; }",
+  // The gradient border of a card (`.edge` in app/globals.css) is a layer masked to its 1px edge:
+  // it lies under no text, but a pseudo element on the card makes axe give up on all of its text.
+  ".edge::before { display: none !important; }",
+].join(" ");
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
 const checkedByHand = [
-  // The hero's labels: --foreground on --card at 80% over the scene. At night, over pure white, the
-  // brightest thing the scene could show, that is 8.4:1. By day the card is white and the worst
-  // case is the darkest thing the scene could show: over pure black, 80% white is #ccc, under
-  // --foreground at 10:1.
-  "[data-direction] > span",
-  // The hero's heading and subtitle, over its 3D canvas. The canvas is clear where it draws
-  // nothing; its islands and paths stay in the stage, beside or above the copy, and only a few
-  // small sparkles drift past. Behind the copy is the page with its glow: at the glow's brightest,
-  // 15:1 for the heading (--foreground) and 6.4:1 for the subtitle (--muted-foreground). By day,
-  // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
-  // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
-  "#hero-title, #hero-title ~ p",
+  // The names on the cards of the hero's CSS carousel. The cards stand behind one another, and
+  // axe gives up on text that another element covers. Every card is opaque --card under
+  // --card-foreground, the pair of every card on the site, which tests/app/theme-contrast.test.ts
+  // holds above 4.5:1 in both themes; what a card in front covers cannot be seen at all.
+  '[data-testid="hero-cards"] [data-direction] > span',
 ];
 
 // The page's window once axe-core's script has run in it.
@@ -64,14 +67,7 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   if (!(await page.evaluate(() => (window as AxeWindow).axe !== undefined))) {
     await page.addScriptTag({ path: axeSource });
   }
-  // The day is the page without the `dark` class that has the sky's colours; a page that has
-  // neither (a test's own markup) takes the night's glow, which is nothing there.
-  const isDay = await page.evaluate(
-    () =>
-      !document.documentElement.classList.contains("dark") &&
-      getComputedStyle(document.documentElement).getPropertyValue("--sky-top").trim() !== "",
-  );
-  const glow = await page.addStyleTag({ content: isDay ? skyAsSolid : glowAsSolid });
+  const glow = await page.addStyleTag({ content: backdropAsSolid });
   // Colours that are still changing are judged once they settle, as a person ends up seeing them.
   // An endless animation is not waited for, and nothing longer than two seconds.
   await page.evaluate(async () => {

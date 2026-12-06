@@ -19,12 +19,26 @@
     }
   },
   "Home": {
-    "tracks": "Oʻquv yoʻnalishlari"
+    "howTitle": "Bu qanday ishlaydi",
+    "step1Title": "Yoʻnalishni tanlang",
+    "step1Text": "Saytlar, sunʼiy intellekt, serverlar yoki oʻyinlar — qiziqqaningizdan boshlang.",
+    "step2Title": "Bir daqiqada topshiriq yeching",
+    "step2Text": "Kodni shu sahifada yozing: brauzer uni darhol tekshiradi, hech narsa oʻrnatish shart emas.",
+    "step3Title": "XP va darajalar oling",
+    "step3Text": "Topshiriqlar, darslar va testlar tajriba beradi, Code Quest mini-oʻyini esa oʻtilganlarni takrorlashga yordam beradi.",
+    "pathTitle": "Noldan professionalgacha yoʻl",
+    "pathLead": "Toʻrt yoʻnalish, har birida uchta modul: ilk qadamlardan ishonchli ishgacha."
   },
   "Hero": {
-    "lead": "IT sohasini noldan professional darajagacha oʻrganing — har safar bittadan dars.",
-    "start": "Oʻqishni boshlash",
-    "islands": "Yoʻnalishlarning muallaq orollari: {titles}"
+    "title": "ITni oʻynab oʻrgan",
+    "lead": "Toʻrt yoʻnalish — birinchi kod qatoridan kasbgacha. Topshiriqlar shu yerning oʻzida, brauzerda tekshiriladi, har biri uchun tajriba (XP) va yangi darajalar olasiz.",
+    "start": "Birinchi topshiriq",
+    "startNote": "bir daqiqacha · +{xp} XP · roʻyxatdan oʻtmasdan",
+    "carousel": "Taʼlim yoʻnalishlari",
+    "carouselRole": "karusel",
+    "hint": "Aylantirish uchun suring yoki ← va → ni, soʻng Enter ni bosing",
+    "links": "Yoʻnalishlar",
+    "front": "Oldinda — {title}"
   },
   "Progress": {
     "level": "{level}-daraja",
@@ -41,7 +55,28 @@
     "toNext": "{level}-darajagacha {xp} XP qoldi.",
     "bestStreak": "Eng uzun ketma-ketlik: {count} kun.",
     "streakAtRisk": "Ketma-ketlik uzilmasligi uchun bugun kamida bitta topshiriq bajaring.",
-    "crystal": "Tajriba ortgani sari oʻsadigan kristall"
+    "crystal": "Tajriba ortgani sari oʻsadigan kristall",
+    "profileTitle": "Profilingiz",
+    "rankLabel": "Unvon",
+    "rank": {
+      "novice": "Yangi boshlovchi",
+      "apprentice": "Oʻquvchi",
+      "intern": "Stajyor",
+      "junior": "Junior",
+      "middle": "Middle",
+      "senior": "Senior",
+      "pro": "Professional"
+    },
+    "directionsLabel": "Yoʻnalishlar boʻyicha natija",
+    "directionProgress": "{title}: {total} ta darsdan {done} tasi",
+    "continue": "Davom etish",
+    "startFirst": "Kursni boshlash",
+    "sound": "Ovozlar",
+    "levelUp": "Yangi daraja!",
+    "levelUpText": "{level}-daraja — {rank}",
+    "week": "Haftalik faollik",
+    "dayActive": "{day}: mashgʻulot boʻlgan",
+    "dayIdle": "{day}: mashgʻulot boʻlmagan"
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -93,7 +128,17 @@
     "tracks": "Yoʻnalishlar",
     "module": "{number}-modul. {title}",
     "minutes": "≈ {minutes} daqiqa",
-    "notFound": "Yoʻnalish topilmadi"
+    "notFound": "Yoʻnalish topilmadi",
+    "firstStep": "Birinchi qadam · bir daqiqacha",
+    "nextStep": "Keyingi qadam",
+    "stepReward": "Yechganingiz uchun +{xp} XP",
+    "stepFrom": "“{lesson}” darsi",
+    "firstStepAction": "Topshiriqni yechish",
+    "nextStepAction": "Davom etish",
+    "doneStep": "Trekning barcha topshiriqlari yechildi",
+    "doneStepText": "Oʻtilganlarni Code Quest oʻyinida takrorlang.",
+    "doneStepAction": "Oʻynash",
+    "path": "“{title}” treki modullari"
   },
   "NotFound": {
     "metaTitle": "Sahifa topilmadi",

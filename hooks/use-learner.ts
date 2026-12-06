@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { type LessonRef, lessonStatus } from "@/lib/progress/rules";
-import { dayKey, streakInfo } from "@/lib/progress/streak";
+import { addDays, dayKey, streakInfo } from "@/lib/progress/streak";
 import { growthRatio, levelProgress, totalXp } from "@/lib/progress/xp";
 import { useProgressStore } from "@/store/progress-store";
 
@@ -46,6 +46,12 @@ export function useLearnerStats() {
     ...levelProgress(xp),
     streak: streakInfo(data.activeDays, today),
     completedLessons: Object.keys(data.completedLessons).length,
+    // The last seven days, today last, and whether something was done on each.
+    week: Array.from({ length: 7 }, (_, index) => {
+      const day = addDays(today, index - 6);
+
+      return { day, active: data.activeDays.includes(day) };
+    }),
   };
 }
 

@@ -85,6 +85,7 @@ describe("the lobby's outline of a track", () => {
 
   it("lists the lessons without their tasks and questions", () => {
     expect(outlines[0]).toEqual({
+      id: "web",
       slug: "web",
       title: "web",
       lessons: ["web-a", "web-b", "web-c"].map((id) => ({ id, slug: id, title: `Урок ${id}` })),

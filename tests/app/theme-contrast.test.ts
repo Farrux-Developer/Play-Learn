@@ -4,6 +4,16 @@ import { type Color, type Rgb, contrast, flatten, themeTokens } from "@/tests/he
 
 const css = readFileSync("app/globals.css", "utf8");
 const themes = ["night", "day"] as const;
+const directions = ["web", "ai", "backend", "game"] as const;
+
+// A percentage token of a theme, such as --glass: 78%, as a fraction.
+function alphaOf(theme: (typeof themes)[number], name: string): number {
+  const block = css.slice(css.search(theme === "day" ? /^:root\s*\{/m : /^\.dark\s*\{/m));
+  const found = new RegExp(`--${name}:\\s*([\\d.]+)%;`).exec(block);
+  if (!found?.[1]) throw new Error(`${theme} has no --${name} percentage.`);
+
+  return Number(found[1]) / 100;
+}
 const MINIMUM = 4.5;
 
 function read(theme: (typeof themes)[number]) {
@@ -66,8 +76,55 @@ for (const theme of themes) {
       }
     });
 
+    it("reads each direction's ink at 4.5:1 on the background, the card and a glass card", () => {
+      const glass = flatten(
+        { rgb: token("card").rgb, alpha: alphaOf(theme, "glass") },
+        solid("backdrop-worst"),
+      );
+      for (const direction of directions) {
+        const ink = solid(`${direction}-ink`);
+        for (const [name, surface] of [
+          ["background", solid("background")],
+          ["card", solid("card")],
+          ["glass", glass],
+        ] as const) {
+          expect(contrast(ink, surface), `${direction}-ink on ${name}`).toBeGreaterThan(MINIMUM);
+        }
+      }
+    });
+
+    it("reads foreground and muted-foreground at 4.5:1 on glass over the worst backdrop, and on it", () => {
+      // A glass card is the card, not quite opaque, over whatever the page shows behind it; the
+      // phone's glass is more opaque still, so this is the worst of the two.
+      const glass = flatten(
+        { rgb: token("card").rgb, alpha: alphaOf(theme, "glass") },
+        solid("backdrop-worst"),
+      );
+      for (const text of ["foreground", "muted-foreground"]) {
+        expect(contrast(solid(text), glass), `${text} on glass`).toBeGreaterThan(MINIMUM);
+        expect(
+          contrast(solid(text), solid("backdrop-worst")),
+          `${text} on the backdrop`,
+        ).toBeGreaterThan(MINIMUM);
+      }
+    });
+
+    it("names, as the worst backdrop, the patch of colour that is hardest on text", () => {
+      // Each patch at its centre is its direction's colour at --blob-strength over the background.
+      const strength = alphaOf(theme, "blob-strength");
+      const patches = directions.map((direction) =>
+        flatten({ rgb: token(direction).rgb, alpha: strength }, solid("background")),
+      );
+      const worst = solid("backdrop-worst");
+      const text = solid("foreground");
+      for (const patch of patches) {
+        // No patch is harder on the text than the one the scans and this test judge it on.
+        expect(contrast(text, patch) + 0.05).toBeGreaterThan(contrast(text, worst));
+      }
+    });
+
     it("reads each text on a palette fill at 4.5:1", () => {
-      for (const fill of ["primary", "secondary", "success", "warning"]) {
+      for (const fill of ["primary", "secondary", "success", "warning", "game"]) {
         expect(
           contrast(solid(`${fill}-foreground`), solid(fill)),
           `${fill}-foreground on ${fill}`,

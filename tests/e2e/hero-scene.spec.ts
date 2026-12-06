@@ -3,7 +3,10 @@ import { startIn } from "@/tests/e2e/helpers/theme";
 
 const hero = (page: Page) => page.getByTestId("hero");
 const heroCanvas = (page: Page) => hero(page).locator("canvas");
-const illustration = (page: Page) => page.getByTestId("hero-illustration");
+// The CSS carousel, drawn by the server, which stands in for the scene until it takes over.
+const cards = (page: Page) => page.getByTestId("hero-cards");
+const stage = (page: Page) => page.getByTestId("hero-stage");
+const caption = (page: Page) => page.getByTestId("hero-caption").locator("p").first();
 
 // Pushes the automatic start (4 seconds after loading) far away, so that only interaction counts.
 async function startOnlyOnInteraction(page: Page) {
@@ -16,7 +19,7 @@ async function startOnlyOnInteraction(page: Page) {
   });
 }
 
-// Moves the pointer, as a visitor would, until the scene has taken over from the illustration.
+// Moves the pointer, as a visitor would, until the scene has taken over from the cards.
 async function startScene(page: Page) {
   let step = 0;
   await expect(async () => {
@@ -77,7 +80,7 @@ async function setTabVisibility(page: Page, state: "visible" | "hidden") {
 async function expectStaticHero(page: Page) {
   await expect(heroCanvas(page)).toHaveCount(0);
   await expect(hero(page)).toHaveAttribute("data-scene", "static");
-  await expect(illustration(page)).toHaveCSS("opacity", "1");
+  await expect(cards(page)).toBeVisible();
 }
 
 // The rest of the app still works: a track can be opened. Next.js keeps the page a visitor leaves
@@ -98,18 +101,18 @@ test.describe.configure({ mode: "default", timeout: 120_000 });
 test.use({ viewport: { width: 1024, height: 640 } });
 
 test.describe("hero 3D scene", () => {
-  test("waits for a sign of interest, then takes over from the illustration", async ({ page }) => {
+  test("waits for a sign of interest, then takes over from the cards", async ({ page }) => {
     await startOnlyOnInteraction(page);
     await page.goto("/ru");
     await page.waitForTimeout(1500);
 
     await expect(heroCanvas(page)).toHaveCount(0);
-    await expect(illustration(page)).toHaveCSS("opacity", "1");
+    await expect(cards(page)).toBeVisible();
 
     await startScene(page);
 
     await expect(heroCanvas(page)).toHaveCount(1);
-    await expect(illustration(page)).toHaveCSS("opacity", "0");
+    await expect(cards(page)).toBeHidden();
   });
 
   test("starts by itself once the page has settled", async ({ page }) => {
@@ -148,7 +151,7 @@ test.describe("hero 3D scene", () => {
     await expectTrackCanBeOpened(page);
   });
 
-  test("brings the illustration back when the WebGL context is lost", async ({ page }) => {
+  test("brings the cards back when the WebGL context is lost", async ({ page }) => {
     await page.goto("/ru");
     await startScene(page);
 
@@ -159,7 +162,7 @@ test.describe("hero 3D scene", () => {
     await expectStaticHeroAndWorkingTracks(page);
   });
 
-  test("keeps the illustration when the scene's scripts cannot load", async ({ page }) => {
+  test("keeps the cards when the scene's scripts cannot load", async ({ page }) => {
     await startOnlyOnInteraction(page);
     await page.goto("/ru", { waitUntil: "networkidle" });
     let blocked = 0;
@@ -211,24 +214,26 @@ test.describe("hero 3D scene", () => {
     expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
   });
 
-  test("turns the camera with the cursor", async ({ page }) => {
+  test("turns when dragged, and keeps turning a little after it is let go", async ({ page }) => {
+    await startOnlyOnInteraction(page);
     await page.goto("/ru");
     await startScene(page);
-    // A near island and a far one: as the camera turns, they slide in opposite directions.
-    const gap = async () => {
-      const near = await hero(page).getByText("Backend", { exact: true }).boundingBox();
-      const far = await hero(page).getByText("AI", { exact: true }).boundingBox();
+    const first = await caption(page).textContent();
+    const box = await stage(page).boundingBox();
+    if (!box) throw new Error("the stage is not laid out");
+    const y = box.y + box.height / 2;
 
-      return near && far ? near.x - far.x : Number.NaN;
-    };
+    // Half the stage's width, quickly: a quarter turn and more, then a fling.
+    await page.mouse.move(box.x + box.width * 0.75, y);
+    await page.mouse.down();
+    for (let step = 1; step <= 6; step += 1) {
+      await page.mouse.move(box.x + box.width * (0.75 - step / 12), y);
+    }
+    await page.mouse.up();
 
-    await page.mouse.move(10, 320);
-    await page.waitForTimeout(3000);
-    const fromTheLeft = await gap();
-
-    await page.mouse.move(1010, 320);
-
-    await expect.poll(gap, { timeout: 30_000 }).toBeLessThan(fromTheLeft - 20);
+    await expect(caption(page)).not.toHaveText(first ?? "");
+    // A drag is not a click: the page stays.
+    await expect(page).toHaveURL(/\/ru$/);
   });
 
   test("follows the layout when the window is resized", async ({ page }) => {
@@ -238,21 +243,12 @@ test.describe("hero 3D scene", () => {
     await page.setViewportSize({ width: 600, height: 800 });
 
     await expect(async () => {
-      const box = await hero(page).boundingBox();
       const canvas = await heroCanvas(page).boundingBox();
-      const stage = await hero(page).getByRole("img").boundingBox();
-      if (!box || !canvas || !stage) throw new Error("the hero is not laid out");
+      const box = await stage(page).boundingBox();
+      if (!canvas || !box) throw new Error("the hero is not laid out");
 
-      expect(Math.abs(canvas.width - box.width)).toBeLessThanOrEqual(1);
-      expect(Math.abs(canvas.height - box.height)).toBeLessThanOrEqual(1);
-      for (const title of ["Web", "AI", "Backend", "Game Dev"]) {
-        const label = await hero(page).getByText(title, { exact: true }).boundingBox();
-        if (!label) throw new Error(`no label for ${title}`);
-        expect(label.x).toBeGreaterThanOrEqual(stage.x);
-        expect(label.x + label.width).toBeLessThanOrEqual(stage.x + stage.width);
-        expect(label.y).toBeGreaterThanOrEqual(stage.y);
-        expect(label.y + label.height).toBeLessThanOrEqual(stage.y + stage.height);
-      }
+      expect(Math.abs(canvas.width - box.width)).toBeLessThanOrEqual(2);
+      expect(Math.abs(canvas.height - box.height)).toBeLessThanOrEqual(2);
     }).toPass({ timeout: 15_000 });
   });
 

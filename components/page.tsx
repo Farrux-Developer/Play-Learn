@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 export function PageShell({ className, ...props }: ComponentProps<"main">) {
   return (
     <main
-      className={cn("mx-auto flex w-full max-w-page flex-col gap-8 px-4 py-8", className)}
+      className={cn("mx-auto flex w-full max-w-page flex-col gap-10 px-4 py-10", className)}
       {...props}
     />
   );
@@ -18,9 +18,9 @@ export function PageHeader({ className, ...props }: ComponentProps<"header">) {
 }
 
 export function PageTitle({ className, ...props }: ComponentProps<"h1">) {
-  return <h1 className={cn("text-3xl font-bold sm:text-4xl", className)} {...props} />;
+  return <h1 className={cn("text-title font-bold text-balance", className)} {...props} />;
 }
 
 export function PageLead({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("max-w-2xl leading-7 text-muted-foreground", className)} {...props} />;
+  return <p className={cn("max-w-2xl text-lead text-muted-foreground", className)} {...props} />;
 }

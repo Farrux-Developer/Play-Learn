@@ -14,18 +14,23 @@ const files = ["app", "components"]
 
 type Use = { file: string; name: string };
 
-// The Tailwind classes of a file: the words of its string literals, without their variants
+// The string literals of a file, each as its list of Tailwind classes without their variants
 // (`sm:`, `hover:`, `has-checked:`).
-function classesOf(file: string): Use[] {
+function literalsOf(file: string): { file: string; names: string[] }[] {
   const source = readFileSync(file, "utf8");
   const literals = source.match(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g) ?? [];
 
-  return literals
-    .flatMap((literal) => literal.slice(1, -1).split(/\s+/))
-    .map((word) => ({ file, name: word.slice(word.lastIndexOf(":") + 1) }));
+  return literals.map((literal) => ({
+    file,
+    names: literal
+      .slice(1, -1)
+      .split(/\s+/)
+      .map((word) => word.slice(word.lastIndexOf(":") + 1)),
+  }));
 }
 
-const uses = files.flatMap(classesOf);
+const literals = files.flatMap(literalsOf);
+const uses: Use[] = literals.flatMap(({ file, names }) => names.map((name) => ({ file, name })));
 const where = (matches: (name: string) => boolean) =>
   uses.filter(({ name }) => matches(name)).map(({ file, name }) => `${file}: ${name}`);
 
@@ -42,17 +47,40 @@ describe("the design system", () => {
     expect(where((name) => /^rounded(-|$)/.test(name) && !allowed.has(name))).toEqual([]);
   });
 
-  it("separates surfaces by borders: only the hero's call to action casts a shadow", () => {
-    const shadows = where((name) => /^(drop-)?shadow(-|$)/.test(name));
+  it("lifts surfaces with the elevation tokens only, and the hero's call to action with its glow", () => {
+    const elevations = new Set(["shadow-rest", "shadow-raised", "shadow-float", "shadow-glow"]);
+    const shadows = where((name) => /^(drop-)?shadow(-|$)/.test(name) && !elevations.has(name));
 
-    expect(shadows.length).toBeGreaterThan(0);
+    expect(where((name) => elevations.has(name)).length).toBeGreaterThan(0);
     expect(
       shadows.filter((use) => !use.startsWith("components/hero/start-learning-button.tsx")),
     ).toEqual([]);
   });
 
   it("builds every card with cardVariants", () => {
-    expect(where((name) => name === "bg-card")).toEqual(["components/card.ts: bg-card"]);
+    // Outside it, the card's colour fills only the small parts that sit on a card: a chip, a
+    // tile, a ring round a number, each with the radius of a control or a pill.
+    const surfaces = literals.filter(
+      ({ file, names }) =>
+        file !== "components/card.ts" &&
+        names.some((name) => /^bg-card(\/\d+)?$/.test(name)) &&
+        !names.some((name) => name === "rounded-lg" || name === "rounded-full"),
+    );
+
+    expect(where((name) => name === "bg-card")).toContain("components/card.ts: bg-card");
+    expect(surfaces.map(({ file, names }) => `${file}: ${names.join(" ")}`)).toEqual([]);
+    // A bordered box with a card's radius is a card too.
+    expect(
+      literals
+        .filter(
+          ({ file, names }) =>
+            file !== "components/card.ts" &&
+            names.includes("rounded-xl") &&
+            names.includes("border") &&
+            names.some((name) => /^bg-(card|background)/.test(name)),
+        )
+        .map(({ file }) => file),
+    ).toEqual([]);
   });
 
   it("gives the header and every page one width", () => {

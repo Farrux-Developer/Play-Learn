@@ -10,7 +10,7 @@ export type Direction = {
   title: string;
 };
 
-function isDirectionId(id: string): id is DirectionId {
+export function isDirectionId(id: string): id is DirectionId {
   return (directionIds as readonly string[]).includes(id);
 }
 

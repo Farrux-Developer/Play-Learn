@@ -8,6 +8,15 @@ export const palette = {
   destructive: "#f43f5e",
 } as const;
 
+// The four directions' own colours (--web, --ai, --backend, --game of the night block): the
+// islands and objects of the hero, which keep their colour in both themes.
+export const directionPalette = {
+  web: "#2563eb",
+  ai: "#7c3aed",
+  backend: "#10b981",
+  game: "#f59e0b",
+} as const;
+
 // The page background and text colors, for shading and tinting inside the scenes.
 export const neutrals = {
   background: "#0b1120",

@@ -2,7 +2,6 @@ import { type BufferGeometry, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { directionIds } from "@/lib/content";
 import { createIslandGeometry, createRockGeometry } from "@/lib/hero/island-geometry";
-import { LABEL_HEIGHT } from "@/lib/hero/layout";
 
 function vertices(geometry: BufferGeometry) {
   const position = geometry.getAttribute("position");
@@ -51,18 +50,18 @@ describe.each(directionIds)("createIslandGeometry(%s)", (id) => {
     expect(geometry.getAttribute("color").count).toBe(count);
   });
 
-  it("stays low-poly: under 900 triangles", () => {
-    expect(triangles(createIslandGeometry(id)).length).toBeLessThan(900);
+  it("stays low-poly: under 120 triangles", () => {
+    expect(triangles(createIslandGeometry(id)).length).toBeLessThan(120);
   });
 
-  it("keeps to its own space, below its label", () => {
+  it("keeps to its own space, with its top at its origin", () => {
     for (const vertex of vertices(createIslandGeometry(id))) {
       expect(Math.hypot(vertex.x, vertex.z)).toBeLessThan(1.5);
-      expect(vertex.y).toBeLessThan(LABEL_HEIGHT);
+      expect(vertex.y).toBeLessThanOrEqual(0);
     }
   });
 
-  it("is deterministic, so that server and browser build the same island", () => {
+  it("is the same every time", () => {
     expect(createIslandGeometry(id).getAttribute("position").array).toEqual(
       createIslandGeometry(id).getAttribute("position").array,
     );

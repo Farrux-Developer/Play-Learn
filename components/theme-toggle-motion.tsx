@@ -6,7 +6,7 @@ import { ThemeIcon } from "@/components/theme-icon";
 import type { ThemeMode } from "@/lib/theme/mode";
 
 // The animation features arrive after the page, in the chunk the hero shares.
-const loadFeatures = () => import("@/components/hero/motion-features").then((mod) => mod.default);
+const loadFeatures = () => import("@/components/motion-features").then((mod) => mod.default);
 
 // The icon of the theme button once the animation has loaded. It starts where CSS has the icon
 // (no entrance), and moves `--theme-p` to the new end whenever the theme changes: the class of

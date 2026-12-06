@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo, useRef, useState } from "react";
-import { cardVariants } from "@/components/card";
 import { CrystalIllustration } from "@/components/crystal-illustration";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
@@ -17,8 +16,15 @@ const ProgressScene = dynamic(
   { ssr: false },
 );
 
-// The crystal of the learner's experience. `courseXp` is all the XP the course can give.
-export function LazyProgressScene({ courseXp }: { courseXp: number }) {
+// The crystal of the learner's experience, the avatar of the profile card. `courseXp` is all the
+// XP the course can give; `className` sizes and shapes its frame.
+export function LazyProgressScene({
+  courseXp,
+  className,
+}: {
+  courseXp: number;
+  className?: string;
+}) {
   const t = useTranslations("Progress");
   const ref = useRef<HTMLDivElement>(null);
   const { hasStarted, isActive } = useDeferredScene(ref);
@@ -28,11 +34,11 @@ export function LazyProgressScene({ courseXp }: { courseXp: number }) {
   const showScene = canRender && outcome !== "failed";
 
   return (
-    // Neither the picture nor the scene is in the flow, so the card keeps its height when one
-    // gives way to the other, and beside the progress summary it can be as tall as that card.
+    // Neither the picture nor the scene is in the flow, so the frame keeps its size when one gives
+    // way to the other.
     <div
       ref={ref}
-      className={cn(cardVariants({ padding: "none" }), "relative min-h-80 overflow-hidden")}
+      className={cn("relative overflow-hidden", className)}
       role="img"
       aria-label={t("crystal")}
     >

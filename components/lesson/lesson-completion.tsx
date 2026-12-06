@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useLessonStatus } from "@/hooks/use-learner";
 import type { LessonRef } from "@/lib/progress/rules";
 import { LESSON_XP } from "@/lib/progress/xp";
+import { cn } from "@/lib/utils";
 
 function Requirement({ done, text }: { done: boolean; text: string }) {
   const t = useTranslations("Lesson.completion");
@@ -36,28 +37,53 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
       {/* Saved progress is read after the first render. */}
       {status === undefined && <Skeleton className="h-24 rounded-xl" />}
       {status?.state === "completed" ? (
-        <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
-          <Trophy aria-hidden="true" className="size-8 shrink-0 text-warning" />
+        <div
+          className={cn(
+            cardVariants({ surface: "glass", padding: "compact", direction: "backend" }),
+            "flex items-center gap-4",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-game-from to-game-to text-game-foreground"
+          >
+            <Trophy className="size-6" />
+          </span>
           <div>
             <p className="font-heading text-lg font-semibold">
               {t("completed", { xp: LESSON_XP })}
             </p>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-muted-foreground">
               {status.quizPerfect ? t("perfect") : t("retake")}
             </p>
           </div>
         </div>
       ) : (
         status && (
-          <div className={cardVariants({ padding: "compact" })}>
-            <p className="mb-2 font-medium">{t("toFinish", { xp: LESSON_XP })}</p>
-            <ul className="flex flex-col gap-1 text-sm">
-              <Requirement
-                done={status.solvedTasks === status.totalTasks}
-                text={t("solveAll", { solved: status.solvedTasks, total: status.totalTasks })}
-              />
-              <Requirement done={status.quizPassed} text={t("passQuiz")} />
-            </ul>
+          <div
+            className={cn(
+              cardVariants({ surface: "glass", padding: "compact", direction: "game-dev" }),
+              "flex items-start gap-4",
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-game-from to-game-to text-game-foreground"
+            >
+              <Trophy className="size-6" />
+            </span>
+            <div className="flex min-w-0 flex-col gap-2">
+              <p className="font-heading text-lg font-semibold">
+                {t("toFinish", { xp: LESSON_XP })}
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                <Requirement
+                  done={status.solvedTasks === status.totalTasks}
+                  text={t("solveAll", { solved: status.solvedTasks, total: status.totalTasks })}
+                />
+                <Requirement done={status.quizPassed} text={t("passQuiz")} />
+              </ul>
+            </div>
           </div>
         )
       )}

@@ -1,7 +1,7 @@
 // Lookups over the course material. Pure: the data comes in as arguments, and content/index.ts
 // holds the real tracks.
 
-import type { Lesson, Module, Track } from "@/content/schema";
+import type { Lesson, Module, Task, Track } from "@/content/schema";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import type { LessonRef } from "@/lib/progress/rules";
 import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
@@ -49,6 +49,31 @@ export function trackPath(track: Pick<Track, "slug">): string {
 
 export function lessonPath(track: Pick<Track, "slug">, lesson: Pick<Lesson, "slug">): string {
   return `${trackPath(track)}/${lesson.slug}`;
+}
+
+// The id of a task's heading on its lesson's page, which an address can lead to.
+export function taskAnchor(task: Pick<Task, "id">): string {
+  return `${task.id}-title`;
+}
+
+// One task of a track, as a step on the way through it: the address leads to the task itself.
+export type TrackStep = { taskId: string; title: string; lessonTitle: string; href: string };
+
+// Every task of a track in order.
+export function trackSteps(track: Track): TrackStep[] {
+  return trackLessons(track).flatMap((lesson) =>
+    lesson.tasks.map((task) => ({
+      taskId: task.id,
+      title: task.title,
+      lessonTitle: lesson.title,
+      href: `${lessonPath(track, lesson)}#${taskAnchor(task)}`,
+    })),
+  );
+}
+
+// Where a newcomer earns the first XP of a track: its first task.
+export function firstTaskPath(track: Track): string {
+  return trackSteps(track)[0]?.href ?? trackPath(track);
 }
 
 // Every page of the site, in the catalog's order: the home page, the catalog, the game, then each

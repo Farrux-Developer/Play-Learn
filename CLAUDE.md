@@ -13,11 +13,15 @@ Progress (XP, levels, day streaks) is kept in `localStorage` and synced to Supab
 email magic-link sign-in. The design and its reasons are in
 `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
 
-The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
-AI, Backend, Game Dev), joined by glowing paths, with a "Start learning" button. The server
-draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
-visitor shows interest. Its design is in
-`docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
+The home page opens with a hero: "Learn IT by playing", a "First task" button that leads straight
+to the first task of the Web track, and a carousel of four low-poly islands, one per learning
+direction (Web, AI, Backend, Game Dev), each carrying a glowing object: a browser window, a neural
+network, a server rack, a gamepad over a crystal. The ring turns by itself, by drag and by the
+arrow keys; a click flies the camera to an island and the page morphs into the direction's page.
+The server draws the carousel as four HTML cards at once, and a procedural React Three Fiber scene
+with Bloom takes over once the visitor shows interest. Its design is in
+`docs/superpowers/specs/2026-12-06-intro-carousel-design.md` (it replaced
+`2026-12-01-hero-islands-design.md`).
 
 `/game` is Code Quest, a 3D platformer that repeats finished lessons: the character collects
 "code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
@@ -29,6 +33,9 @@ How the three languages are built, and why, is in
 
 The site has two themes, night (the default) and day, switched by a button in the header; its design
 is in `docs/superpowers/specs/2026-12-06-theme-design.md`.
+
+The design system (direction palettes, glass, depth, fluid type, motion, the profile card and the
+level-up celebration) is in `docs/superpowers/specs/2026-12-06-design-system-design.md`.
 
 `README.md` is the project's front page, in English. What the last pass before hand-in decided,
 and what it measured to decide it, is in `docs/superpowers/specs/2026-12-05-final-audit-design.md`.
@@ -163,10 +170,9 @@ Theme:
   (`components/three/atmosphere.tsx`: `useDayRef`, `DayEasing`, `useLook`). Everything the scene
   shows follows it by mutation in the frame: lights (`SceneLights`), the stars and clouds
   (`Stars`, `Clouds`), the sky and fog of the game (`SkyBackdrop`, `SkyFog`, `Dome`), the glow of
-  islands, paths, fragments and portal. The scene is never rebuilt; `data-day` on the canvas is
+  the hero's objects, fragments and portal. The scene is never rebuilt; `data-day` on the canvas is
   how a test sees the progress. The two looks are plain data in `lib/theme/atmosphere.ts` (`looks`,
-  `blendLook`, `glowAt`, `easeDay`), with no Three.js, so the hero's server-drawn picture shades
-  its faces from the same numbers.
+  `blendLook`, `glowAt`, `easeDay`), with no Three.js.
 
 Pages:
 
@@ -290,25 +296,39 @@ Checking tasks:
 
 3D scenes:
 
-- The hero is `components/hero/`. `lib/hero/` describes its islands once, as data and pure
-  functions: layout, motion, camera, procedural geometry (boxes, spheres, tori and a custom
-  `BufferGeometry` rock), paths and glow. On the server, `lib/hero/illustration.ts` projects that
-  geometry through the scene's resting camera into SVG paths, cached at build time with
-  `use cache`. `components/three/islands-scene.tsx` renders the same data in the same pose, so the
-  canvas cross-fades in over the picture without a jump. There are no model files.
+- The hero is `components/hero/`. `lib/hero/` describes the carousel once, as data and pure
+  functions with no Three.js: the ring (`layout.ts`, `ring.ts`), the camera and a projection that
+  matches Three.js's `Vector3.project` (`camera.ts`), the spin with its inertia (`spin.ts`), the
+  flight to an island (`flight.ts`), the rock (`island-geometry.ts`) and the sky (`sky.ts`).
+  `CarouselDriver` (`driver.ts`) holds the one motion that both the CSS cards and the scene show:
+  `components/hero/intro-carousel.tsx` ticks it from its own animation frames until the scene is
+  shown, and `components/three/carousel-scene.tsx` from `useFrame` afterwards. Pointer, keys and
+  links talk to the driver, never to the scene, so the scene can take over mid-turn without a
+  jump. There are no model files.
+- The cards are placed by `cardTransform` (`ring.ts`) in container units, inside a stage whose size
+  is fixed by its aspect ratio, so the carousel never moves the page (CLS 0). They stay, and the
+  carousel keeps working, without WebGL 2 (`lib/webgl.ts`), under `prefers-reduced-motion`, after
+  a lost WebGL context, and when the scene's scripts fail to load
+  (`components/three/scene-error-boundary.tsx`).
+- A click on an island or a link flies the camera there (1.1 s), then pushes the direction's page
+  with the transition type `intro-enter`. A veil in the direction's colour
+  (`components/hero/direction-veil.tsx`) and the band at the top of the track page
+  (`components/tracks/track-band.tsx`) share a `<ViewTransition>` name, so the browser morphs one
+  into the other; `app/globals.css` turns the roots' cross-fade off for that type, so no frame shows
+  a bare page. Back mirrors it: the track page watches for a traversal with the Navigation API's
+  `navigate` event (`lib/hero/return-trip.ts`), which comes before the router's `popstate`, and
+  the home page opens at the island and flies out. Direction colours, icons and tints are in
+  `components/tracks/direction-style.ts`.
+- Bloom and a light Vignette come from `@react-three/postprocessing`. Glow materials are not
+  tone-mapped and brighter than 1, so a Bloom threshold of 1 picks out only them. On a phone the
+  scene has fewer sparkles and a pixel ratio of 1.5 at most; `PerformanceMonitor` drops to a ratio
+  of 1 without the composer when frames are slow.
 - No scene starts while the page loads: with three.js running at startup, the home page scored 74
   to 76 on mobile Lighthouse instead of 92 to 96. `hooks/use-deferred-scene.ts` (timing in
   `lib/scene-start.ts`) sets `hasStarted` once the element is on screen and the visitor has
   interacted, or 4 seconds after `load`; `isActive` is true while the element is on screen in a
   visible tab. A scene mounts on `hasStarted` and renders with `frameloop="always"` while active
-  and `"demand"` otherwise. The XP crystal uses the same hook; so should any new scene.
-- The illustration holds both themes in its markup (the night's and the day's faces, stars and
-  clouds), and CSS shows the one that matches the class, so a visitor who chose the day never
-  sees the night first, scripts or not. `lib/hero/sky.ts` places the hero's stars and clouds by
-  the rays of the resting camera, once, for the picture and the canvas alike.
-- The illustration stays, and the page keeps working, without WebGL 2 (`lib/webgl.ts`), under
-  `prefers-reduced-motion`, after a lost WebGL context, and when the scene's scripts fail to load
-  (`components/three/scene-error-boundary.tsx`).
+  (or flying) and `"demand"` otherwise. The XP crystal uses the same hook; so should any new scene.
 - Only `components/three/` and Server Components import Three.js code. Client Components elsewhere
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
@@ -357,29 +377,58 @@ The game (Code Quest):
   the hex in `lib/design-tokens.ts` for Three.js.
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
-- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to `h6`
+- Each direction has its own colours, in both blocks of `app/globals.css`: `--web`, `--ai`,
+  `--backend` and `--game` (blue, violet, emerald, amber), each with `-from` and `-to` (its
+  gradient), `-glow` (its light, with alpha) and `-ink` (its shade that reads as small text). The
+  utilities are `bg-web`, `from-web-from to-web-to`, `text-web-ink`; `--game-foreground` is the text
+  on an amber fill. `components/tracks/direction-style.ts` gathers each direction's classes, and
+  `lib/design-tokens.ts` mirrors the four base colours (`directionPalette`) for the scenes and the
+  confetti.
+- Inter (`font-sans`) sets body text and Unbounded (`font-heading`) sets headings; `h1` to `h6`
   use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
-  `latin` subset; a browser test fails if a font without them takes their place. Space Grotesk has
-  no Cyrillic glyphs, so Cyrillic headings fall back to Inter. For that, nothing may stand between
-  the two in the font list: `app/fonts.ts` turns off the stand-in that next/font would add for Space
-  Grotesk, a local Arial, which has Cyrillic and would take those letters on every machine with
-  Arial. CI's machines have no Arial, so only the list itself can be tested
-  (`tests/e2e/home.spec.ts`).
+  `latin` subset and Russian in their `cyrillic` subset, so both set all three languages; a
+  browser test fails if a font without the Uzbek signs takes their place. next/font puts a local
+  stand-in with Unbounded's metrics behind it while it loads (`tests/e2e/home.spec.ts`).
+- Sizes that grow with the screen are tokens with `clamp()`: `text-display` (the hero's title),
+  `text-title` (a page's title), `text-section`, `text-subhead` (a card's title) and `text-lead`.
+  Body text is never smaller than `text-sm`, and muted text is for what is secondary, not for
+  everything that is not a heading.
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
   and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
   imported by `app/globals.css`, are what those components animate and vary with: keep them.
 - Two widths, as tokens in `app/globals.css`: `max-w-page` (64rem) for the header and every page,
   so that their edges line up, and `max-w-reading` (48rem) for lesson theory.
 - A bordered surface is `cardVariants` (`components/card.ts`), with `roomy`, `compact` or no
-  padding, and `interactive` for a card that is a link. A row that holds a radio or a checkbox is
-  a `ChoiceRow` (`components/choice-row.tsx`).
-- Radii: `rounded-xl` for cards, `rounded-lg` for controls and insets, `rounded-full` for pills,
-  `rounded` for inline code. Surfaces are told apart by borders: the only shadow is the glow of
-  the hero's call to action.
+  padding; `surface: "glass"` for a card over the backdrop; `direction` for a gradient border and
+  glow in a direction's colours (the `.edge` classes); and `interactive` for a card that is a link.
+  A row that holds a radio or a checkbox is a `ChoiceRow` (`components/choice-row.tsx`).
+- Glass is `.glass`: the card's colour at 72 % by night and 78 % by day, and `backdrop-filter`
+  only from 48rem up, where a phone does not pay for the blur. Its text is judged against the
+  worst colour that can show through (`--backdrop-worst`), in `tests/app/theme-contrast.test.ts`.
+- The backdrop behind every page (`components/backdrop.tsx`, in the layout) is four soft patches of
+  the directions' colours and a layer of grain (an SVG `feTurbulence` as a data URI), fixed behind
+  the page; a CSS scroll-driven animation drifts the patches as the page scrolls. No video, no
+  script. The axe scans paint it in its worst colour (`tests/e2e/helpers/axe.ts`).
+- Radii: `rounded-xl` for cards, `rounded-lg` for controls, tiles and insets, `rounded-full` for
+  pills and rings, `rounded` for inline code. Depth is three tokens, `shadow-rest`, `shadow-raised`
+  and `shadow-float`, and `shadow-glow` for a hovered card in its direction's light; the hero's
+  call to action has its own glow.
+- Motion: a card with `data-tilt` leans toward a fine pointer (one listener for the page,
+  `components/tilt-effect.tsx`); `Reveal` (`components/reveal.tsx`) brings a section in as it
+  scrolls into view, with Motion's `whileInView`, and shows it at once without scripts or under
+  `prefers-reduced-motion`. The directions' icons (`components/direction-icon.tsx`) move a part
+  each (`.icon-blink`, `.icon-pulse`, `.icon-led`, `.icon-bob`), faster on hover, still under
+  reduced motion.
+- A new level is celebrated on every page (`components/progress/progress-celebration.tsx`): a
+  note, confetti in the four directions' colours (`lib/confetti.ts`, a canvas loaded with the
+  first level) and a sound. Sounds (`lib/sound.ts`, synthesised with Web Audio, no files) are off
+  until the learner turns them on in the profile card. A change that adds more facts than one
+  action can came from synchronisation and is not celebrated.
 - The app's own buttons take `size="touch"` (or `icon-touch`): 44 px, a finger's target. Text
   fields are 16 px on a phone (`text-base sm:text-sm`), because iOS zooms the page for less.
-- `tests/app/design-system.test.ts` reads the source and fails on another radius, a shadow, a
-  third page width, a card not made with `cardVariants`, or a page without `PageShell`.
+- `tests/app/design-system.test.ts` reads the source and fails on another radius, a shadow that
+  is not a token, a third page width, a card not made with `cardVariants`, or a page without
+  `PageShell`.
 
 ### Next.js 16
 
@@ -399,17 +448,19 @@ app/                The sitemap, the icon, and the page that replaces a failed l
 app/[locale]/       Routes: the layout and every page, once per language
 app/[locale]/tracks/ Catalog, track page and lesson page
 components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
+                    backdrop.tsx, reveal.tsx, tilt-effect.tsx and direction-icon.tsx give them depth and motion
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
-components/progress/ XP badge, sync manager, sign-in card
+components/progress/ XP badge, profile card, summary, level-up celebration, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
-components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
-components/hero/    The home-page hero: layout, SVG illustration, call to action
+components/tracks/  Track cards, breadcrumbs, lesson states, the link to a course page, the band and first step
+components/home/    The home page's sections below the hero
+components/hero/    The home-page hero: the carousel, its veil, the call to action
 components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
 components/three/   3D scenes (React Three Fiber)
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
-lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
+lib/hero/           The hero's carousel as data and pure functions (shared by the cards and 3D)
 lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions, sky
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
@@ -611,6 +662,12 @@ starts, `using deprecated parameters for the initialization function` from Rapie
 
 Never add a dependency without explaining why. State in the PR description what it solves, why
 existing code or dependencies are not enough, and how it affects the client bundle.
+
+`@react-three/postprocessing` and `postprocessing` (the Bloom and Vignette of the hero's carousel,
+which the request named; three's own `EffectComposer` in `three/addons` would need a hand-written
+selective bloom and its own React lifecycle) are justified in
+`docs/superpowers/specs/2026-12-06-intro-carousel-design.md`. They live in the hero scene's lazy
+chunk (140 KB, 47 KB gzipped, with the scene's own code), never in a page's initial scripts.
 
 `@react-three/rapier` (the physics of Code Quest; it brings the Rapier engine as WebAssembly, about
 2 MB) is justified in `docs/superpowers/specs/2026-12-05-code-quest-design.md`. It must stay in

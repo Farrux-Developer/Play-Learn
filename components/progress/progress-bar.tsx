@@ -5,9 +5,18 @@ type ProgressBarProps = {
   max: number;
   label: string;
   className?: string;
+  // The fill: a token's colour, or a gradient (`bg-linear-to-r` and its stops).
+  fill?: string;
 };
 
-export function ProgressBar({ value, max, label, className }: ProgressBarProps) {
+// A bar that fills from where it was to where it is now, so a gain is seen growing.
+export function ProgressBar({
+  value,
+  max,
+  label,
+  className,
+  fill = "bg-success",
+}: ProgressBarProps) {
   const share = max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0;
 
   return (
@@ -17,11 +26,14 @@ export function ProgressBar({ value, max, label, className }: ProgressBarProps) 
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cn("h-2 overflow-hidden rounded-full bg-muted", className)}
+      className={cn("h-2.5 overflow-hidden rounded-full bg-muted", className)}
     >
       <div
-        className="h-full rounded-full bg-success transition-[width]"
-        style={{ width: `${share * 100}%` }}
+        className={cn(
+          "h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none",
+          fill,
+        )}
+        style={{ width: `${String(share * 100)}%` }}
       />
     </div>
   );

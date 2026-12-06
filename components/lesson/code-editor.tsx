@@ -92,7 +92,7 @@ export function CodeEditor({ id, label, value, onChange, onRun, onFocus }: CodeE
         // 16px on a phone: iOS zooms the page when a smaller field takes focus.
         className="w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-base leading-6 [tab-size:2] sm:text-sm"
       />
-      <p id={`${id}-keys`} className="text-xs text-muted-foreground">
+      <p id={`${id}-keys`} className="text-sm text-muted-foreground">
         {t("editorKeys")}
       </p>
     </div>
