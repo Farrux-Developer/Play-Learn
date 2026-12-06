@@ -4,18 +4,55 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
 import {
   type AmbientLight,
+  Color,
+  DataTexture,
   type DirectionalLight,
+  type Fog,
   type Group,
+  LinearFilter,
   type PointsMaterial,
+  RGBAFormat,
+  type ShaderMaterial,
   Sprite,
   type Texture,
 } from "three";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { Vec3 } from "@/lib/hero/layout";
+import { domeClouds, domeStars } from "@/lib/game/sky";
+import { createGlowPixels } from "@/lib/hero/glow";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
-import { clouds, stars } from "@/lib/hero/sky";
-import { blendLook, dayOf, easeDay, type Look, mixVec3 } from "@/lib/theme/atmosphere";
+import { type Cloud, type Star, clouds as heroClouds, stars as heroStars } from "@/lib/hero/sky";
+import { blendLook, dayOf, easeDay, type Look, looks, mixVec3 } from "@/lib/theme/atmosphere";
 import { readMode, subscribeMode } from "@/lib/theme/mode";
+
+const GLOW_PIXELS = 64;
+
+// One soft round glow, as a texture: the sprites of the stars, the clouds and the islands' halos
+// tint it. It is freed with the scene.
+export function useGlowTexture(): Texture {
+  const glow = useMemo(() => {
+    const texture = new DataTexture(
+      createGlowPixels(GLOW_PIXELS),
+      GLOW_PIXELS,
+      GLOW_PIXELS,
+      RGBAFormat,
+    );
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearFilter;
+    texture.needsUpdate = true;
+
+    return texture;
+  }, []);
+
+  useEffect(
+    () => () => {
+      glow.dispose();
+    },
+    [glow],
+  );
+
+  return glow;
+}
 
 // How far the scene is from the night to the day, 0 to 1, as one number that every part of it
 // reads. It starts at the theme the page has, so a scene that starts in the day never shows the
@@ -105,18 +142,25 @@ export function SceneLights({ dayRef, ambient, sun, sunPositions }: SceneLightsP
   );
 }
 
-// The hero's night sky: points of light placed by the picture's own data (lib/hero/sky.ts), fading
-// out as the day comes. Each star's brightness is its colour.
-export function Stars({ dayRef, glow }: { dayRef: RefObject<number>; glow: Texture }) {
+type SkyProps = { dayRef: RefObject<number>; glow: Texture };
+
+// The night sky: points of light, by default the hero's, placed by the picture's own data
+// (lib/hero/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
+// the sky, so the scene's fog does not touch them.
+export function Stars({
+  dayRef,
+  glow,
+  field = heroStars,
+}: SkyProps & { field?: readonly Star[] }) {
   const groupRef = useRef<Group>(null);
   const materialRef = useRef<PointsMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
   const [positions, levels] = useMemo(
     () => [
-      new Float32Array(stars.flatMap(({ position }) => position)),
-      new Float32Array(stars.flatMap(({ brightness }) => [brightness, brightness, brightness])),
+      new Float32Array(field.flatMap(({ position }) => position)),
+      new Float32Array(field.flatMap(({ brightness }) => [brightness, brightness, brightness])),
     ],
-    [],
+    [field],
   );
 
   useLook(dayRef, (look) => {
@@ -140,14 +184,20 @@ export function Stars({ dayRef, glow }: { dayRef: RefObject<number>; glow: Textu
           vertexColors
           transparent
           depthWrite={false}
+          fog={false}
         />
       </points>
     </group>
   );
 }
 
-// The day's clouds: soft warm puffs behind the islands, fading in as the day comes.
-export function Clouds({ dayRef, glow }: { dayRef: RefObject<number>; glow: Texture }) {
+// The day's clouds: soft warm puffs, by default the hero's, behind the islands, fading in as the
+// day comes.
+export function Clouds({
+  dayRef,
+  glow,
+  field = heroClouds,
+}: SkyProps & { field?: readonly Cloud[] }) {
   const groupRef = useRef<Group>(null);
 
   useLook(dayRef, (look) => {
@@ -156,17 +206,129 @@ export function Clouds({ dayRef, glow }: { dayRef: RefObject<number>; glow: Text
 
     group.visible = look.clouds > 0.001;
     group.children.forEach((child, index) => {
-      if (child instanceof Sprite) child.material.opacity = look.clouds * clouds[index].opacity;
+      if (child instanceof Sprite) child.material.opacity = look.clouds * field[index].opacity;
     });
   });
 
   return (
     <group ref={groupRef}>
-      {clouds.map(({ position, width, height }, index) => (
+      {field.map(({ position, width, height }, index) => (
         <sprite key={index} position={position} scale={[width, height, 1]}>
-          <spriteMaterial map={glow} color="#fff6ec" transparent depthWrite={false} opacity={0} />
+          <spriteMaterial
+            map={glow}
+            color="#fff6ec"
+            transparent
+            depthWrite={false}
+            opacity={0}
+            fog={false}
+          />
         </sprite>
       ))}
+    </group>
+  );
+}
+
+// A triangle that covers the screen, whatever the camera does: its corners are in clip space, and
+// the vertex shader puts them on the far plane.
+const BACKDROP_CORNERS = new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]);
+const backdropVertex = /* glsl */ `
+  varying float vHeight;
+  void main() {
+    vHeight = position.y * 0.5 + 0.5;
+    gl_Position = vec4(position.xy, 1.0, 1.0);
+  }
+`;
+const backdropFragment = /* glsl */ `
+  uniform vec3 uTop;
+  uniform vec3 uHorizon;
+  varying float vHeight;
+  void main() {
+    gl_FragColor = vec4(mix(uHorizon, uTop, smoothstep(0.0, 1.0, vHeight)), 1.0);
+    #include <colorspace_fragment>
+  }
+`;
+
+// The colour that the uniform `name` holds.
+function colorUniform(material: ShaderMaterial, name: string): Color | undefined {
+  const value: unknown = material.uniforms[name].value;
+
+  return value instanceof Color ? value : undefined;
+}
+
+// The sky behind everything: a vertical gradient from the horizon's colour at the bottom of the
+// screen to the top's, drawn first, with no depth. It is a screen-space picture, so it needs no
+// size and no place, and it changes colour with the day.
+export function SkyBackdrop({ dayRef }: { dayRef: RefObject<number> }) {
+  const materialRef = useRef<ShaderMaterial>(null);
+  const uniforms = useMemo(
+    () => ({
+      uTop: { value: new Color(looks.night.sky.top) },
+      uHorizon: { value: new Color(looks.night.sky.horizon) },
+    }),
+    [],
+  );
+
+  useLook(dayRef, (look) => {
+    if (!materialRef.current) return;
+
+    colorUniform(materialRef.current, "uTop")?.set(look.sky.top);
+    colorUniform(materialRef.current, "uHorizon")?.set(look.sky.horizon);
+  });
+
+  return (
+    <mesh frustumCulled={false} renderOrder={-1}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[BACKDROP_CORNERS, 3]} />
+      </bufferGeometry>
+      <shaderMaterial
+        ref={materialRef}
+        uniforms={uniforms}
+        vertexShader={backdropVertex}
+        fragmentShader={backdropFragment}
+        depthTest={false}
+        depthWrite={false}
+      />
+    </mesh>
+  );
+}
+
+// The scene's fog, in the horizon's colour so that far things melt into the sky. It is made once;
+// its colour and its reach follow the day.
+export function SkyFog({ dayRef }: { dayRef: RefObject<number> }) {
+  const fogRef = useRef<Fog>(null);
+
+  useLook(dayRef, (look) => {
+    const fog = fogRef.current;
+    if (!fog) return;
+
+    fog.color.set(look.sky.horizon);
+    fog.near = look.fog.near;
+    fog.far = look.fog.far;
+  });
+
+  return (
+    <fog
+      ref={fogRef}
+      attach="fog"
+      args={[looks.night.sky.horizon, looks.night.fog.near, looks.night.fog.far]}
+    />
+  );
+}
+
+// The stars of the night and the clouds of the day on a sphere round the camera, for a scene whose
+// camera moves: the sphere goes where the camera goes, so the sky never gets nearer.
+export function Dome({ dayRef, glow }: SkyProps) {
+  const groupRef = useRef<Group>(null);
+  const camera = useThree((state) => state.camera);
+
+  useFrame(() => {
+    groupRef.current?.position.copy(camera.position);
+  });
+
+  return (
+    <group ref={groupRef}>
+      <Stars dayRef={dayRef} glow={glow} field={domeStars} />
+      <Clouds dayRef={dayRef} glow={glow} field={domeClouds} />
     </group>
   );
 }

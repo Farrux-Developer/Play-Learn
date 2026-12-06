@@ -9,8 +9,23 @@ import {
   useAfterPhysicsStep,
   useBeforePhysicsStep,
 } from "@react-three/rapier";
-import { Suspense, useEffect, useRef } from "react";
-import { type Group, type Mesh, Vector3 } from "three";
+import { type RefObject, Suspense, useEffect, useRef } from "react";
+import {
+  type Group,
+  type Mesh,
+  type MeshBasicMaterial,
+  type MeshStandardMaterial,
+  Vector3,
+} from "three";
+import {
+  DayEasing,
+  Dome,
+  SceneLights,
+  SkyBackdrop,
+  SkyFog,
+  useDayRef,
+  useGlowTexture,
+} from "@/components/three/atmosphere";
 import { neutrals, palette } from "@/lib/design-tokens";
 import { gameInput, heading } from "@/lib/game/input";
 import {
@@ -33,7 +48,16 @@ import {
   groundUnder,
   platformTop,
 } from "@/lib/game/motion";
+import type { Vec3 } from "@/lib/hero/layout";
+import { glowAt } from "@/lib/theme/atmosphere";
 
+// How strongly the fragment and the open portal shine at night; by day the sky is bright and they
+// shine less (glowAt).
+const FRAGMENT_SHINE = 0.4;
+const PORTAL_SHINE = 0.8;
+const PORTAL_HALO = 0.35;
+// Where the sun stands at night (as it always has) and by day, lower and from the side.
+const SUN_POSITIONS: { night: Vec3; day: Vec3 } = { night: [4, 10, 6], day: [9, 4, 4] };
 const COYOTE_STEPS = Math.round(COYOTE_SECONDS / STEP_SECONDS);
 // Where the camera sits, relative to the character: behind and above, always the same way round.
 const CAMERA_OFFSET = new Vector3(0, 5.5, 8.5);
@@ -50,6 +74,8 @@ type SceneEvents = {
 
 type WorldProps = SceneEvents & {
   level: Level;
+  // How far the scene is from the night to the day.
+  dayRef: RefObject<number>;
   isMotionReduced: boolean;
   onReady: () => void;
 };
@@ -60,31 +86,47 @@ function bodyPosition(platform: Platform, seconds: number): [number, number, num
   return [top.x, top.y - PLATFORM_THICKNESS / 2, top.z];
 }
 
-function Fragment({ spot }: { spot: Spot }) {
+function Fragment({ spot, dayRef }: { spot: Spot; dayRef: RefObject<number> }) {
   const mesh = useRef<Mesh>(null);
+  const material = useRef<MeshStandardMaterial>(null);
 
   useFrame((_, delta) => {
     if (mesh.current) mesh.current.rotation.y += delta * 1.5;
+    if (material.current) material.current.emissiveIntensity = FRAGMENT_SHINE * glowAt(dayRef.current);
   });
 
   return (
     <mesh ref={mesh} position={[spot.x, spot.y, spot.z]}>
       <octahedronGeometry args={[0.4, 0]} />
       <meshStandardMaterial
+        ref={material}
         color={palette.warning}
         emissive={palette.warning}
-        emissiveIntensity={0.4}
         flatShading
       />
     </mesh>
   );
 }
 
-function Portal({ spot, isOpen }: { spot: Spot; isOpen: boolean }) {
+function Portal({
+  spot,
+  isOpen,
+  dayRef,
+}: {
+  spot: Spot;
+  isOpen: boolean;
+  dayRef: RefObject<number>;
+}) {
   const ring = useRef<Mesh>(null);
+  const material = useRef<MeshStandardMaterial>(null);
+  const halo = useRef<MeshBasicMaterial>(null);
 
   useFrame((_, delta) => {
     if (ring.current && isOpen) ring.current.rotation.z += delta;
+
+    const glow = glowAt(dayRef.current);
+    if (material.current) material.current.emissiveIntensity = (isOpen ? PORTAL_SHINE : 0) * glow;
+    if (halo.current) halo.current.opacity = PORTAL_HALO * glow;
   });
 
   return (
@@ -92,16 +134,16 @@ function Portal({ spot, isOpen }: { spot: Spot; isOpen: boolean }) {
       <mesh ref={ring}>
         <torusGeometry args={[0.95, 0.12, 8, 6]} />
         <meshStandardMaterial
+          ref={material}
           color={isOpen ? palette.success : "#475569"}
           emissive={isOpen ? palette.success : "#000000"}
-          emissiveIntensity={isOpen ? 0.8 : 0}
           flatShading
         />
       </mesh>
       {isOpen && (
         <mesh>
           <circleGeometry args={[0.85, 6]} />
-          <meshBasicMaterial color={palette.success} transparent opacity={0.35} />
+          <meshBasicMaterial ref={halo} color={palette.success} transparent opacity={PORTAL_HALO} />
         </mesh>
       )}
     </group>
@@ -110,6 +152,7 @@ function Portal({ spot, isOpen }: { spot: Spot; isOpen: boolean }) {
 
 function World({
   level,
+  dayRef,
   kept,
   isPortalOpen,
   isMotionReduced,
@@ -323,9 +366,10 @@ function World({
       </RigidBody>
 
       {level.fragments.map(
-        (spot, index) => !kept.includes(index) && <Fragment key={index} spot={spot} />,
+        (spot, index) =>
+          !kept.includes(index) && <Fragment key={index} spot={spot} dayRef={dayRef} />,
       )}
-      <Portal spot={level.portal} isOpen={isPortalOpen} />
+      <Portal spot={level.portal} isOpen={isPortalOpen} dayRef={dayRef} />
     </>
   );
 }
@@ -342,6 +386,8 @@ type QuestSceneProps = SceneEvents & {
 
 export function QuestScene({ level, isRunning, ...world }: QuestSceneProps) {
   const data = levelAt(level);
+  const dayRef = useDayRef();
+  const glow = useGlowTexture();
 
   return (
     <Canvas
@@ -356,13 +402,16 @@ export function QuestScene({ level, isRunning, ...world }: QuestSceneProps) {
         ],
       }}
     >
-      <color attach="background" args={[neutrals.background]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 10, 6]} intensity={2.5} />
+      {/* The sky, the fog and the light follow the page's theme in place: nothing is rebuilt. */}
+      <DayEasing dayRef={dayRef} />
+      <SkyBackdrop dayRef={dayRef} />
+      <SkyFog dayRef={dayRef} />
+      <Dome dayRef={dayRef} glow={glow} />
+      <SceneLights dayRef={dayRef} ambient={0.7} sun={2.5} sunPositions={SUN_POSITIONS} />
       <Suspense fallback={null}>
         {/* A fixed step: the game plays the same at 30 and at 144 frames a second. */}
         <Physics key={level} gravity={[0, -GRAVITY, 0]} timeStep={STEP_SECONDS} paused={!isRunning}>
-          <World level={data} {...world} />
+          <World level={data} dayRef={dayRef} {...world} />
         </Physics>
       </Suspense>
     </Canvas>
