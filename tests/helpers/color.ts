@@ -43,13 +43,13 @@ export function parseColor(value: string): Color {
   if (hex) {
     const [red, green, blue] = hex.slice(1).map((part) => parseInt(part, 16));
 
-    return { rgb: [red ?? 0, green ?? 0, blue ?? 0], alpha: 1 };
+    return { rgb: [Number(red), Number(green), Number(blue)], alpha: 1 };
   }
 
   const oklch = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(text);
   if (oklch) {
     const [, lightness, chroma, hue, alpha, percent] = oklch;
-    const opacity = alpha === undefined ? 1 : Number(alpha) / (percent ? 100 : 1);
+    const opacity = alpha ? Number(alpha) / (percent ? 100 : 1) : 1;
 
     return { rgb: fromOklch(Number(lightness), Number(chroma), Number(hue)), alpha: opacity };
   }
