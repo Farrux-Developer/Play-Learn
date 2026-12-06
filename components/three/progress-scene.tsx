@@ -3,6 +3,7 @@
 import { Canvas, type CanvasProps, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type { Mesh } from "three";
+import { DayEasing, SceneLights, useDayRef } from "@/components/three/atmosphere";
 import { palette } from "@/lib/design-tokens";
 
 function ProgressCrystal({ progress }: { progress: number }) {
@@ -30,10 +31,17 @@ type ProgressSceneProps = {
 };
 
 export function ProgressScene({ progress, frameloop, onReady }: ProgressSceneProps) {
+  const dayRef = useDayRef();
+
   return (
     <Canvas camera={{ position: [0, 0, 5] }} frameloop={frameloop} onCreated={onReady}>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[2, 3, 4]} intensity={2.5} />
+      <DayEasing dayRef={dayRef} />
+      <SceneLights
+        dayRef={dayRef}
+        ambient={0.5}
+        sun={2.5}
+        sunPositions={{ night: [2, 3, 4], day: [4, 1.5, 3] }}
+      />
       <ProgressCrystal progress={progress} />
     </Canvas>
   );

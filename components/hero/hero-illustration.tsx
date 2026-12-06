@@ -7,7 +7,11 @@ import { looks } from "@/lib/theme/atmosphere";
 // visitor sees it first; without WebGL, or with reduced motion, it is all they need to see. It holds
 // both themes at once: a face has its night colour as `fill` and its day colour in `--d`, and the
 // stylesheet chooses (app/globals.css), so the page is right before any script has run.
-export function HeroIllustration({ art: { glows, links, faces, stars, clouds } }: { art: Illustration }) {
+export function HeroIllustration({
+  art: { glows, links, faces, stars, clouds },
+}: {
+  art: Illustration;
+}) {
   return (
     <svg
       viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const hero = (page: Page) => page.getByTestId("hero");
 const heroCanvas = (page: Page) => hero(page).locator("canvas");
@@ -272,6 +273,72 @@ test.describe("hero 3D scene", () => {
     // The lower bound shows that Three.js really was held back until now.
     expect(total).toBeGreaterThan(500_000);
     expect(total).toBeLessThan(1_500_000);
+  });
+
+  test("changes its look when the theme changes, and stays the same canvas", async ({ page }) => {
+    await page.goto("/ru");
+    await startScene(page);
+    const canvas = heroCanvas(page);
+    const handle = await canvas.elementHandle();
+    await expect(canvas).toHaveAttribute("data-day", "0.00");
+
+    // The progress from the night (0) to the day (1), once a frame, for a second and a half.
+    const watch = () =>
+      page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const element = document.querySelector('[data-testid="hero"] canvas');
+            const seen: number[] = [];
+            const start = performance.now();
+            const sample = () => {
+              seen.push(parseFloat(element?.getAttribute("data-day") ?? "NaN"));
+              if (performance.now() - start < 1500) requestAnimationFrame(sample);
+              else resolve(seen);
+            };
+            sample();
+          }),
+      );
+
+    await page.getByRole("button", { name: "Ночной режим" }).click();
+    const toDay = await watch();
+    expect(toDay.some((day) => day > 0.05 && day < 0.95)).toBe(true);
+    expect(toDay.at(-1)).toBe(1);
+    // Nothing was rebuilt: the canvas is the one that was there.
+    expect(await handle?.evaluate((element) => element.isConnected)).toBe(true);
+    await expect(page.locator('[data-testid="hero"] canvas')).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Ночной режим" }).click();
+    expect((await watch()).at(-1)).toBe(0);
+    await expect(canvas).toHaveAttribute("data-day", "0.00");
+  });
+
+  test("starts in the day when the day is the saved theme, never passing through the night", async ({
+    page,
+  }) => {
+    await startIn(page, "light");
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { daysSeen: seen });
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const value = (record.target as Element).getAttribute("data-day");
+          if (value !== null) seen.push(value);
+        }
+      }).observe(document, { attributes: true, attributeFilter: ["data-day"], subtree: true });
+    });
+    await page.goto("/ru");
+    await startScene(page);
+    await page.waitForTimeout(800);
+
+    await expect(heroCanvas(page)).toHaveAttribute("data-day", "1.00");
+    expect(
+      await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? []),
+    ).toEqual(expect.arrayContaining(["1.00"]));
+    expect(
+      (await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? [])).filter(
+        (value) => value !== "1.00",
+      ),
+    ).toEqual([]);
   });
 
   test("runs without console errors or warnings", async ({ page }) => {

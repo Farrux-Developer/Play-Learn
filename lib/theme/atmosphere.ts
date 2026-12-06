@@ -51,7 +51,8 @@ const lerp = (from: number, to: number, t: number) => from * (1 - t) + to * t;
 
 // Two #rrggbb colours mixed channel by channel in sRGB, as #rrggbb.
 function mixHex(from: string, to: string, t: number): string {
-  const channel = (hex: string, index: number) => parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+  const channel = (hex: string, index: number) =>
+    parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
 
   return `#${[0, 1, 2]
     .map((index) =>
@@ -78,11 +79,20 @@ export function blendLook(day: number): Look {
     },
     ambient: light(night.ambient, noon.ambient),
     sun: light(night.sun, noon.sun),
-    fog: { near: lerp(night.fog.near, noon.fog.near, t), far: lerp(night.fog.far, noon.fog.far, t) },
+    fog: {
+      near: lerp(night.fog.near, noon.fog.near, t),
+      far: lerp(night.fog.far, noon.fog.far, t),
+    },
     stars: lerp(night.stars, noon.stars, t),
     clouds: lerp(night.clouds, noon.clouds, t),
     glow: lerp(night.glow, noon.glow, t),
   };
+}
+
+// How much of the islands' glow shows at `day`: the one number of the look that the hero's many
+// small parts read each frame, without building a whole look for it.
+export function glowAt(day: number): number {
+  return lerp(looks.night.glow, looks.day.glow, clamp01(day));
 }
 
 export function mixVec3(from: Vec3, to: Vec3, t: number): Vec3 {

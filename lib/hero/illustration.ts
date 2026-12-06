@@ -5,7 +5,15 @@ import { type DirectionId, directionIds } from "@/lib/content";
 import { createRestingCamera, stageFraction } from "@/lib/hero/camera";
 import { createIslandParts } from "@/lib/hero/island-geometry";
 import { labelAnchor } from "@/lib/hero/labels";
-import { GLOW, islandLayouts, LIGHT, pathLinks, STAGE, SUNSET_POSITION, type Vec3 } from "@/lib/hero/layout";
+import {
+  GLOW,
+  islandLayouts,
+  LIGHT,
+  pathLinks,
+  STAGE,
+  SUNSET_POSITION,
+  type Vec3,
+} from "@/lib/hero/layout";
 import { pathAnchor, pathPoints } from "@/lib/hero/paths";
 import { clouds, stars } from "@/lib/hero/sky";
 import { type Look, looks } from "@/lib/theme/atmosphere";
@@ -136,7 +144,12 @@ function starsOf(camera: PerspectiveCamera) {
   return stars.map(({ position, size, brightness }) => {
     const { x, y } = toStage(new Vector3(...position), camera);
 
-    return { cx: x, cy: y, r: Math.round(size * 10) / 10, opacity: Math.round(brightness * 100) / 100 };
+    return {
+      cx: x,
+      cy: y,
+      r: Math.round(size * 10) / 10,
+      opacity: Math.round(brightness * 100) / 100,
+    };
   });
 }
 
