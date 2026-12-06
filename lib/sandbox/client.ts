@@ -3,6 +3,7 @@
 
 import type { CodeTask, SqlTask } from "@/content/schema";
 import type { CodeLanguage, CompileResult } from "@/lib/sandbox/compile";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import { type CheckOutcome, failedOutcome } from "@/lib/sandbox/outcome";
 import type {
   CompileRequest,
@@ -16,50 +17,57 @@ const LOAD_LIMIT_MS = 60_000;
 // The learner's code itself should finish at once.
 export const RUN_LIMIT_MS = 5_000;
 
-const offline = "Песочница не загрузилась. Проверьте соединение с интернетом и попробуйте ещё раз.";
-
 type Compiler = {
   worker: Worker;
   waiting: Map<number, (result: CompileResult) => void>;
+  // What to say when the worker turns out to be of no use, in the language of the latest request:
+  // the worker lives for the whole visit, and the learner may change the language meanwhile.
+  offline: string;
 };
 
 let compiler: Compiler | undefined;
 let lastId = 0;
 
-function discardCompiler(error: string) {
+function discardCompiler() {
   const current = compiler;
   compiler = undefined;
   current?.worker.terminate();
-  for (const answer of current?.waiting.values() ?? []) answer({ ok: false, error });
+  for (const answer of current?.waiting.values() ?? []) {
+    answer({ ok: false, error: current?.offline ?? "" });
+  }
 }
 
-function getCompiler(): Compiler {
-  if (compiler) return compiler;
+function getCompiler(messages: SandboxMessages): Compiler {
+  if (compiler) {
+    compiler.offline = messages.offline;
+
+    return compiler;
+  }
   const worker = new Worker(new URL("./compiler.worker.ts", import.meta.url), { type: "module" });
   const waiting: Compiler["waiting"] = new Map();
   worker.addEventListener("message", ({ data }: MessageEvent<CompileResponse>) => {
     waiting.get(data.id)?.(data.result);
     waiting.delete(data.id);
     // The next check starts a new worker, which tries to load esbuild again.
-    if (data.broken) discardCompiler(offline);
+    if (data.broken) discardCompiler();
   });
-  worker.addEventListener("error", () => {
-    discardCompiler(offline);
-  });
-  compiler = { worker, waiting };
+  worker.addEventListener("error", discardCompiler);
+  compiler = { worker, waiting, offline: messages.offline };
 
   return compiler;
 }
 
-function compile(source: string, language: CodeLanguage): Promise<CompileResult> {
-  const { worker, waiting } = getCompiler();
+function compile(
+  source: string,
+  language: CodeLanguage,
+  messages: SandboxMessages,
+): Promise<CompileResult> {
+  const { worker, waiting } = getCompiler(messages);
   lastId += 1;
-  const request: CompileRequest = { id: lastId, source, language };
+  const request: CompileRequest = { id: lastId, source, language, messages };
 
   return new Promise((resolve) => {
-    const timer = setTimeout(() => {
-      discardCompiler(offline);
-    }, LOAD_LIMIT_MS);
+    const timer = setTimeout(discardCompiler, LOAD_LIMIT_MS);
     waiting.set(request.id, (result) => {
       clearTimeout(timer);
       resolve(result);
@@ -69,11 +77,13 @@ function compile(source: string, language: CodeLanguage): Promise<CompileResult>
 }
 
 // Starts the download of the compiler ahead of the first check, e.g. when an editor gets focus.
-export function preloadCompiler(): void {
-  getCompiler();
+export function preloadCompiler(messages: SandboxMessages): void {
+  getCompiler(messages);
 }
 
 function run(request: RunRequest): Promise<CheckOutcome> {
+  const { messages } = request;
+
   return new Promise((resolve) => {
     const worker = new Worker(new URL("./runner.worker.ts", import.meta.url), { type: "module" });
     const finish = (outcome: CheckOutcome) => {
@@ -82,7 +92,7 @@ function run(request: RunRequest): Promise<CheckOutcome> {
       resolve(outcome);
     };
     let timer = setTimeout(() => {
-      finish(failedOutcome(offline));
+      finish(failedOutcome(messages.offline));
     }, LOAD_LIMIT_MS);
     worker.addEventListener("message", ({ data }: MessageEvent<RunResponse>) => {
       if (data.type === "done") {
@@ -91,31 +101,42 @@ function run(request: RunRequest): Promise<CheckOutcome> {
       }
       clearTimeout(timer);
       timer = setTimeout(() => {
-        finish(
-          failedOutcome(
-            `Код выполнялся дольше ${RUN_LIMIT_MS / 1000} секунд и был остановлен. ` +
-              "Чаще всего причина — бесконечный цикл: проверьте условие выхода.",
-          ),
-        );
+        finish(failedOutcome(fill(messages.timeout, { seconds: RUN_LIMIT_MS / 1000 })));
       }, RUN_LIMIT_MS);
     });
     worker.addEventListener("error", (event) => {
-      finish(failedOutcome(event.message ? `Песочница остановилась: ${event.message}` : offline));
+      finish(
+        failedOutcome(
+          event.message ? fill(messages.crashed, { message: event.message }) : messages.offline,
+        ),
+      );
     });
     worker.postMessage(request);
   });
 }
 
-export async function checkCode(task: CodeTask, source: string): Promise<CheckOutcome> {
-  const compiled = await compile(source, task.language);
+export async function checkCode(
+  task: CodeTask,
+  source: string,
+  messages: SandboxMessages,
+): Promise<CheckOutcome> {
+  const compiled = await compile(source, task.language, messages);
   if (!compiled.ok) return failedOutcome(compiled.error);
   const { language, tests, html } = task;
 
-  return run({ kind: "code", request: { compiled: compiled.code, language, tests, html } });
+  return run({
+    kind: "code",
+    request: { compiled: compiled.code, language, tests, html },
+    messages,
+  });
 }
 
-export function checkSql(task: SqlTask, source: string): Promise<CheckOutcome> {
+export function checkSql(
+  task: SqlTask,
+  source: string,
+  messages: SandboxMessages,
+): Promise<CheckOutcome> {
   const { setup, solution, check, ordered } = task;
 
-  return run({ kind: "sql", request: { setup, solution, check, ordered }, source });
+  return run({ kind: "sql", request: { setup, solution, check, ordered }, source, messages });
 }

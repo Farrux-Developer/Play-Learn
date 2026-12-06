@@ -1,0 +1,118 @@
+## Maʼlumot koʻp — belgilash bitta
+
+Odatda ilova bitta narsani emas, roʻyxatni koʻrsatadi: xabarlar, mahsulotlar, vazifalar. Maʼlumotlar massiv boʻlib keladi va har bir element uchun oʻz kartochkasi kerak. Ularni qoʻlda yozib chiqishning iloji yoʻq, shuning uchun React sizga tanish `map` metodidan foydalanadi.
+
+## Massivni `map` orqali chiqaramiz
+
+`map` metodi maʼlumotlar massivini belgilash massiviga aylantiradi, React esa bunday massivlarni toʻliq koʻrsata oladi:
+
+```jsx
+function FruitList({ fruits }) {
+  return (
+    <ul>
+      {fruits.map((fruit) => (
+        <li key={fruit}>{fruit}</li>
+      ))}
+    </ul>
+  );
+}
+
+<FruitList fruits={["olma", "nok", "gilos"]} />;
+```
+
+Yozuvni tahlil qilamiz. Jingalak qavslar belgilash ichida JavaScriptni ochadi. `fruits.map(...)` massivni aylanib chiqadi va har bir `fruit` uchun funksiya `li` elementini qaytaradi. Uchta `li` dan iborat massiv hosil boʻladi va React uni `ul` ichida chiqaradi.
+
+Massiv obyektlardan iborat boʻlsa, kerakli xossalar olinadi:
+
+```jsx
+{
+  users.map((user) => (
+    <li key={user.id}>
+      {user.name} — {user.age} yosh
+    </li>
+  ));
+}
+```
+
+<Callout type="warning">
+
+`map` dagi strelkali funksiyada jingalak qavslar boʻlsa, `return` ni unutmang. `users.map((u) => { <li>…</li> })` yozuvi hech narsa qaytarmaydi va roʻyxat boʻsh chiqadi. Yo yuqoridagidek `return` siz dumaloq qavslar, yo `return` bilan jingalak qavslar yoziladi.
+
+</Callout>
+
+## `key` nima uchun kerak
+
+Misolda har bir `li` ning `key` atributi bor. Roʻyxat elementlari uchun u majburiy. Kalit — elementning “pasporti”: roʻyxat oʻzgarganda aynan nima boʻlganini React shunga qarab biladi. Oʻrtaga yozuv qoʻshilgan boʻlsa, React shuni koʻradi: “bu kalit avval yoʻq edi, qoʻshaman; qolganlariga tegmayman”. Kalitlarsiz u taxmin qilishga majbur boʻlardi.
+
+Qoidalar:
+
+- kalit roʻyxatdagi **qoʻshnilari orasida noyob** boʻlishi kerak;
+- kalit **barqaror** boʻlishi kerak: bitta element har doim bitta kalitga ega boʻladi;
+- eng yaxshi kalit — maʼlumotlardagi identifikator: `user.id`, mahsulot artikuli;
+- massivdagi indeksni (`index`) faqat hech qachon oʻzgarmaydigan roʻyxatlarda ishlatish mumkin. Elementlar qoʻshilsa, oʻchirilsa va oʻrni almashtirilsa, indekslar suriladi va React elementlarni bir-biri bilan adashtiradi.
+
+Kalit komponentga xossa boʻlib kelmaydi: bu faqat Reactning oʻzi uchun moʻljallangan koʻrsatma.
+
+## Shartli renderlash
+
+Interfeys koʻpincha maʼlumotga qarab har xil koʻrinishi kerak: kirish yoki chiqish, boʻsh yoki yozuvlar bor, xato yoki muvaffaqiyat. Reactda buning uchun maxsus konstruksiyalar oʻylab topilmagan — oddiy JavaScript ishlatiladi.
+
+### Erta `return`
+
+Eng oʻqishli usul — alohida holatlarni funksiya boshida ajratib olish:
+
+```jsx
+function Inbox({ messages }) {
+  if (messages.length === 0) {
+    return <p className="empty">Yangi xabarlar yoʻq</p>;
+  }
+
+  return (
+    <ul>
+      {messages.map((message) => (
+        <li key={message}>{message}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+### Ternar operator
+
+Belgilash ichida `if` yozib boʻlmaydi: jingalak qavslar faqat **ifodalarni** qabul qiladi. Ikki variantdan birini tanlash uchun `shart ? ha_boʻlsa : yoʻq_boʻlsa` koʻrinishidagi ternar operator bor:
+
+```jsx
+<span className={isOnline ? "badge online" : "badge offline"}>
+  {isOnline ? "Tarmoqda" : "Tarmoqda emas"}
+</span>
+```
+
+### `&&` operatori: koʻrsatish yoki koʻrsatmaslik
+
+Biror narsani faqat shart bajarilganda koʻrsatish kerak boʻlsa, `&&` yoziladi:
+
+```jsx
+{
+  typing && <em>yozmoqda…</em>;
+}
+```
+
+`typing` yolgʻon boʻlsa, bu joyda hech narsa boʻlmaydi. Rost boʻlsa — `em` paydo boʻladi. Buning sababi shuki, `a && b` ifodasi faqat `a` rost boʻlgandagina `b` ni qaytaradi, aks holda `a` ni qaytaradi. React esa `false`, `null` va `undefined` ni chizmaydi.
+
+<Callout type="warning">
+
+`&&` ning bir tuzogʻi bor: nol. `{count && <Badge />}` ifodasi `count` 0 ga teng boʻlganda ekranga `0` raqamini chiqaradi, chunki nol — son, React esa sonlarni chizadi. Ochiq taqqoslash yozing: `{count > 0 && <Badge />}`.
+
+</Callout>
+
+## Boʻsh holat ham interfeysning bir qismi
+
+Yaxshi ilova maʼlumot yoʻq paytda boʻsh joy qoldirmaydi. Oq ekran oʻrniga koʻrsatma chiqaring: “Hozircha vazifalar yoʻq — birinchisini qoʻshing”. Shunda odam ilova ishlayotganini va keyin nima qilish kerakligini tushunadi. Boʻsh roʻyxat uchun erta `return` — buni amalga oshirishning yaxshi usuli.
+
+## Eng muhimi
+
+- Maʼlumotlar massivi `map` metodi bilan belgilashga aylantiriladi; JSX ichida bu `{ }` dagi ifoda.
+- Roʻyxatning har bir elementiga noyob va barqaror `key` kerak, eng yaxshisi — maʼlumotlardagi identifikator.
+- Shartlar oddiy JavaScript bilan yoziladi: erta `return`, `? :` ternar operatori va `&&` operatori.
+- `{count && …}` yozuvidan ehtiyot boʻling: nol boʻlganda ekranda “0” paydo boʻladi.
+- Boʻsh holatni oʻylab qoʻying: koʻrsatma boʻsh joydan yaxshiroq.

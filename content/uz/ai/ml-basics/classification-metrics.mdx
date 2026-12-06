@@ -1,0 +1,107 @@
+## Sonlardan toifalarga
+
+Chiziqli regressiya sonni bashorat qiladi. Lekin koʻpincha bir nechta variantdan birini tanlash kerak boʻladi: spam yoki spam emas; mushuk, it yoki toʻti; mijoz buyurtma uchun toʻlaydi yoki voz kechadi. Bunday masalalar **tasniflash** deb, javob variantlari esa **sinflar** (toifalar) deb ataladi.
+
+Tasniflashning eng tushunarli algoritmlaridan biridan boshlaymiz. U xuddi odam mulohaza yuritgandek ishlaydi.
+
+## Eng yaqin qoʻshnilar
+
+Siz yangi mahallaga koʻchib keldingiz va u yerda qanday musiqa urfda ekanini bilmaysiz. Nima qilasiz? Eng yaqin beshta qoʻshnidan soʻrab, koʻpchilik tinglaydiganini tanlaysiz. **k ta eng yaqin qoʻshni algoritmi** (_k nearest neighbours_, k-NN) — shuning oʻzi:
+
+1. barcha oʻquv misollarini sinflari bilan birga saqlash;
+2. yangi obyekt uchun eng **oʻxshash** `k` ta misolni topish;
+3. ular orasida eng koʻp uchraydigan sinfni tanlash.
+
+`k` harfi — biz soʻraydigan qoʻshnilar soni. Bu ham oʻqitish tezligi kabi giperparametr: u sinab koʻrib tanlanadi. `k = 1` boʻlganda model yagona qoʻshniga haddan tashqari ishonadi va shovqindan choʻchiydi. `k` juda katta boʻlsa, deyarli butun tanlanma hal qiladi va kam sonli guruhlar yoʻqolib ketadi. Odatda durang boʻlmasligi uchun kichik toq son (3, 5, 7) olinadi.
+
+<Callout type="analogy">
+
+k-NN da odatdagi maʼnodagi oʻqitish yoʻq: algoritm barcha misollarni shunchaki eslab qoladi. Butun ish savol berilgan paytda bajariladi. Bu qoidalarni yodlamay, imtihonga yechilgan masalalar daftarini olib kelib, undan eng oʻxshashini qidiradigan talabaga oʻxshaydi.
+
+</Callout>
+
+## “Oʻxshash” degani nima
+
+Obyekt son-belgilar bilan tasvirlanadi, masalan `[boʻy, vazn]`. “Oʻxshashlik” — bunday roʻyxatlar orasidagi kichik **masofa**. Koʻpincha maktabdan tanish masofa — Pifagor teoremasi boʻyicha hisoblanadigani olinadi:
+
+```
+masofa(a, b) = √((a₁ − b₁)² + (a₂ − b₂)² + …)
+```
+
+```javascript
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += (a[i] - b[i]) ** 2;
+  }
+  return Math.sqrt(sum);
+}
+
+console.log(distance([0, 0], [3, 4])); // 5
+```
+
+Belgilarni normallashtirish aynan shuning uchun muhim: juda katta sonli belgi (kvadrat santimetrdagi maydon) qolganlarini (xonalar soni) bosib ketadi va “eng yaqinlar” faqat bitta belgi boʻyicha eng yaqin boʻlib chiqadi. k-NN ni qoʻllashdan oldin belgilarni bir xil masshtabga keltiring.
+
+## k-NN kodi
+
+```javascript
+function knnPredict(points, labels, query, k) {
+  const neighbours = points
+    .map((point, index) => ({ label: labels[index], dist: distance(point, query) }))
+    .sort((a, b) => a.dist - b.dist)
+    .slice(0, k);
+
+  const votes = {};
+  for (const { label } of neighbours) {
+    votes[label] = (votes[label] ?? 0) + 1;
+  }
+  return Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+}
+```
+
+Zanjir qadam-baqadam oʻqiladi: barcha nuqtalargacha masofalarni hisoblaymiz, oʻsish tartibida saralaymiz, dastlabki `k` tasini qoldiramiz, ovozlarni sanaymiz va gʻolibni tanlaymiz.
+
+## Tasniflagich sifatini qanday baholash mumkin
+
+Modelni qurishning oʻzi kam, unga qanchalik ishonish mumkinligini bilish kerak. Aytaylik, tasniflagich xat spam yoki spam emasligini hal qiladi. Har bir xat uchun toʻrtta natija boʻlishi mumkin:
+
+| Natija               | Model “spam” dedi   | Model “spam emas” dedi        |
+| -------------------- | ------------------- | ----------------------------- |
+| **Aslida spam**      | TP — toʻgʻri topdik | FN — spamni oʻtkazib yubordik |
+| **Aslida spam emas** | FP — soxta xavotir  | TN — toʻgʻri oʻtkazdik        |
+
+Bu jadval **xatolar matritsasi** deb ataladi. Metrikalar uning sonlaridan hisoblanadi.
+
+**Toʻgʻrilik** (_accuracy_) — toʻgʻri javoblar ulushi: `(TP + TN) / jami`.
+
+**Aniqlik** (_precision_) — model spam deb atagan xatlarning qancha ulushi chindan ham spam: `TP / (TP + FP)`. Yuqori aniqlik “model spam degan boʻlsa, unga ishonsa boʻladi” degani.
+
+**Toʻliqlik** (_recall_) — model haqiqiy spamning qancha ulushini topdi: `TP / (TP + FN)`. Yuqori toʻliqlik “model deyarli hech narsani oʻtkazib yubormaydi” degani.
+
+<Callout type="warning">
+
+Sinflar teng boʻlmaganda toʻgʻrilik aldamchi. Aytaylik, 1000 ta xatdan faqat 10 tasi spam va “model” doim “spam emas” deb javob beradi. Uning toʻgʻriligi 99%, lekin u foydasiz: toʻliqlik nolga teng, birorta ham spam topilmagan. Shuning uchun kam uchraydigan hodisalarda (kasallik, firibgarlik) aniqlik va toʻliqlikka qaraladi.
+
+</Callout>
+
+Qaysi metrika muhimroq ekani xatoning narxiga bogʻliq:
+
+- spam filtri: soxta xavotir (muhim xatni yoʻqotdik) qimmatga tushadi → **aniqlik** muhim;
+- xavfli kasallikni izlash: oʻtkazib yuborish ortiqcha tahlildan koʻra dahshatliroq → **toʻliqlik** muhim.
+
+Odatda bir metrikani yaxshilash ikkinchisi hisobiga boʻladi. Baʼzan ular bitta songa — **F1-oʻlchovga**, yaʼni aniqlik va toʻliqlikning garmonik oʻrtachasiga — birlashtiriladi, lekin raqamlar ortida nima turganini doim tushunishingiz kerak.
+
+```javascript
+const precision = tp + fp === 0 ? 0 : tp / (tp + fp);
+```
+
+Maxrajning nolga tengligini tekshirish kerak: model biror marta ham “spam” demagan boʻlsa, nolga boʻlib boʻlmaydi.
+
+## Eng muhimi
+
+- Tasniflash bir nechta sinfdan birini tanlaydi; regressiya sonni bashorat qiladi.
+- k-NN eng yaqin `k` ta misol orasidagi koʻpchilikning sinfini tanlaydi; “yaqinlik” masofa bilan oʻlchanadi.
+- k-NN dan oldin belgilar normallashtiriladi, aks holda katta sonlar kichiklarini bosib ketadi.
+- Xatolar matritsasida TP, FP, FN, TN bor; undan toʻgʻrilik, aniqlik va toʻliqlik hisoblanadi.
+- Sinflar teng boʻlmaganda toʻgʻrilik aldamchi.
+- Metrikani tanlash xatoning narxiga bogʻliq.

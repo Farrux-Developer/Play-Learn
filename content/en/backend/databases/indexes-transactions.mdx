@@ -1,0 +1,113 @@
+## When a database starts to slow down
+
+While a table has a hundred rows, any query runs instantly. But in real projects there are millions of rows and thousands of queries a second. Picture a table of users with ten million records and the query “find a user by email”. How will the database run it? By default it will **look through the whole table row by row**, like the linear search from the lessons on algorithms. That takes seconds, and the site waits.
+
+An **index** helps to put things right.
+
+## An index: the index at the back of a book
+
+<Callout type="analogy">
+
+To find the word “recursion” in a thick book, you do not read every page; you open the alphabetical index at the back, and it takes you straight to the right page. A database index is such an index for a column: an ordered copy of the values with the addresses of the rows.
+
+</Callout>
+
+An index is created with one command:
+
+```sql
+CREATE INDEX idx_users_email ON users (email);
+```
+
+`idx_users_email` is the name of the index (it is the custom to begin with `idx_`), and `users (email)` says which table and column it is built on. Now a search by email goes not by trying every row but along an ordered tree: it is that same binary search with O(log n). For ten million rows it is about twenty steps instead of ten million.
+
+The database will use the index by itself; queries do not have to be rewritten.
+
+### How to see whether an index helps
+
+You can ask a database for its **query plan**: how it is going to run a query. In SQLite `EXPLAIN QUERY PLAN` does that:
+
+```sql
+EXPLAIN QUERY PLAN SELECT name FROM users WHERE email = 'vera@example.test';
+```
+
+- Without an index the answer will be “**SCAN** users”: a full pass over the table.
+- With an index it will be “**SEARCH** users USING INDEX idx_users_email”: a fast search.
+
+In other databases (PostgreSQL, MySQL) the command is called `EXPLAIN`. The habit of looking at the plan is the main tool of optimisation: instead of guessing, you see what is going on.
+
+### An index has a price
+
+An index is not a free pleasure:
+
+- it takes up **space** on the disk;
+- at every insert, change or deletion of a row the database has to update **all the indexes** of the table too, so writing gets slower.
+
+That is why indexes are created deliberately: for the columns that are **often searched by, sorted by or used to join tables** (foreign keys, for example). And they are not created on everything in sight.
+
+An index will not help when:
+
+- the query needs **almost all** the rows: it is simpler to read the table straight through;
+- the table is **small**: going through it is instant as it is;
+- the table is **written to all the time** and seldom read.
+
+There are **composite** indexes on several columns (`CREATE INDEX idx ON orders (customer_id, created_at)`), which speed up queries with conditions on both at once, and **unique** ones (`CREATE UNIQUE INDEX`), which also forbid repeats.
+
+## Transactions: all or nothing
+
+Now a different problem. You are transferring money: 300 has to be taken from one account, and 300 added to another. That is **two** commands:
+
+```sql
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+```
+
+What if the server goes down between them? The money is taken from the first account but never reaches the second. Three hundred pounds have vanished. In a real system that must not be allowed.
+
+The solution is a **transaction**: a group of commands that runs **as a whole or does not run at all**.
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+UPDATE accounts SET balance = balance + 300 WHERE id = 2;
+COMMIT;
+```
+
+- `BEGIN` is the start of a transaction;
+- `COMMIT` means “all is well, make it permanent”: the changes become lasting and visible to others;
+- `ROLLBACK` means “cancel”: the database goes back to its state before `BEGIN`.
+
+If something goes wrong in the middle (an error, a power cut, a broken constraint), the database rolls back automatically, and nobody loses money.
+
+```sql
+BEGIN;
+UPDATE accounts SET balance = balance - 300 WHERE id = 1;
+-- something has gone wrong
+ROLLBACK;   -- account 1 is as it was
+```
+
+## ACID: four guarantees
+
+The properties of reliable transactions are remembered by the abbreviation **ACID**:
+
+| Letter | Property    | Meaning                                                         |
+| ------ | ----------- | --------------------------------------------------------------- |
+| **A**  | Atomicity   | all or nothing                                                  |
+| **C**  | Consistency | after a transaction all the rules (constraints) hold            |
+| **I**  | Isolation   | transactions running in parallel do not get in each other's way |
+| **D**  | Durability  | what was committed is not lost even on a failure                |
+
+Isolation is especially interesting. If two people buy the last ticket at the same moment, without isolation both would get it. The database arranges such operations so that the result is the same as if they had run one after the other. The level of isolation can be tuned: the stricter it is, the safer and the slower.
+
+<Callout type="tip">
+
+Put everything that has to be done **together** into one transaction: a transfer of money, placing an order while reducing the stock in the warehouse, signing a user up while creating a profile. This is one of the most important skills of a server developer.
+
+</Callout>
+
+## Key points
+
+- An index is an ordered pointer for a column: a search by it goes along a tree in O(log n), not by trying every row.
+- `EXPLAIN` shows the plan: SCAN is a pass over the whole table, and SEARCH … USING INDEX is a fast search.
+- Indexes take up space and slow writing down, so they are built for the columns that are often searched by.
+- A transaction (`BEGIN … COMMIT`) runs a group of commands as a whole or not at all; `ROLLBACK` cancels.
+- ACID: atomicity, consistency, isolation, durability.

@@ -1,0 +1,126 @@
+## Sahifaga JavaScript nima uchun kerak
+
+HTML sahifada nima borligini tasvirlaydi. Lekin tugmaning oʻzi hech narsa qilmaydi, buyurtma summasini ham hech kim hisoblab bermaydi. Sahifaning xatti-harakati uchun **JavaScript** javob beradi — bu toʻgʻridan-toʻgʻri brauzerda bajariladigan dasturlash tili. Uning yordamida formalar tekshiriladi, menyular ochiladi, hisob-kitob qilinadi, oʻyinlar chiziladi.
+
+**Dastur** — kompyuter tartib bilan, yuqoridan pastga qarab bajaradigan koʻrsatmalar roʻyxati. Bitta koʻrsatma odatda bir qatorni egallaydi va nuqtali vergul bilan tugaydi.
+
+```javascript
+console.log("Birinchi qator");
+console.log("Ikkinchi qator");
+```
+
+`console.log(...)` qiymatni **konsolga** chiqaradi — bu dasturchi dastur nima qilayotganini koʻrib turadigan xizmat oynasi. Topshiriqlarda siz chiqargan hamma narsa tekshiruv natijalari ostida koʻrsatiladi.
+
+## Oʻzgaruvchilar: yorliqli qutilar
+
+Dastur qiymatlarni eslab qolishi kerak: foydalanuvchi ismini, oʻyindagi hisobni, narxni. Buning uchun **oʻzgaruvchilar** bor.
+
+<Callout type="analogy">
+
+Oʻzgaruvchi — yorliq yopishtirilgan quti. Yorliqda nomi, ichida esa qiymati bor. Qutida nima yotganini bilmoqchi boʻlsangiz, yorliqdagi nomni ayting.
+
+</Callout>
+
+```javascript
+const city = "Samarqand";
+let temperature = 18;
+```
+
+Chapda — kalit soʻz, keyin nom, `=` belgisi va qiymat. Bu yerda `=` belgisi “teng” degani emas, balki “oʻngdagi qiymatni chapdagi oʻzgaruvchiga sol” degan buyruq.
+
+### `const` va `let`
+
+- `const` — qiymat bir marta beriladi va boshqa oʻzgarmaydi.
+- `let` — qiymatni qayta yozish mumkin.
+
+```javascript
+let score = 0;
+score = 10; // mumkin
+score = score + 5; // endi 15
+
+const maxScore = 100;
+maxScore = 200; // xato: konstantani oʻzgartirib boʻlmaydi
+```
+
+Odatda `const` ni tanlang, `let` ni esa faqat qiymat chindan ham oʻzgarishi kerak boʻlganda oling. Shunda kodni oʻqish osonlashadi: `const` ni koʻrsangiz, qiymat oʻzgarmasligini bilasiz. Eski `var` soʻzi ham uchrab turadi — yangi kodda u ishlatilmaydi.
+
+### Oʻzgaruvchilarga qanday nom beriladi
+
+- Lotin harflari, raqamlar, `_`; nom raqam bilan boshlanmaydi.
+- Bir necha soʻz “tuya” uslubida yoziladi: `userName`, `totalPrice`.
+- Katta-kichik harflar farq qiladi: `age` va `Age` — har xil oʻzgaruvchilar.
+- Nom maʼnoni tushuntirib turadi: `price` degan nom `p` dan yaxshiroq.
+
+## Maʼlumot turlari
+
+Har bir qiymatning **turi** bor — u qiymat bilan nima qilish mumkinligini belgilaydi.
+
+| Tur         | Nimani saqlaydi             | Misollar               |
+| ----------- | --------------------------- | ---------------------- |
+| `number`    | sonlar, butun va kasr       | `7`, `-3`, `2.5`       |
+| `string`    | matn (satrlar)              | `"Salom"`, `'dunyo'`   |
+| `boolean`   | ha yoki yoʻq                | `true`, `false`        |
+| `undefined` | qiymat berilmagan           | `let x;`               |
+| `null`      | ataylab “boʻsh” qoldirilgan | `const winner = null;` |
+
+Turni `typeof` operatori bilan bilib olish mumkin:
+
+```javascript
+console.log(typeof 42); // "number"
+console.log(typeof "42"); // "string"
+console.log(typeof true); // "boolean"
+```
+
+Kasr qismi vergul bilan emas, **nuqta** bilan ajratiladi: `2.5`.
+
+## Sonlar va satrlar ustida amallar
+
+Sonlar `+` bilan qoʻshiladi, `-` bilan ayiriladi, `*` bilan koʻpaytiriladi, `/` bilan boʻlinadi. Boʻlishdan qolgan qoldiqni `%` beradi: `7 % 3` ifodasi `1` ga teng. Amallar tartibi maktabdagidek: avval koʻpaytirish va boʻlish, qavslar esa tartibni oʻzgartiradi.
+
+Satrlar ham qoʻshiladi, yaʼni bir-biriga yopishadi:
+
+```javascript
+const first = "Anvar";
+const greeting = "Salom, " + first + "!";
+```
+
+Teskari qoʻshtirnoq ichidagi **shablon satrlar** qulayroq: `${...}` ichiga oʻzgaruvchi yoki hisob-kitobni qoʻyish mumkin.
+
+```javascript
+const apples = 3;
+const text = `Sizda ${apples} ta olma bor, endi ${apples + 1} ta boʻladi.`;
+```
+
+<Callout type="warning">
+
+`"5" + 1` ifodasi `6` sonini emas, `"51"` satrini beradi: qoʻshiluvchilardan hech boʻlmasa bittasi satr boʻlsa, `+` ularni yopishtiradi. Foydalanuvchi klaviaturadan kiritgan hamma narsa satr boʻlib keladi.
+
+</Callout>
+
+## Turlarni oʻzgartirish
+
+Kiritilgan matn bilan hisob-kitob qilish uchun uni songa aylantiring:
+
+```javascript
+const typed = "25";
+const age = Number(typed); // 25
+console.log(age + 1); // 26
+```
+
+Satrda son boʻlmasa (`Number("mushuk")`), `NaN` degan maxsus qiymat chiqadi — _Not a Number_, yaʼni “son emas”. Teskari oʻzgartirish — `String(26)`.
+
+## Biror narsa notoʻgʻri ketganda
+
+Xatolar — ishning odatiy qismi. Xabarni oʻqing: koʻpincha u muammoni toʻgʻridan-toʻgʻri aytib turadi.
+
+- “… nomi topilmadi” — nomda imlo xatosi bor yoki oʻzgaruvchi eʼlon qilinmagan.
+- “Konstantani oʻzgartirib boʻlmaydi” — `const` oʻzgaruvchisiga qiymat beryapsiz.
+- “Sintaksis xatosi” — qoʻshtirnoq yoki qavs tushib qolgan; koʻrsatilgan qatorga qarang.
+
+## Eng muhimi
+
+- Oʻzgaruvchilar qiymat saqlaydi: `const` — oʻzgarmaydiganlarini, `let` — oʻzgaradiganlarini.
+- Qiymatning turi bor: `number`, `string`, `boolean`, `undefined`, `null`.
+- `+` sonlarni qoʻshadi, satrlarni esa yopishtiradi.
+- `` `matn ${qiymat}` `` koʻrinishidagi shablon satrlar xabarlar uchun qulay.
+- `Number(...)` satrni songa aylantiradi.

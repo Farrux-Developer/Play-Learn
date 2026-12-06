@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ type HelpProps = {
 
 // Hints, shown one at a time, and the solution as a last resort.
 export function Help({ hints = [], solution = [], canSeeSolution = false }: HelpProps) {
+  const t = useTranslations("Lesson.help");
   const [shownHints, setShownHints] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const offersSolution = canSeeSolution && solution.length > 0;
@@ -40,7 +42,9 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               tabIndex={-1}
               className="rounded-lg border border-warning/40 bg-warning/10 p-3"
             >
-              <p className="text-xs font-medium text-muted-foreground">Подсказка {index + 1}</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {t("hint", { number: index + 1 })}
+              </p>
               <RichText text={hint} />
             </li>
           ))}
@@ -57,7 +61,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               setShownHints((count) => count + 1);
             }}
           >
-            {shownHints === 0 ? "Подсказка" : "Ещё подсказка"}
+            {shownHints === 0 ? t("first") : t("more")}
           </Button>
         )}
         {offersSolution && (
@@ -70,7 +74,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               setShowSolution((shown) => !shown);
             }}
           >
-            {showSolution ? "Скрыть решение" : "Показать решение"}
+            {showSolution ? t("hide") : t("show")}
           </Button>
         )}
       </div>

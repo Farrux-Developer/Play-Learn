@@ -1,6 +1,7 @@
 // Runs one check and is then thrown away, so every run starts clean and a run that hangs can be
 // stopped by terminating the worker.
 
+import { fill } from "@/lib/sandbox/messages";
 import { sandboxModules } from "@/lib/sandbox/modules";
 import { type CheckOutcome, failedOutcome } from "@/lib/sandbox/outcome";
 import type { RunRequest, RunResponse } from "@/lib/sandbox/protocol";
@@ -39,7 +40,9 @@ function lockDown() {
 }
 
 async function check(message: RunRequest, start: () => void): Promise<CheckOutcome> {
-  if (message.kind === "code") return runCodeTask(message.request, sandboxModules, start);
+  if (message.kind === "code") {
+    return runCodeTask(message.request, sandboxModules, message.messages, start);
+  }
 
   const [{ default: initSqlJs }, { runSqlTask }] = await Promise.all([
     import("sql.js"),
@@ -49,7 +52,7 @@ async function check(message: RunRequest, start: () => void): Promise<CheckOutco
   const SQL = await initSqlJs({ locateFile: () => wasm });
   start();
 
-  return runSqlTask(SQL, message.request, message.source);
+  return runSqlTask(SQL, message.request, message.source, message.messages);
 }
 
 async function run(message: RunRequest) {
@@ -61,7 +64,7 @@ async function run(message: RunRequest) {
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    outcome = failedOutcome(`Не удалось выполнить проверку: ${reason}`);
+    outcome = failedOutcome(fill(message.messages.checkFailed, { reason }));
   }
   post({ type: "done", outcome });
 }

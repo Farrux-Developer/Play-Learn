@@ -1,0 +1,121 @@
+## How a computer “sees”
+
+When you look at the digit “7”, you recognise it in an instant. For a computer the task is far harder: it sees neither lines nor meaning. All it has is **numbers**.
+
+Any image is made of **pixels**, tiny dots, and each has a brightness. A black-and-white photograph is just a large table of numbers, for example from 0 (black) to 255 (white). A photograph on a phone is a table of several million cells, with three numbers for every cell: the red, green and blue parts of the colour.
+
+The good news: since a picture is numbers, every algorithm we have studied applies to it. Today we will use the nearest neighbour idea to teach a program to recognise digits.
+
+## Our picture: a 5×5 grid
+
+Let us take a really tiny “screen”: 5 rows of 5 cells. A filled pixel is written `#`, and an empty one `.`. Here is the digit 0:
+
+```
+.###.
+#...#
+#...#
+#...#
+.###.
+```
+
+And here are 1 and 7:
+
+```
+..#..        #####
+.##..        ....#
+..#..        ...#.
+..#..        ..#..
+.###.        ..#..
+```
+
+To work with such a picture, let us turn it into a vector of 25 numbers: go along the rows and write 1 for `#` and 0 for `.`:
+
+```javascript
+function toVector(bitmap) {
+  return bitmap
+    .join("")
+    .split("")
+    .map((symbol) => (symbol === "#" ? 1 : 0));
+}
+
+console.log(toVector(["#.#", ".#.", "#.#"])); // [1, 0, 1, 0, 1, 0, 1, 0, 1]
+```
+
+We join all the strings into one (`join`), cut it into characters (`split`) and replace each with a number (`map`). In this way a two-dimensional picture is “stretched out” into one line, which can be given to any algorithm. Neural networks work the same way: they take the pixels of a picture as their input.
+
+## Similar pictures are close vectors
+
+Now we have a way to compare. If two pictures are alike, they match in most pixels and differ in only a few. The number of positions that differ is called the **Hamming distance** (after the mathematician Richard Hamming):
+
+```javascript
+function hammingDistance(a, b) {
+  let different = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) different += 1;
+  }
+  return different;
+}
+```
+
+Perfect copies differ in 0 pixels, and pictures that have nothing at all in common differ in many.
+
+## Recognising a digit
+
+The “nearest neighbour” idea is simple: we have **templates**, one neat picture of every digit. When a new picture comes, we compare it with every template and choose the one it differs from least.
+
+```javascript
+function recognize(templates, bitmap) {
+  const drawing = toVector(bitmap);
+  let best;
+  let bestDistance = Infinity;
+
+  for (const [digit, template] of Object.entries(templates)) {
+    const distance = hammingDistance(toVector(template), drawing);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = digit;
+    }
+  }
+  return best;
+}
+```
+
+Try drawing a zero but “forgetting” one pixel, and the program will still answer “0”: it differs from the zero by one pixel, and from the one and the seven by many. The recognition stands up to a little noise.
+
+This is a classifier. The “training” here is simply keeping the templates, as in k-NN with `k = 1`. With a large set of examples of every digit (in real systems, tens of thousands written by different people) it becomes more reliable.
+
+## Where this approach breaks
+
+Try shifting a digit one pixel to the right. All the filled cells end up where the template does not have them, and the distance to **any** template becomes large. The program gets it wrong, though a person sees the same digit. Comparing pixel by pixel is fragile; it is thrown off by
+
+- a **shift** and the **scale** (a larger or smaller digit);
+- a **turn** and the **slant** of the handwriting;
+- the **thickness** of the line;
+- **noise** and blots.
+
+We need a model that understands not “which pixel is filled” but “which patterns there are in the picture”, such as a vertical stroke, an arc at the top, a loop. Such models are **convolutional neural networks**. They move small “windows” over the picture, each looking for a certain pattern, and so they find it anywhere. From simple patterns the first layers put together more complex ones: lines → corners → parts of digits → digits.
+
+## A famous data set
+
+Many people begin studying computer vision with the **MNIST** set: seventy thousand pictures of handwritten digits, 28×28 pixels each. A simple network reaches an accuracy of more than 97% on it, and a convolutional one more than 99%. If you want to go on, it is an excellent next exercise: a 28×28 picture is the same 784 numbers, and you already know how to give them to a network.
+
+## How to make recognition better
+
+- **More data, and more varied.** Many handwritings, sizes, thicknesses.
+- **Augmentation.** Tens of new pictures are made from each: shifted, turned a little, with noise added. The model learns to tell what matters from what is accidental.
+- **Normalisation.** The pictures are brought to one size and brightness.
+- **The right metric.** Seeing a “7” where a “1” is written is worse than declining to answer: sometimes it is better to add a class “do not know”.
+
+<Callout type="tip">
+
+Recognising pictures is one of the tasks where deep learning left hand-written programs far behind. People used to make up rules (“if there is a vertical line and a loop at the top…”), and the rules broke on every unusual handwriting. A network finds the features it needs by itself.
+
+</Callout>
+
+## Key points
+
+- A picture is a table of numbers; the pixels are “stretched out” into a vector.
+- The Hamming distance is the number of positions that differ; the smaller it is, the more alike the pictures are.
+- The method of templates picks the nearest by distance: it is k-NN with `k = 1`.
+- Comparing pixel by pixel is fragile: a shift, a turn and the style of handwriting throw it off.
+- Convolutional networks look for patterns wherever they are; augmentation gives them more variety.

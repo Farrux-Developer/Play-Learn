@@ -1,0 +1,123 @@
+## What makes people play again and again
+
+Why do you drop some games after ten minutes and come back to others for years? It is not the beautiful picture, and not the story. Players are held by what they **do again and again**, and by what they feel as they do it. The short chain of actions that a player repeats all through the game is called the **core loop**.
+
+<Callout type="analogy">
+
+The core loop is like the rhythm in music. The melody, the arrangement and the words may change, but if the rhythm does not catch you, nobody will listen to the song. In a game that “rhythm” is set by a repeated action: try, get a response, feel the result and want to do it again.
+
+</Callout>
+
+## The anatomy of a loop
+
+A good loop has four steps:
+
+1. **Action**: the player does something (jumps, plants, trades, shoots).
+2. **Feedback**: the game answers at once: a sound, an effect, a number.
+3. **Reward**: the player gets something of value: a resource, a point, an ability, a sense of mastery.
+4. **Growth**: the reward opens up new possibilities and tasks, and the loop starts again on a new level.
+
+An example: the game “The Garden of Moon Flowers”. The player **plants** a flower for 10 coins, **waits** for it to grow, **harvests** it and gets 15 coins, and with the profit **plants** two flowers. Every round is a little more profitable than the last: the loop feeds itself.
+
+```javascript
+function runLoop(actions, coins) {
+  let planted = 0;
+  let harvested = 0;
+
+  for (const action of actions) {
+    if (action === "plant" && coins >= 10) {
+      coins -= 10;
+      planted += 1;
+    } else if (action === "harvest" && planted > 0) {
+      planted -= 1;
+      coins += 15;
+      harvested += 1;
+    }
+  }
+  return { coins, planted, harvested };
+}
+```
+
+A model as simple as this lets you test the loop **on paper or in code** without drawing anything: is planting worth it? Is there enough money for a second flower? Do the coins grow too fast? This is exactly how designers build the first prototypes of an economy.
+
+## Loops of different scales
+
+In a good game the loops are nested in one another:
+
+| Scale          | Lasts          | Example                                                      |
+| -------------- | -------------- | ------------------------------------------------------------ |
+| **Micro loop** | seconds        | a jump, a hit, picking up a coin                             |
+| **Game loop**  | minutes        | finishing a level, beating a boss, completing a task         |
+| **Long loop**  | days and weeks | levelling up a hero, opening a new world, finishing a season |
+
+The player should enjoy **every** scale: right now (the micro loop), in this session (the level) and in the long run (progress).
+
+## Progress: the sense of growing
+
+One of the strongest motivations is **seeing yourself get better**. That is why games have levels, experience points, new skills. The simplest system is a table of thresholds:
+
+```javascript
+function levelFromXp(xp, thresholds) {
+  return thresholds.filter((limit) => xp >= limit).length;
+}
+
+levelFromXp(260, [0, 100, 250, 500]); // 3
+```
+
+The thresholds usually grow: the higher the level, the more experience is needed. So the start goes quickly (the player gets rewards early), and later it takes effort. The system of levels in Play-Learn is built on the same principle: experience grows linearly, and the level is worked out as `floor(sqrt(xp / 100))`.
+
+## Flow
+
+The psychologist Mihaly Csikszentmihalyi studied when people feel complete absorption, and called it **flow**. Flow arises when **the difficulty of the task matches the skill**:
+
+- the task is too easy → **boredom**;
+- the task is too hard → **anxiety**;
+- the task is a little harder than what the player can already do → **flow**: the person is focused, and time flies.
+
+```javascript
+function flowState(skill, challenge) {
+  const diff = challenge - skill;
+  if (diff < -1) return "boredom";
+  if (diff > 1) return "anxiety";
+  return "flow";
+}
+```
+
+The player's skill grows, so the difficulty has to grow too: the game keeps adjusting to hold the player in the “flow channel”. There is more about choosing the difficulty in the next lessons.
+
+## Motivation: why play
+
+What makes a player go on? There are two kinds.
+
+- **Intrinsic motivation** is an interest in the activity itself: it is curious, pleasant, and it works out.
+- **Extrinsic motivation** is striving for a reward or avoiding a punishment: points, badges, discounts.
+
+Rewards help, but if they are the only reason to play, the interest soon withers: once the reward is gone, the game becomes dull. The best games are built on intrinsic motivation. According to self-determination theory, three things support it:
+
+- **autonomy**: the player chooses how to act;
+- **mastery**: the player sees that they are getting better;
+- **meaning and connection**: the player understands what it is for and feels connected with other people.
+
+## Ethics: invite, do not force
+
+There are techniques that make people play against their will: “streaks” with a punishment for missing a day, offers limited in time, countdown timers. They press on the fear of loss and on anxiety. They are called **dark patterns**. They can raise the figures, but they destroy trust and harm people, children most of all.
+
+Compare two approaches to a daily visit:
+
+- **Bad:** “Not been in today? Your 30-day streak will be reset!” That is fear.
+- **Good:** “Welcome back! Here is a bonus for being with us.” That is joy.
+
+<Callout type="warning">
+
+Use a simple test: **would the player want this themselves** if they understood how the mechanic works? If the honest answer is “no”, you are looking at manipulation.
+
+</Callout>
+
+## Key points
+
+- The core loop is the repeating chain “action → feedback → reward → growth”; it has to be interesting in itself.
+- Loops are nested: seconds, minutes, days; every scale should be enjoyable.
+- Progress (levels, experience) gives a sense of growing; the thresholds usually increase.
+- Flow is a difficulty a little above the skill: too easy is boredom, too hard is anxiety.
+- Intrinsic motivation (interest) is stronger than extrinsic motivation (rewards); autonomy, mastery and meaning support it.
+- Do not press on the fear of loss: ethical design invites and does not force.

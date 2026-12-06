@@ -1,0 +1,116 @@
+## From one neuron to a network
+
+One neuron draws a straight border, and it is helpless against XOR. But put several neurons side by side and give them the same inputs, and you get a **layer**. Make the outputs of one layer the inputs of the next, and you get a **neural network**.
+
+<Callout type="analogy">
+
+Picture the jury of a contest. The first tier is several judges, each marking the performance by a criterion of their own: technique, artistry, originality. The second tier is the head judge, who looks at their marks and gives the final verdict. None of the judges saw everything, but together they come to a wiser decision than any of them alone.
+
+</Callout>
+
+How a network is built:
+
+- the **input layer** is the data itself (the features): for example, the 784 brightness values of the pixels of a picture;
+- the **hidden layers** are neurons that look for patterns in between. They are “hidden” because they cannot be seen from outside;
+- the **output layer** is the answer: the probabilities of the classes, or a number.
+
+A network with several hidden layers is called **deep**, and that is where “deep learning” comes from.
+
+## A layer in code
+
+Every neuron of a layer has its own weights and bias. It is handy to keep the whole layer like this:
+
+- a **matrix of weights**: an array of rows, where a row is the weights of one neuron;
+- a **vector of biases**: one number per neuron.
+
+Computing a layer is “for every neuron: a sum, a bias, an activation”:
+
+```javascript
+function dot(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += a[i] * b[i];
+  }
+  return sum;
+}
+
+function layerForward(weights, biases, inputs, activation) {
+  return weights.map((row, i) => activation(dot(row, inputs) + biases[i]));
+}
+```
+
+The function `dot` is the **dot product**: the sum of the products taken pair by pair. That is what every neuron computes. And computing all the rows at once is multiplying a matrix by a vector. Neural networks are built on it: graphics cards are good at exactly this kind of calculation, because the neurons of a layer are computed independently and at the same time.
+
+An example: a layer of two neurons with three inputs.
+
+```javascript
+const weights = [
+  [0.2, -0.5, 1.0], // neuron 1
+  [0.7, 0.1, -0.3], // neuron 2
+];
+const biases = [0.1, 0];
+const out = layerForward(weights, biases, [1, 2, 3], (x) => Math.max(0, x));
+// neuron 1: 0.2 − 1.0 + 3.0 + 0.1 = 2.3;  neuron 2: 0.7 + 0.2 − 0.9 = 0
+```
+
+## The forward pass
+
+To get the network's answer, the data is led **through the layers in turn**: the output of the first layer is the input of the second, and so on to the end. This is called the **forward pass**.
+
+```javascript
+function forward(layers, inputs) {
+  let values = inputs;
+  for (const layer of layers) {
+    values = layerForward(layer.weights, layer.biases, values, layer.activation);
+  }
+  return values;
+}
+```
+
+A small example of two layers: a hidden layer with ReLU and an output layer with no activation.
+
+```javascript
+const network = [
+  {
+    weights: [
+      [1, 1],
+      [1, -1],
+    ],
+    biases: [0, 0],
+    activation: (x) => Math.max(0, x),
+  },
+  { weights: [[1, 1]], biases: [-1], activation: (x) => x },
+];
+
+console.log(forward(network, [2, 1])); // [3]
+```
+
+Let us take it apart: the input is `[2, 1]`. The hidden layer gives `[2+1, 2−1] = [3, 1]`, and ReLU does not change them. The output layer: `3 + 1 − 1 = 3`.
+
+## Counting the parameters
+
+Every weight and every bias is a number that has to be found in training. For a layer with `n` neurons and `m` inputs:
+
+```
+parameters = n · m  (weights)  +  n  (biases)
+```
+
+The network “3 inputs → 4 neurons → 2 neurons” has `3·4 + 4 + 4·2 + 2 = 26` parameters. A network that recognises handwritten digits has about a hundred thousand of them, and modern language models have hundreds of billions. The rule is the same: the more parameters, the more complex the patterns that can be learnt, and the more data and time training takes.
+
+<Callout type="warning">
+
+The sizes of neighbouring layers have to match: if a layer gives 4 numbers, then every neuron of the next layer must have exactly 4 weights. Sizes that do not match are one of the most common mistakes in building networks.
+
+</Callout>
+
+## Networks solve XOR
+
+Remember the task that one neuron could not solve? A network of two layers copes with it. A hidden layer of two neurons draws two different straight lines, and the output neuron joins their answers so that the ones end up between the lines and the zeros outside. A straight border can be bent, and that is why a network tells ever more complex shapes apart. But where do the right weights come from? Picking them by hand is impossible, so **training** is needed, and the next lesson is about it.
+
+## Key points
+
+- A layer is several neurons with shared inputs; a network is layers joined one after another.
+- There is an input layer (the data), hidden layers and an output layer (the answer).
+- A layer computes `activation(dot product + bias)` for every neuron; all together it is a matrix multiplied by a vector.
+- The forward pass is the data going through the layers one after another.
+- The number of parameters of a layer is `neurons · inputs + neurons`; the sizes of neighbouring layers have to match.

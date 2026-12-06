@@ -1,0 +1,133 @@
+## Formulalardan mashgʻulotga
+
+Siz mexanizmning barcha qismlarini bilasiz: neyronlar, qatlamlar, toʻgʻri oʻtish, gradiyentlar va teskari tarqalish. Endi ularni ishlaydigan oʻqitish jarayoniga yigʻamiz va unda nimalar notoʻgʻri ketishi mumkinligini koʻrib chiqamiz. Mashinali oʻqitishning amaliy tomoni shu yerdan boshlanadi.
+
+## Oʻqitish sikli
+
+Tarmoqni oʻqitish — bitta siklni takrorlash:
+
+1. misollar **paketini** (_batch_) olish;
+2. **toʻgʻri oʻtishni** bajarish: bashoratlarni olish;
+3. xatoni yoʻqotish funksiyasi bilan oʻlchash;
+4. **teskari oʻtishni** bajarish: gradiyentlarni topish;
+5. vaznlarni gradiyentga qarshi surish.
+
+Barcha oʻquv maʼlumotlari boʻyicha bitta toʻliq oʻtish **epoxa** deb ataladi. Tarmoq oʻnlab va yuzlab epoxa davomida oʻqitiladi.
+
+Nega maʼlumotlar bittalab ham, hammasi birdaniga ham emas, paketlar bilan beriladi? Gradiyent bitta misol boʻyicha hisoblansa, u juda “notinch” boʻladi: bitta keskin farq qiluvchi qiymat vaznlarni chetga olib ketadi. Hammasi boʻyicha birdaniga hisoblansa — sekin va xotira yetmaydi. 32–256 ta misoldan iborat paket — oltin oʻrtalik: gradiyent yetarlicha halol, qadamlar esa tez.
+
+```javascript
+function toBatches(items, size) {
+  const batches = [];
+  for (let i = 0; i < items.length; i += size) {
+    batches.push(items.slice(i, i + size));
+  }
+  return batches;
+}
+```
+
+Paketlar takrorlanmasligi uchun har bir epoxadan oldin misollarni **aralashtirish** odat tusiga kirgan.
+
+## Yoʻqotish funksiyalari
+
+Oʻrtacha kvadratik xatoni allaqachon uchratganmiz: u regressiya uchun yaxshi. Chiqishida ehtimolliklar boʻlgan tasniflashda **kross-entropiya** ishlatiladi:
+
+```
+yoʻqotish = −ln(p)
+```
+
+bu yerda `p` — tarmoq **toʻgʻri** sinfga bergan ehtimollik.
+
+- tarmoqning ishonchi komil va u haq boʻlsa (`p = 0.99`), yoʻqotish deyarli nol (0.01);
+- ikkilanayotgan boʻlsa (`p = 0.5`) — 0.69;
+- ishonch bilan xato qilayotgan boʻlsa (`p = 0.01`) — katta (4.6).
+
+```javascript
+function crossEntropy(probs, targetIndex) {
+  const p = Math.max(probs[targetIndex], 1e-12);
+  return -Math.log(p);
+}
+```
+
+Bu funksiya **ishonch bilan qilingan xatolarni** ayniqsa qattiq jazolaydi va bu toʻgʻri: ishonch bilan yolgʻon gapirgandan koʻra ikkilangan yaxshi. `Math.max(…, 1e-12)` himoyasi `−ln(0)` cheksizlik boʻlgani uchun kerak.
+
+## Asosiy balo: haddan tashqari moslashish
+
+Imtihonga masalalar toʻplamidagi barcha variantlarning javoblarini yodlab olgan oʻquvchini tasavvur qiling. Tanish savollarga — “besh”, yangilariga esa javob yoʻq, chunki u gʻoyani tushunmagan, misollarni eslab qolgan. Tarmoqlarda ham xuddi shunday: parametrlari koʻp boʻlgani uchun ular oʻquv maʼlumotlarini shovqini va tasodiflari bilan birga osongina **yodlab oladi**. Bu **haddan tashqari moslashish** (_overfitting_) deb ataladi.
+
+Uning belgisi ikkita xatoning grafiklarida koʻrinadi:
+
+- **oʻquv** maʼlumotlaridagi xato tobora pasayadi;
+- **tekshiruv** maʼlumotlaridagi xato avval pasayadi, keyin **oʻsa boshlaydi**.
+
+Bu grafiklar ajralib ketadigan joy — tarmoq oʻrganishdan toʻxtab, yodlashni boshlagan nuqta.
+
+Teskari muammo — **yetarlicha oʻrganmaslik**: model juda sodda yoki kam oʻqigan va xato hamma joyda katta.
+
+## Haddan tashqari moslashishga qarshi qanday kurashiladi
+
+- **Koʻproq maʼlumot.** Million xilma-xil misolni yodlab olish yuztasini yodlashdan ancha qiyin.
+- **Augmentatsiya.** Maʼlumotlarni sunʼiy koʻpaytirish: suratlar koʻzgudagidek aks ettiriladi, biroz buriladi, yorqinligi oʻzgartiriladi.
+- **Regulyarizatsiya.** Xatoga katta vaznlar uchun jarima qoʻshiladi (L2-regulyarizatsiya). Tarmoq sodda yechimlarni afzal koʻrishga majbur boʻladi.
+- **Dropout.** Oʻqitish paytida tasodifiy neyronlar “oʻchirib qoʻyiladi”. Tarmoq bitta neyronga suyana olmaydi va barqarorroq boʻladi.
+- **Kichikroq tarmoq.** Parametrlar misollardan ancha koʻp boʻlsa, yodlash muqarrar.
+- **Erta toʻxtatish.** Tekshiruvdagi xatoni kuzatib borish va u yaxshilanishdan toʻxtashi bilan toʻxtash.
+
+### Erta toʻxtatish kodda
+
+```javascript
+function earlyStopping(valLosses, patience) {
+  let best = Infinity;
+  let bestEpoch = 0;
+  let waited = 0;
+
+  for (let epoch = 0; epoch < valLosses.length; epoch++) {
+    if (valLosses[epoch] < best) {
+      best = valLosses[epoch];
+      bestEpoch = epoch;
+      waited = 0;
+    } else {
+      waited += 1;
+      if (waited >= patience) return { bestEpoch, stopEpoch: epoch };
+    }
+  }
+  return { bestEpoch, stopEpoch: valLosses.length - 1 };
+}
+```
+
+`patience` (“sabr”) parametri — yaxshilanishsiz necha epoxa kutishga tayyor ekanimiz. Sabr kichik boʻlsa, tasodifiy doʻnglikda toʻxtab qolish xavfi bor, katta boʻlsa — oʻqitish behuda uzoq davom etadi. Bu yana bir giperparametr.
+
+Amalda eng yaxshi epoxaning vaznlari saqlab qoʻyiladi va ularga qaytiladi.
+
+## Maʼlumotlarning uch qismi
+
+Oʻzimizni aldamaslik uchun maʼlumotlar uch qismga boʻlinadi:
+
+| Qism                         | Nima uchun                                                              |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| **oʻquv** (train)            | vaznlarni tanlash                                                       |
+| **validatsiya** (validation) | sozlamalarni tanlash: oʻqitish tezligi, tarmoq oʻlchami, toʻxtash payti |
+| **test** (test)              | eng oxiridagi yagona yakuniy tekshiruv                                  |
+
+Sozlamalar test maʼlumotlari boʻyicha tanlansa, ular “nomaʼlum” boʻlmay qoladi va yakuniy baho oshirib koʻrsatilgan boʻlib chiqadi.
+
+<Callout type="tip">
+
+Yaxshi ish maromi: avval tarmoq kichik toʻplamda **haddan tashqari moslasha** olishiga ishonch hosil qiling (shu tariqa kod umuman oʻrganayotganini tekshirasiz), soʻng uni umumlashtirishga oʻrgatish uchun maʼlumot va regulyarizatsiya qoʻshing.
+
+</Callout>
+
+## Muvaffaqiyatga yana nimalar taʼsir qiladi
+
+- **Vaznlarning boshlangʻich qiymatlari.** Nollardan boshlab boʻlmaydi: qatlamning barcha neyronlari bir xil boʻlib, bir xil oʻrganadi. Vaznlarga kichik tasodifiy sonlar beriladi.
+- **Oʻqitish tezligi.** Eng muhim giperparametr: boshida u koʻpincha kattaroq qilinadi, keyin kamaytiriladi.
+- **Optimizatorlar.** Oddiy tushish oʻrniga takomillashganlari (Adam va boshqalar) qoʻllanadi: ular tezlikni har bir vazn uchun alohida moslaydi.
+- **Takrorlanuvchanlik.** Tasodifiy sonlarning “urugʻini” qayd etib qoʻying va sozlamalarni yozib boring, aks holda natijani takrorlash qiyin.
+
+## Eng muhimi
+
+- Oʻqitish — paketlar boʻyicha sikl: toʻgʻri oʻtish, yoʻqotish, teskari oʻtish, qadam; maʼlumotlar boʻyicha toʻliq oʻtish — epoxa.
+- Tasniflashda `−ln(p)` kross-entropiyasi ishlatiladi: u ishonch bilan qilingan xatolarni qattiq jazolaydi.
+- Haddan tashqari moslashish — oʻquv maʼlumotlarini yodlash; u oʻquv xatosi kamaygan holda tekshiruvdagi xatoning oʻsishidan bilinadi.
+- Unga qarshi koʻproq maʼlumot, augmentatsiya, regulyarizatsiya, dropout, kichikroq tarmoq va erta toʻxtatish yordam beradi.
+- Maʼlumotlar oʻquv, validatsiya va test qismlariga boʻlinadi; test qismi yakuniy tekshiruvga asrab qoʻyiladi.

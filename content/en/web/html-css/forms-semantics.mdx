@@ -1,0 +1,124 @@
+## Why not just `div`
+
+Any piece of a page can be built out of the all-purpose block `div`, and the browser will draw it all the same. But then neither a search engine, nor a screen reader, nor you yourself in six months will know what lies where.
+
+**Semantic tags**, tags with meaning, say what part a piece of the page plays:
+
+| Tag       | Its part                                           |
+| --------- | -------------------------------------------------- |
+| `header`  | the top: a logo, a heading, sometimes a menu       |
+| `nav`     | the block of the main links for getting around     |
+| `main`    | the main content of the page (one per page)        |
+| `section` | a section on one topic inside the page             |
+| `article` | a piece that stands alone: an article, a news item |
+| `aside`   | something secondary at the side: an advert, a note |
+| `footer`  | the bottom: contacts, copyright                    |
+
+<Callout type="analogy">
+
+Picture the plan of a building. If it is labelled “entrance”, “stairs”, “offices”, you find your way at once. If every room is labelled “room”, you have to walk into each one. Semantic tags are those labels on the plan of a page.
+
+</Callout>
+
+The skeleton of a typical site:
+
+```html
+<body>
+  <header>
+    <h1>The Tea Lovers Club</h1>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/sorts">Varieties</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>About the club</h2>
+      <p>We meet on Saturdays.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 The Tea Lovers Club</p>
+  </footer>
+</body>
+```
+
+Where no semantic tag fits, there is still `div`, a neutral box for grouping things. And for a piece of text inside a line there is `span`.
+
+## Forms: how a page gets answers
+
+Forms are there for a person to type something in: a login, an address, a review. All the fields are gathered by the `form` element:
+
+```html
+<form>
+  <label for="email">Your email</label>
+  <input id="email" name="email" type="email" />
+  <button type="submit">Subscribe</button>
+</form>
+```
+
+What matters here:
+
+- **`label`** is the caption of a field. It is tied to the field through `for` and `id`: the two values have to be the same. Then a click on the label activates the field, and screen readers read the label aloud when the field is entered. A label is not the same thing as a `placeholder`: a hint inside the field vanishes as soon as the person starts typing.
+- **`input`** is one field. What it accepts is said by the `type` attribute.
+- **`name`** is the name of the field. When a form is sent, the data goes as pairs of a name and a value; a field without `name` is not sent.
+- **`button type="submit"`** is the button that sends the form.
+
+### The kinds of `input` field
+
+| `type`     | What it is for                        |
+| ---------- | ------------------------------------- |
+| `text`     | one line of text (the default)        |
+| `email`    | an email address: checked for an “@”  |
+| `password` | a password: the characters are hidden |
+| `number`   | a number; the field has little arrows |
+| `date`     | a date, with a calendar               |
+| `checkbox` | a “yes / no” tick box                 |
+| `radio`    | one choice out of a group             |
+
+### Other elements of a form
+
+```html
+<label
+  >City
+  <select name="city">
+    <option>Leeds</option>
+    <option>York</option>
+  </select>
+</label>
+
+<label
+  >About you
+  <textarea name="about" rows="4"></textarea>
+</label>
+
+<label>
+  <input type="checkbox" name="agree" required />
+  I agree to the rules
+</label>
+```
+
+- `select` and `option` make a drop-down list.
+- `textarea` is a field of many lines.
+- A label can **wrap** its field, and then `for` and `id` are not needed.
+- The attribute `required` will not let the form be sent while the field is empty. The browser shows the hint itself. Attributes like `required` are written without a value.
+
+<Callout type="warning">
+
+A check in the browser is there for convenience, but it is no protection against someone who means harm: anyone can get around it. The real check of the data is always done by the server, which is what the Backend track is about.
+
+</Callout>
+
+## What happens when a form is sent
+
+When a person presses the submit button, the browser gathers the values of the fields that have a `name` and sends them to the address in the form's `action` attribute. We have no server of our own yet, so we will handle the form right in the browser with JavaScript: the JavaScript module and the React lessons show how.
+
+## Key points
+
+- Semantic tags (`header`, `nav`, `main`, `section`, `article`, `footer`) describe the part each piece of a page plays.
+- A form is a `form` with fields; every field has a `name`, and every field that is typed into has a `label`.
+- A label is tied to its field through `for` and `id`, or the field itself is wrapped in the `label`.
+- The type of a field (`type`) helps the browser check what is typed and show a keyboard that suits it.
+- `required` makes a field required, but the real check has to be done by the server.

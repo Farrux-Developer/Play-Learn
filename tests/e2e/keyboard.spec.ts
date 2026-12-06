@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { shuffledIndexes } from "@/lib/checks/answers";
 import { trackLessons } from "@/lib/tracks";
 import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
+import { tracks } from "@/tests/e2e/helpers/site";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -18,12 +19,12 @@ const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 // One page of each kind: home, catalog, the game's lobby, track, a lesson with HTML tasks, a lesson
 // with answers.
 const pages = [
-  "/",
-  "/tracks",
-  "/game",
-  "/tracks/web",
-  "/tracks/web/first-page",
-  ...(answerLesson ? [`/tracks/${answerLesson.track.slug}/${answerLesson.lesson.slug}`] : []),
+  "/ru",
+  "/ru/tracks",
+  "/ru/game",
+  "/ru/tracks/web",
+  "/ru/tracks/web/first-page",
+  ...(answerLesson ? [`/ru/tracks/${answerLesson.track.slug}/${answerLesson.lesson.slug}`] : []),
 ];
 
 test("there is a lesson with answer tasks to walk", () => {
@@ -46,12 +47,30 @@ for (const path of pages) {
   });
 }
 
+// By day the page and the ring are other colours: the home page, and a lesson with its editors.
+for (const path of ["/ru", "/ru/tracks/web/first-page"]) {
+  test(`${path}: every stop of the Tab order shows a focus indicator with 3:1 contrast in the day theme`, async ({
+    page,
+  }) => {
+    await startIn(page, "light");
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    const stops = await tabWalk(page);
+
+    expect(stops.length).toBeGreaterThan(0);
+    for (const stop of stops) {
+      expect(stop.contrast, stop.element).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
 test("a preview shows a focus indicator while focus is inside it", async ({ page }) => {
   const task = firstWebTask;
   if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
   const usesCss = task.starter.css !== "" || task.solution.css !== "";
 
-  await page.goto("/tracks/web/first-page");
+  await page.goto("/ru/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
   // The task's last editor comes just before its preview in the Tab order.
   await page.locator(`[id="${task.id}-${usesCss ? "css" : "html"}"]`).focus();
@@ -65,17 +84,17 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
 });
 
 test("the home page's call to action leads to the catalog", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/ru");
   await page.waitForLoadState("networkidle");
 
   await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/tracks$/);
+  await expect(page).toHaveURL(/\/ru\/tracks$/);
 });
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
-for (const path of ["/", "/tracks/web/first-page", "/no-such-page"]) {
+for (const path of ["/ru", "/ru/tracks/web/first-page", "/ru/no-such-page"]) {
   test(`${path}: the header leads to the catalog and to the game`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -83,25 +102,25 @@ for (const path of ["/", "/tracks/web/first-page", "/no-such-page"]) {
     const header = page.getByRole("navigation", { name: "Основная навигация" });
     await tabTo(page, header.getByRole("link", { name: "Игра" }));
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/game$/);
+    await expect(page).toHaveURL(/\/ru\/game$/);
 
     await tabTo(page, header.getByRole("link", { name: "Треки" }));
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/tracks$/);
+    await expect(page).toHaveURL(/\/ru\/tracks$/);
   });
 }
 
 test("a track and its first lesson open with Enter", async ({ page }) => {
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
 
-  await tabTo(page, page.locator('main a[href="/tracks/web"]'));
+  await tabTo(page, page.locator('main a[href="/ru/tracks/web"]'));
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
 
-  await tabTo(page, page.locator('main a[href="/tracks/web/first-page"]'));
+  await tabTo(page, page.locator('main a[href="/ru/tracks/web/first-page"]'));
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/tracks\/web\/first-page$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web\/first-page$/);
 });
 
 test("the editor indents with Tab, leaves with Escape then Tab, and checks with Ctrl+Enter", async ({
@@ -111,7 +130,7 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
   if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
   const editor = page.locator(`[id="${task.id}-html"]`);
 
-  await page.goto("/tracks/web/first-page");
+  await page.goto("/ru/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
   await tabTo(page, editor);
   // The preview is drawn once the task comes near the screen, between the editor and the check
@@ -138,7 +157,9 @@ test("the editor indents with Tab, leaves with Escape then Tab, and checks with 
 const answerTasks = ["choice", "input", "number", "order"].flatMap((kind) => {
   const found = lessons.find(({ lesson }) => lesson.tasks.some((task) => task.type === kind));
   const task = found?.lesson.tasks.find((entry) => entry.type === kind);
-  return found && task ? [{ path: `/tracks/${found.track.slug}/${found.lesson.slug}`, task }] : [];
+  return found && task
+    ? [{ path: `/ru/tracks/${found.track.slug}/${found.lesson.slug}`, task }]
+    : [];
 });
 
 test("the course has choice, number and order tasks to answer", () => {
@@ -186,7 +207,7 @@ test("the quiz is answered from the keyboard", async ({ page }) => {
   if (!firstPage) throw new Error("The course should have first-page.");
   const quiz = page.locator("form").filter({ has: page.getByRole("radiogroup") });
 
-  await page.goto("/tracks/web/first-page");
+  await page.goto("/ru/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
 
   for (const [index, question] of firstPage.quiz.entries()) {
@@ -208,7 +229,7 @@ test("help opens from the keyboard, and focus stays in the task", async ({ page 
   if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
   const card = taskCard(page, task);
 
-  await page.goto("/tracks/web/first-page");
+  await page.goto("/ru/tracks/web/first-page");
   await page.waitForLoadState("networkidle");
 
   // Every hint, one at a time: the button that shows them goes away after the last one.

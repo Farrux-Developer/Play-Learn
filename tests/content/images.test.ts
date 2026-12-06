@@ -17,7 +17,7 @@ function withoutCode(mdx: string): string {
 // explicit dimensions, rather than a bare <img> or a Markdown image.
 describe("lesson theory", () => {
   it("shows images only inside code", () => {
-    const files = mdxFiles("content/tracks");
+    const files = mdxFiles("content");
     expect(files.length).toBeGreaterThan(0);
 
     for (const file of files) {

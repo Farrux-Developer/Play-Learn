@@ -1,0 +1,152 @@
+## Toʻqnashuvni topdik — keyin-chi
+
+Oʻtgan darsda biz “ikki buyum kesishadimi?” degan savolga javob berishni oʻrgandik. Lekin “ha” degan javobning oʻzi hech narsani oʻzgartirmaydi. Toʻp sapchishi, qahramon devor oldida toʻxtashi, bilyard sharlari tarqalib ketishi kerak. Ishning bu qismi **toʻqnashuvga javob** (_collision response_) deb ataladi.
+
+Oʻyinlardagi odatiy javoblar:
+
+1. **Toʻxtash yoki sirpanish.** Qahramon devorga tiraldi yoki polga turdi.
+2. **Sapchish.** Toʻp polga urildi.
+3. **Harakat almashinuvi.** Bir shar boshqasiga urildi va ular tarqalib ketdi.
+4. **Oʻyin hodisasi.** Tanga olindi, zarar yetdi, zarba tovushi eshitildi.
+
+Dastlabki uchtasi — fizika, biz aynan shu haqda gaplashamiz. Toʻrtinchisi — oʻyiningiz qoidalari.
+
+Bu darsda monitor ekranidagi kabi Y oʻqi **pastga** yoʻnalgan: `y` qancha katta boʻlsa, buyum shuncha pastda joylashgan. Yuqori devor — bu `y = 0`.
+
+## Devordan sapchish
+
+Polga urilgan toʻpni tasavvur qiling. Zarbagacha u 10 tezlik bilan pastga uchayotgan edi. Zarbadan keyin yuqoriga uchadi, lekin endi sekinroq: energiyaning bir qismi qizish va deformatsiyaga ketdi. Qanchalik sekinroq ekanini **elastiklik koeffitsiyenti** (_restitution_) — 0 dan 1 gacha `e` soni koʻrsatadi:
+
+- `e = 0` — loydan yasalgan toʻp: yopishdi va sapchimadi;
+- `e = 1` — mukammal elastik toʻp: qanday tezlikda kelgan boʻlsa, shunday tezlikda orqaga uchadi;
+- ular orasida — haqiqiy toʻplar. Aytaylik, `0,5` — lanj, `0,9` — juda sakrovchan.
+
+Sapchish — shunchaki **tezlikni teskariga burish**: devorga yoʻnalgan tezlik ishorasini oʻzgartiradi va `e` ga koʻpaytiriladi.
+
+```javascript
+if (ball.y + ball.radius > height) {
+  // toʻp poldan pastda
+  ball.y = height - ball.radius; // 1. joyiga qaytarish
+  if (ball.vy > 0) {
+    // 2. pastga (polga) uchyaptimi?
+    ball.vy = -ball.vy * restitution; //    teskariga buramiz va soʻndiramiz
+  }
+}
+```
+
+**Ikki** harakatga eʼtibor bering.
+
+**Birinchisi: toʻpni joyiga qaytarish.** Vaqt boʻyicha qadamlar tufayli toʻp polga maʼlum chuqurlikka “kirib” ulguradi. Uni sirtga qaytarib qoʻymasangiz, u pol ichida koʻrinib qoladi.
+
+**Ikkinchisi: tezlikni faqat toʻp devor _tomonga_ uchayotganda burish.** Bu `ball.vy > 0` sharti mayda, lekin muhim. Usiz mana nima boʻladi. 1-kadr: toʻp devorda va devorga uchyapti, biz uni buramiz. 2-kadr: harakatdan soʻng u, ehtimol, hali ozgina devorda, lekin endi undan _uzoqlashyapti_; tekshiruvsiz biz uni yana buramiz va u yana devor _ichiga_ uchadi. Shunday qilib toʻp sirt yonida “titray” boshlaydi va yopishib qoladi.
+
+Toʻp `H` balandlikdan tushsa, sapchigandan soʻng `H × e²` balandlikka koʻtariladi, chunki balandlik tezlikning kvadratiga mutanosib (buni harakat haqidagi darsda koʻrgan edik). `e = 0,5` da toʻp har safar toʻrt baravar pastroq sapchiydi: 10, 2,5, 0,6… toʻxtaguncha.
+
+## Devordan itarib chiqarish
+
+Qahramon oʻngga yuguradi va devorga tiraladi. Diskret qadamlar tufayli u bir qadamda devorning **ichiga** bir-ikki birlik kirib qolishi mumkin edi. Hammasi shundayligicha qoldirilsa, qahramon devorga “choʻkib ketadi”. Uni tashqariga **itarib chiqarish** kerak. Savol: qaysi tomonga va qanchaga?
+
+Yaxshi oddiy qoida: **eng qisqa yoʻl bilan**. Toʻgʻri toʻrtburchaklar uchun kesishish chuqurligini ikkala oʻq boʻyicha hisoblaymiz.
+
+Aytaylik, devor X boʻyicha 10 dan 20 gacha kesmani, qahramon esa 2 dan 12 gacha kesmani egallaydi. Kesmalarning umumiy qismi: 10 dan 12 gacha, chuqurlik `overlapX = 2`. Y oʻqi boʻyicha chuqurlik `overlapY = 4` boʻlsa, “yonga 2” yoʻli “yuqoriga 4” dan qisqaroq va qahramon yon tomonga chiqishi kerak:
+
+```javascript
+const overlapX = Math.min(mover.x + mover.width, wall.x + wall.width) - Math.max(mover.x, wall.x);
+const overlapY = Math.min(mover.y + mover.height, wall.y + wall.height) - Math.max(mover.y, wall.y);
+
+if (overlapX <= 0 || overlapY <= 0) return; // kesishmaydi
+
+if (overlapX < overlapY) {
+  // X boʻyicha itarib chiqaramiz: devor markazidan nariga
+  const fromLeft = mover.x + mover.width / 2 < wall.x + wall.width / 2;
+  mover.x += fromLeft ? -overlapX : overlapX;
+} else {
+  const fromTop = mover.y + mover.height / 2 < wall.y + wall.height / 2;
+  mover.y += fromTop ? -overlapY : overlapY;
+}
+```
+
+Bitta oʻqdagi chuqurlik formulasi: _oʻng chetlarning eng kichigidan chap chetlarning eng kattasini ayirish_. Natija musbat boʻlmasa, kesmalar kesishmaydi.
+
+<Callout type="analogy">
+
+Bu tirband liftdan chiqishga oʻxshaydi: siz butun kabinani yorib oʻtmaysiz, eng yaqin eshikni tanlaysiz. Oʻyin fizikasi ham tashqariga eng qisqa yoʻlni tanlaydi.
+
+</Callout>
+
+### Devor tomonga harakatni toʻxtatish
+
+Itarib chiqarishning oʻzi kam: devorga yoʻnalgan **tezlikni ham soʻndirish** kerak. Aks holda keyingi kadrda qahramon yana devorga kiradi va uni yana itarishga toʻgʻri keladi.
+
+- Gorizontal boʻyicha itarib chiqardik (devor chapda yoki oʻngda) — `vx` ni nolga tenglaymiz.
+- Yuqoriga itarib chiqardik, yaʼni qahramon polda yoki platformada turibdi (Y oʻqi pastga!) — `vy` ni nolga tenglaymiz va sakrashga ruxsat berish uchun “qahramon yerda” deb yozib qoʻyamiz (`onGround = true`).
+- Pastga itarib chiqardik (qahramon boshi bilan shiftga urildi) — `vy` ni nolga tenglaymiz.
+
+Eʼtibor bering: faqat zarba oʻqi boʻylab tezlik soʻndiriladi, ikkinchi tashkil etuvchi esa qoladi. Shuning uchun devorga tiralgan qahramon uning boʻylab **sirpanishda** davom etadi va deyarli barcha platformer hamda shuterlar oʻzini aynan shunday tutadi.
+
+### Qoʻzgʻalmas va harakatlanuvchi
+
+Devor qoʻzgʻalmas va faqat qahramonni itarish kerak. Ikki harakatlanuvchi buyum toʻqnashsa-chi? Ularni bir-biridan teng yarmidan (har biriga chuqurlikning 50% i) yoki massalariga mutanosib ravishda itarish mumkin: yengili uzoqroq uchadi, ogʻiri deyarli qimirlamaydi.
+
+## Bilyard: ikki harakatlanuvchi jismning toʻqnashuvi
+
+Endi bir-biriga qarab dumalayotgan sharlar. Zarbadan keyin nima boʻladi? Javob berish uchun **impuls** nima ekanini bilish kerak:
+
+> impuls = massa × tezlik
+
+Kichik tezlikdagi ogʻir yuk mashinasi va ulkan tezlikdagi yengil oʻq bir xil impulsga ega boʻlishi mumkin. Toʻqnashuvlarning birinchi qonuni: **tizimning umumiy impulsi zarbadan oldin va keyin bir xil** (impulsning saqlanish qonuni). Bir shar harakatining bir qismini bergan boʻlsa, ikkinchisi shuncha olgan.
+
+Elastik zarbada (sharlar ezilmaydi va qizimaydi) **harakat energiyasi** (`m × v² / 2`) ham saqlanadi. Shu ikki shartdan matematiklar bir chiziqdagi sharlar uchun tayyor formulalarni keltirib chiqargan:
+
+```javascript
+function elasticCollision1D(m1, v1, m2, v2) {
+  const total = m1 + m2;
+  const newV1 = ((m1 - m2) * v1 + 2 * m2 * v2) / total;
+  const newV2 = ((m2 - m1) * v2 + 2 * m1 * v1) / total;
+  return [newV1, newV2];
+}
+```
+
+Misolda tekshiramiz. Massasi 3 boʻlgan shar 4 tezlikda uchib, massasi 1 boʻlgan qoʻzgʻalmas sharga uriladi:
+
+- birinchisining yangi tezligi: `((3 − 1) × 4 + 0) / 4 = 2`;
+- ikkinchisining yangi tezligi: `((1 − 3) × 0 + 2 × 3 × 4) / 4 = 6`.
+
+Zarbagacha impuls: `3 × 4 = 12`; keyin: `3 × 2 + 1 × 6 = 12`. Mos keldi. Energiya: zarbagacha `3 × 16 / 2 = 24` va keyin `3 × 4 / 2 + 1 × 36 / 2 = 6 + 18 = 24`. Bu ham mos keldi. Formulalar ishlaydi!
+
+Formulalardan siz hayotda kuzatgan qiziq qonuniyatlar kelib chiqadi.
+
+| Nima nimaga uriladi                           | Nima boʻladi                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------------- |
+| Shar xuddi oʻzidek qoʻzgʻalmas sharga uriladi | Birinchisi toʻxtaydi, ikkinchisi oʻsha tezlikda ketadi (“Nyuton beshigi”dagidek) |
+| Ogʻiri yengiliga uriladi                      | Yengili ogʻiridan tezroq uchib ketadi, ogʻiri deyarli sekinlashmaydi             |
+| Yengili ogʻiriga uriladi                      | Yengili orqaga sapchiydi, ogʻiri deyarli qimirlamaydi                            |
+| Yengili ulkaniga (devorga) uriladi            | Yengili avvalgi tezligi bilan qaytadi: bu oddiy `−v` sapchishi                   |
+
+Ikki va uch oʻlchamli oʻyinda sharlar albatta “peshonama-peshona” toʻqnashmaydi. Unda aynan shu formulalar **sharlar markazlarini tutashtiruvchi chiziq boʻylab** qoʻllanadi, perpendikulyar yoʻnalishdagi tezliklar esa oʻzgartirilmaydi.
+
+<Callout type="tip">
+
+Oʻyinda aylanadigan, ishqalanadigan va bir-birining ustida yotadigan buyumlar koʻp boʻlsa, fizikani qoʻlda yozish juda qiyinlashadi. Bunday oʻyinlar uchun tayyor fizika dvigatellari olinadi (3D uchun, masalan, Rapier yoki cannon-es, 2D uchun, masalan, Matter.js). Lekin endi ularning ichida nima borligini bilasiz: kesishishlarni aniqlash, itarib chiqarish va tezliklar almashinuvi.
+
+</Callout>
+
+## Toʻqnashuvdagi harakatlar tartibi
+
+Fizikaning bir qadamida toʻqnashuv qatʼiy belgilangan tartibda qayta ishlanadi:
+
+1. Kesishayotgan buyumlarni **topish**.
+2. Ularni kesishishdan eng qisqa yoʻl bilan **itarib chiqarish**.
+3. **Tezliklarni oʻzgartirish**: toʻxtatish, sapchitish yoki harakatni uzatish.
+4. Hodisa haqida **oʻyinga xabar berish**: tovush, zarar, ochkolar.
+
+Tartibni adashtirib boʻlmaydi: itarib chiqarish tashlab ketilsa, buyumlar bir-birida tiqilib qoladi, tezliklarni almashtirish tashlab ketilsa, buyum devorni bosishda davom etadi va yana unga botadi.
+
+## Eng muhimi
+
+- Aniqlash “ha yoki yoʻq” deb javob beradi, javob esa nima boʻlishini hal qiladi: toʻxtash, sapchish, harakat almashinuvi, oʻyin hodisasi.
+- Sapchish: buyumni sirtga qaytarish va tezlikni `−e` ga (elastiklik koeffitsiyentiga) koʻpaytirib teskariga burish — **faqat** buyum devorga uchayotgan boʻlsa.
+- Toʻgʻri toʻrtburchak devordan kesishish eng kichik boʻlgan oʻq boʻylab, devor markazidan nariga itarib chiqariladi; shu oʻq boʻylab tezlik soʻndiriladi, boshqasi boʻylab esa qoldiriladi: sirpanish hosil boʻladi.
+- Impuls massaning tezlikka koʻpaytmasiga teng va toʻqnashuvlarda saqlanadi; elastik zarbada harakat energiyasi ham saqlanadi.
+- Bir chiziqdagi sharlar uchun formulalar: teng massalar tezliklarini almashadi, yengili ogʻiridan sapchib qaytadi.
+- Toʻqnashuvdagi tartib: topish, itarib chiqarish, tezliklarni oʻzgartirish, oʻyinga xabar berish.

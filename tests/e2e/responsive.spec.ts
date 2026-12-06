@@ -1,6 +1,7 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { trackLessons } from "@/lib/tracks";
+import { tracks } from "@/tests/e2e/helpers/site";
+import { type Theme, startIn } from "@/tests/e2e/helpers/theme";
 
 // A phone, a tablet and a desktop.
 const screens = [
@@ -16,13 +17,13 @@ const sqlLesson = tracks
 
 // One page of each kind.
 const pages = [
-  "/",
-  "/tracks",
-  "/tracks/web",
-  "/tracks/web/first-page",
-  ...(sqlLesson ? [`/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
-  "/game",
-  "/no-such-page",
+  "/ru",
+  "/ru/tracks",
+  "/ru/tracks/web",
+  "/ru/tracks/web/first-page",
+  ...(sqlLesson ? [`/ru/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
+  "/ru/game",
+  "/ru/no-such-page",
 ];
 
 // How far the page can be scrolled sideways.
@@ -72,7 +73,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
     test("every button is tall enough for a finger, and no text field makes a phone zoom", async ({
       page,
     }) => {
-      await page.goto("/tracks/web/first-page");
+      await page.goto("/ru/tracks/web/first-page");
       await page.waitForLoadState("networkidle");
       await walkDown(page);
 
@@ -91,7 +92,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
     });
 
     test("the game fits the screen: its stage, a pause and a question", async ({ page }) => {
-      await page.goto("/game");
+      await page.goto("/ru/game");
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Играть" }).click();
       const stage = page.locator('section[aria-labelledby="quest-stage-title"]');
@@ -144,23 +145,56 @@ async function holdBack(page: Page, url: RegExp): Promise<() => void> {
 // badge is as wide as the learner's numbers. On a narrow screen the badge once fitted beside the
 // links at one of these moments and took a row of its own at the next. So the page is drawn
 // three times here: as the server sent it, then with its scripts, then with its fonts.
-for (const width of [360, 375, 390, 412, 430, 600, 768]) {
-  test(`the header keeps its height while the page loads at ${width} px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 823 });
-    const releaseScripts = await holdBack(page, /\.js(\?|$)/);
-    const releaseFonts = await holdBack(page, /\.woff2(\?|$)/);
-    const header = page.getByRole("banner");
-    const height = async () => (await header.boundingBox())?.height;
+for (const theme of ["dark", "light"] as const satisfies readonly Theme[]) {
+  for (const width of [360, 375, 390, 412, 430, 600, 768]) {
+    const suffix = theme === "light" ? " in the day theme" : "";
 
-    await page.goto("/tracks", { waitUntil: "domcontentloaded" });
-    const asSent = await height();
-    releaseScripts();
-    await expect(header.getByText(/XP/)).toBeVisible();
-    const withNumbers = await height();
-    releaseFonts();
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
+    test(`the header keeps its height while the page loads at ${width} px${suffix}`, async ({
+      page,
+    }) => {
+      await startIn(page, theme);
+      await page.setViewportSize({ width, height: 823 });
+      const releaseScripts = await holdBack(page, /\.js(\?|$)/);
+      const releaseFonts = await holdBack(page, /\.woff2(\?|$)/);
+      const header = page.getByRole("banner");
+      const height = async () => (await header.boundingBox())?.height;
 
-    expect([asSent, withNumbers, await height()]).toEqual([asSent, asSent, asSent]);
-  });
+      await page.goto("/ru/tracks", { waitUntil: "domcontentloaded" });
+      const asSent = await height();
+      releaseScripts();
+      await expect(header.getByText(/XP/)).toBeVisible();
+      const withNumbers = await height();
+      releaseFonts();
+      await page.waitForLoadState("networkidle");
+      await page.evaluate(() => document.fonts.ready);
+
+      expect([asSent, withNumbers, await height()]).toEqual([asSent, asSent, asSent]);
+    });
+  }
 }
+
+// Uzbek has the longest word of the header ("Yoʻnalishlar"), and on a phone the theme button has
+// to share the links' row with it: the button and the links are in the first row, the badge and
+// the languages in the second, and the header is as tall as it is in Russian.
+test("the theme button is in the first row at 375 px in Uzbek", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const headerHeight = async (path: string) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    return (await page.getByRole("banner").boundingBox())?.height;
+  };
+
+  const uzbek = await headerHeight("/uz/tracks");
+  const button = await page.getByRole("button", { name: "Tungi rejim" }).boundingBox();
+  const links = await page.getByRole("navigation", { name: "Asosiy menyu" }).boundingBox();
+  const languages = await page.getByRole("group", { name: "Til" }).boundingBox();
+
+  expect(button && links && languages).toBeTruthy();
+  // The button is beside the links, and the languages are under both.
+  expect(button?.y).toBeLessThan((links?.y ?? 0) + (links?.height ?? 0));
+  expect((languages?.y ?? 0) - (button?.y ?? 0)).toBeGreaterThanOrEqual(44);
+  expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(375);
+  expect((links?.x ?? 0) + (links?.width ?? 0)).toBeLessThanOrEqual(button?.x ?? 0);
+  expect(uzbek).toBe(await headerHeight("/ru/tracks"));
+});

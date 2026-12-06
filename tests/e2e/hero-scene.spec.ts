@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const hero = (page: Page) => page.getByTestId("hero");
 const heroCanvas = (page: Page) => hero(page).locator("canvas");
@@ -83,7 +84,7 @@ async function expectStaticHero(page: Page) {
 // mounted but hidden, so a test that still needs the hero afterwards must do this step last.
 async function expectTrackCanBeOpened(page: Page) {
   await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
 }
 
 async function expectStaticHeroAndWorkingTracks(page: Page) {
@@ -99,7 +100,7 @@ test.use({ viewport: { width: 1024, height: 640 } });
 test.describe("hero 3D scene", () => {
   test("waits for a sign of interest, then takes over from the illustration", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await page.waitForTimeout(1500);
 
     await expect(heroCanvas(page)).toHaveCount(0);
@@ -112,14 +113,14 @@ test.describe("hero 3D scene", () => {
   });
 
   test("starts by itself once the page has settled", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
 
     await expect(hero(page)).toHaveAttribute("data-scene", "ready", { timeout: 30_000 });
   });
 
   test("pulses a skeleton while the scene is on its way", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     await page.route("**/*.js", async (route) => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
@@ -134,7 +135,7 @@ test.describe("hero 3D scene", () => {
 
   test("stays still for visitors who prefer less motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     await page.mouse.move(200, 200);
     await page.waitForTimeout(1500);
 
@@ -148,7 +149,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("brings the illustration back when the WebGL context is lost", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await heroCanvas(page).evaluate((canvas: HTMLCanvasElement) => {
@@ -160,7 +161,7 @@ test.describe("hero 3D scene", () => {
 
   test("keeps the illustration when the scene's scripts cannot load", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     let blocked = 0;
     await page.route("**/*.js", (route) => {
       blocked += 1;
@@ -178,7 +179,7 @@ test.describe("hero 3D scene", () => {
 
   test("stops rendering while it is scrolled out of view", async ({ page }) => {
     await countDrawCalls(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
 
@@ -198,7 +199,7 @@ test.describe("hero 3D scene", () => {
 
   test("stops rendering while the tab is hidden", async ({ page }) => {
     await countDrawCalls(page);
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await setTabVisibility(page, "hidden");
@@ -211,7 +212,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("turns the camera with the cursor", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     // A near island and a far one: as the camera turns, they slide in opposite directions.
     const gap = async () => {
@@ -231,7 +232,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("follows the layout when the window is resized", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
 
     await page.setViewportSize({ width: 600, height: 800 });
@@ -257,7 +258,7 @@ test.describe("hero 3D scene", () => {
 
   test("downloads less than 1.5 MB of scripts for the scene", async ({ page }) => {
     await startOnlyOnInteraction(page);
-    await page.goto("/", { waitUntil: "networkidle" });
+    await page.goto("/ru", { waitUntil: "networkidle" });
     const sizes: Promise<number>[] = [];
     page.on("response", (response) => {
       if (response.request().resourceType() === "script") {
@@ -274,6 +275,72 @@ test.describe("hero 3D scene", () => {
     expect(total).toBeLessThan(1_500_000);
   });
 
+  test("changes its look when the theme changes, and stays the same canvas", async ({ page }) => {
+    await page.goto("/ru");
+    await startScene(page);
+    const canvas = heroCanvas(page);
+    const handle = await canvas.elementHandle();
+    await expect(canvas).toHaveAttribute("data-day", "0.00");
+
+    // The progress from the night (0) to the day (1), once a frame, for a second and a half.
+    const watch = () =>
+      page.evaluate(
+        () =>
+          new Promise<number[]>((resolve) => {
+            const element = document.querySelector('[data-testid="hero"] canvas');
+            const seen: number[] = [];
+            const start = performance.now();
+            const sample = () => {
+              seen.push(parseFloat(element?.getAttribute("data-day") ?? "NaN"));
+              if (performance.now() - start < 1500) requestAnimationFrame(sample);
+              else resolve(seen);
+            };
+            sample();
+          }),
+      );
+
+    await page.getByRole("button", { name: "Ночной режим" }).click();
+    const toDay = await watch();
+    expect(toDay.some((day) => day > 0.05 && day < 0.95)).toBe(true);
+    expect(toDay.at(-1)).toBe(1);
+    // Nothing was rebuilt: the canvas is the one that was there.
+    expect(await handle.evaluate((element) => element.isConnected)).toBe(true);
+    await expect(page.locator('[data-testid="hero"] canvas')).toHaveCount(1);
+
+    await page.getByRole("button", { name: "Ночной режим" }).click();
+    expect((await watch()).at(-1)).toBe(0);
+    await expect(canvas).toHaveAttribute("data-day", "0.00");
+  });
+
+  test("starts in the day when the day is the saved theme, never passing through the night", async ({
+    page,
+  }) => {
+    await startIn(page, "light");
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { daysSeen: seen });
+      new MutationObserver((records) => {
+        for (const record of records) {
+          const value = (record.target as Element).getAttribute("data-day");
+          if (value !== null) seen.push(value);
+        }
+      }).observe(document, { attributes: true, attributeFilter: ["data-day"], subtree: true });
+    });
+    await page.goto("/ru");
+    await startScene(page);
+    await page.waitForTimeout(800);
+
+    await expect(heroCanvas(page)).toHaveAttribute("data-day", "1.00");
+    expect(
+      await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? []),
+    ).toEqual(expect.arrayContaining(["1.00"]));
+    expect(
+      (
+        await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? [])
+      ).filter((value) => value !== "1.00"),
+    ).toEqual([]);
+  });
+
   test("runs without console errors or warnings", async ({ page }) => {
     const problems: string[] = [];
     page.on("console", (message) => {
@@ -286,7 +353,7 @@ test.describe("hero 3D scene", () => {
     });
     page.on("pageerror", (error) => problems.push(error.message));
 
-    await page.goto("/");
+    await page.goto("/ru");
     await startScene(page);
     await page.waitForTimeout(1500);
 

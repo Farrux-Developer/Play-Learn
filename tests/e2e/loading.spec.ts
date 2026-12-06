@@ -1,6 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
-import { tracks } from "@/content";
-import { lessonPath, sitePaths, trackLessons, trackPath } from "@/lib/tracks";
+import { lessonPath, trackLessons, trackPath } from "@/lib/tracks";
+import { ru, sitePages, tracks } from "@/tests/e2e/helpers/site";
 
 const skeletons = (page: Page) => page.locator('main [data-slot="skeleton"]');
 const lastTrack = tracks.at(-1);
@@ -14,7 +14,7 @@ test("every page is served whole: no part of it waits for a script to be shown",
   request,
 }) => {
   const waiting: string[] = [];
-  for (const path of sitePaths(tracks)) {
+  for (const path of sitePages) {
     const html = await (await request.get(path)).text();
     if (/<template id="B:|<div hidden[^>]*id="S:/.test(html)) waiting.push(path);
   }
@@ -52,7 +52,7 @@ async function followWithoutNetwork(page: Page, from: string, to: string) {
 test("a track opens at once from the catalog, whichever it is", async ({ page }) => {
   if (!lastTrack) throw new Error("The course should have tracks.");
 
-  await followWithoutNetwork(page, "/tracks", trackPath(lastTrack));
+  await followWithoutNetwork(page, "/ru/tracks", ru(trackPath(lastTrack)));
 
   await expect(page.getByRole("heading", { level: 1, name: lastTrack.title })).toBeVisible();
 });
@@ -61,7 +61,7 @@ test("a lesson opens at once from its track, whichever it is", async ({ page }) 
   const lesson = lessons.at(-1);
   if (!firstTrack || !lesson) throw new Error("A track should have lessons.");
 
-  await followWithoutNetwork(page, trackPath(firstTrack), lessonPath(firstTrack, lesson));
+  await followWithoutNetwork(page, ru(trackPath(firstTrack)), ru(lessonPath(firstTrack, lesson)));
 
   await expect(page.getByRole("heading", { level: 1, name: lesson.title })).toBeVisible();
 });
@@ -72,7 +72,11 @@ test("the next lesson opens at once from the end of a lesson", async ({ page }) 
   const next = lessons.at(2);
   if (!firstTrack || !lesson || !next) throw new Error("A track should have three lessons.");
 
-  await followWithoutNetwork(page, lessonPath(firstTrack, lesson), lessonPath(firstTrack, next));
+  await followWithoutNetwork(
+    page,
+    ru(lessonPath(firstTrack, lesson)),
+    ru(lessonPath(firstTrack, next)),
+  );
 
   await expect(page.getByRole("heading", { level: 1, name: next.title })).toBeVisible();
 });
@@ -81,7 +85,7 @@ test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   test("a lesson can be read: its theory, tasks and quiz are in the page", async ({ page }) => {
-    await page.goto("/tracks/web/first-page");
+    await page.goto("/ru/tracks/web/first-page");
 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(
@@ -96,7 +100,7 @@ test.describe("without JavaScript", () => {
   test("the game's lobby keeps the places of its choices, and offers no game yet", async ({
     page,
   }) => {
-    await page.goto("/game");
+    await page.goto("/ru/game");
 
     // Four tracks and three levels: which is the learner's, and which are open, is not known yet.
     await expect(skeletons(page)).toHaveCount(7);
@@ -105,7 +109,7 @@ test.describe("without JavaScript", () => {
   });
 
   test("the progress summary and the header keep the places of their figures", async ({ page }) => {
-    await page.goto("/tracks");
+    await page.goto("/ru/tracks");
 
     await expect(
       page.locator('section[aria-labelledby="progress-title"] [data-slot="skeleton"]'),

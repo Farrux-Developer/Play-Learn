@@ -1,0 +1,192 @@
+## Ekranda harakat qanday paydo boʻladi
+
+Oʻyinlardagi animatsiya multfilmdagidek tuzilgan: tez almashinadigan rasmlar, biz ularni **kadrlar** deb ataymiz. Har bir kadr uchun oʻyin ikki ish qiladi: **sahnani oʻzgartiradi** (buyumlarni biroz siljitadi) va **uni chizadi**. Buni soniyasiga 60 marta qilinsa, koʻz ravon harakatni koʻradi.
+
+Brauzerda buning uchun `requestAnimationFrame` funksiyasi xizmat qiladi. Nomi uzun, lekin maʼnosi oddiy: “keyingi kadrni chizishdan oldin funksiyamni chaqir”.
+
+```javascript
+function frame() {
+  requestAnimationFrame(frame); // keyingi kadrda bizni chaqirishni soʻrash
+  cube.rotation.y += 0.02; // sahnani oʻzgartirish
+  renderer.render(scene, camera); // chizish
+}
+frame();
+```
+
+Funksiya oʻzini yana ishga tushirishni oʻzi soʻraydi va cheksiz **oʻyin sikli** hosil boʻladi (u haqda fizika modulida batafsil gaplashamiz). Brauzer uni soniyasiga monitor koʻrsata oladigan darajada chaqiradi va varaq yashirilganda kuch sarflamaydi.
+
+## Muammo: har bir monitorning chastotasi har xil
+
+Yuqoridagi kod ishlaydi, lekin unda yashirin nuqson bor. “Har kadrda 0,02 radianga” aylanish turli kompyuterlarda turli tezlikni anglatadi:
+
+| Monitor              | Soniyadagi kadrlar | Soniyadagi burilish |
+| -------------------- | ------------------ | ------------------- |
+| Oddiy (60 Gs)        | 60                 | 1,2 radian          |
+| Oʻyin uchun (144 Gs) | 144                | 2,88 radian         |
+
+Yaxshi monitorli oʻyinchi ikki baravardan ham tezroq oʻyin oladi! Bundan ham yomoni, hatto bitta oʻyinchida ham chastota oʻynab turadi: sahna murakkablashdi va kadrlar siyrakroq keladi.
+
+## Yechim: oldingi kadrdan beri oʻtgan vaqt
+
+Bu shunday tuzatiladi: buyumlarni “har kadrda bir qadamga” emas, **“tezlik × vaqt”ga** siljitamiz. Oldingi kadrdan beri qancha vaqt (soniyalarda) oʻtganini bilish kerak. Bu qiymat **delta** (“farq”) deb ataladi. Vaqtni oʻlchashga `THREE.Timer` klassi yordam beradi:
+
+```javascript
+const timer = new THREE.Timer();
+timer.connect(document); // varaq yashirilgan paytda vaqtni toʻplamaslik
+
+function frame(timestamp) {
+  requestAnimationFrame(frame);
+
+  timer.update(timestamp); // yangi kadr vaqtini “belgilash”
+  const delta = timer.getDelta(); // oldingi kadrdan beri soniyalar, masalan 0.0166
+
+  cube.rotation.y += 2 * delta; // soniyasiga 2 radian
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+```
+
+Endi tezlik tushunarli birliklarda oʻlchanadi: “soniyasiga 2 radian”, “soniyasiga 3 metr”. 60 Gs chastotada `delta` taxminan `0.0166` ga, 144 Gs da — `0.0069` ga teng va `tezlik × delta` koʻpaytmalari bir soniyada jami doim bir xil natija beradi.
+
+<Callout type="analogy">
+
+Soatiga 5 kilometr tezlikda ketyapsiz deb tasavvur qiling. 12 daqiqada qancha yoʻl bosasiz? Tezlikni vaqtga koʻpaytirish kerak: 5 × 0,2 soat = 1 kilometr. Oʻyin har kadrda xuddi shuni qiladi, faqat vaqt boʻlaklari qisqaroq: soniyaning mingdan bir ulushlari.
+
+</Callout>
+
+Taymerning yana bir foydali funksiyasi bor: `timer.getElapsed()` **boshidan beri oʻtgan umumiy vaqtni** soniyalarda qaytaradi. U toʻlqinsimon harakatlar uchun yaxshi:
+
+```javascript
+const t = timer.getElapsed();
+coin.position.y = 1 + Math.sin(t * 3) * 0.2; // tanga ohista tebranadi
+coin.rotation.y = t * 2; // va aylanadi
+```
+
+<Callout type="warning">
+
+Eski darsliklarda sizga `THREE.Clock` uchraydi. Three.js ning joriy versiyalarida u eskirgan hisoblanadi, uning oʻrniga `THREE.Timer` tavsiya etiladi: uning qiymatlari bir kadrda `getDelta()` qayta chaqirilganda oʻzgarmaydi va yashirilgan varaqqa qaytgandan soʻng “sakramaydi”.
+
+</Callout>
+
+## Ravonlik: nishonga yetib olamiz
+
+Koʻpincha obyektni doimiy tezlikda siljitish emas, **nishonga ravon tortish** kerak: kamera qahramonga ergashadi, indikator strelkasi qiymatga yetib boradi, menyu ekranga chiqib keladi. Eng oddiy usul **chiziqli interpolyatsiya** deb ataladi:
+
+```javascript
+x = THREE.MathUtils.lerp(x, target, 0.1); // har kadrda qolgan yoʻlning 10% ini bosamiz
+```
+
+Obyekt tez boshlab, nishon yonida sekinlashadi: yumshoq harakat hosil boʻladi. Lekin bu usulda ham avvalgi muammo bor: 144 Gs da obyekt nishonga 60 Gs dagidan ikki baravar tez yetadi. Tuzatish: `delta` ni hisobga oladigan `THREE.MathUtils.damp` funksiyasi:
+
+```javascript
+camera.position.x = THREE.MathUtils.damp(camera.position.x, player.position.x, 4, delta);
+```
+
+Uchinchi son (4) — “qattiqlik”: u qancha katta boʻlsa, kamera qahramonga shuncha tez yetib oladi. 8 millisekundlik ikki kadr 16 millisekundlik bitta kadr bilan bir xil natija beradi, yaʼni istalgan chastotada hammasi halol.
+
+## Oʻyinchi nimani bosganini qanday bilish mumkin
+
+Endi darsning ikkinchi yarmi. Oʻyinchi sichqoncha bilan ekranni bosdi. Ekran yassi, sahna esa uch oʻlchamli: **oʻyinchi qaysi buyumni nazarda tutdi?**
+
+Javobni **nur yuborish** (_raycasting_) deb ataladigan usul beradi. Koʻzingizdan (kameradan) ekranning tanlangan nuqtasi orqali sahna ichkarisiga yoritayotgan lazer koʻrsatkichni tasavvur qiling. Nur tegadigan birinchi buyum — oʻyinchi koʻrsatgan buyumning oʻzi.
+
+Three.js da bu uch qadam.
+
+### 1-qadam. Piksellardan normallashtirilgan koordinatalarga
+
+Sichqoncha joylashuvni piksellarda bildiradi. Boshi — chap yuqori burchak, Y oʻqi pastga yoʻnalgan. Three.js esa **normallashtirilgan koordinatalarni** (_NDC_) kutadi: X −1 dan (chap chet) +1 gacha (oʻng chet), Y −1 dan (pastki chet) +1 gacha (yuqori chet). Mato markazi — `(0, 0)`.
+
+```javascript
+function ndcFromPixels(x, y, width, height) {
+  return new THREE.Vector2(
+    (x / width) * 2 - 1, // 0..width  → -1..1
+    -(y / height) * 2 + 1, // 0..height → 1..-1 (Y oʻqi agʻdarilgan!)
+  );
+}
+```
+
+<Callout type="warning">
+
+Eng koʻp uchraydigan xato: Y oʻqi piksellarda pastga, NDC da esa yuqoriga yoʻnalganini unutish. Ekran yuqorisidagi bosish pastdagi buyumni tanlasa, formuladagi yoʻqolgan minusni izlang.
+
+</Callout>
+
+### 2-qadam. Nur yuboramiz
+
+```javascript
+const raycaster = new THREE.Raycaster();
+raycaster.setFromCamera(ndc, camera); // kameradan shu nuqta orqali nur
+```
+
+### 3-qadam. U nimani kesib oʻtganini koʻramiz
+
+```javascript
+const hits = raycaster.intersectObjects(scene.children, true);
+const first = hits.length > 0 ? hits[0] : null;
+```
+
+`hits` — **yaqinidan uzogʻiga qarab saralangan** tegishlar massivi. Har bir tegishda quyidagilar bor:
+
+| Maydon     | Bu nima                                            |
+| ---------- | -------------------------------------------------- |
+| `object`   | kesib oʻtilgan obyekt (mesh)                       |
+| `distance` | kameradan tegish nuqtasigacha masofa               |
+| `point`    | uch oʻlchamli dunyodagi tegish nuqtasi (`Vector3`) |
+
+Nur hech narsaga tegmagan boʻlsa, massiv boʻsh. Ikkinchi argument `true` ichki obyektlar ichidan ham, masalan guruhlardan izlashga majbur qiladi.
+
+### Hammasi birga: buyumni bosish
+
+```javascript
+canvas.addEventListener("click", (event) => {
+  const rect = canvas.getBoundingClientRect(); // mato sahifaning qayerida joylashgan
+  const ndc = ndcFromPixels(
+    event.clientX - rect.left,
+    event.clientY - rect.top,
+    rect.width,
+    rect.height,
+  );
+
+  const target = pickObject(scene, camera, ndc);
+  if (target) {
+    target.material.color.set(0xf59e0b); // tanlanganni yoritib koʻrsatish
+  }
+});
+```
+
+`getBoundingClientRect` li satr shuning uchun kerakki, sichqoncha koordinatalarni brauzer oynasiga nisbatan bildiradi, bizga esa matoning oʻziga nisbatan kerak.
+
+## Nur yana nimalarga qodir
+
+Nur yuborish — oʻyin dasturchisining asosiy qurollaridan biri:
+
+- **Oʻq otish.** Stvoldan nishon yoʻnalishida nur: u birinchi tekkan kishi zarar oladi.
+- **Bosib yurgizish.** Kameradan polga nur: tegish nuqtasi (`point`) — qahramon boradigan joy.
+- **Kursor ustiga kelganda yoritish.** Sichqoncha har safar siljiganda kursor nimaga qarayotgani nur bilan tekshiriladi.
+- **Toʻgʻridan-toʻgʻri koʻrinish.** Dushmandan oʻyinchiga nur: yoʻlda devor boʻlsa, dushman oʻyinchini koʻrmaydi.
+
+<Callout type="tip">
+
+Nur yuborish qimmat: Three.js har bir uchburchak bilan kesishishni tekshiradi. Buni faqat kerak boʻlganda qiling (bosilganda yoki sichqoncha siljiganda, ketma-ket har kadrda emas) va `intersectObjects` ga butun sahnani emas, faqat tanlanishi mumkin boʻlgan obyektlarni uzating.
+
+</Callout>
+
+## React Three Fiber da bu qanday
+
+Bu loyihada 3D uchun React Three Fiber kutubxonasi ishlatiladi, u kundalik ishlarning bir qismini yashiradi. Unda oʻsha sikl va oʻsha tushunchalar bor: `useFrame` huki har kadrda chaqiriladi va `delta` ni oladi, meshlarda esa `onClick` va `onPointerOver` qayta ishlovchilarini yozish mumkin, ular ichkarida `Raycaster` dan foydalanadi.
+
+```javascript
+useFrame((state, delta) => {
+  meshRef.current.rotation.y += 2 * delta;
+});
+```
+
+Ichida nima yashiringanini tushunsangiz, bu qulay qobiqlarni ham osongina oʻzlashtirasiz.
+
+## Eng muhimi
+
+- Animatsiya — bu sikl: sahnani oʻzgartirish, kadrni chizish, keyingisini soʻrash (`requestAnimationFrame`).
+- Buyumlarni `tezlik × delta` ga siljiting, bu yerda `delta` — oldingi kadrdan beri oʻtgan soniyalar (`timer.update(timestamp)` va `timer.getDelta()`): shunda tezlik kadrlar chastotasiga bogʻliq boʻlmaydi.
+- Nishonga ravon yetib olish uchun doimiy qadamli `lerp` dan emas, `THREE.MathUtils.damp` dan foydalaning.
+- Buyumni sichqoncha bilan tanlash uchun: piksellar normallashtirilgan koordinatalarga oʻtkaziladi (Y oʻqi agʻdariladi), `setFromCamera` orqali `Raycaster` yuboriladi va `intersectObjects` dan birinchi tegish olinadi.
+- Nur yuborish oʻq otish, polni bosish va koʻrinishni tekshirish uchun ham qoʻllanadi, lekin uni har kadrda bajarish qimmat.

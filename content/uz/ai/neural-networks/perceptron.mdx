@@ -1,0 +1,119 @@
+## Miyadan olingan ilhom
+
+Miyada sakson milliardga yaqin nerv hujayrasi — **neyron** bor. Har biri qoʻshnilaridan signal oladi, ularni jamlaydi va yigʻindi yetarlicha katta boʻlsa, “ishga tushadi” — signalni keyinga uzatadi. Tafakkur ana shunday milliardlab oddiy elementlardan tashkil topadi.
+
+Muhandislar tabiatdan nusxani emas, gʻoyani olishdi: **sunʼiy neyron** — mittigina formula. Koʻplab shunday formulalardan yuzlarni taniydigan, matnlarni tarjima qiladigan va sheʼr yozadigan **neyron tarmoqlar** quriladi. Eng oddiy neyrondan boshlaymiz.
+
+## Neyronning tuzilishi
+
+Neyronda quyidagilar bor:
+
+- **kirishlar** `x₁, x₂, …` — unga beriladigan sonlar;
+- **vaznlar** `w₁, w₂, …` — har bir kirishga bittadan: bu kirish qanchalik muhimligi;
+- **siljish** `b` (_bias_) — ishga tushish boʻsagʻasini suradigan son;
+- **faollashtirish funksiyasi** — qanday signal chiqarishni hal qiladi.
+
+Neyronning ishi — ikkita amal.
+
+1. **Vaznli yigʻindi**: `yigʻindi = x₁·w₁ + x₂·w₂ + … + b`.
+2. **Faollashtirish**: yigʻindini javobga aylantirish.
+
+```javascript
+function neuron(inputs, weights, bias) {
+  let sum = bias;
+  for (let i = 0; i < inputs.length; i++) {
+    sum += inputs[i] * weights[i];
+  }
+  return sum;
+}
+```
+
+<Callout type="analogy">
+
+Siz sayrga chiqish-chiqmaslikni hal qilyapsiz. Kirishlar: “havo ochiqmi?”, “boʻsh vaqt bormi?”, “doʻstlar boradimi?”. Lekin ularni har xil tortasiz: doʻstlar ob-havodan muhimroq. Bu — vaznlar. Bunga yengib oʻtish kerak boʻlgan umumiy “dangasalik” (siljish) qoʻshiladi. “Ha” tomonidagi yigʻindi boʻsagʻadan oshsa — borasiz. Neyron ham xuddi shunday ishlaydi.
+
+</Callout>
+
+Formula tanishmi? Bitta kirish uchun bu `w·x + b` — oldingi moduldagi chiziqli regressiya. Neyron — uning koʻp kirishli va oxirida faollashtirish qoʻshilgan umumlashmasi.
+
+## Pogʻonali faollashtirish
+
+Eng oddiy faollashtirish — “pogʻona”: yigʻindi noldan kichik boʻlmasa, 1 chiqariladi (“ishga tushdi”), aks holda 0.
+
+```javascript
+function fire(inputs, weights, bias) {
+  return neuron(inputs, weights, bias) >= 0 ? 1 : 0;
+}
+```
+
+Bunday neyron **perseptron** deb ataladi va u “ha yoki yoʻq” qarorlarini qabul qila oladi.
+
+## Neyron mantiqiy ventil sifatida
+
+Neyron “VA” ni (faqat ikkala kirish 1 ga teng boʻlganda 1) hisoblashi uchun vaznlarni tanlaymiz:
+
+```javascript
+const andWeights = [1, 1];
+const andBias = -1.5;
+```
+
+Tekshiramiz: kirishlar `(1, 1)` boʻlganda yigʻindi `1 + 1 − 1.5 = 0.5 ≥ 0` → 1. `(1, 0)` boʻlganda yigʻindi `1 − 1.5 = −0.5 < 0` → 0. Ishlayapti! −1.5 siljishi — “toʻsiq balandligi”: bitta bir yetmaydi, ikkitasi kerak.
+
+“YOKI” uchun toʻsiq pastroq: siljish −0.5 — bitta bir yetarli.
+
+Demak, bitta neyron kirishlar fazosida **toʻgʻri chiziq** oʻtkazadi: uning bir tomonida javob 1, ikkinchi tomonida 0. Vaznlar chiziqning qiyaligini, siljish esa uning oʻrnini belgilaydi.
+
+## Neyron oʻzi oʻrganadi
+
+Vaznlarni qoʻlda tanlash faqat oʻyinchoq misollarda mumkin. Asl gʻoya shundaki, neyron ularni misollar asosida **oʻzi** tanlaydi. **Perseptron qoidasi** quyidagicha:
+
+1. misolni olib, neyronning javobiga qarash;
+2. xatoni topish: `error = kerakli javob − neyron javobi` (−1, 0 yoki 1 boʻlishi mumkin);
+3. parametrlarni surish:
+   - `vazn += tezlik · error · kirish`;
+   - `siljish += tezlik · error`.
+
+Neyron toʻgʻri javob bergan boʻlsa, `error` nolga teng va hech narsa oʻzgarmaydi. U 0 deb javob bergan, kerakli javob esa 1 boʻlsa, xato +1 va “yoqilgan” kirishlarning vaznlari oshadi: keyingi safar yigʻindi kattaroq boʻladi. U 1 deb javob bergan, kerakli javob esa 0 boʻlsa, xato −1 va vaznlar kamayadi.
+
+```javascript
+function trainPerceptron(samples, epochs, learningRate) {
+  const weights = samples[0].inputs.map(() => 0);
+  let bias = 0;
+
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (const { inputs, target } of samples) {
+      const error = target - fire(inputs, weights, bias);
+      for (let i = 0; i < weights.length; i++) {
+        weights[i] += learningRate * error * inputs[i];
+      }
+      bias += learningRate * error;
+    }
+  }
+  return { weights, bias };
+}
+```
+
+“VA” ning toʻrtta misoli boʻyicha bir necha marta oʻtgach, perseptron mos vaznlarni hech kimning yordamisiz topadi. Bu — eng kichik “mashinali oʻqitish”, uning tamoyili esa ulkan tarmoqlarniki bilan bir xil: **javob → xato → parametrlarga kichik tuzatish**.
+
+## Bitta neyronning chegarasi
+
+Lekin perseptronning jiddiy cheklovi bor. Unga **XOR** ni (“istisno qiluvchi YOKI”) oʻrgatib koʻring: faqat kirishlar **har xil** boʻlganda 1.
+
+| 1-kirish | 2-kirish | XOR |
+| -------- | -------- | --- |
+| 0        | 0        | 0   |
+| 0        | 1        | 1   |
+| 1        | 0        | 1   |
+| 1        | 1        | 0   |
+
+Tekislikda toʻrtta nuqta chizing: birlar bir diagonalda, nollar ikkinchisida turadi. Birlarni nollardan ajratadigan bitta toʻgʻri chiziq oʻtkazib boʻlmaydi. Bitta neyron qancha oʻrganmasin, buni uddalay olmaydi.
+
+1969-yilda bu fakt neyron tarmoqlarga boʻlgan qiziqishni ancha sovitdi. Yechim keyinroq topildi: **neyronlarni qatlamlarga birlashtirish**. Birinchi qatlam bir nechta toʻgʻri chiziq oʻtkazadi, ikkinchisi ularni birlashtiradi va birgalikda ular istalgan shakldagi chegaralarni chizadi. Keyingi darslar aynan qatlamlarga bagʻishlangan.
+
+## Eng muhimi
+
+- Neyron: kirishlarning vaznli yigʻindisi va siljish, soʻng faollashtirish funksiyasi.
+- Vaznlar kirishlarning muhimligini koʻrsatadi; siljish boʻsagʻani suradi.
+- Perseptron — pogʻonali faollashtirishli neyron: u 0 yoki 1 chiqaradi.
+- Oʻrganish qoidasi: `vazn += tezlik · xato · kirish`; toʻgʻri javoblarda parametrlar oʻzgarmaydi.
+- Bitta neyron toʻgʻri chiziqli chegara oʻtkazadi, shuning uchun XOR ni uddalay olmaydi; yechim — neyronlarni qatlamlarga birlashtirish.

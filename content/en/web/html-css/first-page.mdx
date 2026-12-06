@@ -1,0 +1,119 @@
+## What happens when you open a site
+
+You type an address, press Enter, and a moment later you see a page. What happened in that moment? Your **browser** (a program such as Chrome, Firefox or Safari) asked another computer on the internet for a file. That file is the plainest text. The browser read it and drew the page from that text: headings large, paragraphs line by line, pictures in their places.
+
+For the browser to know which part of the text is a heading and which is an ordinary paragraph, the text has to be marked up. That is what **HTML** is for (HyperText Markup Language).
+
+<Callout type="analogy">
+
+Imagine handing a manuscript to a printer. In the margins you write notes: “this is the title”, “this is a paragraph”, “a photo goes here”. HTML is notes of the same kind, only written so that a browser understands them.
+
+</Callout>
+
+HTML is not a programming language: it does not calculate and makes no decisions. It only describes **what a page is made of**. It is the simplest part of web development, and the part everyone starts with.
+
+## Tags and elements
+
+The notes in HTML are called **tags**. A tag is a word in angle brackets. Most often there are two of them: an opening tag and a closing tag. Everything between them is the content.
+
+```html
+<p>Cats sleep up to sixteen hours a day.</p>
+```
+
+Piece by piece:
+
+| Piece                     | What it is called | What it means                                |
+| ------------------------- | ----------------- | -------------------------------------------- |
+| `<p>`                     | opening tag       | “a paragraph starts here”                    |
+| the text between the tags | content           | what the visitor will see                    |
+| `</p>`                    | closing tag       | “the paragraph has ended” (notice the slash) |
+
+All of it together, the opening tag, the content and the closing tag, is called an **element**.
+
+## Headings and paragraphs
+
+Headings come in six levels: from `h1` (the most important) to `h6` (the smallest). The letter h stands for _heading_.
+
+```html
+<h1>All about house plants</h1>
+<h2>Watering</h2>
+<p>Most plants are watered when the soil has dried out.</p>
+<h2>Light</h2>
+<p>A south window suits cacti, but a fern will be too hot there.</p>
+```
+
+The levels of headings are the page's table of contents, as in a book: `h1` is the title of the book, `h2` are the chapters, `h3` are the sections inside a chapter. That is why a page usually has **one** `h1`.
+
+<Callout type="warning">
+
+Do not choose a heading by the size of its letters. The size is easy to change later with styles, while the level of a heading carries meaning: search engines rely on it, and so do the programs that read a page aloud to blind people.
+
+</Callout>
+
+## Nested elements
+
+Elements can be put inside one another. The `strong` tag, for example, marks the important words inside a paragraph:
+
+```html
+<p>Do not water the flower with <strong>cold</strong> water.</p>
+```
+
+There is one rule: elements nest like boxes inside boxes. The one opened last is closed first.
+
+```html
+<!-- Right -->
+<p><strong>Attention!</strong></p>
+
+<!-- Wrong: the tags overlap -->
+<p><strong>Attention!</p></strong>
+```
+
+Lines that look like `<!-- ... -->` are **comments**. The browser does not show them; they are notes for the person who reads the code.
+
+## The skeleton of a real page
+
+Headings and paragraphs are only content. A complete page has a frame that never changes:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>My plants</title>
+  </head>
+  <body>
+    <h1>My plants</h1>
+    <p>This is where I keep the diary of my windowsill.</p>
+  </body>
+</html>
+```
+
+What each part is:
+
+1. `<!DOCTYPE html>` is the first line. It tells the browser: “this is modern HTML”.
+2. `html` is the shell around the whole page. The attribute `lang="en"` says that the page is in English.
+3. `head` holds information about the page that is not shown on the page itself.
+4. `meta charset="utf-8"` is the encoding. Without it, letters outside the English alphabet may turn into a jumble of odd symbols.
+5. `title` is the name on the browser tab and in search results.
+6. `body` is everything the visitor sees.
+
+An **attribute** is an extra setting inside an opening tag, written as `name="value"`. In the next lessons you will need attributes for links and pictures.
+
+The browser does not need the spaces at the start of the lines, but people do: they show what lies inside what.
+
+## How to try it on your own computer
+
+1. Open any text editor. Even Notepad will do.
+2. Paste the skeleton of a page from the example above.
+3. Save the file under the name `index.html`.
+4. Double-click the file, and it opens in the browser.
+
+Change the text, save, and reload the tab: the changes show at once. In the tasks below the editor and the preview are already built in, so there is nothing to install.
+
+## Key points
+
+- A page is text that the browser reads and draws.
+- HTML marks that text up with tags: `<tag>content</tag>`.
+- Elements nest, but they do not overlap.
+- A page has a skeleton: `DOCTYPE`, `html`, `head` (about the page) and `body` (what is seen).
+- The headings `h1` to `h6` show structure, not just the size of the letters.

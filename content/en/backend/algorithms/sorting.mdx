@@ -1,0 +1,122 @@
+## Why put things in order
+
+Sorted data is the handiest of all: it is quick to search (we have seen binary search), to show rankings from, to find repeats in, to join lists with. That is why sorting is one of the most studied tasks in computer science. We will look at three ways: a simple slow one, a clever fast one, and then the practical one that you will use every day.
+
+## Bubble sort
+
+The easiest algorithm to understand: we go along the list, compare neighbours and, if they stand “in the wrong order”, swap them. After the first pass the largest number is at the end, like a bubble that has floated to the surface. We repeat the passes until the swaps stop.
+
+```javascript
+function bubbleSort(items) {
+  const result = [...items]; // we work with a copy and leave the original array alone
+  let swapped = true;
+
+  while (swapped) {
+    swapped = false;
+    for (let i = 0; i < result.length - 1; i++) {
+      if (result[i] > result[i + 1]) {
+        [result[i], result[i + 1]] = [result[i + 1], result[i]]; // the swap
+        swapped = true;
+      }
+    }
+  }
+  return result;
+}
+```
+
+Look at the line with the swap: writing `[a, b] = [b, a]` swaps two values without a temporary variable. And `[...items]` makes a **copy** of the array: that way we do not spoil the data of the code that called us. It is a good habit.
+
+An example step by step for `[3, 1, 2]`: pass 1 → `[1, 2, 3]` (the three “floated up”). In pass 2 there are no swaps, so we are done.
+
+**Speed.** In the worst case the algorithm makes about `n × n` comparisons: **O(n²)**. For a hundred elements that is fine, for a million it is hours. The bubble is useful for meeting the idea, but it is not used in real programs.
+
+## Merge sort
+
+The clever approach is **divide and conquer**. We split a hard task into two simpler ones, solve them, and then join the answers.
+
+1. If the array has no more than one element, it is already sorted.
+2. Otherwise split the array in half.
+3. Sort **each half** in the same way.
+4. **Merge** the two sorted halves.
+
+The heart of the method is merging. If two lists are already in order, they can be joined very quickly: we look only at the first element of each, take the smaller one and move on.
+
+```javascript
+function merge(left, right) {
+  const result = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+function mergeSort(items) {
+  if (items.length <= 1) return [...items];
+
+  const middle = Math.floor(items.length / 2);
+  const left = mergeSort(items.slice(0, middle));
+  const right = mergeSort(items.slice(middle));
+  return merge(left, right);
+}
+```
+
+The function `mergeSort` calls **itself**: this technique is called **recursion** (we will study it in detail in the last lesson of the module). The recursion stops at the first line: an array of one element, or an empty one, is ready as it is.
+
+The path of `[5, 2, 4, 1]`: we split it into `[5, 2]` and `[4, 1]`; then into `[5]`, `[2]`, `[4]`, `[1]`; we merge them into `[2, 5]` and `[1, 4]`; and now we merge those two and get `[1, 2, 4, 5]`.
+
+**Speed.** The array is halved about `log n` times, and at every level merging processes all `n` elements. That makes **O(n log n)**: for a million elements it is about 20 million steps instead of the bubble's trillion. Sorting by comparison cannot be done faster than that: it has been proved mathematically.
+
+## The built-in sort
+
+In everyday work you will not write a sort yourself. JavaScript has the array method `sort`, which is fast (O(n log n)). But it has a trap.
+
+```javascript
+[10, 9, 1].sort(); // [1, 10, 9], which is a surprise!
+[10, 9, 1].sort((a, b) => a - b); // [1, 9, 10], as it should be
+```
+
+With no argument `sort` turns everything into **strings** and sorts alphabetically, and “10” comes before “9”. For numbers always pass a **comparison function**. It receives two elements and returns:
+
+- a **negative number** if `a` should stand before `b`;
+- **zero** if the order does not matter;
+- a **positive number** if `a` should stand after `b`.
+
+So `a - b` gives ascending order, and `b - a` descending order.
+
+### Sorting by several features
+
+Real data is more often records, and they have to be sorted by several fields:
+
+```javascript
+const sorted = [...people].sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
+```
+
+The ages are compared first. If they are the same, the difference is 0 (“false”), and the operator `||` takes the second comparison: the names in alphabetical order (`localeCompare` copes with the letters of any alphabet). The method `sort` **changes the array in place**, so, to leave the original untouched, make a copy with `[...people]`.
+
+<Callout type="tip">
+
+A **stable** sort keeps the relative order of elements with equal keys. In modern JavaScript `sort` is stable, and that lets you sort in several goes: first by the minor feature, then by the main one.
+
+</Callout>
+
+## How to choose
+
+| Way                 | Speed      | When                                                     |
+| ------------------- | ---------- | -------------------------------------------------------- |
+| The bubble          | O(n²)      | only for learning and for tiny arrays                    |
+| Merging             | O(n log n) | fast and stable; a good example of “divide and conquer”  |
+| The built-in `sort` | O(n log n) | almost always, but do not forget the comparison function |
+
+One more thought: if you need only the 10 largest elements out of a million, a full sort is too much. It is enough to go through the list once, keeping the best ten: that is O(n), not O(n log n).
+
+## Key points
+
+- Bubble sort is simple but O(n²): it does not suit real data.
+- Merge sort halves the array, sorts the parts and merges them: O(n log n).
+- Merging two sorted lists takes O(n): only the “heads” of the lists are compared.
+- The built-in `sort` without a comparison function sorts as strings: for numbers write `(a, b) => a - b`.
+- To sort by several fields, join the comparisons with the operator `||`.
+- `sort` changes the array in place; to keep the original, copy it.

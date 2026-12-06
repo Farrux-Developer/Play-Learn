@@ -1,0 +1,119 @@
+## Inspired by the brain
+
+The brain has about eighty billion nerve cells, **neurons**. Each one receives signals from its neighbours, adds them up and, if the sum is large enough, “fires”: it sends a signal on. Thinking is made of billions of such simple parts.
+
+Engineers took an idea from nature, not a copy: an **artificial neuron** is a tiny formula. From many such formulas people build **neural networks**, which recognise faces, translate texts and write poems. Let us start with the simplest neuron.
+
+## How a neuron is built
+
+A neuron has:
+
+- **inputs** `x₁, x₂, …`: the numbers it is given;
+- **weights** `w₁, w₂, …`: one for every input, saying how much that input matters;
+- a **bias** `b`: a number that moves the threshold at which the neuron fires;
+- an **activation function**: it decides what signal to give out.
+
+The work of a neuron is two operations.
+
+1. **The weighted sum**: `sum = x₁·w₁ + x₂·w₂ + … + b`.
+2. **The activation**: turning the sum into an answer.
+
+```javascript
+function neuron(inputs, weights, bias) {
+  let sum = bias;
+  for (let i = 0; i < inputs.length; i++) {
+    sum += inputs[i] * weights[i];
+  }
+  return sum;
+}
+```
+
+<Callout type="analogy">
+
+You are deciding whether to go for a walk. The inputs: “is it sunny?”, “do I have free time?”, “are my friends going?”. But you weigh them differently: friends matter more than the weather. Those are the weights. Then there is a general “laziness” (the bias) that has to be overcome. If the sum “for” outweighs the threshold, you go. A neuron works the same way.
+
+</Callout>
+
+Does the formula look familiar? For one input it is `w·x + b`, the linear regression of the last module. A neuron is the same thing extended to many inputs, with an activation after it.
+
+## The step activation
+
+The simplest activation is a “step”: if the sum is not less than zero, give 1 (“it fired”), and otherwise 0.
+
+```javascript
+function fire(inputs, weights, bias) {
+  return neuron(inputs, weights, bias) >= 0 ? 1 : 0;
+}
+```
+
+Such a neuron is called a **perceptron**, and it can take “yes or no” decisions.
+
+## A neuron as a logic gate
+
+Let us pick the weights so that the neuron computes “AND” (1 only when both inputs are 1):
+
+```javascript
+const andWeights = [1, 1];
+const andBias = -1.5;
+```
+
+Let us check: with the inputs `(1, 1)` the sum is `1 + 1 − 1.5 = 0.5 ≥ 0` → 1. With `(1, 0)` the sum is `1 − 1.5 = −0.5 < 0` → 0. It works! The bias of −1.5 is the “height of the barrier”: a single one is not enough, two are needed.
+
+For “OR” the barrier is lower: with a bias of −0.5 a single one is enough.
+
+So one neuron draws a **straight line** in the space of its inputs: on one side the answer is 1, on the other it is 0. The weights set the slope of the line, and the bias sets its position.
+
+## The neuron learns by itself
+
+Weights can be picked by hand only in toys. The real idea is that the neuron picks them **by itself**, from examples. The **perceptron rule** goes like this:
+
+1. take an example and look at the neuron's answer;
+2. find the error: `error = wanted answer − neuron's answer` (it can be −1, 0 or 1);
+3. move the parameters:
+   - `weight += rate · error · input`;
+   - `bias += rate · error`.
+
+If the neuron answered correctly, `error` is zero, and nothing changes. If it answered 0 and 1 was wanted, the error is +1, and the weights grow for the inputs that were “switched on”: next time the sum will be larger. If it answered 1 and 0 was wanted, the error is −1, and the weights get smaller.
+
+```javascript
+function trainPerceptron(samples, epochs, learningRate) {
+  const weights = samples[0].inputs.map(() => 0);
+  let bias = 0;
+
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (const { inputs, target } of samples) {
+      const error = target - fire(inputs, weights, bias);
+      for (let i = 0; i < weights.length; i++) {
+        weights[i] += learningRate * error * inputs[i];
+      }
+      bias += learningRate * error;
+    }
+  }
+  return { weights, bias };
+}
+```
+
+After a few passes over the four examples of “AND” the perceptron finds weights that fit, with nobody's help. This is the smallest “machine learning” there can be, and its principle is the same as in giant networks: **an answer → an error → a small correction of the parameters**.
+
+## The limit of one neuron
+
+But the perceptron has a fundamental limit. Try teaching it **XOR** (“exclusive OR”): 1 only when the inputs are **different**.
+
+| Input 1 | Input 2 | XOR |
+| ------- | ------- | --- |
+| 0       | 0       | 0   |
+| 0       | 1       | 1   |
+| 1       | 0       | 1   |
+| 1       | 1       | 0   |
+
+Draw the four points on a plane: the ones stand on one diagonal, the zeros on the other. It is impossible to draw one straight line that separates the ones from the zeros. A single neuron cannot do it, however long it learns.
+
+In 1969 this fact cooled the interest in neural networks a great deal. The way out was found later: **joining neurons into layers**. The first layer draws several straight lines, the second combines them, and together they draw borders of any shape. The next lessons are about layers.
+
+## Key points
+
+- A neuron: the weighted sum of the inputs plus the bias, and then an activation function.
+- The weights show how much the inputs matter; the bias moves the threshold.
+- A perceptron is a neuron with a step activation: it gives 0 or 1.
+- The learning rule: `weight += rate · error · input`; on correct answers the parameters do not change.
+- One neuron draws a straight border, so it cannot cope with XOR; the way out is joining neurons into layers.

@@ -1,10 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { CheckButtons } from "@/components/lesson/check-buttons";
 import { CheckResults } from "@/components/lesson/check-results";
 import { CodeEditor } from "@/components/lesson/code-editor";
 import { Help } from "@/components/lesson/help";
+import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import { useCheck } from "@/components/lesson/use-check";
 import type { WebTask } from "@/content/schema";
 import { useFrameFocus } from "@/hooks/use-frame-focus";
@@ -31,6 +33,8 @@ function usePaused(value: string, delayMs: number): string {
 
 // A task answered with a page: HTML, and CSS where the task styles it.
 export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => void }) {
+  const t = useTranslations("Lesson.web");
+  const tSandbox = useTranslations("Sandbox");
   const htmlKey = `${task.id}:html`;
   const cssKey = `${task.id}:css`;
   const savedHtml = useDraftStore((state) => state.drafts[htmlKey]);
@@ -48,7 +52,7 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
   useFrameFocus(previewFrame);
 
   const run = () => {
-    void check(() => checkWebTask({ html, css }, task.checks));
+    void check(() => checkWebTask({ html, css }, task.checks, sandboxMessages(tSandbox)));
   };
 
   return (
@@ -77,12 +81,12 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
           )}
         </div>
         <div ref={previewArea} className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm font-medium">Так выглядит ваша страница</p>
+          <p className="text-sm font-medium">{t("preview")}</p>
           {isPreviewNear ? (
             // An empty sandbox: no scripts, and no access to this page.
             <iframe
               ref={previewFrame}
-              title={`Предпросмотр: ${task.title}`}
+              title={t("previewTitle", { title: task.title })}
               sandbox=""
               srcDoc={preview}
               className="min-h-64 w-full flex-1 resize-y rounded-lg border bg-white"
@@ -91,7 +95,7 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
             // The preview is drawn when the task comes near the screen. Drawn with the page, the
             // previews of a whole lesson would load before anything else could respond.
             <div className="min-h-64 w-full flex-1 rounded-lg border bg-white">
-              <p className="sr-only">Предпросмотр появится, когда задание окажется на экране.</p>
+              <p className="sr-only">{t("previewPending")}</p>
             </div>
           )}
         </div>

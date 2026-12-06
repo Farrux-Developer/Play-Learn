@@ -1,0 +1,89 @@
+## Maʼlumotlar — modelning yoqilgʻisi
+
+Har qanday oʻqitish maʼlumotlardan boshlanadi va ularning sifatiga algoritmning ustaligidan koʻra koʻproq narsa bogʻliq. Bir gap bor: “kirishda axlat boʻlsa, chiqishda ham axlat boʻladi”. Shuning uchun maʼlumotlarga model koʻradigandek qarashni oʻrganamiz.
+
+## Jadval: obyektlar va belgilar
+
+Odatiy maʼlumotlar toʻplami — jadval. Har bir **qator** — bitta obyekt (kvartira, xat, bemor). Har bir **ustun** — bitta **belgi** (_feature_): obyektning xususiyati.
+
+| Maydoni, m² | Xonalar | Qavat | Narxi, shartli birlik |
+| ----------- | ------- | ----- | --------------------- |
+| 38          | 1       | 4     | 4200                  |
+| 54          | 2       | 9     | 6100                  |
+| 71          | 3       | 2     | 7900                  |
+
+Dastlabki uch ustun — bashorat qilishda tayanmoqchi boʻlgan belgilarimiz. Oxirgisi — **maqsad oʻzgaruvchisi** (yorliq, _label_): bashorat qiladigan narsamiz. Belgilar — “kirish”, yorliq — “toʻgʻri javob”.
+
+Belgilar ikki xil boʻladi:
+
+- **sonli** — maydon, yosh, narx. Ular bilan hisob-kitob qilish mumkin;
+- **toifali** — shahar, rang, tur. Bular toifalarning nomlari, ularni qoʻshib boʻlmaydi.
+
+## Maʼlumotlarni tayyorlash
+
+Xom maʼlumotlar kamdan-kam hollarda darhol yaraydi. Odatiy tozalash ishlari:
+
+- **Boʻsh joylar.** Qaysidir katak boʻsh. Qatorni oʻchirish yoki odatiy qiymatni (oʻrtacha, mediana) qoʻyish mumkin.
+- **Keskin farq qiluvchi qiymatlar.** Bitta qiymat boshqalaridan keskin ajralib turadi: qirq minglik maoshlar orasidagi millionlik maosh. Baʼzan bu imlo xatosi, baʼzan esa haqiqiy noyob holat; ongli ravishda qaror qilish kerak.
+- **Takrorlar.** Ikki marta yozilgan bitta misol manzarani buzadi.
+
+### Oʻrtacha qiymat va mediana
+
+Belgining “odatiy qiymatini” tasvirlash uchun ikki oʻlchov ishlatiladi:
+
+- **oʻrtacha qiymat** — yigʻindining songa boʻlinmasi;
+- **mediana** — saralangan roʻyxatning oʻrtasidagi qiymat.
+
+```javascript
+const salaries = [40, 45, 50, 55, 1000];
+// oʻrtacha = 238, mediana esa = 50
+```
+
+Oʻrtachani bitta boy odam yuqoriga tortadi, mediana esa halolligicha qoladi. Shuning uchun maʼlumotlarda keskin farq qiluvchi qiymatlar boʻlishi mumkin boʻlsa, medianaga qarang.
+
+### Yagona masshtab
+
+Bir belgi yuzliklarda (santimetrdagi boʻy), boshqasi oʻndan bir ulushlarda (tonnadagi vazn) oʻlchansa-chi? Katta sonlar kichiklarini “bosib ketadi” va model boʻyni muhimroq deb oʻylaydi. Belgilarni tenglashtirish uchun ular **normallashtiriladi**. Eng oson usul — sonlarni 0 dan 1 gacha boʻlgan oraliqqa keltirish:
+
+```javascript
+// (x - min) / (max - min)
+const values = [10, 20, 30];
+// → [0, 0.5, 1]
+```
+
+### Toifalarni sonlarga aylantirish
+
+“Shahar” toifasini 1, 2, 3 bilan almashtirib boʻlmaydi: model 3 soni 1 dan katta deb oʻylaydi, vaholanki bu yerda tartib yoʻq. Buning uchun **one-hot kodlash** ishlatiladi: har bir toifa uchun “ha/yoʻq” ustuni ochiladi.
+
+| Shahar | Toshkent | Buxoro | Xiva |
+| ------ | -------- | ------ | ---- |
+| Buxoro | 0        | 1      | 0    |
+| Xiva   | 0        | 0      | 1    |
+
+## Model qanday halol tekshiriladi
+
+Biletlari mashgʻulotdagining oʻzi boʻlgan imtihonni tasavvur qiling: oʻquvchi javoblarni yodlab oladi va hech narsani tushunmasa ham “besh” oladi. Modellar bilan ham xuddi shunday. Shuning uchun maʼlumotlar **ikki qismga boʻlinadi**:
+
+- **oʻquv qismi** (_train_) — parametrlar shunda tanlanadi;
+- **tekshiruv qismi** (_test_) — model uni koʻrmagan, sifat shunda baholanadi.
+
+Odatda tekshiruvga 10–30% ajratiladi. Boʻlishdan oldin maʼlumotlar aralashtiriladi, aks holda, masalan, oxiriga faqat qimmat kvartiralar tushib qolishi mumkin.
+
+<Callout type="warning">
+
+**Maʼlumot sizib chiqishi** — eng makkor xato. Tekshiruv qismidagi maʼlumot qandaydir yoʻl bilan oʻqitishga tushib qolsa (masalan, oʻrtachani boʻlishdan oldin barcha maʼlumotlar boʻyicha hisoblagan boʻlsangiz), baho haddan tashqari yaxshi chiqadi, haqiqiy hayotda esa model hafsalani pir qiladi.
+
+</Callout>
+
+## Maʼlumotlar va adolat
+
+Model maʼlumotlardan oʻrganadi, maʼlumotlarni esa odamlar yigʻgan. Ish beruvchilarning misollarida faqat erkaklar boʻlib, ayollar deyarli boʻlmasa, model erkaklar koʻproq mos keladi deb “qaror qilishi” mumkin. Bu **ogʻish** (_bias_) deb ataladi. Masʼuliyatli mutaxassis har doim soʻraydi: maʼlumotlarda kimlar bor, kimlar yoʻq? Qaysi xatolar qimmatroqqa tushadi?
+
+## Eng muhimi
+
+- Maʼlumotlar — jadval: qatorlar — obyektlar, ustunlar — belgilar; bashorat qilinadigan ustun — yorliq.
+- Belgilar sonli va toifali boʻladi; toifalar one-hot ustunlari bilan kodlanadi.
+- Boʻsh joylar, keskin farq qiluvchi qiymatlar va takrorlarni ongli ravishda qayta ishlash kerak; keskin qiymatlar boʻlsa, mediana ishonchliroq.
+- Belgilar yagona masshtabga keltiriladi, masalan `(x − min) / (max − min)` formulasi bilan.
+- Maʼlumotlar oʻquv va tekshiruv qismlariga boʻlinadi; oʻquv qismida tekshirib boʻlmaydi.
+- Maʼlumotlardagi ogʻish modeldagi ogʻishga aylanadi.

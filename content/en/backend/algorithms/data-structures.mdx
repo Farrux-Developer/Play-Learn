@@ -1,0 +1,161 @@
+## A data structure is a way to store things wisely
+
+An array is a handy box for a list. But different tasks need different ways of storing data and getting it out. A way of organising data, together with the set of operations it allows, is called a **data structure**. A well-chosen structure turns a slow program into a fast one. This lesson has three structures that you will meet all the time.
+
+## The stack
+
+A **stack** is a “pile of plates”. You can put one only on top, and take one only from the top. The principle is called **LIFO**, _last in, first out_.
+
+The operations:
+
+| Operation | What it does                               |
+| --------- | ------------------------------------------ |
+| `push(x)` | puts `x` on top                            |
+| `pop()`   | takes the top one off and returns it       |
+| `peek()`  | looks at the top one without taking it off |
+
+```javascript
+class Stack {
+  #items = [];
+  push(value) {
+    this.#items.push(value);
+  }
+  pop() {
+    return this.#items.pop();
+  }
+  peek() {
+    return this.#items[this.#items.length - 1];
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+```
+
+A class (`class`) is a template for making objects with their own data and methods. The sign `#` before the name of a field makes it **private**: it cannot be used from outside, and only the set of methods is left.
+
+Where a stack turns up:
+
+- the **“Back”** button in a browser and **undoing** an action (`Ctrl+Z`);
+- the **call stack**: that is how a program remembers which function to return to; the error “stack overflow” happens when there are too many nested calls;
+- checking **brackets**.
+
+### The task about brackets
+
+How do we tell that the brackets are placed correctly in the expression `{[()]}` and not in `{[(])}`? We put every opening bracket on the stack, and when we meet a closing one we look at the top of the stack: its **partner**, the matching opening bracket, has to lie there.
+
+```javascript
+function isBalanced(text) {
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+  const stack = new Stack();
+
+  for (const symbol of text) {
+    if (symbol === "(" || symbol === "[" || symbol === "{") {
+      stack.push(symbol);
+    } else if (symbol in pairs) {
+      if (stack.pop() !== pairs[symbol]) return false;
+    }
+  }
+  return stack.size === 0;
+}
+```
+
+If at a closing bracket the stack is empty or the bracket on top is not its partner, the text is wrong at once. And at the end the stack has to be empty: otherwise some brackets were left unclosed.
+
+## The queue
+
+A **queue** is like a queue in a shop: come last, and you join the end, and people are served from the front. The principle is called **FIFO**, _first in, first out_.
+
+| Operation    | What it does                             |
+| ------------ | ---------------------------------------- |
+| `enqueue(x)` | joins the end of the queue               |
+| `dequeue()`  | takes the first one                      |
+| `peek()`     | looks at the first one without taking it |
+
+```javascript
+class Queue {
+  #items = [];
+  enqueue(value) {
+    this.#items.push(value);
+  }
+  dequeue() {
+    return this.#items.shift();
+  }
+  peek() {
+    return this.#items[0];
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+```
+
+Where a queue turns up:
+
+- **job queues** on a server: send a letter, process an uploaded video, build a report. Requests are not lost in a burst of load, and the workers take them in turn;
+- **printing** documents, the **buffer** of a video;
+- **breadth-first** traversal of graphs (more about it in the next lesson).
+
+<Callout type="tip">
+
+`shift()` on an array has a price: after the first element is taken, the rest are shifted (O(n)). Real queues for large data use a linked list or a ring buffer, but an array is enough for understanding the idea.
+
+</Callout>
+
+## The hash table: Map and Set
+
+How do you find a value by its key instantly: for example, learn a name from a phone number? Going through the whole list takes too long. A **hash table** comes to the rescue.
+
+The idea: a special **hash function** turns the key (“+7 900…”) into a number, and that number says at once in which “cell” the value lies. Nothing has to be gone through: you worked out the number of the cell and looked into it. If two different keys got the same number (a **collision**), the values lie side by side in the cell, and only those two have to be gone through.
+
+In JavaScript hash tables are used through two types:
+
+- **`Map`** is “key → value”, and the key can be anything;
+- **`Set`** is a set of unique values.
+
+```javascript
+const phones = new Map();
+phones.set("Anna", "+7 900 111-11-11");
+phones.set("Ben", "+7 900 222-22-22");
+
+phones.get("Anna"); // "+7 900 111-11-11"
+phones.has("Vera"); // false
+phones.size; // 2
+
+const unique = new Set([1, 2, 2, 3, 3, 3]); // {1, 2, 3}
+```
+
+The speed of the operations `get`, `set` and `has` is **O(1)** on average. That is exactly why `Set` and `Map` sped solutions up from O(n²) to O(n) in the earlier lessons.
+
+### Counting frequencies
+
+A classic use of a `Map` is counting how many times something occurred:
+
+```javascript
+const counts = new Map();
+for (const word of words) {
+  counts.set(word, (counts.get(word) ?? 0) + 1);
+}
+```
+
+If the word is not there yet, `counts.get(word)` returns `undefined`, and the operator `??` puts in 0. Then the `Map` is easily turned into an array of pairs, `[...counts]`, and sorted, for example by frequency. That is how the most popular queries, the number of visits to pages and the repeats in data are counted.
+
+## How to choose a structure
+
+| Task                                              | Structure |
+| ------------------------------------------------- | --------- |
+| Reading by number, keeping a list                 | an array  |
+| Finding a value by key, counting frequencies      | `Map`     |
+| Checking “was it there already”, removing repeats | `Set`     |
+| Undoing the last action, nesting                  | a stack   |
+| Processing in the order of arrival                | a queue   |
+
+The choice of a structure often matters more than the algorithm itself: good storage makes the rest of the program simple.
+
+## Key points
+
+- A stack (LIFO): `push`, `pop`, `peek`; it is used for undoing, for the call stack and for checking brackets.
+- A queue (FIFO): `enqueue`, `dequeue`; it is used for jobs on a server and for breadth-first traversal.
+- A hash table (`Map`, `Set`) finds a value by its key in O(1) on average.
+- Counting frequencies with a `Map` is a typical technique: `counts.set(key, (counts.get(key) ?? 0) + 1)`.
+- Choose a structure by the operations you need most often.

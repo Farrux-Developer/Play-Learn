@@ -1,0 +1,129 @@
+## A level is a lesson in the form of an adventure
+
+A good game hardly ever lectures you, yet by the middle you can do everything in it: jump, shoot, build, combine. How did it teach you? Through **levels**. Every level is a small problem on which you master something new and then apply it. The craft of **level design** is to build a sequence in which the player keeps developing, is never bored and never lost.
+
+<Callout type="analogy">
+
+A good level is like a good lesson at school: first a simple example, then harder problems, then one with a catch, and at the end a small test of whether everything was understood. The teacher never says “listen to theory for 20 minutes”: they simply put the tasks in the right order.
+
+</Callout>
+
+## Teaching by doing: “show, test, surprise”
+
+The most common technique is called “teach, test, twist”.
+
+1. **Teach.** A new mechanic appears in a **safe** place. The player sees it and can try it calmly: a mistake costs nothing. For example, there are no enemies before the chasm, and there is a soft cushion below.
+2. **Test.** Now the player has to use the mechanic to get further, this time with a little risk.
+3. **Twist.** The mechanic appears in an **unexpected but fair** combination: a jump over a chasm where the platforms move, or a jump after which you have to shoot at once.
+
+So the player learns **by doing** and feels all the time that they are capable of more. Hardly anyone will read instructions before a game, but everyone likes to play.
+
+### The order of mechanics
+
+A player cannot master the “wall slide” before learning the “jump” and the “wall”. Every mechanic has **prerequisites**, and the order of teaching has to be built so that they come earlier. This is a problem of **ordering with dependencies** (a topological sort): first everything that is needed, then what depends on it.
+
+```javascript
+function teachingOrder(mechanics) {
+  const order = [];
+  const done = new Set();
+  const visiting = new Set();
+
+  function visit(name) {
+    if (done.has(name)) return true;
+    if (visiting.has(name)) return false; // a closed circle
+
+    visiting.add(name);
+    for (const required of mechanics[name] ?? []) {
+      if (!visit(required)) return false;
+    }
+    visiting.delete(name);
+    done.add(name);
+    order.push(name); // all the prerequisites are already in the list
+    return true;
+  }
+
+  for (const name of Object.keys(mechanics)) {
+    if (!visit(name)) return null;
+  }
+  return order;
+}
+```
+
+The function goes through the dependencies recursively: to put a mechanic in the list, all its prerequisites have to be put there first. And if A needs B, and B needs A, they cannot be learnt, and the function says so by returning `null`. The familiar idea of walking a graph, from the module on algorithms, serves the designer here.
+
+## Pace: tension and rest
+
+If a game keeps the player at the limit all the time, they will run out of breath. If it is calm all the time, they will be bored. So levels alternate **tension and release**: a hard battle is followed by a calm place with a beautiful view, where you can look round, collect rewards and catch your breath. The wave of tension and release is the main rhythm of level design.
+
+A good curve looks not like a straight line upwards but like a staircase with “teeth”: an overall growth of difficulty and small rests between the peaks.
+
+## Guiding the player without arrows
+
+The player should not have to guess where to go. Ways of hinting without words:
+
+- **light and colour**: the brightest place draws the eye, and that is where people go;
+- **lines**: a road, a row of coins, a handrail “draw” the direction;
+- **space**: a wide corridor is “the main way”, a narrow path is “a secret”;
+- **sound**: the noise of water, music in the distance;
+- **reward “breadcrumbs”**: a chain of coins leading to the goal.
+
+The rule of **readability**: the player has to understand at a glance **what is dangerous, where they can go and what they can take**. Everything interactive is styled the same way (for example, yellow objects are the ones you can interact with), and the player soon learns to tell them apart.
+
+## Fairness: do not make unjust traps
+
+A death or a loss has to seem **deserved** to the player: “I made a mistake”. If they think “there was no way of knowing that”, they get angry. Injustice comes from:
+
+- **invisible traps** with no warning;
+- **sudden peaks of difficulty** with no preparation;
+- **losing a lot of progress** because of a small mistake (that is why **checkpoints** are placed);
+- **unclear goals**: the player does not know what to do.
+
+## Levels as graphs: checking that a level can be finished
+
+A maze level is a grid of squares, and so a **graph**. A square is joined to its neighbours, except for walls. From earlier lessons you know how to check whether one vertex can be reached from another: a breadth-first search. One of the nastiest mistakes of design, an exit that cannot be reached, a program will find in an instant:
+
+```javascript
+// the grid: "#" is a wall, "." is floor, "S" is the start, "E" is the exit
+checkLevel(["S.#.", "..#E", "...."]); // []   everything is in order
+checkLevel(["S#E", "###"]); // ["unreachable"]: the exit is cut off
+```
+
+Automatic checks of levels (one start, one exit, a goal that can be reached, no “pockets” that cannot be left) are ordinary practice in big studios: **mistakes in levels are cheaper to catch by machine than by people**.
+
+## Paper, blocks and a playtest
+
+Do not draw a beautiful level before you have tested the idea. First:
+
+1. **A paper prototype.** Draw the plan in pencil and move a counter about.
+2. **A “grey box”.** Build the level from the simplest shapes, with no textures or decoration. If such a level is interesting to walk through, the design has worked.
+3. **A playtest.** Let someone play who has not seen the game. The main thing: **keep silent**. Do not hint, do not explain, do not make excuses. Watch where the person stops, where they look, what they try. Every stumble is information about the level.
+
+Measure with numbers too: the percentage of losses on every level, the time it takes, the places where players die. If on level 1-2 five attempts out of twenty are won, that is a signal to look closer.
+
+```javascript
+function hardLevels(reports, limit) {
+  return reports
+    .filter((report) => report.tries > 0)
+    .map((report) => ({ level: report.level, failRate: 1 - report.wins / report.tries }))
+    .filter((report) => report.failRate > limit)
+    .sort((a, b) => b.failRate - a.failRate || a.level.localeCompare(b.level))
+    .map((report) => report.level);
+}
+```
+
+A report like this shows **where** players get stuck, but not **why**. The cause can be learnt only by watching: it is too hard, it is not clear what to do, or there is no hint.
+
+<Callout type="tip">
+
+A beginner's rule: play through your level **every time** you change it. Whoever makes a level stops noticing its difficulties, because they know the answer. So test on fresh people and do not take offence at their slips.
+
+</Callout>
+
+## Key points
+
+- Levels teach the player by doing: an introduction in a safe place, a test, and then a “twist”, a fair complication.
+- Mechanics have prerequisites: the order of teaching is built so that they come earlier (ordering by dependencies).
+- Alternate tension and rest; lead the player with light, lines and space, not with text.
+- Mistakes have to seem deserved: checkpoints, readability, warnings.
+- A level is a graph: whether it can be finished is checked with a breadth-first search.
+- Prototype on paper and in a “grey box”, run playtests in silence, and measure where players get stuck.

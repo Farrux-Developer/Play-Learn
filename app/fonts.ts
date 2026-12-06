@@ -1,6 +1,8 @@
 import { Inter, Space_Grotesk } from "next/font/google";
 
-// The app is in Russian, so Inter preloads its Cyrillic glyphs too.
+// A third of the pages are in Russian, so Inter preloads its Cyrillic glyphs too. It does so on
+// every page, the Uzbek and English ones as well: preloading per language is left for the
+// performance stage (docs/superpowers/specs/2026-12-05-i18n-design.md, "Known limits").
 // `display: "swap"` is next/font's default; it is written out to record the choice: text shows
 // at once in a fallback font while the web font loads.
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });

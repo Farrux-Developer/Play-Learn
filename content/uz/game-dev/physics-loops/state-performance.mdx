@@ -1,0 +1,260 @@
+## Qahramonning “rejimlari” koʻp
+
+Qahramon turadi, yuguradi, sakraydi, tushadi, hujum qiladi, zarar oladi va oxir-oqibat oʻladi. Dastur bularning hammasini qanday eslab qolishi kerak? Yangi boshlovchilar odatda bayroqchalar toʻplamini ochadi:
+
+```javascript
+let isRunning = false;
+let isJumping = false;
+let isAttacking = false;
+let isDead = false;
+```
+
+Avvaliga qulay, lekin keyin hammasi murakkablashadi. Sakrash paytida hujum qilish mumkinmi? Oʻlgan boʻlsa, sakrash mumkinmi? Har bir tekshiruv uzun `if (isJumping && !isAttacking && !isDead && ...)` shartiga aylanadi va siz muqarrar ravishda qaysidir birikmani unutasiz. Toʻrtta bayroqcha 16 ta birikma, oʻntasi — 1024 ta beradi va ularning koʻpchiligi maʼnosiz (masalan, “bir vaqtda oʻlgan va sakrayapti”). Ular qayerdan paydo boʻladi? Xatolardan.
+
+## Chekli avtomat
+
+Professional yechim **chekli avtomat** (_finite state machine_) deb ataladi. Gʻoya oddiy:
+
+1. Buyum boʻlishi mumkin boʻlgan **holatlarni** sanab chiqamiz: `idle` (turibdi), `run` (yuguryapti), `jump` (sakrayapti).
+2. Har lahzada buyum **roppa-rosa bitta** holatda turadi.
+3. Qaysi **hodisalar** bir holatdan boshqasiga oʻtkazishini jadval bilan tasvirlaymiz.
+
+<Callout type="analogy">
+
+Svetofor: har lahzada roppa-rosa bitta rang yonadi va oʻtishlar qatʼiy belgilangan: qizil, qizil bilan sariq, yashil, sariq, qizil. Svetofor hech qachon bir vaqtda “qizil va yashil”ni koʻrsatmaydi, chunki jadvalda bunday birikma yoʻq.
+
+</Callout>
+
+Qahramon uchun jadval shunday koʻrinishi mumkin:
+
+| Holatdan | Hodisa | Holatga |
+| -------- | ------ | ------- |
+| `idle`   | `move` | `run`   |
+| `idle`   | `jump` | `jump`  |
+| `run`    | `stop` | `idle`  |
+| `run`    | `jump` | `jump`  |
+| `jump`   | `land` | `idle`  |
+
+Jadvalda nima **yoʻqligiga** eʼtibor bering: `jump` dan `move` hodisasi boʻyicha `run` ga oʻtib boʻlmaydi. Qahramon havoda ekan, “yugur” buyrugʻi hech narsa qilmaydi. Bu taqiq uchun bizga birorta ham `if` yozishga toʻgʻri kelmadi: jadval hammasini oʻzi hal qiladi.
+
+Avtomat kodi hayratlanarli darajada qisqa:
+
+```javascript
+function createStateMachine(transitions, initial) {
+  let current = initial;
+
+  return {
+    get state() {
+      return current;
+    },
+    can(event) {
+      return transitions[current]?.[event] !== undefined;
+    },
+    send(event) {
+      const next = transitions[current]?.[event]; // bunday oʻtish bormi?
+      if (next !== undefined) current = next; // boʻlsa — bajaramiz
+      return current;
+    },
+  };
+}
+
+const hero = createStateMachine(
+  {
+    idle: { move: "run", jump: "jump" },
+    run: { stop: "idle", jump: "jump" },
+    jump: { land: "idle" },
+  },
+  "idle",
+);
+
+hero.send("jump"); // "jump"
+hero.send("move"); // "jump" boʻlib qoladi: oʻtish taqiqlangan
+hero.send("land"); // "idle"
+```
+
+`transitions[current]?.[event]` yozuvi shunday oʻqiladi: “joriy holat jadvalini ol va undan hodisani qidir; jadval yoki hodisa boʻlmasa, `undefined` olasan”. `?.` belgisi dasturning xato bilan qulashiga yoʻl qoʻymaydi.
+
+Avtomatlar hamma joyda ishlatiladi: qahramon animatsiyasida (har bir holatga — oʻz animatsiyasi), dushmanlarning sunʼiy intellektida (`patrol`, `chase`, `attack`, `flee`), oʻyin menyusi va ekranlarida (`menu`, `playing`, `paused`, `gameOver`). Holatlarga harakatlarni bogʻlash mumkin: “`jump` ga kirganda yuqoriga tezlik berish”, “`dead` ga kirganda tovushni yoqish”.
+
+## “Oʻyin sekin ishlayapti” degani nima
+
+Darsning ikkinchi yarmi **unumdorlikka** bagʻishlangan. Oddiy hisobdan boshlaymiz. Oʻyin soniyasiga 60 kadr tezlikda ishlashi uchun bitta kadrga 1000 / 60 ≈ **16,7 millisekund** ajratiladi. Shu vaqt ichida hammasiga ulgurish kerak: kiritishni qayta ishlash, fizika va mantiqni yangilash, sahnani chizish. Bir millisekund ham ortiq emas.
+
+| Soniyadagi kadrlar | Kadr byudjeti |
+| ------------------ | ------------- |
+| 30                 | 33,3 ms       |
+| 60                 | 16,7 ms       |
+| 120                | 8,3 ms        |
+| 144                | 6,9 ms        |
+
+Kadr 25 ms da qayta ishlansa, oʻyin soniyasiga atigi 40 kadrga ulguradi va bu “siltanishlar” sifatida seziladi.
+
+### Asosiy qoida: taxmin qilmang, oʻlchang
+
+Yangi boshlovchilar koʻpincha sekin tuyulgan narsani “optimallashtiradi”, haqiqiy sabab esa boshqa joyda boʻlib chiqadi. Tajribali ishlab chiquvchilar avval **oʻlchaydi**. Brauzerning ishlab chiquvchi asboblarida “Unumdorlik” (_Performance_) varagʻi bor: u kadrning har bir millisekundi nimaga ketayotganini koʻrsatadi. Tez tekshirish uchun esa vaqtni oʻzingiz oʻlchashingiz mumkin:
+
+```javascript
+const start = performance.now();
+updatePhysics();
+const elapsed = performance.now() - start;
+console.log(`Fizika: ${elapsed.toFixed(2)} ms`);
+```
+
+Yodda tutishga arziydigan mashhur maslahat ham bor: **muddatidan oldin optimallashtirmang**. Avval oʻyin toʻgʻri ishlaydigan qiling. Keyin oʻlchang. Va faqat biror joy haqiqatan ogʻir boʻlsa, aynan shu joyni tuzating. Keraksiz optimallashtirish kodni murakkablashtiradi va foyda keltirmaydi.
+
+## Obyektlar puli
+
+“Qotishlar”ning eng koʻp uchraydigan sabablaridan biri xotira bilan bogʻliq. Otuvchi soniyasiga oʻnta oʻq chiqaradi va har bir oʻq — yangi obyekt. Obyektni yaratish (xotira ajratish), oʻq yoʻqolganda esa xotirani boʻshatish kerak. Boʻshatish bilan **axlat yigʻuvchi** (_garbage collector_) shugʻullanadi. U vaqti-vaqti bilan tozalash uchun **dasturni toʻxtatadi**. Axlat koʻp boʻlsa, toʻxtashlar tez-tez boʻladi va oʻyinchi siltanishlarni koʻradi.
+
+Yechim: obyektlarni tashlab yubormasdan, **qayta ishlatish**. Buning uchun **pul** (_pool_) — tayyor obyektlar zaxirasi ochiladi.
+
+<Callout type="analogy">
+
+Qahvaxonani tasavvur qiling. Har bir mehmonga yangi bir martalik likopcha berib, keyin tashlab yuborish mumkin. Yoki bir xil likopchalarni yuvib, qayta ishlatish mumkin. Pul idish yuvish mashinasi kabi ishlaydi: obyektlar zaxiraga qaytadi va yana beriladi.
+
+</Callout>
+
+```javascript
+function createPool(create, reset) {
+  const free = []; // boʻsh obyektlar
+  let created = 0; // jami nechta yaratilgan
+
+  return {
+    acquire() {
+      // obyektni olish
+      if (free.length > 0) return free.pop(); // zaxira bormi? olamiz
+      created += 1;
+      return create(); // aks holda yangisini yaratamiz
+    },
+    release(item) {
+      // obyektni qaytarish
+      reset(item); // boshlangʻich holatga keltirish
+      free.push(item);
+    },
+    get created() {
+      return created;
+    },
+    get free() {
+      return free.length;
+    },
+  };
+}
+```
+
+Pulni qoʻllash oson:
+
+```javascript
+const bullets = createPool(
+  () => ({ x: 0, y: 0, vx: 0, vy: 0 }), // qanday yaratish
+  (bullet) => {
+    bullet.x = 0;
+    bullet.y = 0;
+    bullet.vx = 0;
+    bullet.vy = 0;
+  }, // qanday dastlabki holatga keltirish
+);
+
+const bullet = bullets.acquire(); // otish
+// ... oʻq uchmoqda ...
+bullets.release(bullet); // tegdi yoki uchib ketdi
+```
+
+**Dastlabki holatga keltirish** funksiyasi (`reset`) ayniqsa muhim. Oʻq shusiz qaytarilsa, keyingi otishda u eski tezlik va joylashuvni meros qilib oladi: xatti-harakatini oldindan aytib boʻlmaydigan “iflos” obyekt hosil boʻladi.
+
+Xuddi shu tamoyil uch oʻlchamli grafikada ham ishlaydi. Kadr ichida yangi `THREE.Vector3` yoki geometriyalar yaratmang: sikldan tashqarida bitta vaqtinchalik vektor oching va undan qayta foydalaning.
+
+```javascript
+const temp = new THREE.Vector3(); // bir marta yaratilgan
+
+function update() {
+  for (const enemy of enemies) {
+    temp.copy(player.position).sub(enemy.position); // qayta ishlatamiz
+    // ...
+  }
+}
+```
+
+## Makon toʻri
+
+Oldingi darslarni eslang: yuzta buyum uchun barcha juftliklarni tekshirish 4950 ta tekshiruv, mingta uchun esa 499 500 ta tekshiruv beradi. Lekin juftliklarning koʻpchiligi bir-biridan aniq uzoqda: xaritaning chap chetidagi dushman bilan oʻng chetidagi oʻqning nima umumiyligi bor?
+
+Gʻoya: dunyoni katak daftar varagʻi kabi bir xil oʻlchamdagi kvadrat **kataklarga** boʻlish. Buyum tushgan katak raqami uning koordinatalarini katak oʻlchamiga boʻlib, pastga yaxlitlash bilan olinadi:
+
+```javascript
+const cx = Math.floor(x / cellSize);
+const cy = Math.floor(y / cellSize);
+```
+
+`(2, 3)` katagidagi buyum faqat shu katakdagi yoki sakkizta qoʻshni katakdagi buyumlar bilan toʻqnashishi mumkin. Qolgan hammasi juda uzoqda yotadi. Toʻr lugʻatda (`Map`) saqlanadi, unda kalit — `"2,3"` koʻrinishidagi satr:
+
+```javascript
+function buildGrid(items, cellSize) {
+  const grid = new Map();
+  for (const item of items) {
+    const key = Math.floor(item.x / cellSize) + "," + Math.floor(item.y / cellSize);
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(item);
+  }
+  return grid;
+}
+```
+
+<Callout type="warning">
+
+Nega kasr qismini kesib tashlash emas, `Math.floor`? Manfiy sonlar uchun ular farq qiladi: `Math.floor(-0.1)` `-1` ni, kasr qismini tashlash esa `0` ni beradi. Koordinatasi −0,1 boʻlgan nuqta allaqachon chapdagi qoʻshni katakda yotadi. Adashtirsangiz, nol belgisi yonida “qoʻshaloq” katak paydo boʻladi va uning atrofidagi toʻqnashuvlar yoʻqola boshlaydi.
+
+</Callout>
+
+Toʻqnashuvga nomzodlarni topish uchun buyum atrofidagi **toʻqqiz katakni** (oʻzinikini va sakkizta qoʻshnisini) koʻrib chiqamiz:
+
+```javascript
+function getNearby(grid, item, cellSize) {
+  const cx = Math.floor(item.x / cellSize);
+  const cy = Math.floor(item.y / cellSize);
+  const nearby = [];
+
+  for (let dx = -1; dx <= 1; dx++) {
+    for (let dy = -1; dy <= 1; dy++) {
+      const cell = grid.get(cx + dx + "," + (cy + dy));
+      if (cell === undefined) continue;
+      for (const other of cell) {
+        if (other !== item) nearby.push(other);
+      }
+    }
+  }
+  return nearby;
+}
+```
+
+Qancha tejaldi? Aytaylik, mingta buyum toʻr boʻylab har bir katakda oʻntaga yaqin boʻladigan qilib bir tekis sochilgan. Har bir buyumning toʻqsonga yaqin qoʻshnisi boʻladi, shuning uchun 499 500 oʻrniga jami 45 mingga yaqin juftlik tekshiruvi qoladi, yaʼni deyarli **oʻn bir baravar** kam.
+
+Katak oʻlchamini oʻzingiz tanlaysiz: yaxshi tanlov — eng yirik buyumning oʻlchami (yoki undan ikki baravar katta). Juda mayda kataklar buyum birdaniga koʻp katakni egallashiga olib keladi, juda yiriklari esa toʻrni barcha juftliklarni oddiy tekshirishga aylantiradi.
+
+“Ikki bosqichli” sxema shunday ishlaydi:
+
+1. **Qoʻpol saralash** (_broad phase_): toʻr uzoqdagi buyumlarni tezda saralab tashlab, nomzodlarni qoldiradi.
+2. **Aniq tekshiruv** (_narrow phase_): qolgan juftliklarga siz allaqachon biladigan aniq tekshiruvlar (toʻgʻri toʻrtburchaklar, doiralar) qoʻllanadi.
+
+Harakatlanuvchi buyumlar joyini oʻzgartiradi, shuning uchun toʻr fizikaning har qadamida **qaytadan quriladi**. Bu tez: buyumlar boʻylab faqat bir marta oʻtish kerak.
+
+## Yana bir nechta maslahat
+
+- **Ortiqcha ish qilmang.** Koʻrinmaydigan narsani chizish shart emas: Three.js standart boʻyicha kameraning koʻrish maydonidan tashqaridagi obyektlarni chizmaydi (har bir obyektda `frustumCulled` yoqilgan).
+- **Chizish chaqiruvlari kamroq boʻlsin.** Bir xil buyumlarni umumiy geometriya va umumiy materialdan yasang, minglab nusxani esa `InstancedMesh` orqali chizing.
+- **Meʼyoriy aniqlik.** Piksel zichligi yuqori ekranlarda nuqtalar soni kvadrat boʻyicha oʻsadi: uni `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))` buyrugʻi bilan cheklang.
+- **Soyalar va murakkab materiallar faqat kerak joyda.**
+
+<Callout type="tip">
+
+Oʻyinni u ishlashi kerak boʻlgan eng kuchsiz qurilmada tekshiring. Ishlab chiquvchining tez kompyuterida sekinlashish deyarli sezilmaydi, eski telefonda esa u birinchi oʻringa chiqadi.
+
+</Callout>
+
+## Eng muhimi
+
+- Chekli avtomat xatti-harakatni bir nechta holatdan biri va hodisalar boʻyicha oʻtishlar jadvali sifatida saqlaydi; imkonsiz birikmalar va taqiqlangan oʻtishlar oʻz-oʻzidan istisno qilinadi.
+- Soniyasiga 60 kadrda kadr byudjeti — hammasiga taxminan 16,7 ms: mantiq, fizika va chizish.
+- Avval oʻlchang (profayler, `performance.now()`), keyin aynan ogʻir joyni optimallashtiring; muddatidan oldin optimallashtirmang.
+- Obyektlar puli axlat yigʻuvchi qotishlarga sabab boʻlmasligi uchun obyektlarni doim yaratib-oʻchirish oʻrniga qayta ishlatadi; qaytarilganda obyektni dastlabki holatga keltirish kerak.
+- Makon toʻri dunyoni kataklarga boʻladi: buyum faqat oʻz katagi va sakkizta qoʻshni katakdagi buyumlar bilan tekshiriladi; katak raqami `Math.floor` orqali hisoblanadi.
+- Toʻqnashuvlar ikki bosqichda izlanadi: qoʻpol saralash (toʻr), soʻng aniq tekshiruv.

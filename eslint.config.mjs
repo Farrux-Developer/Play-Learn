@@ -4,6 +4,12 @@ import nextTs from "eslint-config-next/typescript";
 import prettier from "eslint-config-prettier/flat";
 import tseslint from "typescript-eslint";
 
+const translate =
+  "Text belongs in messages/<language>.json. Read it with useTranslations or getTranslations.";
+// The attributes whose value a person reads or hears.
+const spokenAttribute =
+  "JSXAttribute[name.name=/^(aria-(label|description|roledescription|valuetext|placeholder)|alt|placeholder|title)$/]";
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -26,6 +32,27 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
       // Numbers are safe to interpolate: `${lesson.xp} XP`.
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+    },
+  },
+  {
+    // The words of the interface are in messages/, once per language. None are written in a
+    // component: not as text, and not as a label that only a screen reader speaks.
+    files: ["app/**/*.tsx", "components/**/*.tsx", "mdx-components.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "JSXText[value=/\\p{L}/u]", message: translate },
+        {
+          selector:
+            ":matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/\\p{L}/u]",
+          message: translate,
+        },
+        { selector: `${spokenAttribute} > Literal[value=/\\p{L}/u]`, message: translate },
+        {
+          selector: `${spokenAttribute} > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+          message: translate,
+        },
+      ],
     },
   },
   {

@@ -5,7 +5,8 @@
 Play-Learn teaches IT from the first HTML tag to a professional level, as a game. A learner reads
 a short piece of theory, solves tasks that the browser checks on the spot, passes a quiz, and
 earns XP, levels and day streaks. Code Quest, a 3D platformer, brings back the questions of the
-lessons they have finished. The course is in Russian and written for someone who has never coded.
+lessons they have finished. The site and the whole course are in Uzbek, Russian and English, and
+written for someone who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
@@ -13,11 +14,18 @@ lessons they have finished. The course is in Russian and written for someone who
 
 - **A whole course.** Four tracks (Web, AI and machine learning, Backend, Game Development) of
   three modules and five lessons each: 60 lessons, 208 tasks and 300 quiz questions.
+- **Three languages.** Uzbek first, then Russian and English: the interface, the theory, every
+  task and every message of the checker. A learner can change the language on any page and keeps
+  all progress.
 - **Checked in the browser.** JavaScript, TypeScript and React tasks are compiled and run in Web
   Workers, SQL runs on SQLite compiled to WebAssembly, and HTML and CSS are judged in a sandboxed
   frame. No server ever runs a learner's code, and feedback takes a moment.
 - **No account needed.** Progress lives in the browser. An email magic link, with no password,
   syncs it between devices, and two devices merge without conflicts.
+- **Day and night.** A sun and moon button in the header switches the whole site, the 3D scenes
+  included: stars and a dark sky at night, a warm sunset and soft clouds by day. The choice is
+  remembered and applied before the page paints, so it never flashes the other theme, and both
+  themes are checked for 4.5:1 text contrast on every page.
 - **Fast and readable everywhere.** Every page is prerendered HTML, and a lesson can be read with
   JavaScript turned off. The 3D scenes load only when they are wanted.
 - **Held to its numbers.** CI measures every page of every pull request: Lighthouse on mobile
@@ -64,7 +72,7 @@ browser, and only the sign-in card is missing.
 | Command                     | What it does                                            |
 | --------------------------- | ------------------------------------------------------- |
 | `npm run dev`               | Development server on port 3000                         |
-| `npm run build`             | Production build                                        |
+| `npm run build`             | Compare the message files, then build for production    |
 | `npm run start`             | Serve the production build                              |
 | `npm run typecheck`         | Generate route types, then `tsc --noEmit`               |
 | `npm run lint`              | ESLint; a warning fails too                             |
@@ -74,6 +82,7 @@ browser, and only the sign-in card is missing.
 | `npm run test:e2e`          | Build, then the browser tests (Playwright)              |
 | `npm run test:e2e:supabase` | The sign-in tests, against a local Supabase (see below) |
 | `npm run analyze`           | Bundle reports in `.next/analyze/`                      |
+| `npm run i18n:check`        | Fail when the three message files disagree              |
 
 The browser tests need Chromium once per machine: `npx playwright install chromium`.
 
@@ -82,9 +91,11 @@ The browser tests need Chromium once per machine: `npx playwright install chromi
 ```mermaid
 flowchart TB
   subgraph build["Build time"]
-    content["content/<br/>4 tracks, 60 lessons<br/>typed data + MDX theory"]
-    prerender["Next.js 16<br/>prerenders every page"]
+    content["content/<br/>4 tracks, 60 lessons, in 3 languages<br/>typed data + MDX theory"]
+    messages["messages/<br/>uz, ru, en"]
+    prerender["Next.js 16 + next-intl<br/>prerenders every page<br/>in every language"]
     content --> prerender
+    messages --> prerender
   end
 
   subgraph browser["The learner's browser"]
@@ -112,12 +123,20 @@ flowchart TB
   sync <--> database
 ```
 
-**The course is data.** A lesson is two files in `content/tracks/<track>/<module>/`: a
+**The course is data.** A lesson is two files in `content/<language>/<track>/<module>/`: a
 TypeScript file with its tasks and quiz, typed by `content/schema.ts`, and an MDX file with its
-theory. Nothing about the course is known only at run time, so Next.js prerenders all 67 pages,
+theory. Nothing about the course is known only at run time, so Next.js prerenders all 201 pages,
 and a mistake in a lesson fails the build or a test instead of reaching a learner: Vitest runs
 the reference solution of every code and SQL task against that task's own tests, and requires the
 starter code to fail them.
+
+**Three languages, one course.** Every address names its language (`/uz`, `/ru`, `/en`); one
+without a language goes to the last one read, or to Uzbek. The words of the interface are in
+`messages/<language>.json`, typed, and compiled at build time; a script compares the three files
+before every build, and lint rejects text written in a component. The course is a tree per
+language, because a lesson's language is not only in its prose: starter pages, expected output
+and what a check looks for are in it too. A test holds the trees together: the same lessons, ids,
+answers and checks. Progress is saved by id, so it is the same in every language.
 
 **Progress is facts, never totals.** The store keeps what happened and when it first happened:
 this task was solved, this quiz was passed, this level was won, this day was active. XP, levels
@@ -131,7 +150,7 @@ compiles; each run gets a fresh worker that is terminated afterwards, which is a
 infinite loop. SQL tasks get SQLite (sql.js) and compare results; DOM and React tasks get a
 linkedom document inside the worker, with React running for real. HTML and CSS cannot be judged
 without layout, so they render in a hidden frame whose `sandbox` never allows scripts. All of it
-loads on the first press of "Проверить", so no page pays for it up front.
+loads on the first press of "Check", so no page pays for it up front.
 
 **Nothing waits.** Pages arrive whole, and every link to a track or a lesson fetches its page
 ahead while it is on screen (5 to 11 KB each), so a click opens it without asking the network.
@@ -144,7 +163,7 @@ wait, such as the figures of saved progress before they are read.
 same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
 after a lost context, the picture simply stays. Code Quest keeps its rules, levels and physics
 maths free of Three.js (`lib/game/`), so a unit test can prove that every level can be finished;
-the scene and the Rapier physics engine (about 2 MB of WebAssembly) load when "Играть" is pressed.
+the scene and the Rapier physics engine (about 2 MB of WebAssembly) load when "Play" is pressed.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's
@@ -164,6 +183,14 @@ turned down and why.
   failed test, not a broken page. There is no `any` anywhere.
 - **MDX.** Theory is prose with a few components (callouts, tables, code). It compiles at build
   time, so a lesson's text costs the reader no JavaScript.
+- **next-intl.** Routing by language, typed messages and links that keep the language, made for
+  the App Router. Messages are compiled while the site is built, so the browser gets no ICU
+  parser: the home page's scripts grew by 2.4 KB (gzip) for all of it.
+- **next-themes.** Day and night. Its inline script puts the theme's class on `<html>` before the
+  page paints (about 0.7 KB of HTML on a page), which is the part that is easy to get wrong by
+  hand: a script that runs before any element, reads the saved or the system choice, and survives
+  a restart without a flash. Its provider costs about 1 KB (gzip) of client code in the shared
+  chunk; the button's animation is the `motion` the hero already ships.
 - **Tailwind CSS 4 and shadcn/ui** (on Base UI). One set of design tokens as CSS variables, used
   by the stylesheet and mirrored for the 3D scenes. shadcn/ui copies a component's source into
   the repository, so there is no component library to fight or to ship whole.
@@ -201,8 +228,8 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run knip
-npm run test        # 750+ unit tests
-npm run test:e2e    # 190+ browser tests against a production build
+npm run test        # 2300+ unit tests
+npm run test:e2e    # 500+ browser tests against a production build
 ```
 
 CI adds two jobs that need more than a laptop usually has ready:
@@ -218,9 +245,11 @@ CI adds two jobs that need more than a laptop usually has ready:
 ## Project layout
 
 ```
-app/          Routes: the home page, /tracks, a track, a lesson, /game, the error pages
+app/          Routes, under [locale]/: the home page, /tracks, a track, a lesson, /game, error pages
 components/   UI: lesson/, game/, hero/, progress/, tracks/, three/ (the 3D scenes), ui/ (shadcn/ui)
-content/      The course: schema.ts and tracks/<track>/<module>/<lesson>.{ts,mdx}
+content/      The course: schema.ts and <language>/<track>/<module>/<lesson>.{ts,mdx}
+messages/     The words of the interface: uz.json, ru.json, en.json
+i18n/         The languages: routing, links, which messages reach the browser
 lib/          Logic without UI: progress/, sandbox/, checks/, sync/, game/, hero/
 store/        Zustand stores: progress, drafts, sync status, the game
 supabase/     Migrations, and the configuration of the local Supabase for tests
@@ -242,6 +271,7 @@ is sent, and would refuse one it does not know yet.
   boundary: reference solutions ship to the browser, and progress is trusted as the browser
   reports it. A leaderboard would need server-side checking first.
 - TypeScript tasks are compiled, not type-checked: esbuild only strips the types.
-- The course exists in Russian only.
+- In Uzbek a number is written as plain digits (`1250`), not grouped the Uzbek way (`1 250`):
+  Chrome ships no Uzbek data for `Intl` and would write it the browser's own way instead.
 - Headings are set in Space Grotesk, which has no Cyrillic, so their Russian letters are set in
   Inter.

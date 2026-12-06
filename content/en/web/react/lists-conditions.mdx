@@ -1,0 +1,118 @@
+## A lot of data, one piece of markup
+
+An application usually shows not one thing but a list: messages, goods, tasks. The data arrives as an array, and every element needs a card of its own. Writing them by hand is impossible, so React uses a method you already know, `map`.
+
+## Showing an array with `map`
+
+The method `map` turns an array of data into an array of markup, and React knows how to show such arrays whole:
+
+```jsx
+function FruitList({ fruits }) {
+  return (
+    <ul>
+      {fruits.map((fruit) => (
+        <li key={fruit}>{fruit}</li>
+      ))}
+    </ul>
+  );
+}
+
+<FruitList fruits={["apple", "pear", "plum"]} />;
+```
+
+Let us take it apart. The curly braces open JavaScript inside the markup. `fruits.map(...)` goes through the array, and for every `fruit` the function returns an `li` element. The result is an array of three `li`, and React shows it inside the `ul`.
+
+If it is an array of objects, take the properties you need:
+
+```jsx
+{
+  users.map((user) => (
+    <li key={user.id}>
+      {user.name}, {user.age} years old
+    </li>
+  ));
+}
+```
+
+<Callout type="warning">
+
+If the arrow function in `map` has curly braces, do not forget `return`. `users.map((u) => { <li>…</li> })` returns nothing, and the list will be empty. Use either round brackets without `return`, as above, or curly braces with `return`.
+
+</Callout>
+
+## What `key` is for
+
+In the example every `li` has the attribute `key`. It is required for the elements of a list. A key is an element's “passport”: by it React learns what exactly happened when the list changed. If an entry was added in the middle, React sees: “this key was not here before, I will add it; I will leave the rest alone”. Without keys it would have to guess.
+
+The rules:
+
+- a key has to be **unique among its neighbours** in the list;
+- a key has to be **stable**: the same element always has the same key;
+- the best key is an identifier from the data: `user.id`, the article number of a product;
+- the index in the array (`index`) is acceptable only for lists that never change. When elements are added, removed and reordered, the indexes shift, and React mixes the elements up.
+
+The key does not reach the component as a prop: it is a hint for React alone.
+
+## Conditional rendering
+
+An interface often has to look different depending on the data: sign in or sign out, empty or with entries, an error or success. React has no special constructs for that; ordinary JavaScript is used.
+
+### An early `return`
+
+The most readable way is to deal with the special cases at the start of the function:
+
+```jsx
+function Inbox({ messages }) {
+  if (messages.length === 0) {
+    return <p className="empty">No new messages</p>;
+  }
+
+  return (
+    <ul>
+      {messages.map((message) => (
+        <li key={message}>{message}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+### The ternary operator
+
+You cannot write `if` inside markup: curly braces accept only **expressions**. For a choice between two there is the ternary operator, `condition ? if_yes : if_no`:
+
+```jsx
+<span className={isOnline ? "badge online" : "badge offline"}>
+  {isOnline ? "Online" : "Offline"}
+</span>
+```
+
+### The `&&` operator: to show or not to show
+
+When something should be shown only if a condition holds, write `&&`:
+
+```jsx
+{
+  typing && <em>typing…</em>;
+}
+```
+
+If `typing` is false, there will be nothing in this place. If it is true, the `em` appears. It works because `a && b` returns `b` only when `a` is true, and otherwise returns `a`. And React does not draw `false`, `null` or `undefined`.
+
+<Callout type="warning">
+
+`&&` has a trap: zero. With `count` equal to 0, the expression `{count && <Badge />}` puts the digit `0` on the screen, because zero is a number, and React draws numbers. Write an explicit comparison: `{count > 0 && <Badge />}`.
+
+</Callout>
+
+## An empty state is part of the interface too
+
+A good application does not leave an empty space when there is no data. Instead of a white screen, show a hint: “No tasks yet. Add the first one”. Then a person understands that the application works and what to do next. An early `return` for an empty list is a good way to do it.
+
+## Key points
+
+- An array of data is turned into markup with the method `map`; inside JSX it is an expression in `{ }`.
+- Every element of a list needs a unique and stable `key`, best of all an identifier from the data.
+- Conditions are written in ordinary JavaScript: an early `return`, the ternary operator `? :` and the operator `&&`.
+- Beware of `{count && …}`: at zero, “0” appears on the screen.
+- Think the empty state through: a hint is better than an empty space.

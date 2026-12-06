@@ -1,0 +1,151 @@
+## Oʻzini oʻzi chaqiradigan funksiya
+
+Aytaylik, ulkan lugʻatdan soʻz topishingiz kerak. Uni oʻrtasidan ochib qaraysiz: soʻz chaproqda. Endi qarshingizda ikki baravar kichik lugʻat, masala esa oʻsha-oʻsha: lugʻatdan soʻzni topish. Topguningizcha takrorlaysiz. Masala **xuddi shunday, lekin kichikroq** masalaga keltiriladigan bunday usul **rekursiya** deb ataladi.
+
+Dasturlashda rekursiya — **oʻzini oʻzi chaqiradigan** funksiya.
+
+<Callout type="analogy">
+
+Matryoshka qoʻgʻirchogʻi. Ichida nechta qoʻgʻirchoq borligini bilish uchun ustkisini oching: ichida kichikroq matryoshka bor, unda ham oʻsha savol. Endi ochib boʻlmaydigan eng kichigiga yetasiz — va shu yerda toʻxtaysiz. Javob zanjir boʻylab orqaga qaytadi.
+
+</Callout>
+
+## Ikkita majburiy tarkibiy qism
+
+Rekursiv funksiya doim ikki qismdan iborat:
+
+1. **Bazaviy holat**: javobi darhol maʼlum boʻlgan eng oddiy vaziyat, bunda funksiya oʻzini endi **chaqirmaydi**.
+2. **Rekursiya qadami**: masalani biroz soddarogʻiga keltirish va u uchun oʻzini oʻzi chaqirish.
+
+Klassik misol — **faktorial**. 5 sonining faktoriali — `5 · 4 · 3 · 2 · 1 = 120`. Bu yana `5 · (4 ning faktoriali)` hamdir:
+
+```javascript
+function factorial(n) {
+  if (n <= 1) return 1; // bazaviy holat
+  return n * factorial(n - 1); // rekursiya qadami
+}
+
+console.log(factorial(5)); // 120
+```
+
+Bu qanday bajariladi? `factorial(5)` `factorial(4)` ning javobini kutadi, u esa `factorial(3)` ni kutadi va shu tariqa darhol 1 qaytaradigan `factorial(1)` gacha boradi. Soʻng javoblar orqaga qaytadi: `2 · 1 = 2`, `3 · 2 = 6`, `4 · 6 = 24`, `5 · 24 = 120`.
+
+Har bir chaqiruv xotirada **chaqiruvlar stekida** saqlanadi (oldingi darsdagi stek esingizdami?). Bazaviy holat unutilsa, chaqiruvlar hech qachon tugamaydi va stek toʻlib ketadi: “Maximum call stack size exceeded”. Bu xatoni qachondir albatta uchratasiz — uning sababi deyarli doim bazaviy holatning yoʻqligi yoki unga yetib boʻlmasligida.
+
+## Rekursiya qachon qulay
+
+Maʼlumotlar tuzilmasining oʻzi rekursiv boʻlganda rekursiya ayniqsa tabiiy. Masalan, **ichma-ich roʻyxatlar**:
+
+```javascript
+function flatten(nested) {
+  const result = [];
+  for (const item of nested) {
+    if (Array.isArray(item))
+      result.push(...flatten(item)); // ichma-ich element — yoyamiz
+    else result.push(item);
+  }
+  return result;
+}
+
+console.log(flatten([1, [2, [3, [4]], 5]])); // [1, 2, 3, 4, 5]
+```
+
+Ichma-ich joylashuv darajalari nechta ekani oldindan nomaʼlum, shuning uchun sikl bilan ish bitmaydi, rekursiya esa buni qiynalmay uddalaydi: ichki roʻyxat ham xuddi shu usul bilan qayta ishlanadi.
+
+## Daraxtlar
+
+**Daraxt** — har bir elementining (tugunining) “avlodlari” boʻlishi mumkin boʻlgan tuzilma. Atrofingiz daraxtlarga toʻla: diskdagi papkalar, HTML sahifa tuzilishi, kitob mundarijasi, oila shajarasi. Eng yuqoridagi tugun **ildiz**, avlodsiz tugunlar esa **barglar** deb ataladi.
+
+Eng oddiysi — **ikkilik** daraxt: tugunning koʻpi bilan ikkita avlodi bor, chap va oʻng.
+
+```javascript
+const tree = {
+  value: 1,
+  left: { value: 2, left: null, right: null },
+  right: { value: 3, left: null, right: null },
+};
+```
+
+Daraxtga oid har qanday masala rekursiv yechiladi: tugun bilan nima qilish kerak, soʻng xuddi shuni ikkala shox bilan. Bazaviy holat — boʻsh shox (`null`).
+
+```javascript
+function treeDepth(node) {
+  if (node === null) return 0;
+  return 1 + Math.max(treeDepth(node.left), treeDepth(node.right));
+}
+
+function sumTree(node) {
+  if (node === null) return 0;
+  return node.value + sumTree(node.left) + sumTree(node.right);
+}
+```
+
+Tugunning chuqurligi — bir (uning oʻzi uchun) va chuqurroq shoxning chuqurligi. Yigʻindi — tugunning qiymati va shoxlarning yigʻindilari. Qisqa kod istalgan shakldagi daraxtni qanday aylanib chiqishiga eʼtibor bering.
+
+Daraxtlar maʼlumotlar bazalarining (indekslar daraxt koʻrinishida saqlanadi), fayl tizimlarining va brauzerning (DOM ham daraxt) asosi boʻlib xizmat qiladi.
+
+## Graflar
+
+Tugunlar orasidagi aloqalar iyerarxiya hosil qilmasa, **graf** paydo boʻladi: tugunlar va ular orasidagi aloqalar. Bu yoʻllar xaritasi (shaharlar va yoʻllar), ijtimoiy tarmoq (odamlar va doʻstlik), internet (sahifalar va havolalar). Tugunlar **uchlar**, aloqalar esa **qirralar** deb ataladi.
+
+Grafni har bir tugun uchun qoʻshnilari sanab oʻtilgan obyekt sifatida saqlash qulay:
+
+```javascript
+const graph = {
+  A: ["B", "C"],
+  B: ["D"],
+  C: ["D"],
+  D: [],
+};
+```
+
+### Eng qisqa yoʻl: eniga aylanib chiqish
+
+A dan D gacha nechta “bekat” bilan yetib borish mumkinligini qanday topamiz? **Eniga** aylanib chiqish “doiralar” boʻylab boradi: avval boshlangʻich tugunning barcha qoʻshnilari, soʻng qoʻshnilarning qoʻshnilari va hokazo. Maqsadga birinchi boʻlib yetgani eng qisqa yoʻlni bosib oʻtgan boʻladi. **Navbat** kerak: tugunlar topilish tartibida qayta ishlanadi.
+
+```javascript
+function shortestPath(graph, from, to) {
+  const queue = [[from, 0]]; // juftliklar: tugun va ungacha boʻlgan masofa
+  const visited = new Set([from]);
+
+  while (queue.length > 0) {
+    const [node, distance] = queue.shift();
+    if (node === to) return distance;
+
+    for (const neighbour of graph[node] ?? []) {
+      if (!visited.has(neighbour)) {
+        visited.add(neighbour);
+        queue.push([neighbour, distance + 1]);
+      }
+    }
+  }
+  return -1; // yoʻl yoʻq
+}
+```
+
+`visited` toʻplami — sikllardan himoya. A B bilan, B esa A bilan bogʻlangan boʻlsa, bu belgisiz qidiruv abadiy aylanib yurar edi.
+
+Navbat oʻrniga **stek** (yoki rekursiya) olinsa, aylanib chiqish “chuqurlikka” ketadi: bitta shox boʻylab tugunma-tugun boshi berk joygacha, soʻng orqaga qaytish. Har bir yondashuv oʻz masalalari uchun yaxshi: eniga — eng qisqa yoʻllar uchun, chuqurlikka — “tugunga yetib boʻladimi” degan tekshiruv va barcha variantlarni koʻrib chiqish uchun.
+
+## Rekursiya siklga qarshi
+
+Har qanday rekursiyani sikl bilan (koʻpincha stek yordamida) almashtirish mumkin va aksincha. Qaysi birini tanlash kerak?
+
+- **Daraxtlar va ichma-ich maʼlumotlar** uchun rekursiya odatda qisqaroq va tushunarliroq.
+- **Oddiy takrorlash** (yigʻindilar, birma-bir koʻrib chiqish) uchun sikl ishonchliroq va stekni sarflamaydi.
+- Juda **chuqur** rekursiyada (oʻn minglab chaqiruv) sikl xavfsizroq.
+
+<Callout type="warning">
+
+Sodda rekursiya baʼzan dahshatli darajada sekin: `fib(n - 1) + fib(n - 2)` koʻrinishida hisoblangan Fibonachchi sonlari bir xil narsani millionlab marta qayta hisoblaydi (murakkabligi O(2ⁿ)). Davosi — hisoblangan natijalarni `Map` da eslab qolish (**memoizatsiya**) yoki sikl bilan hisoblash.
+
+</Callout>
+
+## Eng muhimi
+
+- Rekursiya — funksiya masalaning soddaroq qismi uchun oʻzini chaqiradi; bazaviy holat va rekursiya qadami kerak.
+- Yetib boriladigan bazaviy holat boʻlmasa, chaqiruvlar steki toʻlib ketadi.
+- Daraxtlar (avlodli tugunlar) rekursiv aylanib chiqiladi: tugunni, soʻng uning shoxlarini qayta ishlash.
+- Graf — tugunlar va aloqalar; “tugun → qoʻshnilar roʻyxati” koʻrinishida saqlanadi.
+- Eniga aylanib chiqish (navbat) eng qisqa yoʻlni topadi; tashrif buyurilgan tugunlar toʻplami sikllardan himoya qiladi.
+- Oddiy takrorlar uchun sikl, ichma-ich tuzilmalar uchun rekursiya yaxshiroq.

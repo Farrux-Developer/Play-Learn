@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { CourseLink } from "@/components/tracks/course-link";
 
 type Crumb = {
@@ -8,8 +9,10 @@ type Crumb = {
 };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
+  const t = useTranslations("Tracks");
+
   return (
-    <nav aria-label="Вы здесь">
+    <nav aria-label={t("breadcrumbs")}>
       <ol className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
         {items.map(({ label, href }, index) => (
           <li key={index} className="flex items-center gap-1">

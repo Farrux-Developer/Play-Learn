@@ -1,0 +1,192 @@
+## How movement appears on the screen
+
+Animation in games is built the same way as in a cartoon: quickly changing pictures, which we call **frames**. For every frame a game does two things: it **changes the scene** (moves things a little) and **draws it**. If this is done 60 times a second, the eye sees smooth movement.
+
+In a browser the function `requestAnimationFrame` serves for this. The name is long, but the meaning is simple: “call my function before the next frame is drawn”.
+
+```javascript
+function frame() {
+  requestAnimationFrame(frame); // ask to be called in the next frame
+  cube.rotation.y += 0.02; // change the scene
+  renderer.render(scene, camera); // draw
+}
+frame();
+```
+
+The function itself asks to be run again, and the result is an endless **game loop** (we will talk about it in detail in the module on physics). The browser calls it exactly as many times a second as the monitor can show, and spends no effort when the tab is hidden.
+
+## The problem: every monitor has a different frequency
+
+The code above works, but it has a hidden flaw. A rotation “by 0.02 of a radian a frame” means different speeds on different computers:
+
+| Monitor          | Frames a second | Rotation in a second |
+| ---------------- | --------------- | -------------------- |
+| Ordinary (60 Hz) | 60              | 1.2 radians          |
+| Gaming (144 Hz)  | 144             | 2.88 radians         |
+
+A player with a good monitor gets a game more than twice as fast! Worse still, the frequency jumps about even for one player: the scene has become more complex, and the frames come less often.
+
+## The solution: the time since the last frame
+
+It is fixed like this: we move things not “by a step a frame” but **“by speed × time”**. We need to know how much time (in seconds) has passed since the last frame. This value is called **delta** (“the difference”). The class `THREE.Timer` helps to measure time:
+
+```javascript
+const timer = new THREE.Timer();
+timer.connect(document); // do not pile up time while the tab is hidden
+
+function frame(timestamp) {
+  requestAnimationFrame(frame);
+
+  timer.update(timestamp); // “mark” the time of the new frame
+  const delta = timer.getDelta(); // seconds since the last frame, for example 0.0166
+
+  cube.rotation.y += 2 * delta; // 2 radians a second
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(frame);
+```
+
+Now the speed is measured in units that make sense: “2 radians a second”, “3 metres a second”. At 60 Hz `delta` is about `0.0166`, at 144 Hz it is `0.0069`, and over a second the products `speed × delta` always add up to the same thing.
+
+<Callout type="analogy">
+
+Imagine walking at 5 kilometres an hour. How far will you go in 12 minutes? You multiply the speed by the time: 5 × 0.2 of an hour = 1 kilometre. A game does the same every frame, only the stretches of time are shorter: thousandths of a second.
+
+</Callout>
+
+A timer has one more useful function: `timer.getElapsed()` returns **the total time since the start** in seconds. It is good for wave-like movements:
+
+```javascript
+const t = timer.getElapsed();
+coin.position.y = 1 + Math.sin(t * 3) * 0.2; // the coin bobs gently
+coin.rotation.y = t * 2; // and spins
+```
+
+<Callout type="warning">
+
+In old tutorials you will meet `THREE.Clock`. In current versions of Three.js it is considered deprecated, and `THREE.Timer` is recommended instead: its values do not change on repeated calls of `getDelta()` in one frame and do not “jump” after you come back to a hidden tab.
+
+</Callout>
+
+## Smoothness: catching up with a target
+
+Often an object has to be not moved at a constant speed but **drawn smoothly towards a target**: the camera follows the hero, the needle of a gauge reaches its value, a menu slides onto the screen. The simplest way is called **linear interpolation**:
+
+```javascript
+x = THREE.MathUtils.lerp(x, target, 0.1); // every frame we cover 10% of the way that is left
+```
+
+The object starts quickly and slows down near the target: the movement comes out soft. But this way has the same problem as before: at 144 Hz the object catches the target up twice as fast as at 60 Hz. The fix is the function `THREE.MathUtils.damp`, which takes `delta` into account:
+
+```javascript
+camera.position.x = THREE.MathUtils.damp(camera.position.x, player.position.x, 4, delta);
+```
+
+The third number (4) is the “stiffness”: the greater it is, the faster the camera catches the hero up. Two frames of 8 milliseconds give the same result as one frame of 16 milliseconds, so everything is fair at any frequency.
+
+## How to find out what the player clicked
+
+Now the second half of the lesson. The player clicked on the screen. The screen is flat, and the scene is three-dimensional: **which thing did the player mean?**
+
+The answer comes from a technique called **raycasting**. Imagine a laser pointer shining from your eye (the camera) through the chosen point of the screen into the depth of the scene. The first thing the ray touches is the one the player pointed at.
+
+In Three.js this is three steps.
+
+### Step 1. From pixels to normalised coordinates
+
+The mouse reports its position in pixels. The origin is the top left corner, and the Y axis points down. Three.js expects **normalised device coordinates** (_NDC_): X from −1 (the left edge) to +1 (the right), Y from −1 (the bottom edge) to +1 (the top). The centre of the canvas is `(0, 0)`.
+
+```javascript
+function ndcFromPixels(x, y, width, height) {
+  return new THREE.Vector2(
+    (x / width) * 2 - 1, // 0..width  → -1..1
+    -(y / height) * 2 + 1, // 0..height → 1..-1 (the Y axis is flipped!)
+  );
+}
+```
+
+<Callout type="warning">
+
+The most common mistake: forgetting that the Y axis points down in pixels and up in NDC. If a click at the top of the screen picks a thing at the bottom, look for a missing minus in the formula.
+
+</Callout>
+
+### Step 2. Casting the ray
+
+```javascript
+const raycaster = new THREE.Raycaster();
+raycaster.setFromCamera(ndc, camera); // a ray from the camera through this point
+```
+
+### Step 3. Seeing what it crossed
+
+```javascript
+const hits = raycaster.intersectObjects(scene.children, true);
+const first = hits.length > 0 ? hits[0] : null;
+```
+
+`hits` is an array of hits, **sorted from the nearest to the furthest**. Every hit has:
+
+| Field      | What it is                                                        |
+| ---------- | ----------------------------------------------------------------- |
+| `object`   | the object that was crossed (a mesh)                              |
+| `distance` | the distance from the camera to the point of the hit              |
+| `point`    | the point of the hit in the three-dimensional world (a `Vector3`) |
+
+If the ray touched nothing, the array is empty. The second argument `true` makes it look inside nested objects too, in groups for example.
+
+### All together: a click on a thing
+
+```javascript
+canvas.addEventListener("click", (event) => {
+  const rect = canvas.getBoundingClientRect(); // where the canvas is on the page
+  const ndc = ndcFromPixels(
+    event.clientX - rect.left,
+    event.clientY - rect.top,
+    rect.width,
+    rect.height,
+  );
+
+  const target = pickObject(scene, camera, ndc);
+  if (target) {
+    target.material.color.set(0xf59e0b); // highlight what was picked
+  }
+});
+```
+
+The line with `getBoundingClientRect` is needed because the mouse reports coordinates relative to the browser window, and we need them relative to the canvas itself.
+
+## What else a ray can do
+
+Raycasting is one of a game programmer's main tools:
+
+- **A shot.** A ray from the barrel in the direction of the sight: the first one it hits takes the damage.
+- **Click to move.** A ray from the camera into the floor: the point of the hit (`point`) is where the hero will go.
+- **A highlight on hover.** A ray checks what the cursor is looking at every time the mouse moves.
+- **Line of sight.** A ray from an enemy to the player: if there is a wall on the way, the enemy does not see the player.
+
+<Callout type="tip">
+
+Raycasting is costly: Three.js checks the intersection with every triangle. Do it only when needed (on a click or when the mouse moves, not in every frame in a row), and pass to `intersectObjects` only the objects that can be picked, not the whole scene.
+
+</Callout>
+
+## And how it is in React Three Fiber
+
+This project uses the library React Three Fiber for 3D, which hides part of the routine. It has the same loop and the same ideas: the hook `useFrame` is called in every frame and gets `delta`, and on meshes you can write the handlers `onClick` and `onPointerOver`, which use a `Raycaster` under the bonnet.
+
+```javascript
+useFrame((state, delta) => {
+  meshRef.current.rotation.y += 2 * delta;
+});
+```
+
+Understanding what is hidden inside, you will easily find your way in these handy wrappers too.
+
+## Key points
+
+- Animation is a loop: change the scene, draw a frame, ask for the next one (`requestAnimationFrame`).
+- Move things by `speed × delta`, where `delta` is the seconds since the last frame (`timer.update(timestamp)` and `timer.getDelta()`): then the speed does not depend on the frame rate.
+- To catch a target up smoothly use `THREE.MathUtils.damp`, not `lerp` with a constant step.
+- To pick a thing with the mouse: pixels are converted to normalised coordinates (the Y axis is flipped), a `Raycaster` is cast with `setFromCamera`, and the first hit from `intersectObjects` is taken.
+- Raycasting is also used for shots, clicks on the floor and checks of visibility, but doing it in every frame is costly.

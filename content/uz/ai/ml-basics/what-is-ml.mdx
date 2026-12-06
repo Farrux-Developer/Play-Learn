@@ -1,0 +1,90 @@
+## Aqlli dasturlar: ular qayerdan keladi
+
+Telefon yuzingizni taniganda, pochta spamni yashirganda, navigator tirbandlikni oldindan aytganda biz “sunʼiy intellekt” deymiz. Lekin bu soʻzlar ortida nima turibdi? Keling, sehr-jodusiz tushunib olamiz.
+
+**Sunʼiy intellekt (SI)** — odatda inson aqlini talab qiladigan masalalarni yechadigan dasturlarning keng nomi: tanish, nutqni tushunish, qaror qabul qilish.
+
+**Mashinali oʻqitish (ML, _machine learning_)** — bunday dasturlarni yaratishning eng muvaffaqiyatli usuli. Gʻoya oddiy: qoidalar yozish oʻrniga biz kompyuterga **koʻp misol** koʻrsatamiz, qonuniyatlarni esa u oʻzi topadi.
+
+**Chuqur oʻqitish** — mashinali oʻqitishning qonuniyatlarni neyron tarmoqlar izlaydigan boʻlimi. Ularni ikkinchi modulda oʻrganamiz.
+
+<Callout type="analogy">
+
+Bolaga mushukni itdan farqlashni ikki usulda oʻrgatish mumkin. Birinchisi — qoidalarni aytib turib yozdirish: “mushukning moʻylovi falon uzunlikda, koʻz qorachigʻi tik…”. Ikkinchisi — shunchaki yuzta rasm koʻrsatib, har safar unda kim borligini aytish. Bola oʻzi tushunib oladi. Mashinali oʻqitish — ana shu ikkinchi usul.
+
+</Callout>
+
+## Qoidalar va oʻqitish
+
+Aytaylik, spam filtrini yozyapmiz. Qoidalar oʻylab topish mumkin:
+
+```javascript
+function isSpam(text) {
+  const lower = text.toLowerCase();
+  return lower.includes("bepul") || lower.includes("yutuq");
+}
+```
+
+Avvaliga hammasi yaxshi. Lekin qoʻshnilardan kelgan “Bu yerda bepul toʻxtash mumkin emas” degan xat spamga tushadi, firibgar esa shunchaki “be-pul” deb yozib, qoidani chetlab oʻtadi. Istisnolarni cheksiz qoʻshib borishga toʻgʻri keladi.
+
+Mashinali oʻqitishda boshqacha yoʻl tutamiz: “spam” va “spam emas” deb belgilangan minglab xatlarni yigʻamiz va dasturdan ularni qaysi belgilar farqlashini topishni soʻraymiz. U odam yozib qoʻymaydigan bogʻlanishlarni payqaydi: soʻz birikmalari, uzunlik, havolalar soni.
+
+## Har qanday oʻqitish nimalardan iborat
+
+1. **Maʼlumotlar** — misollar. Masalan, xatlar va ularga qoʻyilgan belgilar.
+2. **Model** — kirishga qarab bashorat beradigan funksiya. Uning **parametrlari** — tanlash mumkin boʻlgan sonlari bor.
+3. **Oʻqitish** — bashoratlar misollarga yaxshiroq mos kelishi uchun parametrlarni tanlash jarayoni.
+4. **Bashorat** (u yana **xulosa chiqarish**, _inference_ deb ham ataladi) — oʻqitilgan modelning yangi maʼlumotlar ustida ishlashi.
+
+Eng sodda model — toʻgʻri chiziq formulasi. Aytaylik, kvartirani baholayapmiz:
+
+```javascript
+function predictPrice(model, area) {
+  return model.perMeter * area + model.base;
+}
+
+const model = { perMeter: 100, base: 5000 };
+console.log(predictPrice(model, 40)); // 9000
+```
+
+Bu yerda `perMeter` va `base` — parametrlar. Ular omadsiz tanlansa, model xato qiladi. **Oʻqitish — misollardagi xato eng kichik boʻladigan parametr qiymatlarini izlash.**
+
+## Misollardan oʻrganamiz: eng sodda holat
+
+Tasavvur qiling, model — bitta chegara. Sizga misollar berildi: 10 va 18 darajada odam “issiq emas” deb javob beradi, 26 va 30 darajada esa “issiq” deydi. Chegara qayerdan oʻtadi? Eng iliq “issiq emas” bilan eng salqin “issiq” ning oʻrtasini olish oqilona: (18 + 26) / 2 = 22. Biz hozirgina bitta parametrli **modelni** toʻrtta misol asosida **oʻqitdik**.
+
+```javascript
+function learnThreshold(examples) {
+  const hot = examples.filter((e) => e.label).map((e) => e.value);
+  const cold = examples.filter((e) => !e.label).map((e) => e.value);
+  return (Math.max(...cold) + Math.min(...hot)) / 2;
+}
+```
+
+Haqiqiy modellar ham xuddi shunday tuzilgan, faqat parametrlari millionlab, ularni esa odam emas, maxsus algoritm tanlaydi (uni shu modulda yozamiz).
+
+## Masala turlari
+
+| Turi            | Nima qilamiz                        | Misollar                             |
+| --------------- | ----------------------------------- | ------------------------------------ |
+| **Tasniflash**  | toifani tanlaymiz                   | spammi yoki yoʻq; mushukmi yoki itmi |
+| **Regressiya**  | sonni bashorat qilamiz              | kvartira narxi, ertangi harorat      |
+| **Klasterlash** | oʻxshashlarni yordamsiz guruhlaymiz | xaridorlar segmentlari               |
+
+Har bir misolning toʻgʻri javobi (“belgisi”) boʻlsa, bu **oʻqituvchi bilan oʻqitish** — tasniflash va regressiya shunga kiradi. Javoblar boʻlmasa va model tuzilmani oʻzi izlasa — **oʻqituvchisiz oʻqitish**. Uchinchi tur ham bor — **mustahkamlash orqali oʻqitish**, unda dastur omadli harakatlari uchun mukofot oladi (oʻyin oʻynashga va robotlarni boshqarishga shunday oʻrgatiladi).
+
+## Modellardan nimani kutish kerak
+
+- **Model xato qiladi.** U haqiqatni emas, qonuniyatlarni topadi. Vazifa — xatolar nol boʻlishi emas, kam boʻlishi.
+- **Hammasini maʼlumot hal qiladi.** Misollarda xato, bir tomonga ogʻish boʻlsa yoki biror guruh yetishmasa, model buni meros qilib oladi.
+- **Model faqat oʻrgatilgan narsasini biladi.** Itlar suratida oʻqitilgan boʻlsa, u har qanday narsani maʼnosiz ravishda it deb ataydi.
+
+Shuning uchun yaxshi ML mutaxassisi murakkab formulalardan koʻra maʼlumotlar va tekshiruv haqida koʻproq oʻylaydi.
+
+## Eng muhimi
+
+- Mashinali oʻqitish — qoʻlda yozilgan qoidalar oʻrniga misollardan qonuniyat izlash.
+- Model — parametrlari bor funksiya; oʻqitish — parametrlarni maʼlumotlar asosida tanlash.
+- Masalalar tasniflash (toifa), regressiya (son) va klasterlashga (guruhlar) boʻlinadi.
+- Maʼlumotlarda toʻgʻri javoblar boʻlsa, bu oʻqituvchi bilan oʻqitish.
+- Modellar xato qiladi, natija esa maʼlumotlar sifatiga bogʻliq.

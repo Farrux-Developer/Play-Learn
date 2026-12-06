@@ -1,0 +1,152 @@
+## Bitta qiymat kamlik qiladi
+
+Oʻzgaruvchi bitta qiymatni saqlaydi. Lekin hayotda maʼlumot koʻp boʻladi: xaridlar roʻyxati, savatdagi mahsulotlar, foydalanuvchilar profillari. Buning uchun JavaScriptda ikki asosiy “quti” turi bor:
+
+- **massiv** — qiymatlarning tartiblangan roʻyxati;
+- **obyekt** — nomlangan xossalar toʻplami, bitta narsaning tavsifi.
+
+## Massivlar
+
+Massiv kvadrat qavs ichida yoziladi, qiymatlar vergul bilan ajratiladi:
+
+```javascript
+const fruits = ["olma", "nok", "olxoʻri"];
+const scores = [10, 7, 9, 3];
+```
+
+Elementlar raqamlanadi, bunda sanoq **noldan** boshlanadi: birinchisining raqami 0, ikkinchisiniki 1. Bu raqam **indeks** deb ataladi.
+
+```javascript
+console.log(fruits[0]); // "olma"
+console.log(fruits[2]); // "olxoʻri"
+console.log(fruits.length); // 3 — nechta element borligi
+console.log(fruits[10]); // undefined — bunday element yoʻq
+```
+
+Oxirgi element har doim `fruits[fruits.length - 1]` boʻladi.
+
+### Massivni oʻzgartirish
+
+```javascript
+fruits.push("gilos"); // oxiriga qoʻshish
+fruits.pop(); // oxiridan olib tashlash (va olinganini qaytarish)
+fruits[0] = "banan"; // elementni almashtirish
+fruits.includes("nok"); // true — shunday qiymat bormi
+```
+
+`fruits` massivi `const` bilan eʼlon qilingan boʻlsa ham, uning ichidagini oʻzgartirish mumkin: `const` faqat nomga **boshqa** massivni berishni taqiqlaydi.
+
+### Aylanib chiqish
+
+Barcha elementlarni bosib oʻtishning eng oson usuli — `for…of` sikli:
+
+```javascript
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+```
+
+## `map`, `filter` va `reduce` metodlari
+
+Odatiy vazifalar uchun massivlarning tayyor metodlari bor. Ularning har biriga funksiya uzatasiz — oʻsha “amal”ning oʻzini.
+
+**`map`** — har bir elementni oʻzgartirib, xuddi shu uzunlikdagi yangi massiv hosil qiladi:
+
+```javascript
+const prices = [100, 250, 40];
+const withTax = prices.map((price) => price * 1.2); // [120, 300, 48]
+```
+
+**`filter`** — faqat mos elementlarni qoldiradi:
+
+```javascript
+const big = prices.filter((price) => price > 50); // [100, 250]
+```
+
+**`reduce`** — butun massivni bitta qiymatga, masalan yigʻindiga keltiradi:
+
+```javascript
+const total = prices.reduce((sum, price) => sum + price, 0); // 390
+```
+
+`reduce` ikkita argument oladi: funksiya (“navbatdagi elementni yakuniy natijaga qanday qoʻshish”) va natijaning boshlangʻich qiymati (bu yerda 0).
+
+Metodlarni zanjir qilib ulash mumkin: “kattalarni ol, keyin ularning ismlarini chiqar”.
+
+```javascript
+const names = people.filter((p) => p.age >= 18).map((p) => p.name);
+```
+
+<Callout type="tip">
+
+`map` va `filter` dastlabki massivni oʻzgartirmaydi, yangisini qaytaradi. Bu qulay: boshlangʻich maʼlumotlar tegilmagan holda qoladi va xato chiqqanda ularni tushunish oson boʻladi.
+
+</Callout>
+
+## Obyektlar
+
+Bitta narsani — odamni, mahsulotni, xatni — tasvirlash kerak boʻlsa, **obyekt** ishlatiladi. Unda har bir qiymatning **kalit** deb ataladigan nomi bor:
+
+```javascript
+const user = {
+  name: "Lola",
+  age: 27,
+  isStudent: false,
+};
+```
+
+U jingalak qavs ichida yoziladi: kalit, ikki nuqta, qiymat, juftliklar orasida vergul. Xossalar nuqta orqali oʻqiladi va oʻzgartiriladi:
+
+```javascript
+console.log(user.name); // "Lola"
+user.age = 28; // oʻzgartirish
+user.city = "Xiva"; // yangi xossa qoʻshish
+delete user.isStudent; // oʻchirish
+```
+
+Xossa nomi oʻzgaruvchida tursa yoki ichida boʻsh joy boʻlsa, kvadrat qavslar ishlatiladi:
+
+```javascript
+const key = "age";
+console.log(user[key]); // 28
+```
+
+Xossaning qiymati istalgan narsa boʻlishi mumkin: son, satr, massiv, boshqa obyekt, funksiya.
+
+```javascript
+const order = {
+  id: 7,
+  items: [
+    { title: "Non", price: 40 },
+    { title: "Sut", price: 90 },
+  ],
+  customer: { name: "Lola" },
+};
+
+console.log(order.items[1].title); // "Sut"
+console.log(order.customer.name); // "Lola"
+```
+
+Obyektlar massivi — dasturlardagi maʼlumotlarning eng koʻp uchraydigan shakli: foydalanuvchilar roʻyxati, xabarlar tasmasi, mahsulotlar katalogi. U bilan doimiy ishlaysiz.
+
+## Takrorni sanash: obyekt lugʻat sifatida
+
+Obyektdan “kalit → son” koʻrinishidagi lugʻat sifatida foydalanish qulay. Klassik usul — biror narsa necha marta uchraganini sanash:
+
+```javascript
+const counts = {};
+for (const letter of "dada") {
+  counts[letter] = (counts[letter] ?? 0) + 1;
+}
+console.log(counts); // { d: 2, a: 2 }
+```
+
+`counts[letter] ?? 0` yozuvi shuni anglatadi: “qiymatni ol, u hali yoʻq boʻlsa (`undefined`), 0 ni ol”.
+
+## Eng muhimi
+
+- `[a, b, c]` massivi — tartiblangan roʻyxat, indekslar 0 dan boshlanadi, uzunligi — `length`.
+- `push` va `pop` massiv oxirini oʻzgartiradi; `for…of` elementlarni aylanib chiqadi.
+- `map` oʻzgartiradi, `filter` saralab oladi, `reduce` bitta qiymatga keltiradi.
+- `{ kalit: qiymat }` obyekti bitta narsani tasvirlaydi, xossalar nuqta yoki `[ ]` orqali oʻqiladi.
+- Obyektlar massivi — dasturlardagi maʼlumotlarning asosiy shakli.

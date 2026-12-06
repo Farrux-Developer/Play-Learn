@@ -1,0 +1,116 @@
+## Luck is the main seasoning of games
+
+A roll of the die, a rare thing dropping from a chest, an unexpected turn: randomness makes games alive. It creates tension (“what will come up?”), the joy of luck and the wish to try once more. But luck has to be **measured out**: with too little of it a game is predictable, and with too much the player stops feeling that the result depends on them.
+
+A computer can “roll a die” with a **random number generator**. In JavaScript that part is played by `Math.random()`: every call returns a new number from 0 to 1 (0 is included, 1 is not).
+
+## A random whole number
+
+Usually we need not a number with a fraction but a whole one: a side of a die, the number of a card, a square on the board. The conversion takes a few steps:
+
+```javascript
+function rollDie(sides, random) {
+  return Math.floor(random() * sides) + 1;
+}
+```
+
+1. `random()` gives a number from 0 to almost 1;
+2. multiplying by `sides` stretches the range to `[0, sides)`: for a six-sided die these are the numbers from 0 to almost 6;
+3. `Math.floor` drops the fraction: the result is whole numbers from 0 to 5;
+4. `+ 1` shifts the range to `1…6`.
+
+Notice that we **pass** the function `random` **as an argument**. In the game `Math.random` goes here, and in the tests a stand-in function that returns numbers known in advance. Then the “randomness” in the tests can be predicted, and the edge cases (the smallest and the greatest number) can be checked. The technique is very useful: **anything that depends on chance or on time is better passed in from outside**.
+
+## Probability: a short course
+
+A **probability** is a number from 0 to 1 (or from 0% to 100%) that shows how much an event is to be expected. For a die the chance of a six is `1/6`, about 17%.
+
+- Events are **independent** if the outcome of one does not affect the other. Every roll of a die is independent of the one before.
+- The probability of two independent events in a row is the product: two sixes in a row is `1/6 × 1/6 = 1/36`.
+- The probability of “at least once in N attempts” is found through the opposite event: the chance of never succeeding is `(1 − p)^N`, and of “at least once” it is `1 − (1 − p)^N`. With a chance of 2%, over a hundred attempts the chance of at least one success is `1 − 0.98^100`, about 87%, which means that the unlucky 13% will not get the reward even once.
+
+### The gambler's fallacy
+
+Many people think: “a six has come up five times in a row, it is time for something else”. This mistake is called the **gambler's fallacy**. A die has no memory: on the sixth roll the chance of a six is still `1/6`. But people tend to see patterns, and games have to allow for the fact that a run of failures **seems** unjust even when statistically everything is normal.
+
+## Loot tables with weights
+
+Items of different rarity drop from a chest. The chances are often written as **weights**: a common item weighs 70, a rare one 25, an epic one 5. The chance of an item is its weight divided by the sum: 70 out of 100, 25 out of 100, 5 out of 100. The choice is made like this: we roll a number from 0 to the sum of the weights and go through the items, adding up the weight, until we “jump over” the roll.
+
+```javascript
+function weightedPick(items, random) {
+  const total = items.reduce((sum, item) => sum + item.weight, 0);
+  const roll = random() * total;
+
+  let passed = 0;
+  for (const item of items) {
+    passed += item.weight;
+    if (roll < passed) return item.name;
+  }
+  return items[items.length - 1].name;
+}
+```
+
+Imagine a strip 100 long, divided into three pieces of length 70, 25 and 5. The roll is a point on the strip, and the piece it lands on wins. The weights need not add up to 100: they may be 3 and 1, or 0.5 and 0.5. What matters is the proportion.
+
+This is very handy for tuning loot: to make an item half as frequent, it is enough to halve its weight, without recalculating the rest.
+
+## Protection from bad luck
+
+Imagine a reward with a chance of 2%. On average it drops on the 50th attempt, but some players get nothing even after a hundred attempts: mathematically that is normal, and for a person it is unbearable. So designers add **protection from bad luck** (a _pity timer_): the chance grows after a run of failures.
+
+```javascript
+function dropChance(failures, baseChance, pityStart, step) {
+  if (failures < pityStart) return baseChance;
+  return Math.min(1, baseChance + (failures - pityStart + 1) * step);
+}
+```
+
+Before the threshold the chance is the usual one. Then it grows by `step` with every failure until it equals 1. So the reward is guaranteed no later than a certain attempt, and the player knows that bad luck does not last for ever.
+
+Another technique is the **“bag”**: instead of independent rolls, all the possible outcomes are put into a bag and drawn one at a time without putting them back. When the bag is empty, it is filled again. Bad runs are then impossible: this is how games with falling blocks avoid long “droughts” of one and the same piece.
+
+## Randomness that can be repeated
+
+Sometimes “randomness” has to be **repeatable**: all the players get the same level in the “task of the day”, a recording of a game replays exactly, and a bug that arose on a “random” level can be found. A **seeded generator** is used for this. It produces numbers by a formula, and the same starting number always gives the same sequence.
+
+```javascript
+function createRng(seed) {
+  let state = seed;
+  return () => {
+    state = (state * 1664525 + 1013904223) % 4294967296;
+    return state / 4294967296;
+  };
+}
+
+const random = createRng(42);
+console.log(random(), random()); // always the same two numbers
+```
+
+This is how a **linear congruential generator** works. Its idea is simple: every next number is made from the one before by multiplying, adding and taking the remainder. The numbers look random, though the seed determines them completely. Notice that `Math.random()` does not let you set a seed, so for repeatability you need a generator of your own.
+
+## The ethics of randomness
+
+Paid “boxes” with random loot resemble gambling in how they work: a person pays for a chance and often spends more than they planned. Children are especially vulnerable. Many countries already restrict such mechanics or require the chances to be shown.
+
+Fair rules:
+
+- **show the chances** of a drop;
+- do not push towards a purchase just after a failure;
+- do not hide rewards that are needed for playing behind randomness;
+- give a deterministic way of getting what is wanted for a reasonable effort.
+
+<Callout type="warning">
+
+Before you add a “pay for a chance” mechanic to a game, ask yourself whether it brings joy, or the gambling urge and the fear of missing out. The first is game design, the second is manipulation.
+
+</Callout>
+
+## Key points
+
+- A random whole number from 1 to N: `Math.floor(random() * N) + 1`; the function `random` is better passed as an argument, for testing.
+- Independent events do not remember the past: “it is time for something else” is the gambler's fallacy.
+- Weights set the chances in proportion: the chance of an item is its weight divided by the sum of the weights.
+- Protection from bad luck raises the chance after a run of failures; a “bag” rules out runs that are too long.
+- A seeded generator gives “randomness” that can be repeated: for shared tasks, recordings and debugging.
+- Paid random rewards are a matter of ethics: show the chances and put no pressure on the player.

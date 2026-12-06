@@ -1,0 +1,133 @@
+## From formulas to training
+
+You know all the parts of the mechanism: neurons, layers, the forward pass, gradients and backpropagation. Now let us put them together into a working training process and see what can go wrong in it. This is where the practical side of machine learning begins.
+
+## The training loop
+
+Training a network is repeating one and the same loop:
+
+1. take a **batch** of examples;
+2. do the **forward pass**: get the predictions;
+3. measure the error with a loss function;
+4. do the **backward pass**: find the gradients;
+5. move the weights against the gradient.
+
+One full pass over all the training data is called an **epoch**. A network is trained for tens and hundreds of epochs.
+
+Why is the data given in batches, and not one example at a time or all at once? A gradient worked out from one example is too “jumpy”: a single outlier will lead the weights astray. Working it out from everything at once is slow, and there is not enough memory. A batch of 32–256 examples is the happy medium: the gradient is fair enough, and the steps are quick.
+
+```javascript
+function toBatches(items, size) {
+  const batches = [];
+  for (let i = 0; i < items.length; i += size) {
+    batches.push(items.slice(i, i + size));
+  }
+  return batches;
+}
+```
+
+Before every epoch the examples are usually **shuffled**, so that the batches do not repeat.
+
+## Loss functions
+
+We have already met the mean squared error: it is good for regression. For classification with probabilities at the output, the **cross-entropy** is used:
+
+```
+loss = −ln(p)
+```
+
+where `p` is the probability the network gave to the **right** class.
+
+- if the network is sure and right (`p = 0.99`), the loss is almost zero (0.01);
+- if it is in doubt (`p = 0.5`), the loss is 0.69;
+- if it is sure and wrong (`p = 0.01`), the loss is large (4.6).
+
+```javascript
+function crossEntropy(probs, targetIndex) {
+  const p = Math.max(probs[targetIndex], 1e-12);
+  return -Math.log(p);
+}
+```
+
+This function punishes **confident mistakes** especially hard, and rightly so: it is better to doubt than to lie with confidence. The guard `Math.max(…, 1e-12)` is needed because `−ln(0)` is infinity.
+
+## The main trouble: overfitting
+
+Picture a pupil who, before an exam, has learnt by heart the answers to every paper in the book. On familiar questions it is top marks, and on new ones a failure, because the pupil has not understood the idea but remembered the examples. It is the same with networks: with a great many parameters they easily **learn** the training data **by heart**, noise and accidents included. This is called **overfitting**.
+
+The sign shows on the graphs of two errors:
+
+- the error on the **training** data falls lower and lower;
+- the error on the **validation** data falls at first, and then **starts to grow**.
+
+The place where the graphs part is the point where the network stopped learning and started cramming.
+
+The opposite problem is **underfitting**: the model is too simple or has trained too little, and the error is large everywhere.
+
+## How to fight overfitting
+
+- **More data.** Learning a million varied examples by heart is far harder than learning a hundred.
+- **Augmentation.** Enlarging the data artificially: photographs are mirrored, turned a little, made brighter or darker.
+- **Regularisation.** A penalty for large weights is added to the error (L2 regularisation). The network is forced to prefer simple solutions.
+- **Dropout.** During training random neurons are “switched off”. The network cannot rely on a single neuron and becomes more robust.
+- **A smaller network.** If there are far more parameters than examples, cramming is unavoidable.
+- **Early stopping.** Watching the validation error and stopping as soon as it stops getting better.
+
+### Early stopping in code
+
+```javascript
+function earlyStopping(valLosses, patience) {
+  let best = Infinity;
+  let bestEpoch = 0;
+  let waited = 0;
+
+  for (let epoch = 0; epoch < valLosses.length; epoch++) {
+    if (valLosses[epoch] < best) {
+      best = valLosses[epoch];
+      bestEpoch = epoch;
+      waited = 0;
+    } else {
+      waited += 1;
+      if (waited >= patience) return { bestEpoch, stopEpoch: epoch };
+    }
+  }
+  return { bestEpoch, stopEpoch: valLosses.length - 1 };
+}
+```
+
+The parameter `patience` is how many epochs without improvement we are ready to wait. With little patience we risk stopping at a chance bump, and with a lot we go on for too long to no purpose. It is one more hyperparameter.
+
+In practice the weights of the best epoch are saved, and the network goes back to them.
+
+## Three parts of the data
+
+So as not to fool ourselves, the data is split into three parts:
+
+| Part           | What it is for                                                                        |
+| -------------- | ------------------------------------------------------------------------------------- |
+| **training**   | finding the weights                                                                   |
+| **validation** | choosing the settings: the learning rate, the size of the network, the moment to stop |
+| **test**       | the one final check at the very end                                                   |
+
+If the settings are chosen on the test data, that data stops being “unknown”, and the final assessment comes out too high.
+
+<Callout type="tip">
+
+A good rhythm of work: first make sure the network can **overfit** a small set (that way you check that the code learns at all), and then add data and regularisation to teach it to generalise.
+
+</Callout>
+
+## What else affects success
+
+- **The initial weights.** You cannot start from zeros: all the neurons of a layer would be the same and would learn the same. The weights are set to small random numbers.
+- **The learning rate.** The most important hyperparameter: it is often made larger at the start and then reduced.
+- **Optimisers.** Instead of plain descent, improved ones are used (Adam and others): they adjust the rate for every weight separately.
+- **Reproducibility.** Fix the “seed” of the random numbers and write the settings down, or the result will be hard to repeat.
+
+## Key points
+
+- Training is a loop over batches: a forward pass, the loss, a backward pass, a step; a full pass over the data is an epoch.
+- For classification the cross-entropy `−ln(p)` is used: it punishes confident mistakes severely.
+- Overfitting is learning the training data by heart; it shows as the validation error growing while the training error falls.
+- More data, augmentation, regularisation, dropout, a smaller network and early stopping help against it.
+- The data is split into training, validation and test parts; the test part is saved for the final check.

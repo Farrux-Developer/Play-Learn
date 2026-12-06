@@ -1,0 +1,147 @@
+## CSS nima uchun kerak
+
+Bezaksiz sahifa saksoninchi yillardagi hujjatga oʻxshaydi: oq fonda qora matn. Tashqi koʻrinish uchun **CSS** javob beradi (_Cascading Style Sheets_, “kaskadli uslublar jadvali”). HTML sahifada **nima** borligini aytadi, CSS esa **u qanday koʻrinishini**: ranglar, shriftlar, oraliqlar, joylashuv.
+
+<Callout type="analogy">
+
+HTML — uyning skeleti va mushaklari: devorlar, derazalar, eshiklar. CSS — pardoz: boʻyoq, gulqogʻoz, mebel. Uyni devorlarini buzmasdan qayta boʻyash mumkin.
+
+</Callout>
+
+## Qoida qanday koʻrinadi
+
+CSS qoidalardan iborat. Har bir qoida ikki savolga javob beradi: **nimaga** qoʻllash va **nima** qilish kerak.
+
+```css
+h1 {
+  color: tomato;
+  text-align: center;
+}
+```
+
+- `h1` — **selektor**: qoida qaysi elementlarga tegishli ekani.
+- Jingalak qavs ichida — **eʼlonlar** (xossalar).
+- `color` — **xossa**, `tomato` — uning **qiymati**; ular orasida ikki nuqta turadi.
+- Har bir eʼlon nuqtali vergul bilan tugaydi.
+
+Haqiqiy sahifada uslublar alohida `style.css` fayliga yoziladi va `head` ichida `<link rel="stylesheet" href="style.css">` qatori bilan ulanadi. Topshiriqlarda CSS uchun alohida oyna bor, hech narsa ulash shart emas.
+
+## Selektorlar: keraklisini qanday tanlash
+
+| Selektor    | Nimani tanlaydi                                   | Misol          |
+| ----------- | ------------------------------------------------- | -------------- |
+| teg nomi    | shunday elementlarning hammasini                  | `p { … }`      |
+| `.klass`    | `class="klass"` atributli elementlarni            | `.note { … }`  |
+| `#nom`      | `id="nom"` atributli elementni (sahifada u bitta) | `#logo { … }`  |
+| `ota avlod` | ota element ichidagi avlodlarni                   | `nav a { … }`  |
+| `a, b`      | guruh: unisini ham, bunisini ham                  | `h1, h2 { … }` |
+
+Klass — asosiy vosita: HTMLda `class="note"`, CSSda esa `.note` deb yoziladi. Bitta elementda boʻsh joy bilan ajratilgan bir nechta klass boʻlishi mumkin.
+
+```html
+<p class="note">Muhim eslatma</p>
+<p class="note small">Maydaroq eslatma</p>
+```
+
+```css
+.note {
+  background-color: #fef3c7;
+}
+.small {
+  font-size: 14px;
+}
+```
+
+## Ranglar
+
+Rangni uch usulda berish mumkin:
+
+- **nomi bilan**: `red`, `tomato`, `navy` (140 ga yaqin tayyor nom bor);
+- **oʻn oltilik kod bilan**: `#2563eb` — bu oʻn oltilik yozuvdagi qizil, yashil va koʻk tashkil etuvchilar;
+- **funksiya bilan**: `rgb(37, 99, 235)`; shaffoflik bilan — `rgb(37 99 235 / 50%)`.
+
+Matn rangi — `color`, fon rangi — `background-color`.
+
+## Matn va oʻlchov birliklari
+
+```css
+p {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: bold;
+}
+```
+
+- `font-family` — shriftlar roʻyxati: birinchisi topilmasa, keyingisi olinadi;
+- `line-height` — qator balandligi, `1.5` soni “harf balandligining bir yarim barobari” degani;
+- `font-weight` — qalinlik.
+
+Oʻlchamlar har xil boʻladi:
+
+| Birlik | Bu nima                                                                 |
+| ------ | ----------------------------------------------------------------------- |
+| `px`   | piksel, ekran nuqtasi                                                   |
+| `rem`  | sahifa shriftining oʻlchami (odatda 16px), moslashuvchan sahifaga qulay |
+| `%`    | ota element oʻlchamining ulushi                                         |
+
+## Quti modeli
+
+Brauzer uchun har bir element — **toʻgʻri toʻrtburchak quti**. Qutining ichkaridan tashqariga qarab toʻrt qavati bor:
+
+1. **content** — kontentning oʻzi: matn yoki rasm;
+2. **padding** — kontent bilan ramka orasidagi ichki oraliq;
+3. **border** — ramka;
+4. **margin** — tashqi oraliq, qoʻshnilargacha boʻlgan masofa.
+
+```css
+.card {
+  width: 280px;
+  padding: 20px;
+  border: 2px solid #1f2937;
+  border-radius: 12px;
+  margin: 24px;
+}
+```
+
+`padding: 20px` toʻrt tomondan ham oraliq beradi. Har xil qilish ham mumkin: `padding: 10px 20px` — tepadan va pastdan 10, chapdan va oʻngdan 20.
+
+Bir nozik joyi bor: odatda `width` **kontentning** kengligini bildiradi, oraliqlar va ramka esa unga qoʻshiladi. `width: 280px` va `padding: 20px` berilgan blok 320px joy egallaydi. `width` dagi son butun blokning kengligini bildirishi uchun shunday yoziladi:
+
+```css
+.card {
+  box-sizing: border-box;
+}
+```
+
+Koʻpchilik bu qoidani birdaniga barcha elementlarga qoʻllaydi: `* { box-sizing: border-box; }`.
+
+## Kaskad: qoidalar bahslashganda
+
+Ikki qoida bitta elementni har xil boʻyamoqchi boʻlsa, **aniqrogʻi** yutadi: `id` klassdan kuchli, klass tegdan kuchli. Kuchlar teng boʻlsa, **pastroqda** yozilgan qoida yutadi.
+
+```css
+p {
+  color: black;
+}
+.note {
+  color: red;
+} /* p ga qaraganda kuchliroq */
+```
+
+Shuning uchun eng yaxshisi — klasslar bilan bezash va kaskad bilan hiyla ishlatib kurashmaslik.
+
+<Callout type="tip">
+
+Brauzerda dasturchi vositalarini oching (F12 tugmasi), kursorni element ustiga olib boring va uslublar varagʻiga qarang. U yerda qaysi qoidalar qoʻllangani, qaysilari ustidan chizilgani va nega shunday boʻlgani koʻrinadi. Koʻrinish qayerdan kelganini tushunishning asosiy usuli shu.
+
+</Callout>
+
+## Eng muhimi
+
+- CSS tashqi koʻrinishni tasvirlaydi: qoida selektor va `xossa: qiymat;` koʻrinishidagi eʼlonlardan iborat.
+- Elementlar teg, `.klass`, `#id` va ichma-ich joylashuv boʻyicha tanlanadi.
+- Ranglar nom, `#rrggbb` kodi va `rgb()` funksiyasi bilan beriladi.
+- Har bir element — quti: content, padding, border, margin.
+- `box-sizing: border-box` yozilsa, `width` butun blokning kengligini bildiradi.
+- Ziddiyat chiqsa, aniqroq qoida yutadi, kuchlar teng boʻlsa — pastdagisi.

@@ -1,0 +1,143 @@
+## Funksiyalar nima uchun kerak
+
+“Palov” retseptini tasavvur qiling. Oshpaz har safar sabzi qanday toʻgʻralishini qaytadan aytib oʻtirmaydi: “palov” — uzun amallar ketma-ketligining tayyor nomi. Dasturlashda ham shunday: bir xil kodni oʻn joyga koʻchirib chiqish oʻrniga u **funksiya** qilib yoziladi, unga nom beriladi va shunchaki chaqiriladi.
+
+Bitta funksiyadan siz allaqachon foydalangansiz: `console.log("Salom")`. Bu tayyor `log` funksiyasini chaqirish. Endi oʻz funksiyalarimizni yozishni oʻrganamiz.
+
+## Eʼlon qilish va chaqirish
+
+```javascript
+function sayHello() {
+  console.log("Salom!");
+}
+
+sayHello(); // Salom!
+sayHello(); // Salom!
+```
+
+- `function` — kalit soʻz: “hozir funksiyani tasvirlayman”;
+- `sayHello` — nom; funksiya nima qilishi tushunarli boʻladigan qilib nomlang (odatda bu feʼl);
+- `()` — parametrlar uchun qavslar, hozircha ular boʻsh;
+- jingalak qavs ichida — **tana**: chaqirilganda bajariladigan koʻrsatmalar.
+
+Funksiyaning tavsifi oʻzi hech narsa qilmaydi. Ichidagi kod faqat funksiya **chaqirilganda** bajariladi: nom va dumaloq qavslar.
+
+## Parametrlar va argumentlar
+
+Funksiya har xil maʼlumotlar bilan ishlay olishi uchun unga qiymatlar uzatiladi.
+
+```javascript
+function greet(name) {
+  console.log("Salom, " + name + "!");
+}
+
+greet("Aziz"); // Salom, Aziz!
+greet("Lola"); // Salom, Lola!
+```
+
+`name` — **parametr**: funksiya ichidagi oʻzgaruvchi. `"Aziz"` — **argument**: chaqiruv paytida uning oʻrniga qoʻyiladigan qiymat. Parametrlar bir nechta boʻlishi mumkin: `function add(a, b)`.
+
+Parametrga **odatiy qiymat** berish mumkin — argument uzatilmasa, shu qiymat ishlaydi:
+
+```javascript
+function greet(name = "doʻst") {
+  console.log(`Salom, ${name}!`);
+}
+
+greet(); // Salom, doʻst!
+greet("Aziz"); // Salom, Aziz!
+```
+
+## Natija: `return`
+
+Koʻpincha funksiya qiymatni chiqarishi emas, undan keyin ham foydalanish mumkin boʻlishi uchun **qaytarishi** kerak. Buning uchun `return` xizmat qiladi:
+
+```javascript
+function add(a, b) {
+  return a + b;
+}
+
+const sum = add(2, 3);
+console.log(sum); // 5
+console.log(add(add(1, 2), 4)); // 7
+```
+
+`return` soʻzi ikki ishni bajaradi: qiymatni qaytaradi va funksiyani **darhol tugatadi**. Undan keyin yozilgan hech narsa bajarilmaydi. `return` boʻlmasa, funksiya `undefined`, yaʼni “hech narsa” qaytaradi.
+
+<Callout type="analogy">
+
+Funksiya — gazli suv avtomati. Siz tanga tashlaysiz (argument), avtomat ichkarida nimadir qiladi, keyin ichimlikni chiqarib beradi (`return`). Uning qanday tuzilganini bilishingiz shart emas, faqat ichiga nima solish va nima chiqishini bilsangiz bas.
+
+</Callout>
+
+<Callout type="warning">
+
+`console.log` va `return` bir narsa emas. `console.log` qiymatni faqat odamga koʻrsatadi, `return` esa uni dasturga beradi. Natija bilan yana hisob-kitob qilish kerak boʻlsa, uni chiqarmang, qaytaring.
+
+</Callout>
+
+## Koʻrinish sohasi
+
+Funksiya ichida eʼlon qilingan oʻzgaruvchilar faqat uning ichida yashaydi:
+
+```javascript
+function f() {
+  const secret = 5;
+  console.log(secret); // 5
+}
+
+f();
+console.log(secret); // xato: secret nomi topilmadi
+```
+
+Bu kamchilik emas, himoya: har bir funksiyaning oʻz “shaxsiy” oʻzgaruvchilari bor va ular bir-biriga xalaqit bermaydi. Shu bilan birga funksiya tashqarida eʼlon qilingan oʻzgaruvchilarni koʻradi:
+
+```javascript
+const tax = 0.2;
+
+function withTax(price) {
+  return price + price * tax;
+}
+```
+
+## Strelkali funksiyalar
+
+Siz doim uchratadigan qisqa yozuv ham bor:
+
+```javascript
+const double = (n) => n * 2;
+
+console.log(double(4)); // 8
+```
+
+U shunday oʻqiladi: “`n` parametri → `n * 2` natijasi”. Tanada bitta ifoda boʻlsa, `return` ham, jingalak qavslar ham kerak emas. Koʻrsatmalar bir nechta boʻlsa, qavslar qaytib keladi:
+
+```javascript
+const describe = (age) => {
+  if (age >= 18) return "katta yoshli";
+  return "bola";
+};
+```
+
+## Funksiyalar qiymat sifatida
+
+JavaScriptda funksiyani oʻzgaruvchiga solish, boshqa funksiyaga uzatish va funksiyadan qaytarish mumkin. Bu juda kuchli gʻoya: siz maʼlumotni emas, **amalni** uzatasiz.
+
+```javascript
+function applyTwice(fn, value) {
+  return fn(fn(value));
+}
+
+console.log(applyTwice((x) => x * 2, 3)); // 12: avval 6, keyin 12
+```
+
+Boshqa funksiyaga uzatiladigan funksiya **qayta chaqiruv funksiyasi** (_callback_) deb ataladi. Bundan keyin undan doim foydalanasiz: “foydalanuvchi tugmani bosganda mana shu funksiyani chaqir”.
+
+## Eng muhimi
+
+- Funksiya — nomlangan kod bloki: bir marta eʼlon qilamiz, keragicha chaqiramiz.
+- Parametrlar — funksiya ichidagi oʻzgaruvchilar, argumentlar — chaqiruv paytidagi qiymatlar.
+- `return` natijani qaytaradi va funksiyani tugatadi; usiz `undefined` chiqadi.
+- Parametrga odatiy qiymat berish mumkin.
+- Funksiya ichidagi oʻzgaruvchilar tashqaridan koʻrinmaydi.
+- `(a, b) => a + b` strelkali yozuvi — funksiya yozishning qisqa usuli, funksiyaning oʻzini esa qiymat kabi uzatish mumkin.

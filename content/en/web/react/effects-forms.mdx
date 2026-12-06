@@ -1,0 +1,139 @@
+## Everything that happens outside the markup
+
+A component in React should do one thing: return markup for the data. But applications need other things too: to change the title of the tab, start a timer, load data from a server, listen for a change in the size of the window. Such actions are called **side effects**: they touch the world outside the component.
+
+If you do them right in the body of the component, they repeat at every redraw, or even break it. Effects have a place of their own, the hook **`useEffect`**.
+
+## useEffect
+
+```jsx
+import { useEffect, useState } from "react";
+
+function TitleSync() {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    document.title = `Presses: ${count}`;
+  }, [count]);
+
+  return <button onClick={() => setCount(count + 1)}>Pressed {count}</button>;
+}
+```
+
+`useEffect` has two arguments:
+
+1. the **effect function**, which React calls **after** it has drawn the component on the screen;
+2. the **array of dependencies**, the list of values the effect depends on.
+
+The array governs when the effect runs again:
+
+| The array        | When the effect runs                                   |
+| ---------------- | ------------------------------------------------------ |
+| `[]` (empty)     | once, after the first draw                             |
+| `[count]`        | after the first draw and after every change of `count` |
+| not given at all | after every draw (which is almost never what you need) |
+
+The rule is simple: if the effect uses a variable from the component (state, a prop), that variable has to be listed in the dependencies.
+
+<Callout type="warning">
+
+Do not update state in an effect that has no array of dependencies: `setCount` causes a redraw, the redraw runs the effect again, and so on without end. Always give the array.
+
+</Callout>
+
+## Tidying up
+
+If an effect starts something, such as a timer or a subscription, it has to be stopped when the component is taken off the page. Otherwise the timer goes on working, and the console fills with errors about trying to update something that is no longer there.
+
+For that, an effect **returns a cleanup function**. React calls it before running the effect again and when the component is removed:
+
+```jsx
+function Stopwatch({ delay = 1000 }) {
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSeconds((current) => current + 1);
+    }, delay);
+
+    return () => clearInterval(id); // tidying up
+  }, [delay]);
+
+  return <output>{seconds}</output>;
+}
+```
+
+Here `setInterval` calls a function every `delay` milliseconds, and `clearInterval(id)` stops the timer. Notice that the number is updated with `setSeconds((current) => current + 1)`. If you wrote `setSeconds(seconds + 1)`, the timer would “remember” the first value and keep writing the same number.
+
+<Callout type="analogy">
+
+An effect is filming a report on location: you arrive, set up the equipment and start working. The cleanup function is packing the equipment up and going home. Leave without packing up, and the cables stay behind.
+
+</Callout>
+
+## Forms in React
+
+In the JavaScript module you worked with a form like this: you found it with `querySelector` and listened for `submit`. In React a form is a component too, and its fields are **controlled**, which means their values are in state:
+
+```jsx
+function SubscribeForm() {
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault(); // do not reload the page
+    setSent(true);
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <label>
+        Email
+        <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+      </label>
+      <button type="submit">Subscribe</button>
+      {sent && <p>Thank you, {email}!</p>}
+    </form>
+  );
+}
+```
+
+You know every technique here already: `useState` for the text, `onChange` to update it, `onSubmit` with `preventDefault`, and `&&` to show a message after the form is sent.
+
+## Building a small application
+
+A to-do list is a classic exercise, because all the main ideas meet in it:
+
+- **state**: the text in the field and the array of items;
+- **events**: the submission of the form and a press on “Remove”;
+- **lists and keys**: `map` over the array, with a unique `id` for every item;
+- **conditions**: empty items are not added;
+- **immutability**: the array is not edited “in place” but replaced with a new one.
+
+The typical operations on an array in state:
+
+```jsx
+setTasks([...tasks, newTask]); // add
+setTasks(tasks.filter((task) => task.id !== id)); // remove
+setTasks(tasks.map((task) => (task.id === id ? { ...task, done: true } : task))); // change
+```
+
+## Where to go next
+
+You have come all the way from an empty file to a working interface. From here you can study:
+
+- **routing**: several pages in one application;
+- **loading data**: how to get information from a server and show it;
+- **more complex state**: when many components need the same data at once;
+- **Next.js**: the framework built on React with which Play-Learn itself is made;
+- **TypeScript**: a check of types that catches errors before the code runs.
+
+And the most useful thing of all: think of a small application for yourself (a habit tracker, a list of films, a calculator) and make it. A project teaches better than any lesson.
+
+## Key points
+
+- Side effects are actions outside the markup; they are done in `useEffect`.
+- An effect runs after the draw; the array of dependencies decides when to run it again.
+- An effect returns a cleanup function, which stops timers and subscriptions.
+- A form in React is controlled fields plus `onSubmit` with `event.preventDefault()`.
+- A small application is built from state, events, lists, conditions and replacing arrays with copies.

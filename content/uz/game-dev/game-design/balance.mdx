@@ -1,0 +1,104 @@
+## Sonlar sehri
+
+Qoidalari bir xil ikkita oʻyinni tasavvur qiling. Birinchisida dushmanlar beshinchi darajadayoq qahramonga nisbatan kuchsizlashadi va oʻyin sayrga aylanadi. Ikkinchisida uchinchi darajada dushmanlar shu qadar kuchliki, eng zoʻr mahorat bilan ham yengib boʻlmaydi. Gʻoya bitta, lekin faqat sonlari **toʻgʻri** tanlangan uchinchi variantni oʻynash qiziq.
+
+Sonlarni — sogʻliq, zarar, narxlar, imkoniyatlarni tanlash **muvozanat** (balans) deb ataladi. Yaxshi muvozanat koʻzga tashlanmaydi: oʻyinchiga oʻyin shunchaki halol tuyuladi. Yomonini esa darhol va turlicha payqashadi: “juda oson”, “juda qimmat”, “bitta strategiya hammasidan kuchli”.
+
+<Callout type="analogy">
+
+Muvozanat gitarani sozlashga oʻxshaydi. Barcha torlar biroz qattiqroq yoki boʻshroq tortilgan boʻlsa, soxta eshitiladi. Dizayner quloqlarni buraydi: bu yerda ozgina, u yerda ozgina — oʻyin jaranglamaguncha.
+
+</Callout>
+
+## Qiyinlik egri chiziqlari
+
+Yaxshi oʻyinda qiyinlik **oʻyinchi bilan birga oʻsadi**. Oʻsish qonuni qiyinlik egri chizigʻi deb ataladi.
+
+- **Chiziqli oʻsish**: har bir daraja belgilangan songa qiyinroq (+10 sogʻliq). Oddiy, lekin oʻyinchi tezda dushmanlardan kuchliroq boʻlib qoladi, chunki uning kuchi tezroq oʻsadi.
+- **Eksponensial oʻsish**: har bir darajada belgilangan **foizga** koʻproq (+15%). Oʻyinchining kuchi shunday oʻsadi, shuning uchun dushmanlar ham xuddi shunday kuchayishi kerak.
+- **S-simon egri chiziq**: avval ravon, keyin tez, finalga yaqin esa oʻsish sekinlashadi. Oʻyinga yumshoq kirishga va nafas rostlash mumkin boʻlgan finalga yordam beradi.
+
+```javascript
+function enemyHealth(level, base = 50, growth = 1.15) {
+  return Math.round(base * growth ** (level - 1));
+}
+
+console.log(enemyHealth(1)); // 50
+console.log(enemyHealth(10)); // 176
+```
+
+`**` operatori — darajaga koʻtarish. Formula oddiy: birinchi darajadagi sogʻliq har bir keyingi daraja uchun `1.15` ga koʻpaytiriladi. Toʻqqiz qadamda u uch baravardan koʻproq oʻsadi. Bunday yozuvning asosiy afzalligi shundaki, muvozanat **ikkita son** bilan sozlanadi: `base` (boshlanish) va `growth` (oʻsish tezligi). Har bir darajani qoʻlda tuzatish shart emas.
+
+Lekin “har darajada qiyinroq” degani “tanaffussiz” degani emas. Yaxshi oʻyin taranglik va dam olishni almashtirib turadi: qiyin jangdan soʻng oʻyinchi nafasini rostlab olishi uchun tinch daraja keladi.
+
+## Iqtisodiyot: manbalar va sarf joylari
+
+Resurslari (tangalar, yoqilgʻi, kristallar) bor oʻyinlarda ikki kuch amal qiladi:
+
+- **manbalar** oʻyinchiga resurs qoʻshadi: mukofotlar, oʻlja, kundalik sovgʻalar;
+- **sarf joylari** ularni oladi: xaridlar, taʼmirlash, yaxshilanishlar.
+
+Manbalar sarf joylaridan koʻp boʻlsa, resurslar haddan tashqari toʻplanib, qadrsizlanadi va sotib oladigan narsa qolmaydi. Sarf joylari koʻp boʻlsa, oʻyinchi qashshoqlashib, oʻyinni tashlab ketadi. Iqtisodiyot vannadagi joʻmrak va suv chiqish teshigi kabi sozlanadi: kirim va chiqim yaqin boʻlishi kerak.
+
+### Yaxshilanishlar narxi
+
+Oʻyinchi hammasini birdaniga sotib ola olmasligi uchun yaxshilanishlar qimmatlashib boradi. Odatda narx ham foizga oʻsadi:
+
+```javascript
+function upgradeCost(level, base, growth) {
+  return Math.round(base * growth ** level);
+}
+
+function upgradesAffordable(coins, base, growth) {
+  let level = 0;
+  let money = coins;
+  while (money >= upgradeCost(level, base, growth)) {
+    money -= upgradeCost(level, base, growth);
+    level += 1;
+  }
+  return level;
+}
+```
+
+`base = 10` va `growth = 1.5` boʻlganda narxlar shunday ketadi: 10, 15, 23, 34, 51… 60 tangasi bor oʻyinchi uchta yaxshilanish sotib oladi (10 + 15 + 23 = 48) va toʻrtinchisiga yetolmaydi. Dizaynerlar bunday funksiyadan “oʻyinchi birinchi soat oxirigacha nechta yaxshilanish sotib olishga ulguradi?” degan savolga javob berish va sonlarni sozlash uchun foydalanadi.
+
+## “Tosh — qaychi — qogʻoz” muvozanati
+
+Strategiyalardan biri hammasidan kuchli chiqib qolsa, nima qilish kerak? Hamma faqat undan foydalana boshlaydi, qolganlari esa maʼnosini yoʻqotadi. Bunga qarshi **notranzitiv muvozanat** qoʻllanadi: A varianti B ni yengadi, B esa C ni, C esa A ni yengadi. Xuddi bolalar oʻyinidagidek.
+
+```javascript
+function elementDuel(first, second) {
+  const beats = { olov: "maysa", maysa: "suv", suv: "olov" };
+  if (first === second) return "draw";
+  return beats[first] === second ? "first" : "second";
+}
+```
+
+Bu yerda “eng yaxshi unsur” yoʻq: har biri biriga qarshi kuchli, boshqasiga qarshi kuchsiz. Shuning uchun oʻyinchilar raqibga qarab tanlaydi va har bir variant kerakli boʻlib qoladi. Koʻplab musobaqa oʻyinlarining butun chuqurligi shunday “aylanalar”ga qurilgan.
+
+## Muvozanat — bu tajriba
+
+Jadvaldagi hisob-kitoblar sonlar nazariyada oʻzini qanday tutishini koʻrsatadi. Ular qanday **his etilishini** esa faqat oʻyinchi biladi. Shuning uchun muvozanat iteratsiyalar bilan sozlanadi:
+
+1. sonlarni hisob-kitob boʻyicha qoʻyish;
+2. haqiqiy odamlarga oʻynatib koʻrish (**pleytest**) va kuzatish;
+3. maʼlumot yigʻish: qayerda yutqazishadi, qayerda zerikishadi, eng koʻp nimani sotib olishadi;
+4. sonlarni tuzatish va takrorlash.
+
+Oʻyinchilar faqat bitta narsani sotib olsa, uni kuchsizlantirish (_nerf_) yoki qolganlarini kuchaytirish (_buff_) kerak. Hamma bitta darajada tiqilib qolsa, u juda qiyin.
+
+Oʻyinchilar har xil ekanini unutmang: yangi boshlovchiga va ustaga turli qiyinlik kerak. Shuning uchun oʻyinlarda koʻpincha **qiyinlikni tanlash** taklif etiladi yoki u avtomatik moslashtiriladi: ketma-ket koʻp marta yutqazgan odamga biroz yengillashtiriladi.
+
+<Callout type="tip">
+
+Muvozanatning barcha sonlarini bir joyga (jadvalga yoki sozlamalar fayliga) chiqaring, ularni kod ichiga yashirmang. Shunda jamoaning istalgan aʼzosi dasturchini kutmasdan sonlarni oʻzgartirib, natijani darhol sinab koʻra oladi.
+
+</Callout>
+
+## Eng muhimi
+
+- Muvozanat — oʻyin halol va qiziqarli boʻlishi uchun sonlarni tanlash; yomon muvozanatni darhol payqashadi.
+- Qiyinlik oʻyinchi bilan birga, koʻpincha tezlashib oʻsadi: `base × growth^(level − 1)`; dam olish lahzalari ham kerak.
+- Iqtisodiyotda resurs manbalari va sarf joylarining nisbatini kuzating; yaxshilanishlar narxi foizga oʻsadi.
+- Notranzitiv muvozanat (“tosh — qaychi — qogʻoz”) har bir variantga maʼno qoldiradi.
+- Muvozanat iteratsiyalar bilan sozlanadi: hisob-kitoblar, pleytest, maʼlumotlar, tuzatishlar.

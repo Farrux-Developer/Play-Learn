@@ -1,0 +1,151 @@
+## A function that calls itself
+
+Suppose you have to find a word in a huge dictionary. You open it in the middle and look: the word is further left. Now you have a dictionary half the size in front of you, and the task is the very same: find a word in a dictionary. You repeat until you find it. This technique, in which a task is reduced to **the same task, only smaller**, is called **recursion**.
+
+In programming, recursion is a function that **calls itself**.
+
+<Callout type="analogy">
+
+A Russian nesting doll. To find out how many dolls are inside, open the top one: inside is a smaller doll, and it has the same question. You get to the smallest one, which cannot be opened, and there you stop. The answer comes back along the chain.
+
+</Callout>
+
+## Two ingredients you cannot do without
+
+A recursive function always has two parts:
+
+1. **The base case**: the simplest situation, to which the answer is known at once, and where the function does **not** call itself any more.
+2. **The recursive step**: reducing the task to a slightly simpler one and calling itself for it.
+
+The classic example is the **factorial**. The factorial of 5 is `5 · 4 · 3 · 2 · 1 = 120`. And it is also `5 · (the factorial of 4)`:
+
+```javascript
+function factorial(n) {
+  if (n <= 1) return 1; // the base case
+  return n * factorial(n - 1); // the recursive step
+}
+
+console.log(factorial(5)); // 120
+```
+
+How does it run? `factorial(5)` waits for the answer of `factorial(4)`, which waits for `factorial(3)`, and so on down to `factorial(1)`, which returns 1 at once. Then the answers come back: `2 · 1 = 2`, `3 · 2 = 6`, `4 · 6 = 24`, `5 · 24 = 120`.
+
+Every call is kept in memory on the **call stack** (remember the stack from the last lesson?). If the base case is forgotten, the calls never end, and the stack overflows: “Maximum call stack size exceeded”. You are sure to meet this error some day, and its cause is almost always a base case that is missing or cannot be reached.
+
+## When recursion is handy
+
+Recursion is especially natural when the data structure is itself recursive. For example, **nested lists**:
+
+```javascript
+function flatten(nested) {
+  const result = [];
+  for (const item of nested) {
+    if (Array.isArray(item))
+      result.push(...flatten(item)); // a nested one: we flatten it
+    else result.push(item);
+  }
+  return result;
+}
+
+console.log(flatten([1, [2, [3, [4]], 5]])); // [1, 2, 3, 4, 5]
+```
+
+How many levels of nesting there are is not known beforehand, so a loop will not do, while recursion copes with ease: a nested list is processed in the same way.
+
+## Trees
+
+A **tree** is a structure in which every element (node) can have “children”. You are surrounded by trees: folders on a disk, the structure of an HTML page, the contents of a book, a family tree. The top node is called the **root**, and nodes with no children are called **leaves**.
+
+The simplest is a **binary** tree: a node has no more than two children, a left one and a right one.
+
+```javascript
+const tree = {
+  value: 1,
+  left: { value: 2, left: null, right: null },
+  right: { value: 3, left: null, right: null },
+};
+```
+
+Any task about a tree is solved recursively: what to do with a node, and then the same with both branches. The base case is an empty branch (`null`).
+
+```javascript
+function treeDepth(node) {
+  if (node === null) return 0;
+  return 1 + Math.max(treeDepth(node.left), treeDepth(node.right));
+}
+
+function sumTree(node) {
+  if (node === null) return 0;
+  return node.value + sumTree(node.left) + sumTree(node.right);
+}
+```
+
+The depth of a node is one (for the node itself) plus the depth of its deeper branch. The sum is the value of the node plus the sums of the branches. Notice how a short piece of code walks a tree of any shape.
+
+Trees are the basis of databases (indexes are kept as trees), of file systems and of the browser (the DOM is a tree too).
+
+## Graphs
+
+If the links between nodes do not make a hierarchy, you get a **graph**: nodes and the links between them. It is a road map (towns and roads), a social network (people and friendship), the internet (pages and links). The nodes are called **vertices**, and the links **edges**.
+
+It is handy to keep a graph as an object in which the neighbours of every node are listed:
+
+```javascript
+const graph = {
+  A: ["B", "C"],
+  B: ["D"],
+  C: ["D"],
+  D: [],
+};
+```
+
+### The shortest path: breadth-first traversal
+
+How do we find in how many “changes” we can get from A to D? **Breadth-first** traversal goes in “rings”: first all the neighbours of the starting node, then the neighbours of the neighbours, and so on. Whoever reaches the goal first has gone the shortest way. A **queue** is needed: the nodes are processed in the order they are discovered.
+
+```javascript
+function shortestPath(graph, from, to) {
+  const queue = [[from, 0]]; // pairs: a node and the distance to it
+  const visited = new Set([from]);
+
+  while (queue.length > 0) {
+    const [node, distance] = queue.shift();
+    if (node === to) return distance;
+
+    for (const neighbour of graph[node] ?? []) {
+      if (!visited.has(neighbour)) {
+        visited.add(neighbour);
+        queue.push([neighbour, distance + 1]);
+      }
+    }
+  }
+  return -1; // there is no path
+}
+```
+
+The set `visited` is the protection against cycles. If A is linked to B and B to A, without this mark the search would go round in a circle for ever.
+
+If a **stack** (or recursion) is taken instead of a queue, the traversal goes “in depth”: node after node along one branch to a dead end, and then back. Each approach is good for its own tasks: breadth-first for shortest paths, depth-first for checking “can the node be reached” and for going through all the options.
+
+## Recursion versus a loop
+
+Any recursion can be replaced by a loop (often with a stack), and the other way round. Which to choose?
+
+- For **trees and nested data** recursion is usually shorter and clearer.
+- For **simple repetition** (sums, going through a list) a loop is more reliable and does not use up the stack.
+- With very **deep** recursion (tens of thousands of calls) a loop is safer.
+
+<Callout type="warning">
+
+Naive recursion is sometimes terribly slow: Fibonacci numbers worked out as `fib(n - 1) + fib(n - 2)` compute the same thing millions of times over (the complexity is O(2ⁿ)). The cure is to remember the results already worked out in a `Map` (**memoisation**), or to compute with a loop.
+
+</Callout>
+
+## Key points
+
+- Recursion is a function calling itself for a simpler part of the task; it needs a base case and a recursive step.
+- Without a base case that can be reached, the call stack overflows.
+- Trees (nodes with children) are walked recursively: process the node, then its branches.
+- A graph is nodes and links; it is kept as “node → list of neighbours”.
+- Breadth-first traversal (a queue) finds the shortest path; the set of visited nodes protects against cycles.
+- For simple repetition a loop is better, and for nested structures recursion.

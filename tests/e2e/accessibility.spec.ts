@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { tracks } from "@/content";
 import { shuffledIndexes } from "@/lib/checks/answers";
-import { sitePaths, trackLessons } from "@/lib/tracks";
+import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
+import { inLanguage, languages, sitePages, tracks } from "@/tests/e2e/helpers/site";
+import { type Theme, startIn } from "@/tests/e2e/helpers/theme";
 
 const firstPage = tracks
   .flatMap((track) => trackLessons(track))
@@ -47,8 +48,8 @@ test("the scan judges colours once their transitions have finished", async ({ pa
   expect(await findAccessibilityProblems(page)).toEqual([]);
 });
 
-// Every page of the site, as a visitor first sees it.
-for (const path of sitePaths(tracks)) {
+// Every page of the site in every language, as a visitor first sees it.
+for (const path of sitePages) {
   test(`${path} has no accessibility problems`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
@@ -57,77 +58,111 @@ for (const path of sitePaths(tracks)) {
   });
 }
 
-// The states that only an action brings out.
-test.describe("after an action", () => {
-  test("an answered quiz has no accessibility problems", async ({ page }) => {
-    if (!firstPage) throw new Error("The course should have first-page.");
-    await page.goto("/tracks/web/first-page");
+// The same by day: every page in Uzbek, the default language, and one page of each kind (home,
+// catalog, game, track, lesson, and one that is not there) in the other two.
+const dayPages = [
+  ...sitePages.filter((path) => path === "/uz" || path.startsWith("/uz/")),
+  ...languages
+    .filter((locale) => locale !== "uz")
+    .flatMap((locale) =>
+      ["/", "/tracks", "/game", "/tracks/web", "/tracks/web/first-page", "/no-such-page"].map(
+        (path) => inLanguage(locale, path),
+      ),
+    ),
+];
+
+for (const path of dayPages) {
+  test(`${path} has no accessibility problems in the day theme`, async ({ page }) => {
+    await startIn(page, "light");
+    await page.goto(path);
     await page.waitForLoadState("networkidle");
 
-    for (const [index, question] of firstPage.quiz.entries()) {
-      const shown = shuffledIndexes(question.options.length, `${firstPage.id}-${index}`);
-      await page
-        .locator(`input[name="${firstPage.id}-question-${index}"]`)
-        .nth(shown.indexOf(question.correct))
-        .check();
-    }
-    await page.getByRole("button", { name: /Проверить ответы/ }).click();
-    await expect(page.getByText("Без единой ошибки")).toBeVisible();
-
     expect(await findAccessibilityProblems(page)).toEqual([]);
   });
+}
 
-  test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
-    const task = firstWebTask;
-    if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = taskCard(page, task);
-    await page.goto("/tracks/web/first-page");
-    await page.waitForLoadState("networkidle");
+// The states that only an action brings out, at night and by day.
+const themes = [
+  { theme: "dark", name: "after an action" },
+  { theme: "light", name: "after an action, in the day theme" },
+] as const satisfies readonly { theme: Theme; name: string }[];
 
-    await card.getByRole("button", { name: "Проверить" }).click();
-    await expect(card.getByRole("status")).toContainText("Не пройдено проверок");
-    expect(await findAccessibilityProblems(page)).toEqual([]);
+for (const { theme, name } of themes) {
+  test.describe(name, () => {
+    test.beforeEach(async ({ page }) => {
+      await startIn(page, theme);
+    });
 
-    await page.locator(`[id="${task.id}-html"]`).fill(task.solution.html);
-    await card.getByRole("button", { name: "Проверить" }).click();
-    await expect(card.getByRole("status")).toContainText("Все проверки пройдены");
-    expect(await findAccessibilityProblems(page)).toEqual([]);
+    test("an answered quiz has no accessibility problems", async ({ page }) => {
+      if (!firstPage) throw new Error("The course should have first-page.");
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
+
+      for (const [index, question] of firstPage.quiz.entries()) {
+        const shown = shuffledIndexes(question.options.length, `${firstPage.id}-${index}`);
+        await page
+          .locator(`input[name="${firstPage.id}-question-${index}"]`)
+          .nth(shown.indexOf(question.correct))
+          .check();
+      }
+      await page.getByRole("button", { name: /Проверить ответы/ }).click();
+      await expect(page.getByText("Без единой ошибки")).toBeVisible();
+
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
+      const task = firstWebTask;
+      if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+      const card = taskCard(page, task);
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
+
+      await card.getByRole("button", { name: "Проверить" }).click();
+      await expect(card.getByRole("status")).toContainText("Не пройдено проверок");
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+
+      await page.locator(`[id="${task.id}-html"]`).fill(task.solution.html);
+      await card.getByRole("button", { name: "Проверить" }).click();
+      await expect(card.getByRole("status")).toContainText("Все проверки пройдены");
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("a task's help, opened, has no accessibility problems", async ({ page }) => {
+      const task = firstWebTask;
+      if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+      const card = taskCard(page, task);
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
+
+      await card.getByRole("button", { name: "Проверить" }).click();
+      for (const [index] of (task.hints ?? []).entries()) {
+        await card.getByRole("button", { name: /подсказка/i }).click();
+        await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
+      }
+      await card.getByRole("button", { name: "Показать решение" }).click();
+      await expect(card.getByRole("button", { name: "Скрыть решение" })).toBeVisible();
+
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const hero = page.getByTestId("hero");
+      await page.goto("/ru");
+
+      // The scene starts on a sign of interest, such as the pointer moving over the hero.
+      let step = 0;
+      await expect(async () => {
+        step += 1;
+        await page.mouse.move(200 + (step % 2) * 10, 200);
+        await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
+      }).toPass({ timeout: 60_000 });
+      await expect(hero.locator("canvas")).toHaveCount(1);
+
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
   });
-
-  test("a task's help, opened, has no accessibility problems", async ({ page }) => {
-    const task = firstWebTask;
-    if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = taskCard(page, task);
-    await page.goto("/tracks/web/first-page");
-    await page.waitForLoadState("networkidle");
-
-    await card.getByRole("button", { name: "Проверить" }).click();
-    for (const [index] of (task.hints ?? []).entries()) {
-      await card.getByRole("button", { name: /подсказка/i }).click();
-      await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
-    }
-    await card.getByRole("button", { name: "Показать решение" }).click();
-    await expect(card.getByRole("button", { name: "Скрыть решение" })).toBeVisible();
-
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-  });
-
-  test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    const hero = page.getByTestId("hero");
-    await page.goto("/");
-
-    // The scene starts on a sign of interest, such as the pointer moving over the hero.
-    let step = 0;
-    await expect(async () => {
-      step += 1;
-      await page.mouse.move(200 + (step % 2) * 10, 200);
-      await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
-    }).toPass({ timeout: 60_000 });
-    await expect(hero.locator("canvas")).toHaveCount(1);
-
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-  });
-});
+}

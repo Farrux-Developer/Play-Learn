@@ -1,0 +1,119 @@
+## Saytni ochganingizda nima sodir boʻladi
+
+Siz manzilni terasiz, Enter tugmasini bosasiz va bir lahzadan soʻng sahifani koʻrasiz. Shu vaqt ichida nima boʻldi? **Brauzeringiz** (Chrome, Firefox yoki Safari kabi dastur) internetdagi boshqa kompyuterdan fayl soʻradi. Bu fayl — eng oddiy matn. Brauzer uni oʻqib chiqdi va shu matn asosida sahifani chizdi: sarlavhalarni yirik qilib, xatboshilarni qatorma-qator, rasmlarni oʻz joyiga qoʻyib.
+
+Brauzer matnning qayeri sarlavha, qayeri oddiy xatboshi ekanini tushunishi uchun matnni belgilab chiqish kerak. Buning uchun **HTML** bor (HyperText Markup Language — “gipermatnni belgilash tili”).
+
+<Callout type="analogy">
+
+Tasavvur qiling, qoʻlyozmangizni bosmaxonaga topshiryapsiz. Hoshiyaga belgilar qoʻyib chiqasiz: “bu sarlavha”, “bu xatboshi”, “bu yerga surat qoʻyilsin”. HTML ham xuddi shunday belgilar, faqat ular brauzerga tushunarli.
+
+</Callout>
+
+HTML dasturlash tili emas: u hisoblamaydi va qaror qabul qilmaydi. U faqat sahifa **nimalardan iborat** ekanini tasvirlaydi. Bu veb-dasturlashning eng oson qismi, hamma aynan shundan boshlaydi.
+
+## Teglar va elementlar
+
+HTMLdagi belgilar **teg** deb ataladi. Teg — burchakli qavs ichidagi soʻz. Koʻpincha teglar ikkita boʻladi: ochuvchi va yopuvchi. Ularning orasidagi hamma narsa — kontent.
+
+```html
+<p>Mushuklar sutkasiga oʻn olti soatgacha uxlaydi.</p>
+```
+
+Qismlarga ajratib koʻramiz:
+
+| Qism                  | Nomi         | Maʼnosi                                          |
+| --------------------- | ------------ | ------------------------------------------------ |
+| `<p>`                 | ochuvchi teg | “shu yerdan xatboshi boshlanadi”                 |
+| teglar orasidagi matn | kontent      | tashrif buyuruvchi koʻradigan narsa              |
+| `</p>`                | yopuvchi teg | “xatboshi tugadi” (qiya chiziqqa eʼtibor bering) |
+
+Hammasi birgalikda — ochuvchi teg, kontent va yopuvchi teg — **element** deb ataladi.
+
+## Sarlavhalar va xatboshilar
+
+Sarlavhalar olti darajali boʻladi: `h1` (eng asosiysi) dan `h6` (eng maydasi) gacha. h harfi inglizcha _heading_, yaʼni “sarlavha” soʻzidan olingan.
+
+```html
+<h1>Xona oʻsimliklari haqida hamma narsa</h1>
+<h2>Sugʻorish</h2>
+<p>Koʻpchilik oʻsimliklar tuprogʻi qurigach sugʻoriladi.</p>
+<h2>Yorugʻlik</h2>
+<p>Janubiy deraza kaktuslarga mos keladi, qirqquloqqa esa u yer issiqlik qiladi.</p>
+```
+
+Sarlavha darajalari — sahifaning mundarijasi, xuddi kitobdagidek: `h1` — kitob nomi, `h2` — boblar, `h3` — bob ichidagi boʻlimlar. Shuning uchun sahifada odatda **bitta** `h1` boʻladi.
+
+<Callout type="warning">
+
+Sarlavhani harflarining kattaligiga qarab tanlamang. Oʻlchamni keyin uslublar bilan osongina oʻzgartirish mumkin, sarlavha darajasi esa maʼnoni bildiradi: qidiruv tizimlari ham, sahifani koʻzi ojiz odamlarga ovoz chiqarib oʻqib beradigan dasturlar ham shunga tayanadi.
+
+</Callout>
+
+## Ichma-ich elementlar
+
+Elementlarni bir-birining ichiga joylashtirish mumkin. Masalan, `strong` tegi xatboshi ichidagi muhim soʻzlarni ajratib koʻrsatadi:
+
+```html
+<p>Gulni <strong>sovuq</strong> suv bilan sugʻormang.</p>
+```
+
+Qoida bitta: elementlar ichma-ich qoʻgʻirchoqlar kabi joylashadi. Oxirida ochilgani birinchi boʻlib yopiladi.
+
+```html
+<!-- Toʻgʻri -->
+<p><strong>Diqqat!</strong></p>
+
+<!-- Notoʻgʻri: teglar kesishib ketgan -->
+<p><strong>Diqqat!</p></strong>
+```
+
+`<!-- ... -->` koʻrinishidagi qatorlar — **izohlar**. Brauzer ularni koʻrsatmaydi; bu kodni oʻqiydigan odam uchun qoldirilgan eslatmalar.
+
+## Haqiqiy sahifaning skeleti
+
+Sarlavhalar va xatboshilar — faqat kontent. Toʻlaqonli sahifaning esa oʻzgarmas karkasi bor:
+
+```html
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mening oʻsimliklarim</title>
+  </head>
+  <body>
+    <h1>Mening oʻsimliklarim</h1>
+    <p>Bu yerda men deraza tokchamning kundaligini yuritaman.</p>
+  </body>
+</html>
+```
+
+Bu yerda nima nima ekanini koʻrib chiqamiz:
+
+1. `<!DOCTYPE html>` — birinchi qator. U brauzerga “bu zamonaviy HTML” deydi.
+2. `html` — butun sahifaning umumiy qobigʻi. `lang="uz"` atributi sahifa oʻzbek tilida ekanini bildiradi.
+3. `head` — “bosh”: sahifaning oʻzida koʻrinmaydigan xizmat maʼlumotlari.
+4. `meta charset="utf-8"` — kodirovka, yaʼni belgilar qanday saqlanishi. Usiz oʻ va gʻ kabi harflar oʻrnida tushunarsiz belgilar chiqishi mumkin.
+5. `title` — brauzer varagʻidagi va qidiruv natijalaridagi nom.
+6. `body` — “tana”: tashrif buyuruvchi koʻradigan hamma narsa.
+
+**Atribut** — ochuvchi teg ichidagi `nom="qiymat"` koʻrinishidagi qoʻshimcha sozlama. Keyingi darslarda atributlar havolalar va rasmlar uchun kerak boʻladi.
+
+Qator boshidagi boʻsh joylar brauzerga kerak emas, lekin odamlarga kerak: ular nima nimaning ichida turganini koʻrsatib turadi.
+
+## Oʻz kompyuteringizda qanday sinab koʻrasiz
+
+1. Istalgan matn muharririni oching — hatto “Bloknot” ham boʻlaveradi.
+2. Yuqoridagi misoldan sahifa skeletini qoʻying.
+3. Faylni `index.html` nomi bilan saqlang.
+4. Faylni ikki marta bosing — u brauzerda ochiladi.
+
+Matnni oʻzgartiring, saqlang va varaqni yangilang: oʻzgarishlar darhol koʻrinadi. Quyidagi topshiriqlarda esa muharrir ham, oldindan koʻrish oynasi ham tayyor turibdi — hech narsa oʻrnatish shart emas.
+
+## Eng muhimi
+
+- Sahifa — brauzer oʻqib, ekranga chizadigan matn.
+- HTML bu matnni teglar bilan belgilaydi: `<teg>kontent</teg>`.
+- Elementlar ichma-ich joylashadi, lekin kesishmaydi.
+- Sahifaning skeleti bor: `DOCTYPE`, `html`, `head` (xizmat qismi) va `body` (koʻrinadigan qism).
+- `h1`–`h6` sarlavhalari shunchaki harflar oʻlchamini emas, tuzilishni koʻrsatadi.

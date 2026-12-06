@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useRef } from "react";
 import { type EditorState, indent, newLine, outdent } from "@/lib/editor";
 
@@ -19,6 +20,7 @@ const MAX_LINES = 24;
 // A plain text area with the keys a programmer expects. No editor library: it stays small and
 // works with screen readers and phone keyboards.
 export function CodeEditor({ id, label, value, onChange, onRun, onFocus }: CodeEditorProps) {
+  const t = useTranslations("Lesson");
   const ref = useRef<HTMLTextAreaElement>(null);
   // Where the cursor goes once the new text is on screen.
   const selection = useRef<EditorState | null>(null);
@@ -91,7 +93,7 @@ export function CodeEditor({ id, label, value, onChange, onRun, onFocus }: CodeE
         className="w-full resize-y rounded-lg border border-input bg-background p-3 font-mono text-base leading-6 [tab-size:2] sm:text-sm"
       />
       <p id={`${id}-keys`} className="text-xs text-muted-foreground">
-        Tab — отступ, Esc и затем Tab — выйти из редактора, Ctrl+Enter — проверить.
+        {t("editorKeys")}
       </p>
     </div>
   );

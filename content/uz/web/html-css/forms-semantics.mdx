@@ -1,0 +1,124 @@
+## Nega shunchaki `div` emas
+
+Sahifaning istalgan boʻlagini universal `div` bloklaridan yigʻish mumkin, brauzer ham hammasini bir xil chizadi. Lekin unda na qidiruv tizimi, na ekrandan oʻqish dasturi, na yarim yildan keyin oʻzingiz nima qayerda turganini tushuna olasiz.
+
+**Maʼnoli (semantik) teglar** sahifa qismi qanday vazifa bajarishini bildiradi:
+
+| Teg       | Vazifasi                                            |
+| --------- | --------------------------------------------------- |
+| `header`  | sahifa boshi: logotip, sarlavha, baʼzan menyu       |
+| `nav`     | asosiy oʻtish havolalari bloki                      |
+| `main`    | sahifaning asosiy kontenti (sahifada bitta boʻladi) |
+| `section` | sahifa ichidagi mavzuli boʻlim                      |
+| `article` | mustaqil material: maqola, yangilik, kartochka      |
+| `aside`   | yon tomondagi ikkinchi darajali qism: reklama, izoh |
+| `footer`  | sahifa osti: aloqa maʼlumotlari, mualliflik huquqi  |
+
+<Callout type="analogy">
+
+Bino rejasini tasavvur qiling. Unda “kirish”, “zinapoya”, “xonalar” deb yozib qoʻyilgan boʻlsa, darhol yoʻl topasiz. Hamma joyga “xona” deb yozilgan boʻlsa, har biriga kirib koʻrishga toʻgʻri keladi. Maʼnoli teglar — sahifa rejasidagi oʻsha yozuvlar.
+
+</Callout>
+
+Odatiy saytning skeleti:
+
+```html
+<body>
+  <header>
+    <h1>Choy ixlosmandlari klubi</h1>
+    <nav>
+      <a href="/">Bosh sahifa</a>
+      <a href="/sorts">Navlar</a>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Klub haqida</h2>
+      <p>Biz shanba kunlari yigʻilamiz.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Choy ixlosmandlari klubi</p>
+  </footer>
+</body>
+```
+
+Maʼnoli teg mos kelmaydigan joyda `div` qoladi — guruhlash uchun betaraf quti. Qator ichidagi matn boʻlagi uchun esa `span` ishlatiladi.
+
+## Formalar: sahifa javoblarni qanday oladi
+
+Formalar odam biror narsa kiritishi uchun kerak: login, manzil, fikr. Barcha maydonlarni `form` elementi yigʻadi:
+
+```html
+<form>
+  <label for="email">Pochtangiz</label>
+  <input id="email" name="email" type="email" />
+  <button type="submit">Obuna boʻlish</button>
+</form>
+```
+
+Bu yerda nimalar muhim:
+
+- **`label`** — maydon yorligʻi. U maydonga `for` va `id` orqali bogʻlanadi: qiymatlar bir xil boʻlishi kerak. Shunda yorliq bosilsa, maydon faollashadi, oʻqish dasturlari esa maydonga kirilganda yorliqni oʻqib beradi. Yorliq `placeholder` bilan bir narsa emas: maydon ichidagi koʻrsatma odam yozishni boshlashi bilan yoʻqoladi.
+- **`input`** — bitta maydon. U nimani qabul qilishini `type` atributi aytadi.
+- **`name`** — maydon nomi. Forma yuborilganda maʼlumotlar “nom — qiymat” juftliklari boʻlib ketadi; `name` atributi yoʻq maydon yuborilmaydi.
+- **`button type="submit"`** — yuborish tugmasi.
+
+### `input` maydonining turlari
+
+| `type`     | Nima uchun                                 |
+| ---------- | ------------------------------------------ |
+| `text`     | bir qator matn (odatiy tur)                |
+| `email`    | pochta manzili: “@” borligi tekshiriladi   |
+| `password` | parol: belgilar nuqtalar bilan yashirilgan |
+| `number`   | son, maydonda strelkalar bor               |
+| `date`     | taqvimli sana                              |
+| `checkbox` | “ha / yoʻq” belgi katakchasi               |
+| `radio`    | guruhdan bitta variant                     |
+
+### Formaning boshqa elementlari
+
+```html
+<label
+  >Shahar
+  <select name="city">
+    <option>Toshkent</option>
+    <option>Buxoro</option>
+  </select>
+</label>
+
+<label
+  >Oʻzingiz haqingizda
+  <textarea name="about" rows="4"></textarea>
+</label>
+
+<label>
+  <input type="checkbox" name="agree" required />
+  Qoidalarga roziman
+</label>
+```
+
+- `select` va `option` — ochiladigan roʻyxat.
+- `textarea` — koʻp qatorli maydon.
+- Yorliq maydonni **oʻrab turishi** mumkin — unda `for` va `id` kerak emas.
+- `required` (“majburiy”) atributi maydon boʻsh turganda formani yuborishga yoʻl qoʻymaydi. Brauzer koʻrsatmani oʻzi chiqaradi. `required` kabi atributlar qiymatsiz yoziladi.
+
+<Callout type="warning">
+
+Brauzerdagi tekshiruv qulaylik uchun kerak, lekin yomon niyatli odamdan himoya qilmaydi: uni istalgan kishi chetlab oʻta oladi. Maʼlumotlarni haqiqiy tekshirishni har doim server bajaradi — bu haqda Backend yoʻnalishida oʻqiysiz.
+
+</Callout>
+
+## Yuborilganda nima sodir boʻladi
+
+Odam yuborish tugmasini bosganda, brauzer `name` atributli maydonlarning qiymatlarini yigʻadi va ularni formaning `action` atributidagi manzilga joʻnatadi. Hozircha oʻz serverimiz yoʻq, shuning uchun formani toʻgʻridan-toʻgʻri brauzerda, JavaScript yordamida qayta ishlaymiz — bu haqda JavaScript modulida va React darslarida gaplashamiz.
+
+## Eng muhimi
+
+- Maʼnoli teglar (`header`, `nav`, `main`, `section`, `article`, `footer`) sahifa qismlarining vazifasini tasvirlaydi.
+- Forma — maydonlari bor `form` elementi; har bir maydonning `name` atributi, kiritiladigan har bir maydonning esa `label` yorligʻi boʻladi.
+- Yorliq maydonga `for` va `id` orqali bogʻlanadi yoki maydonning oʻzi `label` ichiga olinadi.
+- Maydon turi (`type`) brauzerga kiritilgan narsani tekshirishda va qulay klaviaturani koʻrsatishda yordam beradi.
+- `required` maydonni majburiy qiladi, lekin haqiqiy tekshiruvni server bajarishi kerak.

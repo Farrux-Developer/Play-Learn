@@ -1,0 +1,107 @@
+## From numbers to categories
+
+Linear regression predicts a number. But often you have to choose from several options: spam or not spam; a cat, a dog or a parrot; the customer pays for the order or backs out. Tasks like these are called **classification**, and the possible answers are called **classes** (categories).
+
+Let us start with one of the clearest classification algorithms. It works the way a person reasons.
+
+## Nearest neighbours
+
+You have moved to a new neighbourhood and do not know what music is in fashion there. What do you do? Ask your five nearest neighbours and pick what most of them listen to. That is the **k nearest neighbours algorithm** (k-NN for short):
+
+1. keep all the training examples with their classes;
+2. for a new object, find the `k` most **similar** examples;
+3. pick the class that occurs among them most often.
+
+The letter `k` is the number of neighbours we ask. It is a hyperparameter, like the learning rate: it is picked by trial. With `k = 1` the model trusts a single neighbour too much and is scared by noise. With too large a `k` almost the whole sample decides, and rare groups get lost. Usually a small odd number is taken (3, 5, 7), so that there are no ties.
+
+<Callout type="analogy">
+
+There is no training in k-NN in the usual sense: the algorithm simply remembers all the examples. All the work happens at the moment of the question. It is like a student who does not learn the rules but brings a notebook of solved problems to the exam and looks in it for the most similar one.
+
+</Callout>
+
+## What “similar” means
+
+An object is described by numbers, its features, for example `[height, weight]`. “Similar” means a small **distance** between such lists. Most often the distance known from school is taken, the one from Pythagoras' theorem:
+
+```
+distance(a, b) = √((a₁ − b₁)² + (a₂ − b₂)² + …)
+```
+
+```javascript
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    sum += (a[i] - b[i]) ** 2;
+  }
+  return Math.sqrt(sum);
+}
+
+console.log(distance([0, 0], [3, 4])); // 5
+```
+
+This is exactly why normalising the features matters: a feature with huge numbers (an area in square centimetres) will swamp the others (the number of rooms), and the “nearest” will be nearest by one feature only. Bring the features to one scale before applying k-NN.
+
+## The code of k-NN
+
+```javascript
+function knnPredict(points, labels, query, k) {
+  const neighbours = points
+    .map((point, index) => ({ label: labels[index], dist: distance(point, query) }))
+    .sort((a, b) => a.dist - b.dist)
+    .slice(0, k);
+
+  const votes = {};
+  for (const { label } of neighbours) {
+    votes[label] = (votes[label] ?? 0) + 1;
+  }
+  return Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+}
+```
+
+The chain reads step by step: we work out the distances to all the points, sort them in ascending order, keep the first `k`, count the votes and pick the winner.
+
+## How to judge the quality of a classifier
+
+Building a model is not enough; you have to know how far it can be trusted. Suppose a classifier decides whether a letter is spam. For every letter four outcomes are possible:
+
+| Outcome             | The model said “spam” | The model said “not spam” |
+| ------------------- | --------------------- | ------------------------- |
+| **Really spam**     | TP: found correctly   | FN: spam was missed       |
+| **Really not spam** | FP: a false alarm     | TN: let through correctly |
+
+This table is called a **confusion matrix**. The metrics are worked out from its numbers.
+
+**Accuracy** is the share of correct answers: `(TP + TN) / total`.
+
+**Precision** is what share of the things the model called spam really are spam: `TP / (TP + FP)`. High precision means “if the model said spam, you can believe it”.
+
+**Recall** is what share of the real spam the model found: `TP / (TP + FN)`. High recall means “the model misses almost nothing”.
+
+<Callout type="warning">
+
+Accuracy is misleading when the classes are unequal. Say only 10 letters out of 1000 are spam, and the “model” always answers “not spam”. Its accuracy is 99%, but it is useless: recall is zero, and not one spam letter has been found. That is why for rare events (an illness, fraud) people look at precision and recall.
+
+</Callout>
+
+Which metric matters more depends on what a mistake costs:
+
+- a spam filter: a false alarm (an important letter is lost) is costly → **precision** matters;
+- looking for a dangerous illness: a miss is worse than one test too many → **recall** matters.
+
+Usually one metric can be improved only at the cost of the other. Sometimes they are joined into one number, the **F1 score**, the harmonic mean of precision and recall, but you should always understand what stands behind the figures.
+
+```javascript
+const precision = tp + fp === 0 ? 0 : tp / (tp + fp);
+```
+
+The check for a zero denominator is needed: if the model never said “spam”, there is nothing to divide by.
+
+## Key points
+
+- Classification picks a class from several; regression predicts a number.
+- k-NN picks the class of the majority among the `k` nearest examples; “nearness” is measured by distance.
+- Before k-NN the features are normalised, or the large numbers will drown out the small ones.
+- A confusion matrix holds TP, FP, FN and TN; accuracy, precision and recall are worked out from it.
+- With unequal classes accuracy is misleading.
+- The choice of a metric depends on what a mistake costs.

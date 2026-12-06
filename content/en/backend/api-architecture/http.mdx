@@ -1,0 +1,140 @@
+## What happens when you open a page
+
+You type an address into the browser. In an instant the browser turns it into the IP address of a computer (**DNS**, the “phone book of the internet”), sets up a protected connection with it and sends a **request**. The server processes it and sends back a **response**: a page, a picture or data. The language they speak is called **HTTP** (_HyperText Transfer Protocol_).
+
+Mobile applications and sites use the same protocol when they need data: your weather app asks the server for the forecast over HTTP. So a server developer has to know it well.
+
+<Callout type="analogy">
+
+HTTP is like an order in a restaurant. You (the client) say to the waiter: “Bring me the soup” (a request). He goes to the kitchen (the server) and comes back either with the soup (the response “200, here you are”) or with an apology: “There is no soup” (404) or “The cook is ill” (500). The rules of the conversation are the same for all the guests and all the restaurants.
+
+</Callout>
+
+## The request
+
+A request has three parts.
+
+```
+GET /users/42?active=true HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer abc123
+
+(the body of the request, if there is one)
+```
+
+1. **The start line**: the method, the address and the version of the protocol.
+2. **The headers**: pairs “name: value” with service information.
+3. **The body** (optional): the data the client sends, for example a filled-in form in JSON.
+
+### Methods
+
+The **method** tells the server what has to be done.
+
+| Method   | Meaning            | Does it change data? |
+| -------- | ------------------ | -------------------- |
+| `GET`    | get                | no                   |
+| `POST`   | create             | yes                  |
+| `PUT`    | replace as a whole | yes                  |
+| `PATCH`  | change in part     | yes                  |
+| `DELETE` | delete             | yes                  |
+
+`GET` must never change anything: browsers, caches and search robots may repeat it, and nobody expects side effects from them.
+
+Methods whose repetition gives the same result as running them once are called **idempotent**: `GET`, `PUT`, `DELETE`. And `POST` is not: a repeated request creates a second record. That matters: when a connection drops, the client does not know whether the request arrived, and may send it again. That is why idempotency keys were invented for operations with money.
+
+### The address and the parameters
+
+In the address `/users/42?active=true&page=2`:
+
+- `/users/42` is the **path**: which resource is wanted;
+- after the sign `?` come the **query parameters** (the _query string_): pairs `name=value` joined with `&`. They are needed for filters, search and pages.
+
+Letters outside the English alphabet and spaces are written in an address with percent-encoding: `café` turns into `caf%C3%A9`. The browser and libraries do it by themselves.
+
+## The response
+
+A response is built the same way:
+
+```
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Length: 25
+
+{"id":42,"name":"Renée"}
+```
+
+- **The status line**: the version, the **status code** and its name;
+- **the headers**;
+- **the body**: the data itself.
+
+### Status codes
+
+A three-digit code reports the result. The first digit is the family:
+
+| Family | Meaning            | Important codes                                        |
+| ------ | ------------------ | ------------------------------------------------------ |
+| 1xx    | informational      | `101` switching protocols                              |
+| 2xx    | success            | `200 OK`, `201 Created`, `204 No Content`              |
+| 3xx    | redirection        | `301 Moved Permanently`, `304 Not Modified`            |
+| 4xx    | **a client error** | `400 Bad Request`, `401`, `403`, `404`, `409`, `429`   |
+| 5xx    | **a server error** | `500 Internal Server Error`, `503 Service Unavailable` |
+
+The difference between 4xx and 5xx is one of principle: 4xx means “you sent something wrong, and repeating it the same way is pointless”, and 5xx means “something broke on our side, and a repeat may help”.
+
+Remember the most common ones:
+
+- **200**: all is well, here is the data;
+- **201**: created (after `POST`);
+- **204**: all is well, but there is no body (after a deletion, for example);
+- **400**: the request is put together wrongly (the data did not pass the check);
+- **401**: you have not introduced yourself (have not signed in);
+- **403**: you have signed in, but you may not do this;
+- **404**: there is no such resource;
+- **409**: a conflict (the email is already taken, for example);
+- **429**: too many requests;
+- **500**: something broke on the server.
+
+## Headers
+
+Headers are the “envelope” of a request and a response. The most important ones:
+
+| Header                    | What it says                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------- |
+| `Content-Type`            | the format of the body: `application/json`, `text/html`, `image/png`                            |
+| `Content-Length`          | the size of the body **in bytes**                                                               |
+| `Accept`                  | in what format the client wants the response                                                    |
+| `Authorization`           | how the client proves who it is (a token)                                                       |
+| `Cache-Control`           | how long the response may be kept in a cache                                                    |
+| `Set-Cookie` and `Cookie` | the server asks for a little data to be remembered, and the browser sends it with every request |
+
+Mind the bytes and the letters: in the UTF-8 encoding an English letter takes one byte, and a letter such as é takes two. So for a body with such letters `Content-Length` is larger than the number of characters.
+
+## JSON: the language of data
+
+Data between a client and a server is most often sent in the **JSON** format: text that looks very much like JavaScript objects.
+
+```json
+{ "id": 42, "name": "Renée", "tags": ["friend", "family"], "active": true }
+```
+
+In JavaScript it is turned into an object with `JSON.parse(text)`, and an object into text with `JSON.stringify(object)`. Keys and strings in JSON are always in double quotes.
+
+## See for yourself
+
+Open the developer panel in the browser (F12) and the **Network** tab: all the requests of the page can be seen there, with their addresses, methods, headers, codes and response bodies. There is no better way to understand HTTP than to see it live. And in a terminal a request can be sent with the command `curl https://example.com`.
+
+<Callout type="warning">
+
+Secrets (passwords, tokens) must not be sent in the address: addresses are saved in the browser's history and in the logs of servers. Secrets are sent in the headers or in the body of a request, and only over HTTPS.
+
+</Callout>
+
+## Key points
+
+- HTTP is a protocol of questions and answers between a client and a server.
+- A request: a method, an address with parameters, headers, an optional body. A response: a status code, headers, a body.
+- The methods: `GET` reads, `POST` creates, `PUT` and `PATCH` change, `DELETE` deletes; `GET`, `PUT` and `DELETE` are idempotent.
+- The codes: 2xx is success, 3xx is redirection, 4xx is a client error, 5xx is a server error.
+- `Content-Type` and `Content-Length` describe the body; the length is counted in bytes.
+- Data is most often sent as JSON; secrets go only over HTTPS and never in the address.

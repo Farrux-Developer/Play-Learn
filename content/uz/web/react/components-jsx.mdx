@@ -1,0 +1,137 @@
+## React nima uchun oʻylab topilgan
+
+Sahifa oddiy boʻlsa, uni HTMLda yozib, kichik skriptlar bilan jonlantirish qulay. Lekin ijtimoiy tarmoq tasmasini tasavvur qiling: yuzlab kartochkalar, har birida layklar sanagichi, tugmalar, ochiladigan menyular. Har bir mayda narsani qoʻlda oʻzgartirsangiz (“shu xatboshini top va ichidagi sonni almashtir”), kod tezda chigal kalavaga aylanadi.
+
+**React** — JavaScriptda yozilgan kutubxona, u boshqa yondashuvni taklif qiladi: siz interfeys joriy maʼlumotlar bilan **qanday koʻrinishi kerakligini** tasvirlaysiz, React esa sahifada faqat oʻzgargan joyni oʻzi almashtiradi.
+
+<Callout type="analogy">
+
+Reactsiz siz uy boʻylab yugurib, dogʻlarni boʻyab yuradigan boʻyoqchisiz. React bilan esa xonaning yangi chizmasini olib kelasiz, nimani qayta boʻyashni brigadaning oʻzi hal qiladi.
+
+</Callout>
+
+**Kutubxona** — boshqa odamlar yozgan tayyor kod, uni oʻz dasturingizga ulaysiz.
+
+## Komponent — bu funksiya
+
+Reactda interfeys **komponentlardan** yigʻiladi. Komponent — belgilashni qaytaradigan oddiy JavaScript funksiyasi.
+
+```jsx
+function Greeting() {
+  return <h1>Assalomu alaykum!</h1>;
+}
+```
+
+**Funksiya** — nomlangan koʻrsatmalar toʻplami; `return` soʻzi “mana natija” degani. Funksiyalar haqida batafsil JavaScript modulida oʻqiysiz.
+
+Ikki qoida bor:
+
+1. Komponent nomi **katta harf** bilan boshlanadi.
+2. Komponent belgilashni **qaytaradi** (koʻrsatadigan narsa boʻlmasa — `null`).
+
+## JSX: JavaScript ichidagi belgilash
+
+`return` dan keyin turgan narsa HTMLga oʻxshaydi, lekin bu **JSX** — JavaScriptning kengaytmasi. Ishga tushirishdan oldin maxsus dastur JSXni oddiy funksiya chaqiruvlariga aylantiradi, shuning uchun brauzer hammasini tushunadi.
+
+HTMLdan koʻp qoqiladigan farqlari:
+
+| HTML           | JSX                | Nima uchun                          |
+| -------------- | ------------------ | ----------------------------------- |
+| `class="card"` | `className="card"` | `class` soʻzi JavaScriptda band     |
+| `<br>`         | `<br />`           | har bir teg yopilgan boʻlishi kerak |
+| `for="email"`  | `htmlFor="email"`  | `for` — bu sikl                     |
+
+Belgilash bir necha qatorni egallasa, uni dumaloq qavsga oling:
+
+```jsx
+function Profile() {
+  return (
+    <div className="card">
+      <h2>Malika</h2>
+      <p>Xivalik fotograf</p>
+    </div>
+  );
+}
+```
+
+## Bitta ildiz element
+
+Komponent **bitta** elementni qaytaradi. Yonma-yon elementlar bir nechta boʻlsa, ularni umumiy `div` ga yoki **fragmentga** oʻrang — bu sahifada koʻrinmaydigan boʻsh teglar:
+
+```jsx
+function Title() {
+  return (
+    <>
+      <h1>Mening blogim</h1>
+      <p>Sayohatlar haqida yozaman</p>
+    </>
+  );
+}
+```
+
+## Jingalak qavslar: JavaScriptga ochilgan deraza
+
+Belgilash ichidagi `{ }` ga istalgan **ifodani** — qiymat beradigan narsani yozish mumkin: oʻzgaruvchi, hisob-kitob, funksiya chaqiruvi.
+
+```jsx
+function Order() {
+  const price = 250;
+  const count = 4;
+
+  return (
+    <p>
+      Mahsulotlar: {count} ta. Toʻlov: {price * count} soʻm.
+    </p>
+  );
+}
+```
+
+Qavslar atributlarda ham ishlaydi: `<img src={photoUrl} alt={name} />`.
+
+<Callout type="warning">
+
+Qoʻshtirnoq va jingalak qavs aralashtirilmaydi. `alt="{name}"` yozuvi aynan `{name}` matnini koʻrsatadi. Toʻgʻrisi — `alt={name}`.
+
+</Callout>
+
+## Komponentlardan yasalgan komponentlar
+
+Reactning asosiy kuchi — qayta foydalanish. Tayyor komponent teg kabi yoziladi:
+
+```jsx
+function Cat() {
+  return <span>🐈</span>;
+}
+
+function CatShelter() {
+  return (
+    <div>
+      <h2>Bizning boshpanamiz</h2>
+      <Cat />
+      <Cat />
+      <Cat />
+    </div>
+  );
+}
+```
+
+`<Cat />` tegi “`Cat` funksiyasini bajar va u qaytargan narsani shu yerga qoʻy” degani. Katta ilova — shunday komponentlar daraxti: sahifa sarlavha qismi va tasmadan, tasma kartochkalardan, kartochka avatar va tugmalardan iborat.
+
+## Bu sahifaga qanday tushadi
+
+Haqiqiy loyihada asosiy komponentni qayerga chiqarish bir marta koʻrsatiladi:
+
+```jsx
+import { createRoot } from "react-dom/client";
+
+createRoot(document.getElementById("root")).render(<App />);
+```
+
+Topshiriqlarda buni qilish shart emas: tekshiruv komponentingizni oʻzi chizadi va nima chiqqanini koʻradi.
+
+## Eng muhimi
+
+- React interfeysni komponentlar — belgilash qaytaradigan funksiyalar orqali tasvirlaydi.
+- Komponent nomlari katta harf bilan yoziladi va teg kabi ishlatiladi: `<Cat />`.
+- JSX deyarli HTMLning oʻzi, lekin `className`, teglarni albatta yopish va bitta ildiz element talab qilinadi.
+- JavaScript qiymatlari jingalak qavslar bilan qoʻyiladi.

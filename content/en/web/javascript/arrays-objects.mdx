@@ -1,0 +1,152 @@
+## One value is not enough
+
+A variable holds one value. But life has a lot of data: a shopping list, the goods in a basket, the profiles of users. For that JavaScript has two main kinds of “box”:
+
+- an **array** is an ordered list of values;
+- an **object** is a set of named properties, the description of one thing.
+
+## Arrays
+
+An array is written in square brackets, with commas between the values:
+
+```javascript
+const fruits = ["apple", "pear", "plum"];
+const scores = [10, 7, 9, 3];
+```
+
+The elements are numbered, and **from zero**: the first has the number 0, the second 1. The number is called an **index**.
+
+```javascript
+console.log(fruits[0]); // "apple"
+console.log(fruits[2]); // "plum"
+console.log(fruits.length); // 3: how many elements there are
+console.log(fruits[10]); // undefined: there is no such element
+```
+
+The last element is always `fruits[fruits.length - 1]`.
+
+### Changing an array
+
+```javascript
+fruits.push("cherry"); // add to the end
+fruits.pop(); // take off the end (and return what was taken)
+fruits[0] = "banana"; // replace an element
+fruits.includes("pear"); // true: is there such a value
+```
+
+Although `fruits` is declared with `const`, the contents of the array can be changed: `const` only forbids giving the name **another** array.
+
+### Going through the elements
+
+The simplest way to visit every element is the `for…of` loop:
+
+```javascript
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+```
+
+## The methods `map`, `filter` and `reduce`
+
+Arrays have ready methods for typical jobs. You pass each of them a function: that same “action”.
+
+**`map`** transforms every element, producing a new array of the same length:
+
+```javascript
+const prices = [100, 250, 40];
+const withTax = prices.map((price) => price * 1.2); // [120, 300, 48]
+```
+
+**`filter`** keeps only the elements that fit:
+
+```javascript
+const big = prices.filter((price) => price > 50); // [100, 250]
+```
+
+**`reduce`** boils the whole array down to one value, a sum for example:
+
+```javascript
+const total = prices.reduce((sum, price) => sum + price, 0); // 390
+```
+
+`reduce` has two arguments: a function (“how to add the next element to the total”) and the starting value of the total (here 0).
+
+Methods can be chained: “take the adults, and then get their names”.
+
+```javascript
+const names = people.filter((p) => p.age >= 18).map((p) => p.name);
+```
+
+<Callout type="tip">
+
+`map` and `filter` do not change the original array; they return a new one. That is convenient: the original data stays untouched, and is easy to make sense of when something goes wrong.
+
+</Callout>
+
+## Objects
+
+To describe one thing, such as a person, an item in a shop or a letter, use an **object**. In it every value has a name, called a **key**:
+
+```javascript
+const user = {
+  name: "Lena",
+  age: 27,
+  isStudent: false,
+};
+```
+
+It is written in curly braces: a key, a colon, a value, and a comma between the pairs. Properties are read and changed with a dot:
+
+```javascript
+console.log(user.name); // "Lena"
+user.age = 28; // change
+user.city = "York"; // add a new property
+delete user.isStudent; // remove
+```
+
+If the name of a property is in a variable, or has spaces in it, use square brackets:
+
+```javascript
+const key = "age";
+console.log(user[key]); // 28
+```
+
+The value of a property can be anything: a number, a string, an array, another object, a function.
+
+```javascript
+const order = {
+  id: 7,
+  items: [
+    { title: "Bread", price: 40 },
+    { title: "Milk", price: 90 },
+  ],
+  customer: { name: "Lena" },
+};
+
+console.log(order.items[1].title); // "Milk"
+console.log(order.customer.name); // "Lena"
+```
+
+An array of objects is the most common shape of data in programs: a list of users, a feed of messages, a catalogue of goods. You will work with it all the time.
+
+## Counting how often: an object as a dictionary
+
+An object makes a handy dictionary from a key to a number. The classic trick is counting how many times something has occurred:
+
+```javascript
+const counts = {};
+for (const letter of "mama") {
+  counts[letter] = (counts[letter] ?? 0) + 1;
+}
+console.log(counts); // { m: 2, a: 2 }
+```
+
+`counts[letter] ?? 0` means: “take the value or, if there is none yet (`undefined`), take 0”.
+
+## Key points
+
+- An array `[a, b, c]` is an ordered list; its indexes start at 0, and its length is `length`.
+- `push` and `pop` change the end of an array; `for…of` goes through the elements.
+- `map` transforms, `filter` selects, `reduce` boils down to one value.
+- An object `{ key: value }` describes one thing; properties are read with a dot or with `[ ]`.
+- An array of objects is the main shape of data in programs.

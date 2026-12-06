@@ -1,0 +1,122 @@
+## Tartiblash nima uchun kerak
+
+Saralangan maʼlumotlar eng qulayi: ulardan tez izlanadi (ikkilik qidiruvni koʻrdik), reytinglar koʻrsatiladi, takrorlar topiladi, roʻyxatlar birlashtiriladi. Shuning uchun saralash — informatikadagi eng koʻp oʻrganilgan masalalardan biri. Biz uchta usulni koʻrib chiqamiz: oddiy va sekin, ayyor va tez, soʻngra har kuni foydalanadiganingiz — amaliy usul.
+
+## Pufakcha usulida saralash
+
+Tushunish uchun eng oson algoritm: roʻyxat boʻylab yuramiz, qoʻshnilarni solishtiramiz va ular “notoʻgʻri tartibda” tursa, oʻrinlarini almashtiramiz. Birinchi oʻtishdan soʻng eng katta son suv yuziga qalqib chiqqan pufakchadek oxirida boʻlib qoladi. Almashtirishlar toʻxtamaguncha oʻtishlarni takrorlaymiz.
+
+```javascript
+function bubbleSort(items) {
+  const result = [...items]; // nusxa bilan ishlaymiz, dastlabki massivga tegmaymiz
+  let swapped = true;
+
+  while (swapped) {
+    swapped = false;
+    for (let i = 0; i < result.length - 1; i++) {
+      if (result[i] > result[i + 1]) {
+        [result[i], result[i + 1]] = [result[i + 1], result[i]]; // almashtirish
+        swapped = true;
+      }
+    }
+  }
+  return result;
+}
+```
+
+Almashtirish yozilgan satrga eʼtibor bering: `[a, b] = [b, a]` yozuvi ikki qiymatning oʻrnini vaqtinchalik oʻzgaruvchisiz almashtiradi. `[...items]` esa massivning **nusxasini** yaratadi: shu tariqa chaqiruvchi kodning maʼlumotlarini buzmaymiz. Bu yaxshi odat.
+
+`[3, 1, 2]` uchun qadam-baqadam misol: 1-oʻtish → `[1, 2, 3]` (uch “qalqib chiqdi”). 2-oʻtishda almashtirish yoʻq, demak, tayyor.
+
+**Tezlik.** Eng yomon holatda algoritm `n × n` ga yaqin taqqoslash bajaradi: **O(n²)**. Yuzta element uchun bu meʼyorida, million uchun — soatlar. Pufakcha gʻoya bilan tanishish uchun foydali, lekin haqiqiy dasturlarda ishlatilmaydi.
+
+## Birlashtirib saralash
+
+Aqlli yondashuv: **boʻlib tashla va hukmronlik qil**. Murakkab masalani ikkita soddaroq masalaga boʻlamiz, ularni yechamiz, soʻng javoblarni birlashtiramiz.
+
+1. Massivda bittadan koʻp element boʻlmasa, u allaqachon saralangan.
+2. Aks holda massivni ikkiga boʻlish.
+3. **Har bir yarmini** xuddi shu usul bilan saralash.
+4. Ikkita saralangan yarimni **birlashtirish**.
+
+Usulning yuragi — birlashtirish. Ikki roʻyxat allaqachon tartiblangan boʻlsa, ularni juda tez birlashtirish mumkin: har birining faqat birinchi elementiga qaraymiz, kichigini olamiz va oldinga suramiz.
+
+```javascript
+function merge(left, right) {
+  const result = [];
+  let i = 0;
+  let j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  return [...result, ...left.slice(i), ...right.slice(j)];
+}
+
+function mergeSort(items) {
+  if (items.length <= 1) return [...items];
+
+  const middle = Math.floor(items.length / 2);
+  const left = mergeSort(items.slice(0, middle));
+  const right = mergeSort(items.slice(middle));
+  return merge(left, right);
+}
+```
+
+`mergeSort` funksiyasi **oʻzini oʻzi** chaqiradi: bunday usul **rekursiya** deb ataladi (uni modulning oxirgi darsida batafsil oʻrganamiz). Rekursiyaning toʻxtashi — birinchi satr: bitta elementli yoki boʻsh massiv allaqachon tayyor.
+
+`[5, 2, 4, 1]` ning yoʻli: `[5, 2]` va `[4, 1]` ga boʻlamiz; soʻng `[5]`, `[2]`, `[4]`, `[1]` ga; `[2, 5]` va `[1, 4]` ni birlashtiramiz; endi shu ikkalasini birlashtirib, `[1, 2, 4, 5]` ni olamiz.
+
+**Tezlik.** Massiv `log n` martaga yaqin ikkiga boʻlinadi, har bir darajada esa birlashtirish barcha `n` ta elementni qayta ishlaydi. Jami **O(n log n)**: million element uchun bu pufakchadagi trillion oʻrniga 20 million qadam atrofida. Taqqoslash orqali bundan tezroq saralab boʻlmaydi: bu matematik jihatdan isbotlangan.
+
+## Ichki saralash
+
+Kundalik ishda saralashni oʻzingiz yozmaysiz. JavaScriptda massivning tez ishlaydigan (O(n log n)) `sort` metodi bor. Lekin uning bir tuzogʻi bor.
+
+```javascript
+[10, 9, 1].sort(); // [1, 10, 9] — kutilmagan natija!
+[10, 9, 1].sort((a, b) => a - b); // [1, 9, 10] — kerakligidek
+```
+
+Argumentsiz `sort` hamma narsani **satrlarga** aylantirib, alifbo boʻyicha saralaydi, “10” esa “9” dan oldin keladi. Sonlar uchun doim **taqqoslash funksiyasini** bering. U ikkita element oladi va quyidagini qaytaradi:
+
+- **manfiy son** — `a` `b` dan oldin turishi kerak boʻlsa;
+- **nol** — tartibning farqi boʻlmasa;
+- **musbat son** — `a` `b` dan keyin turishi kerak boʻlsa.
+
+Shuning uchun `a - b` oʻsish tartibini, `b - a` esa kamayish tartibini beradi.
+
+### Bir nechta belgi boʻyicha saralash
+
+Haqiqiy maʼlumotlar koʻpincha yozuvlardan iborat va ularni bir nechta maydon boʻyicha saralash kerak:
+
+```javascript
+const sorted = [...people].sort((a, b) => a.age - b.age || a.name.localeCompare(b.name));
+```
+
+Avval yosh solishtiriladi. U bir xil boʻlsa, ayirma 0 ga teng (“yolgʻon”) va `||` operatori ikkinchi taqqoslashni oladi: ismlar alifbo boʻyicha (`localeCompare` turli alifbolarning harflari bilan ishlay oladi). `sort` metodi **massivni joyida oʻzgartiradi**, shuning uchun dastlabkisiga tegmaslik uchun `[...people]` orqali nusxa oling.
+
+<Callout type="tip">
+
+**Barqaror** saralash kalitlari teng elementlarning nisbiy tartibini saqlaydi. Zamonaviy JavaScriptda `sort` barqaror va bu bir necha bosqichda saralash imkonini beradi: avval ikkinchi darajali belgi boʻyicha, soʻng asosiysi boʻyicha.
+
+</Callout>
+
+## Qanday tanlash kerak
+
+| Usul          | Tezlik     | Qachon                                                               |
+| ------------- | ---------- | -------------------------------------------------------------------- |
+| Pufakcha      | O(n²)      | faqat oʻrganish va mitti massivlar uchun                             |
+| Birlashtirish | O(n log n) | tez va barqaror; “boʻlib tashla va hukmronlik qil”ning yaxshi misoli |
+| Ichki `sort`  | O(n log n) | deyarli doim, lekin taqqoslash funksiyasini unutmang                 |
+
+Yana bir mulohaza: sizga milliontadan faqat eng katta 10 ta element kerak boʻlsa, toʻliq saralash ortiqcha. Eng yaxshi oʻntasini saqlagan holda roʻyxatni bir marta aylanib chiqish kifoya: bu O(n log n) emas, O(n).
+
+## Eng muhimi
+
+- Pufakcha usulida saralash oddiy, lekin O(n²): haqiqiy maʼlumotlar uchun yaramaydi.
+- Birlashtirib saralash massivni ikkiga boʻladi, qismlarni saralaydi va ularni birlashtiradi: O(n log n).
+- Ikkita saralangan roʻyxatni birlashtirish O(n) oladi: faqat roʻyxatlarning “boshlari” solishtiriladi.
+- Ichki `sort` taqqoslash funksiyasisiz satrlar kabi saralaydi: sonlar uchun `(a, b) => a - b` yozing.
+- Bir nechta maydon boʻyicha saralash uchun taqqoslashlarni `||` operatori bilan ulang.
+- `sort` massivni joyida oʻzgartiradi; dastlabkisini saqlash uchun undan nusxa oling.

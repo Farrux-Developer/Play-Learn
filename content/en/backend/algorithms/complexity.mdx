@@ -1,0 +1,110 @@
+## What an algorithm is
+
+An **algorithm** is a clear sequence of steps that solves a task. A soup recipe is an algorithm: “chop the vegetables, fry them, add water…”. The phone book in which you look up a surname suggests an algorithm too. Every program is made of algorithms.
+
+One and the same task can be solved in different ways, and the solutions will differ in **speed**. For small data the difference cannot be seen. But a server has to cope with a million users, and then a slow algorithm turns into a service that hangs. That is why a server engineer has to be able to **judge the speed of an algorithm**.
+
+<Callout type="analogy">
+
+You have to find a surname in a phone book. The first way: leaf through from the very start until you come across it. The second way: open it roughly in the middle, work out which half to go to, and repeat. On a thousand pages the first way takes up to a thousand steps, and the second about ten. Both are correct, but the second is incomparably faster.
+
+</Callout>
+
+## How speed is measured
+
+You could run the program against a stopwatch. But the result depends on the computer, the load and the language. So programmers count **the number of steps** and look at **how it grows as the data grows**. The size of the data is written as the letter `n`.
+
+An example: all the numbers of an array have to be added up.
+
+```javascript
+function sum(numbers) {
+  let total = 0;
+  for (const number of numbers) {
+    total += number; // ← one step for every number
+  }
+  return total;
+}
+```
+
+For 10 numbers it is 10 steps, for a million a million. The time grows **in proportion** to `n`. And the check “is the first element zero?” takes one step whatever the size of the array.
+
+## “Big O” notation
+
+To describe growth, the notation **O(…)** is used. It drops the details that do not matter (constants, small terms) and shows how the time behaves for large `n`.
+
+| Notation   | Name         | Example                                     | 1000 elements          |
+| ---------- | ------------ | ------------------------------------------- | ---------------------- |
+| O(1)       | constant     | taking an element of an array by its number | 1 step                 |
+| O(log n)   | logarithmic  | binary search                               | ≈ 10 steps             |
+| O(n)       | linear       | adding all the numbers up                   | 1 000 steps            |
+| O(n log n) | linearithmic | a good sort                                 | ≈ 10 000 steps         |
+| O(n²)      | quadratic    | two nested loops                            | 1 000 000 steps        |
+| O(2ⁿ)      | exponential  | going through all the subsets               | a number of 300 digits |
+
+You can see how sharply the classes differ. For `n = 1 000 000` an O(n) algorithm takes a million steps (fractions of a second), and an O(n²) one a trillion (hours). And an O(2ⁿ) algorithm will not finish for `n = 100` even if it is run on every computer in the world.
+
+## Working out complexity from the code
+
+Practical rules:
+
+- **A simple command** is O(1).
+- **A loop over `n` elements** is O(n).
+- **Nested loops** over the same data are O(n²): `n · n`.
+- **Blocks one after another** add up, but the “heaviest” wins: O(n) + O(n²) is O(n²).
+- **Halving at every step** is O(log n).
+
+```javascript
+// O(n²): every element is compared with all the others
+function hasDuplicatesSlow(items) {
+  for (let i = 0; i < items.length; i++) {
+    for (let j = i + 1; j < items.length; j++) {
+      if (items[i] === items[j]) return true;
+    }
+  }
+  return false;
+}
+```
+
+## How to speed things up: trading memory for time
+
+The same result can be had in one pass if what has been met is remembered in a **set** (`Set`). The check “is the value in the set” is almost instant, that is, O(1):
+
+```javascript
+// O(n): one pass
+function hasDuplicates(items) {
+  const seen = new Set();
+  for (const value of items) {
+    if (seen.has(value)) return true;
+    seen.add(value);
+  }
+  return false;
+}
+```
+
+We paid with **memory** (the set `seen` grows along with the data) and bought **time**. This trade is one of the most common optimisation techniques. The task “find a pair of numbers with the wanted sum” is solved the same way: as we go, we remember the numbers in a `Map`, and for every new one we ask whether its partner is there.
+
+## The best, average and worst case
+
+Speed often depends on the data itself. If you are looking for a value in an array and it comes first, one step is enough (the **best case**). If it is last or is not there at all, everything has to be looked through (the **worst case**). For server engineers it is usually the worst case that matters: a system has to cope on bad days too.
+
+<Callout type="warning">
+
+Do not optimise too early. For a hundred elements you will not notice the difference between O(n) and O(n²), and readable code matters more. But for user data that may grow a thousand times, it is worth thinking about complexity beforehand.
+
+</Callout>
+
+## What to remember for practice
+
+- A nested loop over large data is the first suspect.
+- Looking for “is the value there” in an array is O(n), and in a `Set` or a `Map` it is O(1).
+- Sorting is O(n log n): do not sort data if you can do without it.
+- A database helps, but it does not cancel complexity: a query without an index looks through the whole table too (we will talk about indexes in the module on databases).
+
+## Key points
+
+- An algorithm is a sequence of steps; different algorithms solve one task at different speeds.
+- Speed is described by the growth of the number of steps as the data grows, not in seconds.
+- O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ) are classes of growth, from fast to slow.
+- Nested loops over the same data give O(n²).
+- `Set` and `Map` let you trade memory for time.
+- For servers the worst case matters.

@@ -1,0 +1,126 @@
+## Why a page needs JavaScript
+
+HTML describes what is on a page. But a button does nothing by itself, and nobody adds up the total of an order. Behaviour is the job of **JavaScript**, a programming language that runs right in the browser. It is used to check forms, open menus, calculate, and draw games.
+
+A **program** is a list of instructions that the computer carries out in order, from top to bottom. One instruction usually takes one line and ends with a semicolon.
+
+```javascript
+console.log("The first line");
+console.log("The second line");
+```
+
+`console.log(...)` prints a value to the **console**, a service window where a programmer sees what the program is doing. In the tasks, everything you print is shown under the results of the check.
+
+## Variables: boxes with labels
+
+A program needs to remember values: a user's name, the score in a game, a price. That is what **variables** are for.
+
+<Callout type="analogy">
+
+A variable is a box with a label on it. The label has the name, and inside is the value. To find out what is in the box, say what is on the label.
+
+</Callout>
+
+```javascript
+const city = "Bristol";
+let temperature = 18;
+```
+
+On the left is a keyword, then the name, the `=` sign and the value. Here `=` does not mean “equals”; it is the command “put the value on the right into the variable on the left”.
+
+### `const` and `let`
+
+- `const`: the value is given once and never changes.
+- `let`: the value can be written again.
+
+```javascript
+let score = 0;
+score = 10; // allowed
+score = score + 5; // now 15
+
+const maxScore = 100;
+maxScore = 200; // an error: a constant cannot be changed
+```
+
+Take `const` by default, and `let` only when the value really has to change. Code is easier to read that way: when you see `const`, you know the value will stay as it is. You will also meet the old word `var`; new code does not use it.
+
+### How to name variables
+
+- Latin letters, digits and `_`; a name does not start with a digit.
+- Several words are written in “camel case”: `userName`, `totalPrice`.
+- Capital and small letters differ: `age` and `Age` are different variables.
+- A name explains the meaning: `price` is better than `p`.
+
+## Data types
+
+Every value has a **type**, which decides what can be done with the value.
+
+| Type        | What it holds              | Examples               |
+| ----------- | -------------------------- | ---------------------- |
+| `number`    | numbers, whole and decimal | `7`, `-3`, `2.5`       |
+| `string`    | text                       | `"Hello"`, `'world'`   |
+| `boolean`   | yes or no                  | `true`, `false`        |
+| `undefined` | no value has been given    | `let x;`               |
+| `null`      | “empty” on purpose         | `const winner = null;` |
+
+The operator `typeof` tells you the type:
+
+```javascript
+console.log(typeof 42); // "number"
+console.log(typeof "42"); // "string"
+console.log(typeof true); // "boolean"
+```
+
+The decimal part is separated by a **point**, not a comma: `2.5`.
+
+## Working with numbers and strings
+
+Numbers are added with `+`, subtracted with `-`, multiplied with `*` and divided with `/`. The remainder of a division is given by `%`: `7 % 3` is `1`. The order of operations is the one from school: multiplication and division first, and brackets change the order.
+
+Strings are added too, which means they are glued together:
+
+```javascript
+const first = "Anna";
+const greeting = "Hello, " + first + "!";
+```
+
+**Template strings** in backticks are handier: inside `${...}` you can put a variable or a calculation.
+
+```javascript
+const apples = 3;
+const text = `You have ${apples} apples, and soon there will be ${apples + 1}.`;
+```
+
+<Callout type="warning">
+
+`"5" + 1` gives the string `"51"`, not the number `6`: if at least one of the two is a string, `+` glues them. Everything a user types on the keyboard arrives as a string.
+
+</Callout>
+
+## Converting types
+
+To calculate with text that was typed in, turn it into a number:
+
+```javascript
+const typed = "25";
+const age = Number(typed); // 25
+console.log(age + 1); // 26
+```
+
+If the string holds no number (`Number("cat")`), the result is the special value `NaN`, _Not a Number_. The conversion the other way is `String(26)`.
+
+## When something goes wrong
+
+Errors are an ordinary part of the work. Read the message: most often it names the problem outright.
+
+- “The name … was not found” means a typo in the name, or a variable that was never declared.
+- “A constant cannot be changed” means you are assigning a value to a `const` variable.
+- “Syntax error” means a quote or a bracket is missing; look at the line it points to.
+
+## Key points
+
+- Variables hold values: `const` for those that stay, `let` for those that change.
+- A value has a type: `number`, `string`, `boolean`, `undefined`, `null`.
+- `+` adds numbers but glues strings.
+- Template strings, `` `text ${value}` ``, are handy for messages.
+- `Number(...)` turns a string into a number.

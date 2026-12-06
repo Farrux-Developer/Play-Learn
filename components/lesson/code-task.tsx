@@ -1,9 +1,11 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CheckButtons } from "@/components/lesson/check-buttons";
 import { CheckResults } from "@/components/lesson/check-results";
 import { CodeEditor } from "@/components/lesson/code-editor";
 import { Help } from "@/components/lesson/help";
+import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import { useCheck } from "@/components/lesson/use-check";
 import type { CodeTask, SqlTask } from "@/content/schema";
 import { useDraftStore } from "@/store/draft-store";
@@ -21,6 +23,8 @@ const languageNames = {
 
 // A task answered with code: JavaScript, TypeScript, React or SQL.
 export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSolve: () => void }) {
+  const t = useTranslations("Lesson.code");
+  const tSandbox = useTranslations("Sandbox");
   const draft = useDraftStore((state) => state.drafts[task.id]);
   const saveDraft = useDraftStore((state) => state.saveDraft);
   const clearDraft = useDraftStore((state) => state.clearDraft);
@@ -32,7 +36,9 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
     void check(async () => {
       const { checkCode, checkSql } = await sandbox();
 
-      return task.type === "sql" ? checkSql(task, code) : checkCode(task, code);
+      const messages = sandboxMessages(tSandbox);
+
+      return task.type === "sql" ? checkSql(task, code, messages) : checkCode(task, code, messages);
     });
   };
 
@@ -40,9 +46,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
     <div className="flex flex-col gap-4">
       {task.type === "sql" && (
         <details className="rounded-lg border bg-background p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            Таблицы этого задания (как они создаются)
-          </summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("tables")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.setup.trim()}</code>
           </pre>
@@ -50,9 +54,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
       )}
       {task.type === "code" && task.html !== undefined && task.html !== "" && (
         <details className="rounded-lg border bg-background p-3">
-          <summary className="cursor-pointer text-sm font-medium">
-            Страница, с которой работает ваш код (HTML)
-          </summary>
+          <summary className="cursor-pointer text-sm font-medium">{t("page")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.html.trim()}</code>
           </pre>
@@ -60,7 +62,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
       )}
       <CodeEditor
         id={`${task.id}-editor`}
-        label={`Ваш код: ${languageNames[language]}`}
+        label={t("editor", { language: languageNames[language] })}
         value={code}
         onChange={(value) => {
           saveDraft(task.id, value);
@@ -70,7 +72,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
           // Fetch the compiler while the learner is typing, so the first check is quick.
           if (task.type === "code") {
             void sandbox().then(({ preloadCompiler }) => {
-              preloadCompiler();
+              preloadCompiler(sandboxMessages(tSandbox));
             });
           }
         }}
@@ -86,7 +88,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
       <CheckResults outcome={outcome} />
       <Help
         hints={task.hints}
-        solution={[{ label: "Одно из решений", code: task.solution.trim() }]}
+        solution={[{ label: t("solution"), code: task.solution.trim() }]}
         canSeeSolution={failures > 0}
       />
     </div>

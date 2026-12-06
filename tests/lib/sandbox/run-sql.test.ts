@@ -1,12 +1,16 @@
 import initSqlJs, { type SqlJsStatic } from "sql.js";
 import { beforeAll, describe, expect, it } from "vitest";
-import { runSqlTask } from "@/lib/sandbox/run-sql";
+import { type SqlRequest, runSqlTask as runSql } from "@/lib/sandbox/run-sql";
+import { sandboxRu } from "@/tests/helpers/messages";
 
 let SQL: SqlJsStatic;
 
 beforeAll(async () => {
   SQL = await initSqlJs();
 });
+
+const runSqlTask = (sql: SqlJsStatic, request: SqlRequest, source: string) =>
+  runSql(sql, request, source, sandboxRu);
 
 const setup = `
 CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT NOT NULL, price INTEGER);

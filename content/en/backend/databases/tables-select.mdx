@@ -1,0 +1,114 @@
+## Where data lives
+
+An online shop remembers products and orders, a messenger remembers messages, a game remembers records. If all this is kept in the variables of a program, the data vanishes at the first restart. If it is kept in ordinary files, searching and changing it becomes a torment, especially when thousands of people write at the same time.
+
+That is what **databases** are for: programs that keep information safely, find what is needed quickly and see to it that the data stays correct. The most widespread kind is **relational databases**: PostgreSQL, MySQL, SQLite. You talk to them in **SQL** (Structured Query Language).
+
+<Callout type="analogy">
+
+A database is a card index with a flawless archivist. You do not rummage in the drawers yourself; you say: “Bring me the titles of all the books published after 2020”, and you get a ready list.
+
+</Callout>
+
+## Tables, rows and columns
+
+A relational database is made of **tables**. The table `books`:
+
+| id  | title            | author       | year | pages |
+| --- | ---------------- | ------------ | ---- | ----- |
+| 1   | Gardening Basics | Irina Lipina | 2019 | 220   |
+| 2   | Stars Overhead   | Pavel Orlov  | 2021 | 340   |
+| 3   | Bread by Hand    | Nina Grossu  | 2016 | 180   |
+
+- A **column** is one kind of information: the title, the author, the year. It has a name and a type.
+- A **row** (a record) is everything about one object: about one book.
+- The **primary key** (`id`) is a number that every row has and that never repeats. Two books may have the same title, but their `id` values differ.
+
+## How a table is created
+
+The structure is described with the command `CREATE TABLE`. In the tasks the tables are already created, but it is useful to be able to read such a description:
+
+```sql
+CREATE TABLE books (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL,
+  author TEXT NOT NULL,
+  year INTEGER NOT NULL,
+  pages INTEGER NOT NULL
+);
+```
+
+- `INTEGER` is a whole number, `TEXT` is text, `REAL` is a number with a fraction.
+- `NOT NULL` means the value is required and cannot be left empty.
+- `PRIMARY KEY` means this column is the unique identifier.
+
+## The first query: SELECT
+
+To get data, you write a `SELECT` query: **what** to take and **where from**.
+
+```sql
+SELECT title, year FROM books;
+```
+
+It reads almost like plain English: “select the title and the year from the books table”. The result is a table too: two columns, with a row for every book.
+
+An asterisk means “all the columns”:
+
+```sql
+SELECT * FROM books;
+```
+
+<Callout type="tip">
+
+`SELECT *` is handy for looking around. In real programs only the columns that are needed are listed: less data is sent that way, and the code does not break if a new column is added to the table.
+
+</Callout>
+
+## Picking rows: WHERE
+
+The condition after `WHERE` leaves only the rows that fit.
+
+```sql
+SELECT title, pages
+FROM books
+WHERE pages > 200;
+```
+
+| Sign         | Meaning               |
+| ------------ | --------------------- |
+| `=`          | equal                 |
+| `<>` or `!=` | not equal             |
+| `>` `<`      | greater, less         |
+| `>=` `<=`    | not less, not greater |
+
+Text in SQL is put in **single quotes**:
+
+```sql
+SELECT title FROM books WHERE author = 'Irina Lipina';
+```
+
+## Calculations and new names
+
+You can calculate right in the list of columns, and give the result a name with the word `AS`:
+
+```sql
+SELECT title, 2026 - year AS age
+FROM books;
+```
+
+The table itself does not change in the process: `SELECT` only reads.
+
+## Small things worth knowing
+
+- Keywords do not depend on case: `select` and `SELECT` are the same thing. By tradition they are written in capitals.
+- Line breaks and indents are free: lay the query out so that it is easy to read.
+- Every query ends with a semicolon.
+- Everything after `--` on a line is a comment.
+- Dividing two whole numbers gives a whole number: `7 / 2` is `3`. To get a fraction, write `7 / 2.0`.
+
+## Key points
+
+- A database keeps information in tables of rows and columns.
+- The primary key names a row without any doubt.
+- `SELECT columns FROM table WHERE condition;` is the basic query for reading.
+- `*` is all the columns, and `AS` is a new name for a column in the result.

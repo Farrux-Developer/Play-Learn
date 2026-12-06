@@ -7,13 +7,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Play-Learn is a gamified platform that teaches IT from zero to professional level. Four tracks
 (Web, AI and machine learning, Backend, Game Development) hold three modules of five lessons
 each. A lesson is MDX theory, three or more tasks that the browser checks automatically, and a
-quiz of five questions; all of it is in Russian and written for someone who has never coded.
+quiz of five questions, written for someone who has never coded. The site is in Uzbek, Russian
+and English, the course included; Uzbek is the default.
 Progress (XP, levels, day streaks) is kept in `localStorage` and synced to Supabase after an
 email magic-link sign-in. The design and its reasons are in
 `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
 
 The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
-AI, Backend, Game Dev), joined by glowing paths, with a "Начать обучение" button. The server
+AI, Backend, Game Dev), joined by glowing paths, with a "Start learning" button. The server
 draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
@@ -22,6 +23,12 @@ visitor shows interest. Its design is in
 "code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
 open a portal to the next of three levels. Its design is in
 `docs/superpowers/specs/2026-12-05-code-quest-design.md`.
+
+How the three languages are built, and why, is in
+`docs/superpowers/specs/2026-12-05-i18n-design.md`.
+
+The site has two themes, night (the default) and day, switched by a button in the header; its design
+is in `docs/superpowers/specs/2026-12-06-theme-design.md`.
 
 `README.md` is the project's front page, in English. What the last pass before hand-in decided,
 and what it measured to decide it, is in `docs/superpowers/specs/2026-12-05-final-audit-design.md`.
@@ -34,7 +41,7 @@ once per machine for the browser tests.
 | Command                     | Purpose                                               |
 | --------------------------- | ----------------------------------------------------- |
 | `npm run dev`               | Start the development server (port 3000)              |
-| `npm run build`             | Create a production build                             |
+| `npm run build`             | Check the messages, then create a production build    |
 | `npm run start`             | Serve the production build                            |
 | `npm run test`              | Run the unit tests once (Vitest)                      |
 | `npm run test:e2e`          | Build, then run the browser tests (Playwright)        |
@@ -45,6 +52,7 @@ once per machine for the browser tests.
 | `npm run format:check`      | Check the formatting without writing                  |
 | `npm run typecheck`         | `next typegen`, then `tsc --noEmit`                   |
 | `npm run analyze`           | Write bundle reports to `.next/analyze/`              |
+| `npm run i18n:check`        | Fail when the message files of the languages disagree |
 
 Run a single test:
 
@@ -92,23 +100,87 @@ progress, with Row Level Security enabled on every table.
 React Three Fiber renders the gamified 3D scenes as lazy-loaded, client-only components that
 share game state with the rest of the UI through Zustand.
 Tailwind CSS 4 and shadcn/ui style the interface from one set of design tokens.
+next-intl serves every page in three languages, each under its own address (`/uz`, `/ru`, `/en`).
 TanStack Query reads the app's one piece of server state: the account's own numbers in the
 sign-in card (`components/progress/account-stats.tsx`). Its provider is mounted there and nowhere
 else, so only a signed-in learner downloads it; in the root it would ship to every visitor.
 
 ### How the pieces connect
 
+Languages:
+
+- `i18n/routing.ts` names them: `uz` (the default), `ru`, `en`. Every address starts with one,
+  the default too. `proxy.ts` sends an address without a language to the one the browser read
+  last (the `NEXT_LOCALE` cookie), or to Uzbek. It does not ask the browser which language it
+  prefers: Uzbek is the default for everyone.
+- Every route is under `app/[locale]/`. The language reaches Server Components through
+  `next/root-params` (`i18n/request.ts`), so no page calls `setRequestLocale`, and every page is
+  still prerendered. `app/[locale]/[...rest]/page.tsx` turns an unknown address into the site's
+  own 404 page.
+- The words of the interface are in `messages/<language>.json`, one namespace per part of the
+  site. Read them with `useTranslations("Namespace")`, or `getTranslations` in an async Server
+  Component. Types come from `messages/en.json`, so a wrong key fails `npm run typecheck`.
+  Write nothing in a component: ESLint rejects text and `aria-label`, `title`, `alt` and
+  `placeholder` literals in JSX, and a test rejects Cyrillic anywhere in the application's code.
+- Server Components read every message. Client Components get only what a provider hands to the
+  browser (`i18n/messages.ts`): the layout gives the namespaces that every page needs, and the
+  lesson page and the game add their own through `PageMessages`. A Client Component that reads
+  another namespace fails `tests/app/i18n.test.ts`; add the namespace where its page hands them
+  over.
+- Link with `Link` from `i18n/navigation.ts`, never `next/link`: it adds the language. Build an
+  address for search engines with `pageAlternates` (`lib/alternates.ts`); every page's metadata
+  names itself and the same page in the other languages.
+- Add a message to all three files. `npm run i18n:check` compares them (keys, placeholders,
+  untranslated texts) and runs before every build. Use ’ or ʼ, never a typewriter apostrophe:
+  ICU reads it as a quote.
+- English and Russian messages write numbers and plurals with ICU (`{xp, number}`,
+  `{count, plural, ...}`). Uzbek messages must not: Chrome has no Uzbek data, and `Intl` there
+  silently answers in the browser's own language. An Uzbek message takes a number as its digits
+  (`{xp}`), and a test keeps it so.
+- The sandbox's sentences are the `Sandbox` namespace. Its code runs in Web Workers, without a
+  provider, so the page sends the messages with each request as plain text and `fill`
+  (`lib/sandbox/messages.ts`) puts the values in. Keep them plain: `{name}` and nothing more.
+- `app/global-error.tsx` has no provider above it: `next.config.ts` writes its few messages into
+  it at build time.
+
+Theme:
+
+- `next-themes` (`components/theme-provider.tsx`, the first node of `<body>`) puts the class `dark`
+  on `<html>` from an inline script that runs before the first paint, so nothing flickers.
+  `<html>` carries `suppressHydrationWarning` and, in the server's markup, `dark`: the night is
+  what a visitor without scripts gets. The class is the one source of truth: `.dark` is the night,
+  its absence the day. Components and scenes read it through `lib/theme/mode.ts` (`readMode`,
+  `subscribeMode`; a MutationObserver on the class) and `hooks/use-theme-mode.ts`, never through
+  the library's own state.
+- The button is `components/theme-toggle.tsx`. Its sun and moon are one SVG
+  (`components/theme-icon.tsx`) whose shape is `calc()` over the CSS variable `--theme-p` (0 the
+  sun, 1 the moon): CSS sets it from the class, so the icon is right at the first paint, and
+  Motion (`components/theme-toggle-motion.tsx`, a lazy chunk that loads after the scene start
+  rule) animates the variable inline. Under `prefers-reduced-motion` it jumps. If the chunk fails
+  to load the still icon stays (`SceneErrorBoundary`). Its label is `Theme.toggle`, in all three
+  languages.
+- The 3D scenes ease one number, the day (0 night to 1 day), toward the class
+  (`components/three/atmosphere.tsx`: `useDayRef`, `DayEasing`, `useLook`). Everything the scene
+  shows follows it by mutation in the frame: lights (`SceneLights`), the stars and clouds
+  (`Stars`, `Clouds`), the sky and fog of the game (`SkyBackdrop`, `SkyFog`, `Dome`), the glow of
+  islands, paths, fragments and portal. The scene is never rebuilt; `data-day` on the canvas is
+  how a test sees the progress. The two looks are plain data in `lib/theme/atmosphere.ts` (`looks`,
+  `blendLook`, `glowAt`, `easeDay`), with no Three.js, so the hero's server-drawn picture shades
+  its faces from the same numbers.
+
 Pages:
 
-- The root layout mounts `Providers` and the one `SiteHeader`. Every page is a `PageShell`
+- The layout (`app/[locale]/layout.tsx`) mounts the messages, `Providers` and the one
+  `SiteHeader`. Every page is a `PageShell`
   (`components/page.tsx`): the `<main>`, its width, its padding and the gap between its sections,
   with `PageHeader`, `PageTitle` and `PageLead` for its top. See "Styling" for the rest of the
   design system.
-- `app/error.tsx` stands in for a page that fails while rendering; the layout, with the header,
-  stays. `app/global-error.tsx` stands in for a failure of the layout itself, so it brings its own
-  document, styles and fonts (`app/fonts.ts` serves both documents). `app/not-found.tsx` is the
-  only 404 page. All three are a `ProblemPage`. The error pages take `retry`, which fetches the
-  failed part again; `reset` only renders it again.
+- `app/[locale]/error.tsx` stands in for a page that fails while rendering; the layout, with the
+  header, stays. `app/global-error.tsx` stands in for a failure of the layout itself, so it brings
+  its own document, styles and fonts (`app/fonts.ts` serves both documents), and is built from plain
+  elements: whatever it imported from the app would be downloaded twice.
+  `app/[locale]/not-found.tsx` is the only 404 page. All three are a `ProblemPage`. The error pages
+  take `retry`, which fetches the failed part again; `reset` only renders it again.
 - An unknown track or lesson answers 200 on its first request and 404 afterwards: Cache Components
   sends the page's shell before the page can say that it does not exist. Next.js marks it
   `noindex` either way.
@@ -118,7 +190,7 @@ Pages:
   and a lesson then cannot be read without JavaScript. `tests/e2e/loading.spec.ts` fails when any
   page is served that way.
 - Instead nothing waits. A link to a track or a lesson is a `CourseLink`
-  (`components/tracks/course-link.tsx`): a `next/link` with `prefetch`, which fetches the link's
+  (`components/tracks/course-link.tsx`): the site's `Link` with `prefetch`, which fetches the link's
   own page while it is on screen, so that a click opens it at once. A plain link would fetch only
   what every address of a route shares. Both routes export `instant = false`, which tells
   Next.js that they have no such shell on purpose; without it `next dev` reports an error on every
@@ -128,14 +200,15 @@ Pages:
 
 Content and routes:
 
-- `content/schema.ts` defines Track → Module → Lesson → Task, and `content/index.ts` lists the
-  four tracks. A lesson is two files in `content/tracks/<track>/<module>/`: `<lesson>.ts` (tasks
-  and quiz) and `<lesson>.mdx` (theory). A module's `index.ts` lists its lessons, and a track's
+- `content/schema.ts` defines Track → Module → Lesson → Task. The course exists once per language:
+  `content/<language>/` holds the four tracks, and `tracksIn(locale)` (`content/index.ts`) gives
+  them. A lesson is two files in `content/<language>/<track>/<module>/`: `<lesson>.ts` (tasks and
+  quiz) and `<lesson>.mdx` (theory). A module's `index.ts` lists its lessons, and a track's
   `index.ts` lists its modules. See "Course Content" below.
-- `lib/tracks.ts` holds pure lookups over that data. `app/tracks/` has the catalog, the track
-  page and the lesson page, all prerendered through `generateStaticParams`. The lesson page
-  imports its `.mdx` dynamically by track, module and lesson slug, so a new lesson needs no other
-  registration than its module's `index.ts`.
+- `lib/tracks.ts` holds pure lookups over that data. `app/[locale]/tracks/` has the catalog, the
+  track page and the lesson page, all prerendered through `generateStaticParams`. The lesson page
+  imports its `.mdx` dynamically by language, track, module and lesson slug, so a new lesson needs
+  no other registration than its module's `index.ts`, in each language.
 - `content/directions.json` and `lib/content.ts` only feed the four islands of the home-page hero
   (`components/hero/`). They are not the tracks.
 
@@ -151,8 +224,9 @@ Progress:
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
   loads the saved copy after the first render. Components read it through `hooks/use-learner.ts`.
   `store/draft-store.ts` keeps what learners typed in the editors, in this browser only.
-- Progress is keyed by lesson and task id, so ids must be unique across the whole course (a test
-  enforces it).
+- Progress is keyed by lesson and task id, so ids must be unique across the whole course and the
+  same in every language (tests enforce both). A learner who changes the language keeps
+  everything.
 - Stores are module singletons that every server request shares. Call actions only from browser
   event handlers and effects.
 - `components/providers.tsx` holds what every page mounts: the store hydration, then the sync
@@ -175,21 +249,22 @@ Sync and sign-in:
   progress reaches the first tab through storage.
 - With Supabase out of reach the app keeps working on the progress saved in the browser. A round
   that fails is tried again after 15 s, 30 s, 1, 2 and then every 5 minutes, and at once from the
-  card's "Повторить сейчас". `store/sync-store.ts` holds what the card shows; its status is
+  card's "Retry now". `store/sync-store.ts` holds what the card shows; its status is
   `unavailable` when the code that synchronises could not even be loaded or started, and the card
   then offers to start over. `lib/sync/problems.ts` turns a failed sign-in request, or a magic
-  link that came back with an error, into what the card says in Russian; the raw error goes to
-  the console.
+  link that came back with an error, into a kind of problem that the card has a message for; the
+  raw error goes to the console.
 - The tables, Row Level Security policies and the `progress_stats` view are in
   `supabase/migrations/`. The view repeats the XP rules, and `tests/lib/sync/migration.test.ts`
   fails when it drifts from `lib/progress/xp.ts`. Only select and insert policies exist, on
   purpose: facts are never edited.
 - Sign-in is an email magic link, started by `components/progress/sync-card.tsx` through the
-  browser client. There is no `proxy.ts` and no callback route yet, because nothing reads the
-  session on the server; add a `proxy.ts` (formerly `middleware.ts`) when a Server Component
-  needs it.
+  browser client. The link leads to `/tracks`, without a language: the proxy adds the one this
+  browser read last, and the Supabase project has one address to allow. There is no callback
+  route, and `proxy.ts` does not touch the session, because nothing reads it on the server.
 - `lib/supabase/client.ts` is the only Supabase client, because every use is in the browser. A
-  Server Component that reads the session will need a server client along with that `proxy.ts`.
+  Server Component that reads the session will need a server client, and `proxy.ts` will have to
+  refresh the session as well as choose the language.
 - `lib/sync/account-stats.ts` reads the `progress_stats` view for the signed-in card, through
   TanStack Query. The sign-in tests compare what it shows with what the browser counted, so they
   are also the test of the view's arithmetic on real rows.
@@ -227,6 +302,10 @@ Checking tasks:
   interacted, or 4 seconds after `load`; `isActive` is true while the element is on screen in a
   visible tab. A scene mounts on `hasStarted` and renders with `frameloop="always"` while active
   and `"demand"` otherwise. The XP crystal uses the same hook; so should any new scene.
+- The illustration holds both themes in its markup (the night's and the day's faces, stars and
+  clouds), and CSS shows the one that matches the class, so a visitor who chose the day never
+  sees the night first, scripts or not. `lib/hero/sky.ts` places the hero's stars and clouds by
+  the rays of the resting camera, once, for the picture and the canvas alike.
 - The illustration stays, and the page keeps working, without WebGL 2 (`lib/webgl.ts`), under
   `prefers-reduced-motion`, after a lost WebGL context, and when the scene's scripts fail to load
   (`components/three/scene-error-boundary.tsx`).
@@ -245,34 +324,47 @@ The game (Code Quest):
   from the score, so replaying cannot add XP and two devices still merge by union.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
-- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Играть"
-  loads the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's
-  questions (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
+- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Play" loads
+  the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's questions in
+  the page's language (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
 - Physics runs at a fixed step of 1/60 s. Moving platforms are placed from the step count, and the
   ground under the character is worked out from the level's data, so a slow frame cannot change a
   level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
   pauses are `<dialog>` elements, which keep focus inside.
 - The scene starts on a click, so it does not use `useDeferredScene`.
+- Its sky is a screen-space gradient, its fog the horizon's colour, and `lib/game/sky.ts` places a
+  dome of stars and clouds round the camera (the camera looks down at the course, so the stars
+  cover the whole sphere and the clouds lie below the horizon). By day the course's colours are
+  mixed toward white (`DAY_TINT`): slate under a low sun is nearly black.
 
 ### Styling
 
 - Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
-  tokens are CSS variables in `:root`, exposed as utilities through `@theme inline`:
-  `bg-primary`, `text-success`, `font-heading`.
-- The app has one theme, and it is dark. The root layout puts `dark` on `<html>` so that the
-  `dark:` utilities inside shadcn/ui components apply. To override one of those utilities, use a
-  `dark:` class as well.
+  tokens are CSS variables, exposed as utilities through `@theme inline`: `bg-primary`,
+  `text-success`, `font-heading`.
+- Colours are written in oklch, in `app/globals.css` only: the day's block is `:root`, the night's
+  is `.dark`, and `@custom-variant dark` makes `dark:` follow the class. A component takes a token
+  (`bg-card`, `text-muted-foreground`), never a colour of its own. Code that cannot read CSS (the
+  3D scenes) mirrors the few values it needs in `lib/design-tokens.ts` (hex), and a test fails
+  when a mirror drifts. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
+  text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
+- The root layout puts `dark` on `<html>`. A first visit is dark (`defaultTheme="dark"`); the
+  button sets `light` or `dark` explicitly, and a saved choice wins on every later visit. To
+  override a `dark:` utility inside a shadcn/ui component, use a `dark:` class as well.
 - The palette has five colors: `primary` (electric blue `#2563eb`, the main accent), `secondary`
-  (violet), `success`, `warning`, and `destructive`. Keep them as hex: `lib/design-tokens.ts`
-  mirrors them for Three.js, and a test fails when the two drift apart.
+  (violet), `success`, `warning`, and `destructive`. Their hex values are the night's. By day
+  `success`, `warning` and `destructive` are darker, so that they read as text on the page; keep
+  the hex in `lib/design-tokens.ts` for Three.js.
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
-- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to
-  `h6` use the heading font by default. Space Grotesk has no Cyrillic glyphs, so Cyrillic
-  headings fall back to Inter. For that, nothing may stand between the two in the font list:
-  `app/fonts.ts` turns off the stand-in that next/font would add for Space Grotesk, a local Arial,
-  which has Cyrillic and would take those letters on every machine with Arial. CI's machines have
-  no Arial, so only the list itself can be tested (`tests/e2e/home.spec.ts`).
+- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to `h6`
+  use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
+  `latin` subset; a browser test fails if a font without them takes their place. Space Grotesk has
+  no Cyrillic glyphs, so Cyrillic headings fall back to Inter. For that, nothing may stand between
+  the two in the font list: `app/fonts.ts` turns off the stand-in that next/font would add for Space
+  Grotesk, a local Arial, which has Cyrillic and would take those letters on every machine with
+  Arial. CI's machines have no Arial, so only the list itself can be tested
+  (`tests/e2e/home.spec.ts`).
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
   and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
   imported by `app/globals.css`, are what those components animate and vary with: keep them.
@@ -303,25 +395,31 @@ The game (Code Quest):
 All of these folders sit at the repository root (no `src/`).
 
 ```
-app/                Routes: pages, layouts, route handlers
-app/tracks/         Catalog, track page and lesson page
+app/                The sitemap, the icon, and the page that replaces a failed layout
+app/[locale]/       Routes: the layout and every page, once per language
+app/[locale]/tracks/ Catalog, track page and lesson page
 components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ XP badge, sync manager, sign-in card
+components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
 components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
 components/three/   3D scenes (React Three Fiber)
-hooks/              React hooks shared by components
+hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
-lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions
+lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions, sky
+lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
-content/            Course material: schema.ts, index.ts, tracks/<track>/<module>/<lesson>
+content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>
+i18n/               The languages: routing, navigation, request config, which messages a browser gets
+messages/           The words of the interface: uz.json, ru.json, en.json
+proxy.ts            Sends an address without a language to the right one
 store/              Zustand stores
 supabase/config.toml The local Supabase of the sign-in tests
 supabase/migrations/ SQL for the progress tables, policies and the stats view, in order
@@ -330,13 +428,15 @@ docs/superpowers/specs/ Design documents
 .github/workflows/  CI: the checks, the browser tests, and Lighthouse on every page
 scripts/lighthouse/ The Lighthouse gate's page list and results summary
 scripts/ci/         Helpers for CI steps
+scripts/i18n/       The comparison of the message files
 tests/              Unit tests, grouped by the folder they cover
 tests/content/      The rules every lesson follows, and its solutions
 tests/e2e/          Browser tests (Playwright)
 tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 ```
 
-- Course material (lessons, quizzes) lives in `content/`, never hardcoded in components.
+- Course material (lessons, quizzes) lives in `content/`, and the words of the interface in
+  `messages/`. Neither is hardcoded in components.
 - Lesson theory is MDX, compiled at build time through `@next/mdx` (configured in
   `next.config.ts`; plugins are named as strings, which Turbopack requires). The elements and the
   `<Callout>` component come from `mdx-components.tsx`, which Next.js requires.
@@ -347,6 +447,15 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 
 ## Course Content
 
+- Every lesson exists in every language, with the same ids, slugs, kinds of task, correct answers
+  and checks; only the words differ, and what a check looks for when it looks for words.
+  `tests/content/locales.test.ts` compares each language with Russian, in which the course was
+  written. Change a lesson in all three.
+- Uzbek is written in Latin script, in natural Uzbek: keep the terms people use (kod, dasturlash,
+  maʼlumotlar bazasi, brauzer, server), and do not calque Russian sentences. Write oʻ and gʻ with
+  ʻ (U+02BB) and the glottal stop with ʼ (U+02BC), never with a typewriter apostrophe, and quote
+  with “ ”. The closing section is `## Главное` in Russian, `## Eng muhimi` in Uzbek and
+  `## Key points` in English.
 - Ids: a lesson id is `<track>-<slug>`, with the prefixes `web`, `ai`, `backend` and `game`
   (Game Development lessons are `game-<slug>`). Task ids are `<lesson id>-<n>`. Never rename an
   id after release: progress is saved under it.
@@ -357,9 +466,9 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
   `.mdx` fails `npm run build`.
 - Write for a reader who has never coded: define every term at its first use, and start with an
   everyday analogy.
-- Write currency in words («руб.»), and keep Latin letters within Latin-1. One ₽, or a letter
-  such as ā, makes the page download Inter's latin-ext font (85 KB); `tests/content/fonts.test.ts`
-  enforces it.
+- Write currency in words («руб.», “soʻm”), and keep Latin letters within Latin-1, the two Uzbek
+  signs aside. One ₽, or a letter such as ā, makes the page download Inter's latin-ext font (85 KB);
+  `tests/content/fonts.test.ts` enforces it.
 - Each lesson has three or more tasks and exactly five quiz questions. Every `code` and `sql`
   task has a starter and a solution, and `tests/content/solutions.test.ts` runs them in Node with
   the real esbuild, sql.js, linkedom, React and three: the solution must pass every test and the
@@ -404,6 +513,11 @@ npm run test:e2e
   They flag deprecated APIs too, so fix those rather than disabling the rule.
 - knip must report nothing: no unused file, export or dependency. An exception goes into
   `knip.jsonc` together with its reason.
+- `tests/e2e/languages.spec.ts` covers the languages: the first visit, the switcher by mouse, by
+  keyboard and without scripts, the cookie, `lang`, `hreflang`, the sitemap, the fonts, numbers,
+  and that no page in any language shows a message's key or, outside Russian, a Cyrillic letter.
+  The flows of the other specs run in Russian (`tests/e2e/helpers/site.ts`); the sweeps of every
+  page (accessibility, loading) and the HTML and CSS tasks run in every language.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
 - `tests/e2e/responsive.spec.ts` opens one page of each kind, and the game, at 375, 768 and
@@ -411,11 +525,18 @@ npm run test:e2e
   zoom. It also holds back the scripts and then the fonts at seven widths, and the header must
   be as tall at each of those moments: when its height changes, the whole page jumps. That is
   why the badge has a row of its own on a phone instead of wrapping when it does not fit.
-- `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
-  4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
+- `tests/e2e/accessibility.spec.ts` scans every page with axe-core, in the night theme and in the
+  day theme: the WCAG A and AA rules, and 4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
   image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
-  worst case worked out by hand. `tests/e2e/keyboard.spec.ts` walks pages with Tab: every stop needs
-  a focus indicator with 3:1 contrast, and focus must come back around.
+  worst case worked out by hand (one for the night's glow, one for the day's sky).
+  `tests/e2e/keyboard.spec.ts` walks pages with Tab, in both themes: every stop needs a focus
+  indicator with 3:1 contrast, and focus must come back around.
+- `tests/e2e/theme.spec.ts` covers the theme: the script that comes before the first element, a
+  saved choice and a system one, the button, the label in three languages and the reduced-motion
+  jump; `tests/e2e/helpers/theme.ts` (`startIn`) starts a page in a theme, and
+  `tests/e2e/helpers/color.ts` reads a computed colour or the mean colour of a part of the
+  screen. The hero and the game each have a test that the theme changes their sky on the same
+  canvas, with the run going on.
 
 ## Continuous integration
 
@@ -427,8 +548,8 @@ for every push to `main`. Its jobs:
 - `e2e`: the Playwright suite.
 - `critical-path`: the browser tests that sign in (`tests/e2e/supabase/`), against a local
   Supabase that the job starts with the Supabase CLI at the version pinned in the workflow.
-- `lighthouse (1)` to `lighthouse (4)`: Lighthouse CI on every page of the site, split across four
-  jobs. `@lhci/cli` runs through `npx` at the version pinned in the workflow.
+- `lighthouse (1)` to `lighthouse (12)`: Lighthouse CI on every page of the site in every language,
+  split across twelve jobs. `@lhci/cli` runs through `npx` at the version pinned in the workflow.
 
 A failing step writes the end of its log as an annotation (`scripts/ci/explain-failure.sh`), so the
 reason shows on the pull request.
@@ -493,7 +614,7 @@ existing code or dependencies are not enough, and how it affects the client bund
 
 `@react-three/rapier` (the physics of Code Quest; it brings the Rapier engine as WebAssembly, about
 2 MB) is justified in `docs/superpowers/specs/2026-12-05-code-quest-design.md`. It must stay in
-the chunk that "Играть" loads.
+the chunk that "Play" loads.
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
 `@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the
@@ -507,3 +628,9 @@ React below 19.4. Check that range before upgrading either.
 `lint-staged` stays on version 16: version 17 requires Node.js 22.22.1 or newer.
 
 `knip` is a development tool, the one behind `npm run knip`; it reaches no bundle.
+
+`next-intl` (the three languages: routing, messages, links) is justified, with its measured cost
+in the browser, in `docs/superpowers/specs/2026-12-05-i18n-design.md`. Its messages are compiled
+at build time (`precompile` in `next.config.ts`); keep that on, or its ICU parser ships to every
+visitor. Vitest loads it through Vite (`vitest.config.mts`), because Node alone cannot resolve its
+imports of `next/navigation`.

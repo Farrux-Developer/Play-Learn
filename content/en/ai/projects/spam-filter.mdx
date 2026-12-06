@@ -1,0 +1,130 @@
+## The task: telling spam from a normal letter
+
+It is time to build a real project. A spam filter is a classic of machine learning and a good example of how to work with **text**. We will write it from scratch, with no libraries, and see that behind “clever” programs there is fairly simple mathematics.
+
+The plan of the project:
+
+1. turn a text into words (**tokenisation**);
+2. from labelled letters, count which words occur in which letters (**training**);
+3. for a new letter, judge which class it is closer to (**classification**).
+
+## Step 1. A text into words
+
+A computer does not understand sentences. To it a text is just a string of characters. To work with it, the string is split into words, **tokens**:
+
+```javascript
+function tokenize(text) {
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "");
+}
+
+console.log(tokenize("Win a prize, FREE!")); // ["win", "a", "prize", "free"]
+```
+
+What happens here: `toLowerCase` removes the difference of case (“Prize” and “prize” are one word); `split` cuts the string at any characters that are **not** a letter (`\p{L}`) or a digit (`\p{N}`); `filter` removes the empty pieces at the edges.
+
+In the process the text turns into a **“bag of words”**: we forget the order and remember which words there are and how many times. It is a crude simplification, but it is enough for spotting spam.
+
+## Step 2. Training is counting
+
+We will need letters labelled “spam” (`spam`) and “not spam” (`ham`; that is the traditional name for ordinary letters). Training comes down to counting:
+
+- how many times every word occurred in spam and in ordinary letters;
+- how many words there are in all in spam and in ordinary letters;
+- how many letters of each kind there are;
+- how many different words there are in all (the vocabulary).
+
+```javascript
+function trainModel(messages) {
+  const counts = { spam: {}, ham: {} };
+  const words = { spam: 0, ham: 0 };
+  const count = { spam: 0, ham: 0 };
+  const vocabulary = new Set();
+
+  for (const { text, label } of messages) {
+    count[label] += 1;
+    for (const word of tokenize(text)) {
+      counts[label][word] = (counts[label][word] ?? 0) + 1;
+      words[label] += 1;
+      vocabulary.add(word);
+    }
+  }
+  return { counts, words, messages: count, vocabulary: vocabulary.size };
+}
+```
+
+There are no “parameters” in the usual sense: the whole “model” is tables of frequencies. But they are what carries the knowledge: for example, the word “free” occurred in spam three times and never in ordinary letters.
+
+## Step 3. Bayes' theorem
+
+How do we decide from these tables whether a new letter is spam? We need the probability that the letter is spam **given** that it has these words in it. **Bayes' theorem** helps (an English clergyman of the 18th century came up with a way of “turning probabilities round”). In our case:
+
+```
+P(spam | words)  ∝  P(spam) · P(words | spam)
+```
+
+It reads like this: the probability of spam given these words is proportional to **the share of spam in general** (P(spam)) multiplied by **the probability of seeing these words in spam** (P(words | spam)).
+
+A letter has many words, and their joint probability is hard to work out. So a simplification is made, the **naive assumption**: the words are independent of each other. Then the probability of a set of words is simply the product of the probabilities of the separate words:
+
+```
+P(words | spam) = P(word₁ | spam) · P(word₂ | spam) · …
+```
+
+Hence the name, the **naive Bayes classifier**. The assumption is false (words are linked), but the algorithm works surprisingly well all the same.
+
+The probability of a word in a class is its share: `how many times it occurred / how many words there are in the class`.
+
+## Two tricks you cannot do without
+
+**1. Laplace smoothing.** If a word never occurred in spam, its probability is zero, and since the probability of a letter is a product, a zero factor turns everything into zero. But an unknown word does not prove that the letter is not spam! So one is added to every counter, and the size of the vocabulary to the denominator:
+
+```
+P(word | class) = (how many times it occurred + 1) / (all the words in the class + the size of the vocabulary)
+```
+
+**2. Logarithms.** The product of a hundred small probabilities becomes so tiny that the computer rounds it to zero. A logarithm turns a product into a sum: `ln(a·b) = ln(a) + ln(b)`. Adding is safe, and the class with the larger sum still wins.
+
+## The classifier
+
+```javascript
+function classify(model, text) {
+  const total = model.messages.spam + model.messages.ham;
+  const scores = {};
+
+  for (const label of ["spam", "ham"]) {
+    let score = Math.log(model.messages[label] / total);
+    for (const word of tokenize(text)) {
+      const seen = model.counts[label][word] ?? 0;
+      score += Math.log((seen + 1) / (model.words[label] + model.vocabulary));
+    }
+    scores[label] = score;
+  }
+  return scores.spam > scores.ham ? "spam" : "ham";
+}
+```
+
+For every class we build up a score: the logarithm of the share of the class plus the logarithms of the probabilities of all the words. The class with the highest score wins.
+
+<Callout type="tip">
+
+Make a project like this your own: add more letters, take pairs of words into account, show a “probability of spam” instead of a plain answer. And then check on real letters where the model goes wrong, and think about why.
+
+</Callout>
+
+## What to bear in mind in a real system
+
+- **A lot of data is needed.** On eight letters the model is a toy. Real filters learn from millions.
+- **Spammers adapt.** A filter has to be retrained on fresh examples all the time.
+- **Mistakes cost differently.** Spam that gets through is annoying, and an important letter that is deleted is a disaster. The threshold is chosen deliberately.
+- **A fair check.** The model has to be judged on letters it has not seen (remember splitting the data).
+
+## Key points
+
+- A text is turned into words (tokenisation), and the order of the words is forgotten: a “bag of words”.
+- Training a naive Bayes classifier is counting the frequencies of words by class.
+- Bayes' theorem joins the share of a class and the probability of the words in it; the assumption that words are independent makes the calculation simple.
+- Laplace smoothing saves us from zeros, and logarithms from numbers that are too small.
+- The class with the largest sum of logarithms wins.

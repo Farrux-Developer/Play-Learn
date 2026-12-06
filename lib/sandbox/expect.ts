@@ -1,6 +1,8 @@
-// The assertions that task tests use. Messages are in Russian: the learner reads them.
+// The assertions that task tests use. The learner reads their messages, so they come in the
+// learner's language (lib/sandbox/messages.ts).
 
 import { formatValue } from "@/lib/sandbox/format";
+import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 
 export class ExpectationError extends Error {
   override name = "ExpectationError";
@@ -86,29 +88,41 @@ export type Matchers = {
   toThrow: (message?: string) => void;
 };
 
-function matchers(actual: unknown, hint: string | undefined, negated: boolean): Matchers {
+function matchers(
+  actual: unknown,
+  hint: string | undefined,
+  negated: boolean,
+  messages: SandboxMessages,
+): Matchers {
+  const show = (value: unknown) => formatValue(value, messages);
   // Fails when the outcome is not the wanted one; `not` turns the wish around.
   const assert = (holds: boolean, expectation: string, negation: string) => {
     if (holds !== negated) return;
-    const message = negated ? negation : `${expectation}\nПолучено: ${formatValue(actual)}`;
+    const message = negated
+      ? negation
+      : `${expectation}\n${fill(messages.received, { value: show(actual) })}`;
     throw new ExpectationError(hint === undefined ? message : `${hint}\n${message}`);
   };
   const equality = (holds: boolean, expected: unknown) => {
     assert(
       holds,
-      `Ожидалось: ${formatValue(expected)}`,
-      `Значение не должно быть равно ${formatValue(expected)}`,
+      fill(messages.expected, { value: show(expected) }),
+      fill(messages.notEqual, { value: show(expected) }),
     );
   };
   const contains = (holds: boolean, item: unknown) => {
     assert(
       holds,
-      `Ожидалось, что внутри есть ${formatValue(item)}`,
-      `Внутри не должно быть ${formatValue(item)}`,
+      fill(messages.expectedInside, { value: show(item) }),
+      fill(messages.notInside, { value: show(item) }),
     );
   };
   const property = (holds: boolean, description: string) => {
-    assert(holds, `Ожидалось: ${description}`, `Значение не должно быть таким: ${description}`);
+    assert(
+      holds,
+      fill(messages.expected, { value: description }),
+      fill(messages.notSuch, { description }),
+    );
   };
   const compare = (holds: (value: number) => boolean, description: string) => {
     property(typeof actual === "number" && holds(actual), description);
@@ -118,7 +132,7 @@ function matchers(actual: unknown, hint: string | undefined, negated: boolean): 
 
   return {
     get not() {
-      return matchers(actual, hint, !negated);
+      return matchers(actual, hint, !negated, messages);
     },
     toBe: (expected) => {
       equality(Object.is(actual, expected), expected);
@@ -130,8 +144,8 @@ function matchers(actual: unknown, hint: string | undefined, negated: boolean): 
       const close = typeof actual === "number" && Math.abs(actual - expected) < 10 ** -digits / 2;
       assert(
         close,
-        `Ожидалось примерно ${expected}`,
-        `Значение не должно быть близко к ${expected}`,
+        fill(messages.closeTo, { value: expected }),
+        fill(messages.notCloseTo, { value: expected }),
       );
     },
     toContain: (item) => {
@@ -153,19 +167,19 @@ function matchers(actual: unknown, hint: string | undefined, negated: boolean): 
         typeof actual === "string" || (typeof actual === "object" && actual !== null)
           ? (actual as { length?: unknown }).length
           : undefined;
-      property(actualLength === length, `длина ${length}`);
+      property(actualLength === length, fill(messages.length, { length }));
     },
     toMatch: (pattern) => {
       property(
         typeof actual === "string" && new RegExp(pattern).test(actual),
-        `текст, подходящий под ${String(pattern)}`,
+        fill(messages.matching, { pattern: String(pattern) }),
       );
     },
     toBeTruthy: () => {
-      property(Boolean(actual), "истинное значение");
+      property(Boolean(actual), messages.truthy);
     },
     toBeFalsy: () => {
-      property(!actual, "ложное значение");
+      property(!actual, messages.falsy);
     },
     toBeNull: () => {
       property(actual === null, "null");
@@ -174,29 +188,32 @@ function matchers(actual: unknown, hint: string | undefined, negated: boolean): 
       property(actual === undefined, "undefined");
     },
     toBeDefined: () => {
-      property(actual !== undefined, "любое значение, кроме undefined");
+      property(actual !== undefined, messages.defined);
     },
     toBeTypeOf: (type) => {
-      property(typeof actual === type, `значение типа ${type}`);
+      property(typeof actual === type, fill(messages.ofType, { type }));
     },
     toBeInstanceOf: (constructor) => {
-      property(actual instanceof constructor, `экземпляр ${constructor.name}`);
+      property(
+        actual instanceof constructor,
+        fill(messages.instanceOf, { name: constructor.name }),
+      );
     },
     toBeGreaterThan: (limit) => {
-      compare((value) => value > limit, `число больше ${limit}`);
+      compare((value) => value > limit, fill(messages.greater, { limit }));
     },
     toBeGreaterThanOrEqual: (limit) => {
-      compare((value) => value >= limit, `число не меньше ${limit}`);
+      compare((value) => value >= limit, fill(messages.atLeast, { limit }));
     },
     toBeLessThan: (limit) => {
-      compare((value) => value < limit, `число меньше ${limit}`);
+      compare((value) => value < limit, fill(messages.less, { limit }));
     },
     toBeLessThanOrEqual: (limit) => {
-      compare((value) => value <= limit, `число не больше ${limit}`);
+      compare((value) => value <= limit, fill(messages.atMost, { limit }));
     },
     toThrow: (message) => {
       if (typeof actual !== "function") {
-        throw new ExpectationError("toThrow проверяет функцию, а получено другое значение");
+        throw new ExpectationError(messages.throwNeedsFunction);
       }
       let thrown: { error: unknown } | undefined;
       try {
@@ -207,20 +224,19 @@ function matchers(actual: unknown, hint: string | undefined, negated: boolean): 
       const text = thrown
         ? thrown.error instanceof Error
           ? thrown.error.message
-          : formatValue(thrown.error)
+          : show(thrown.error)
         : undefined;
       const holds = text !== undefined && (message === undefined || text.includes(message));
       if (holds !== negated) return;
       let problem: string;
-      if (negated) problem = `Не должно быть ошибки, а получена: ${text ?? ""}`;
-      else if (text === undefined) {
-        problem = "Ожидалась ошибка, а функция выполнилась без неё";
-      } else problem = `Ожидалась ошибка с текстом «${message ?? ""}», а получена «${text}»`;
+      if (negated) problem = fill(messages.noErrorWanted, { text: text ?? "" });
+      else if (text === undefined) problem = messages.errorWanted;
+      else problem = fill(messages.otherError, { wanted: message ?? "", text });
       throw new ExpectationError(hint === undefined ? problem : `${hint}\n${problem}`);
     },
   };
 }
 
-export function createExpect() {
-  return (actual: unknown, hint?: string): Matchers => matchers(actual, hint, false);
+export function createExpect(messages: SandboxMessages) {
+  return (actual: unknown, hint?: string): Matchers => matchers(actual, hint, false, messages);
 }

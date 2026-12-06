@@ -1,0 +1,152 @@
+## Oʻylaydigan dastur
+
+Shu paytgacha kodingiz qatʼiy tartibda yurdi: yuqoridan pastga, hech narsaga eʼtibor bermasdan. Lekin haqiqiy dasturlar qaror qabul qiladi (“parol notoʻgʻri boʻlsa, xatoni koʻrsat”) va amallarni takrorlaydi (“mingta foydalanuvchining har birini tekshir”). Buning uchun **shartlar** va **sikllar** bor.
+
+## Taqqoslashlar: javobi “ha” yoki “yoʻq” boʻlgan savollar
+
+Har qanday qaror savoldan boshlanadi. JavaScriptda savol — taqqoslash, uning javobi esa `boolean` turidagi qiymat: `true` (“ha”) yoki `false` (“yoʻq”).
+
+| Yozuv              | Savol                        |
+| ------------------ | ---------------------------- |
+| `a === b`          | `a` va `b` tengmi?           |
+| `a !== b`          | teng emasmi?                 |
+| `a > b`, `a < b`   | kattami, kichikmi?           |
+| `a >= b`, `a <= b` | kichik emasmi, katta emasmi? |
+
+```javascript
+console.log(7 > 3); // true
+console.log(7 === 8); // false
+console.log("mushuk" === "mushuk"); // true
+```
+
+<Callout type="warning">
+
+`=` va `===` belgilarini adashtirmang. Bitta tenglik belgisi oʻzgaruvchiga **qiymat soladi**: `age = 18`. Uchta belgi esa **taqqoslaydi**: `age === 18`. Yana `==` ham bor, lekin u qatʼiy emas va kutilmaganda har xil narsalarni teng deb hisoblaydi (`5 == "5"`). Har doim uchta belgi yozing.
+
+</Callout>
+
+Savollarni birlashtirish mumkin:
+
+| Yozuv      | Maʼnosi                               |
+| ---------- | ------------------------------------- |
+| `a && b`   | “va”: unisi ham, bunisi ham toʻgʻri   |
+| `a \|\| b` | “yoki”: hech boʻlmasa bittasi toʻgʻri |
+| `!a`       | “emas”: javobni teskarisiga oʻgiradi  |
+
+```javascript
+const age = 20;
+const hasTicket = true;
+console.log(age >= 18 && hasTicket); // true
+console.log(!hasTicket); // false
+```
+
+## `if` sharti
+
+`if` (“agar”) konstruksiyasi kod blokini faqat savolga “ha” deb javob berilgandagina bajaradi:
+
+```javascript
+const temperature = 4;
+
+if (temperature < 10) {
+  console.log("Kurtkangni kiy");
+}
+```
+
+`if` ga zaxira variantlar qoʻshish mumkin:
+
+```javascript
+if (temperature < 10) {
+  console.log("Sovuq");
+} else if (temperature <= 25) {
+  console.log("Iliq");
+} else {
+  console.log("Issiq");
+}
+```
+
+JavaScript shartlarni yuqoridan pastga qarab tekshiradi va mos kelgan **birinchi** blokni bajaradi, qolganlarini tashlab ketadi. Shuning uchun “10 dan kichik” va “25 dan katta emas” kabi shartlar kesishmaydi: ikkinchisi faqat birinchisi ishlamagan taqdirdagina tekshiriladi.
+
+Funksiya ichida `console.log` oʻrniga koʻpincha `return` yoziladi — “javobni qaytar va chiq”:
+
+```javascript
+function sign(n) {
+  if (n > 0) return "musbat";
+  if (n < 0) return "manfiy";
+  return "nol";
+}
+```
+
+### JavaScript nimani “yolgʻon” deb hisoblaydi
+
+Shart ichiga faqat taqqoslash emas, istalgan qiymatni yozish mumkin. Oltita qiymat yolgʻon hisoblanadi: `false`, `0`, `""` (boʻsh satr), `null`, `undefined` va `NaN`. Qolgan hammasi — “rost”. Shuning uchun `if (name)` ism boʻsh emasligini tekshiradi.
+
+## Sikllar: amallarni takrorlaymiz
+
+Aytaylik, 1 dan 5 gacha boʻlgan sonlarni chiqarish kerak. Besh qator yozsa boʻladi, mingtagacha boʻlsa-chi? Takrorlash uchun **sikl** oʻylab topilgan.
+
+### `for` sikli
+
+```javascript
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+```
+
+Qavs ichida nuqtali vergul bilan ajratilgan uch qism bor:
+
+1. `let i = 1` — **boshlanish**: sanagich ochamiz;
+2. `i <= 5` — **shart**: u toʻgʻri ekan, sikl davom etadi;
+3. `i++` — **qadam**: har bir takrordan keyin sanagichni 1 ga oshiramiz (`i = i + 1` bilan bir xil).
+
+Siklning har bir aylanishi **iteratsiya** deb ataladi. Bu yerda ular beshta.
+
+### Natijani yigʻib borish
+
+Siklning odatiy vazifasi — yakuniy natijani toʻplash. 1 dan `n` gacha boʻlgan sonlar yigʻindisi:
+
+```javascript
+let total = 0;
+for (let i = 1; i <= 10; i++) {
+  total = total + i;
+}
+console.log(total); // 55
+```
+
+`total` oʻzgaruvchisi — “jamgʻarma qutisi”: u sikldan oldin ochiladi va har bir qadamda toʻldirib boriladi.
+
+### `while` sikli
+
+Nechta takror kerakligi oldindan maʼlum boʻlmasa, `while` (“toki”) mos keladi:
+
+```javascript
+let money = 100;
+let days = 0;
+while (money > 0) {
+  money = money - 30;
+  days = days + 1;
+}
+console.log(days); // 4
+```
+
+Sikl ichida muddatidan oldin chiqib ketish (`break`) yoki joriy aylanishni tashlab oʻtish (`continue`) mumkin.
+
+<Callout type="warning">
+
+**Cheksiz sikl** — shart hech qachon yolgʻon boʻlmaydigan holat, masalan `break` siz yozilgan `while (true)`. Dastur qotib qoladi. Tekshiring: sikl ichida shart ertami-kechmi buziladigan qilib biror narsa oʻzgaryaptimi? Topshiriqlarda bunday kod 5 soniyadan keyin oʻzi toʻxtaydi.
+
+</Callout>
+
+## Yangi boshlovchilarning koʻp uchraydigan xatolari
+
+- **Bittaga adashish.** `i < 5` va `i <= 5` har xil sondagi takrorni beradi. Sanagich qanday qiymatlarni olishini qogʻozda oʻylab koʻring.
+- **Unutilgan `return`.** `return` siz funksiya `undefined` qaytaradi.
+- **Shartlarning notoʻgʻri tartibi.** Avval eng qatʼiysini tekshiring: “15 ga boʻlinadimi” degan savol “3 ga boʻlinadimi” degandan oldin berilishi kerak.
+- **`if (...)` dan keyingi nuqtali vergul.** `if (x > 3);` — boʻsh operator, undan keyingi blok har doim bajariladi.
+
+## Eng muhimi
+
+- Taqqoslashlar `true` yoki `false` beradi; `=` bilan emas, `===` bilan taqqoslang.
+- `&&` — “va”, `||` — “yoki”, `!` — “emas”.
+- `if / else if / else` mos kelgan birinchi blokni bajaradi.
+- `for` amalni berilgan marta takrorlaydi, `while` esa shart toʻgʻri boʻlib turguncha.
+- Sikl natijasi sikldan oldin ochilgan oʻzgaruvchida yigʻiladi.

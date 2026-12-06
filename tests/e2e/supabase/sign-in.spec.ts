@@ -14,7 +14,7 @@ needSupabase();
 
 test("a magic link signs the learner in", async ({ page }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
 
   await tabTo(page, syncCard(page).getByRole("textbox", { name: "Электронная почта" }));
@@ -23,7 +23,7 @@ test("a magic link signs the learner in", async ({ page }) => {
   await expect(syncCard(page).getByRole("status")).toContainText(`Письмо отправлено на ${email}.`);
 
   await page.goto(await magicLink(email));
-  await expect(page).toHaveURL(/\/tracks(\?|$)/);
+  await expect(page).toHaveURL(/\/ru\/tracks(\?|$)/);
   await expectSaved(page, email);
 });
 
@@ -33,7 +33,7 @@ test("a link opened in another tab signs in the tab that asked for it", async ({
   context,
 }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await requestLink(page, email);
 
@@ -46,7 +46,7 @@ test("a link opened in another tab signs in the tab that asked for it", async ({
 
 test("a link that cannot be sent is reported, and the page keeps working", async ({ page }) => {
   await page.route("**/auth/v1/otp**", (route) => route.abort());
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
 
   await syncCard(page).getByRole("textbox", { name: "Электронная почта" }).fill(newAddress());
@@ -58,13 +58,13 @@ test("a link that cannot be sent is reported, and the page keeps working", async
   expect(await findAccessibilityProblems(page)).toEqual([]);
 
   // Still a working page: a link of the catalog opens its track.
-  await page.locator('main a[href="/tracks/web"]').click();
-  await expect(page).toHaveURL(/\/tracks\/web$/);
+  await page.locator('main a[href="/ru/tracks/web"]').click();
+  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
 });
 
 test("the sign-in form and the signed-in card have no accessibility problems", async ({ page }) => {
   const email = newAddress();
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await expect(syncCard(page).getByRole("textbox", { name: "Электронная почта" })).toBeVisible();
   expect(await findAccessibilityProblems(page)).toEqual([]);
@@ -81,7 +81,7 @@ test("the sign-in form and the signed-in card have no accessibility problems", a
 test("every stop of the catalog with its sign-in form shows a focus indicator", async ({
   page,
 }) => {
-  await page.goto("/tracks");
+  await page.goto("/ru/tracks");
   await page.waitForLoadState("networkidle");
   await expect(syncCard(page).getByRole("textbox", { name: "Электронная почта" })).toBeVisible();
 

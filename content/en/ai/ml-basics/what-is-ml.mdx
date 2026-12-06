@@ -1,0 +1,90 @@
+## Clever programs: where they come from
+
+When a phone recognises your face, your mail hides spam, and a navigator predicts traffic jams, we say “artificial intelligence”. But what stands behind those words? Let us work it out without any magic.
+
+**Artificial intelligence (AI)** is a broad name for programs that solve tasks which usually need a human mind: recognising things, understanding speech, making decisions.
+
+**Machine learning (ML)** is the most successful way of making such programs. The idea is simple: instead of writing rules, we show the computer **many examples**, and it finds the patterns itself.
+
+**Deep learning** is the part of machine learning where the patterns are sought by neural networks. We study them in the second module.
+
+<Callout type="analogy">
+
+A child can be taught to tell cats from dogs in two ways. The first is to dictate rules: “a cat's whiskers are this long, its pupil is vertical…”. The second is simply to show a hundred pictures and say each time who is in it. The child will work it out. Machine learning is the second way.
+
+</Callout>
+
+## Rules versus learning
+
+Suppose we are writing a spam filter. We could make up rules:
+
+```javascript
+function isSpam(text) {
+  const lower = text.toLowerCase();
+  return lower.includes("free") || lower.includes("prize");
+}
+```
+
+At first all is well. But the neighbours' letter “Parking here is not free” lands in spam, while a cheat simply writes “fr-ee” and gets around the rule. Exceptions would have to be added without end.
+
+With machine learning we go about it differently: we gather thousands of letters marked “spam” and “not spam”, and ask the program to find which signs tell them apart. It notices links that a person would not write down: combinations of words, the length, the number of links.
+
+## What all learning is made of
+
+1. **Data**: the examples. Letters and the marks on them, say.
+2. A **model**: a function that gives a prediction for an input. It has **parameters**, numbers that can be picked.
+3. **Training**: the process of picking the parameters so that the predictions match the examples better.
+4. **Prediction** (also called **inference**): the work of a trained model on new data.
+
+The simplest model is the formula of a straight line. Say we are valuing a flat:
+
+```javascript
+function predictPrice(model, area) {
+  return model.perMeter * area + model.base;
+}
+
+const model = { perMeter: 100, base: 5000 };
+console.log(predictPrice(model, 40)); // 9000
+```
+
+Here `perMeter` and `base` are the parameters. If they are picked badly, the model will be wrong. **Training is the search for the values of the parameters at which the error on the examples is smallest.**
+
+## Learning from examples: the simplest case
+
+Imagine that a model is one border. You were given examples: at 10 and 18 degrees a person answers “not hot”, at 26 and 30 “hot”. Where does the border lie? It is sensible to take the middle between the warmest “not hot” and the coolest “hot”: (18 + 26) / 2 = 22. We have just **trained a model** of one parameter on four examples.
+
+```javascript
+function learnThreshold(examples) {
+  const hot = examples.filter((e) => e.label).map((e) => e.value);
+  const cold = examples.filter((e) => !e.label).map((e) => e.value);
+  return (Math.max(...cold) + Math.min(...hot)) / 2;
+}
+```
+
+Real models are built the same way, only there are millions of parameters, and they are picked not by a person but by a special algorithm (we will write it in this module).
+
+## Kinds of task
+
+| Kind               | What we do                           | Examples                                |
+| ------------------ | ------------------------------------ | --------------------------------------- |
+| **Classification** | we choose a category                 | spam or not; a cat or a dog             |
+| **Regression**     | we predict a number                  | the price of a flat, tomorrow's weather |
+| **Clustering**     | we group what is alike, with no hint | segments of customers                   |
+
+If every example has a correct answer (a “label”), it is **supervised learning**; classification and regression belong here. If there are no answers and the model looks for structure itself, it is **unsupervised learning**. There is a third kind too, **reinforcement learning**, where a program gets rewards for good moves (that is how programs are taught to play games and steer robots).
+
+## What to expect of models
+
+- **A model makes mistakes.** It finds patterns, not the truth. The aim is few mistakes, not none.
+- **The data decides.** If the examples have errors, a slant, or lack some group, the model inherits that.
+- **A model knows only what it was taught.** Trained on photos of dogs, it will senselessly call anything a dog.
+
+That is why a good ML specialist thinks more about data and checking than about complicated formulas.
+
+## Key points
+
+- Machine learning is the search for patterns in examples instead of rules written by hand.
+- A model is a function with parameters; training is picking the parameters from data.
+- Tasks divide into classification (a category), regression (a number) and clustering (groups).
+- If the data has correct answers, it is supervised learning.
+- Models make mistakes, and the result depends on the quality of the data.

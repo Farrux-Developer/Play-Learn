@@ -1,0 +1,119 @@
+## Three ways of changing an object
+
+Every object in Three.js (a mesh, a camera, a light) has three properties that decide **where it is, how it is turned and how big it is**. Together they are called the **transform**.
+
+| Property   | What it sets                           | Example                         |
+| ---------- | -------------------------------------- | ------------------------------- |
+| `position` | the position (x, y, z)                 | `mesh.position.set(2, 0, -3)`   |
+| `rotation` | the rotation about the X, Y and Z axes | `mesh.rotation.y = Math.PI / 2` |
+| `scale`    | the scale along the axes               | `mesh.scale.set(2, 1, 1)`       |
+
+### Position
+
+A position is three numbers `(x, y, z)`. Remember: X goes to the right, Y up, Z towards the viewer. You can change all of it or one part:
+
+```javascript
+mesh.position.set(1, 2, 3);
+mesh.position.x += 0.5; // move half a step to the right
+```
+
+### Rotation and radians
+
+A rotation is given by three angles. And here is the main trap for beginners: Three.js measures angles in **radians**, not in degrees. A full turn is not 360 but `2π` (about 6.28). Half a turn is `π`, and a quarter is `π / 2`.
+
+| Degrees | Radians         |
+| ------- | --------------- |
+| 0°      | 0               |
+| 45°     | `π / 4` ≈ 0.785 |
+| 90°     | `π / 2` ≈ 1.571 |
+| 180°    | `π` ≈ 3.142     |
+| 360°    | `2π` ≈ 6.283    |
+
+The ready-made function does the conversion:
+
+```javascript
+mesh.rotation.y = THREE.MathUtils.degToRad(90); // a quarter of a turn
+```
+
+A rotation about the Y axis is a “turn left and right” (like turning your head), about X it is a “nod”, and about Z a “tilt to the side”. If several rotations are applied at once, the order of the axes matters (it is `XYZ` by default): for complex rotations quaternions are used, and you can read about them when you meet such a problem.
+
+### Scale
+
+Scale multiplies the sizes of an object along every axis: `1` is as it is, `2` is twice as large, `0.5` is half the size. The scale may differ between the axes: `scale.set(2, 1, 1)` stretches the object along X. The geometry does not have to be changed for this.
+
+## Placing things in a circle
+
+Trigonometry comes in useful in almost every game. To place things in a circle, an angle is found for each one and the position is worked out with the formulas of sine and cosine:
+
+```javascript
+function placeOnCircle(meshes, radius) {
+  meshes.forEach((mesh, i) => {
+    const angle = (i / meshes.length) * Math.PI * 2; // a fraction of a full turn
+    mesh.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
+  });
+}
+```
+
+For the object number `i` of `n` the angle is `i / n` of a full circle. The cosine of the angle gives the offset along X, and the sine along Z (we are on the plane of the floor, so the height is 0). This is exactly how coins are placed in a circle, enemies round the hero and the spokes of a wheel.
+
+## Hierarchy: objects inside objects
+
+Now the most powerful idea of this lesson. Any object can contain others, forming a **tree** (you remember trees from the module on algorithms). Every object has a **parent**, and it may have many **children**. The root of the whole tree is the scene.
+
+The container for objects is a **group** (`Group`): it is invisible itself, but it moves, turns and scales everything inside it.
+
+```javascript
+const car = new THREE.Group();
+car.add(body);
+car.add(wheelLeft);
+car.add(wheelRight);
+scene.add(car);
+
+car.position.x = 10; // the whole car drives
+```
+
+By moving `car` you move the body and the wheels at once. And the wheels can still be turned separately, without disturbing the movement of the whole car. Nesting saves you complicated calculations: every part is described “relative to” its parent.
+
+### Local and world coordinates
+
+The position of a child is set **relative to its parent**. If a planet is at the point `(5, 0, 0)` inside a group, that means “five steps from the centre of the group”. Such a position is called **local**. Where it really is in the scene depends on the parent: turn the group by 90°, and the planet will be in another place of the scene. Its position in the scene's coordinate system is called the **world** position:
+
+```javascript
+const world = new THREE.Vector3();
+planet.getWorldPosition(world); // the position in the scene
+```
+
+### An orbit without trigonometry
+
+Here is a classic technique: for a planet to go round a star, you do not have to work out sines. It is enough to put the planet inside a “pointer” group that stands at the centre, and **turn the pointer**:
+
+```javascript
+const pivot = new THREE.Group(); // the pivot at the centre of the star
+pivot.add(planet); // the planet is at (5, 0, 0) inside the group
+scene.add(pivot);
+
+// in every frame:
+pivot.rotation.y += 0.01; // the planet goes round in a circle
+```
+
+The planet stays at a distance of 5 from the centre, but the pointer turns, and the planet moves along a circle. Do you need a moon as well? Put it inside another group, which is itself a child of the planet.
+
+This technique is called a **pivot**. A door turning on its hinges, an arm round the shoulder, a lever, a big wheel: all are made with nested groups.
+
+<Callout type="tip">
+
+If you need the matrices before a frame is drawn (for example, to learn a world position right in the code), call `object.updateMatrixWorld(true)`. The renderer does this automatically before drawing, but the code itself does not know that.
+
+</Callout>
+
+## Looking at a target
+
+For cameras and lights it is handy not to work out rotations but simply to name a target: `object.lookAt(x, y, z)` or `object.lookAt(vector)` turns the object to “face” the point. We have already used this for the camera.
+
+## Key points
+
+- Every object has `position`, `rotation` and `scale`; angles in Three.js are measured in **radians** (a full turn is `2π`), and `THREE.MathUtils.degToRad` converts them.
+- Objects can be placed by formulas: in a circle, with `cos` and `sin`.
+- A `Group` is an invisible container: it moves, turns and scales everything in it.
+- The position of a child is local (relative to the parent); the position in the scene is the world one (`getWorldPosition`).
+- The pivot technique: nest an object in a group and turn the group, and you get an orbit, a door, a lever.

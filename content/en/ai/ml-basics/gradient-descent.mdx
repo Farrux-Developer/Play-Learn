@@ -1,0 +1,121 @@
+## When there is no formula
+
+For a line with one feature a ready formula was found. But for most models, from the weather forecast to neural networks, there is no such formula. The parameters have to be **sought step by step**. The main way of doing that is called **gradient descent**, and it lies at the heart of training almost every modern neural network.
+
+<Callout type="analogy">
+
+You are standing in thick fog on the side of a hill, and you want to get down to the lake in the valley. There is no map; you can see only the ground under your feet. What do you do? Feel which way the slope falls most steeply, take a step that way, and repeat. Sooner or later you are at the bottom. That is gradient descent.
+
+</Callout>
+
+## The landscape of the error
+
+Recall the model `y = w·x + b` and the MSE. For every pair of values `(w, b)` the error is a different one. If you picture the error as height, and `w` and `b` as coordinates on a map, you get a “landscape”: hills where the model is badly wrong, and a valley where the predictions are almost perfect.
+
+Training is the way from a random point of the landscape down to its lowest point.
+
+## The derivative and the gradient
+
+How do you know which way is down? The **derivative** helps: a number that shows **how steeply a function grows** at a given point.
+
+For the function `f(x) = (x − 3)²` (a parabola with its minimum at the point 3) the derivative is `2 · (x − 3)`:
+
+- at `x = 7` the derivative is 8: the function grows steeply to the right, so we have to go left;
+- at `x = 0` the derivative is −6: the function falls to the right, so we have to go right;
+- at `x = 3` the derivative is 0: we are at the bottom.
+
+When there are several parameters, each has a derivative of its own, and all together they make up the **gradient**: an arrow that points in the direction of the fastest growth. We have to go the opposite way.
+
+## One step
+
+```javascript
+x = x - learningRate * slope;
+```
+
+- `slope` is the derivative at the current point;
+- `learningRate` is the **learning rate**: how large a step we take;
+- the minus is there because we go **down**, against the gradient.
+
+Let us repeat it many times:
+
+```javascript
+function descend(start, learningRate, steps) {
+  let x = start;
+  for (let i = 0; i < steps; i++) {
+    const slope = 2 * (x - 3);
+    x = x - learningRate * slope;
+  }
+  return x;
+}
+
+console.log(descend(0, 0.1, 100)); // ≈ 3
+```
+
+From a start at 0 the steps come out like this: 0 → 0.6 → 1.08 → 1.46 → … → almost 3. The closer to the bottom, the gentler the slope and the shorter the steps.
+
+## The learning rate is the main knob
+
+- **Too small.** The descent is reliable, but very slow.
+- **Just right.** We approach the bottom quickly and smoothly.
+- **Too large.** A step flies over the bottom and lands on the other slope, sometimes higher than where we started. The error begins to grow, and the numbers run off to infinity.
+
+Settings like these, which a person chooses and not the algorithm (the learning rate, the number of epochs), are called **hyperparameters**. They are picked by trial, watching how the error falls.
+
+## Gradient descent for a line
+
+Let us apply the idea to the model `y = w·x + b`. For every point the error is `err = (w·x + b) − y`. The derivatives of the mean squared error are:
+
+```
+dw = (2 / n) · Σ(err · x)
+db = (2 / n) · Σ(err)
+```
+
+The code:
+
+```javascript
+function gradients(w, b, xs, ys) {
+  const n = xs.length;
+  let sumW = 0;
+  let sumB = 0;
+  for (let i = 0; i < n; i++) {
+    const err = w * xs[i] + b - ys[i];
+    sumW += err * xs[i];
+    sumB += err;
+  }
+  return { dw: (2 / n) * sumW, db: (2 / n) * sumB };
+}
+```
+
+And training is a loop:
+
+```javascript
+function trainLine(xs, ys, learningRate, epochs) {
+  let w = 0;
+  let b = 0;
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    const { dw, db } = gradients(w, b, xs, ys);
+    w -= learningRate * dw;
+    b -= learningRate * db;
+  }
+  return { w, b };
+}
+```
+
+We start from `w = 0`, `b = 0` (a line as flat as a table), and at every **epoch**, a full pass over all the examples, we make the line a little better. After a few thousand epochs the parameters are almost the same as the exact formula would give. But this method has an advantage: it works where there is no formula too.
+
+## What happens in practice
+
+- **The error does not fall.** Most often the rate is too large. Make it 10 times smaller.
+- **Training takes too long.** The rate is too small, or the features are on different scales (remember normalisation from the earlier lessons: it speeds the descent up).
+- **Landing in a false pit.** Complex models have an uneven landscape with many hollows; the method can get stuck in a shallow one. There are improvements for that, such as “momentum”.
+- **Mini-batches.** On large data the gradient is worked out not over all the examples at once but over small portions (a _batch_). It is faster, and the descent comes out a little “drunken”, but reliable.
+
+Everything else is detail. The idea of going down the slope of the error stays the same in neural networks, which we take up in the next module.
+
+## Key points
+
+- When there is no formula for the parameters, they are sought by gradient descent: small steps down the slope of the error.
+- The gradient shows where the error grows; it is subtracted from the parameter.
+- A step is the learning rate multiplied by the gradient.
+- Too large a rate leads to overshooting, and too small a rate to slow training.
+- An epoch is a full pass over the training data.
