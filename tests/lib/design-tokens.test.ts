@@ -15,7 +15,7 @@ function sameColor(one: string, other: string) {
   return a.every((channel, index) => Math.abs(channel - (b[index] ?? 0)) <= 1);
 }
 
-function mirrored(tokens: typeof night, names: readonly string[], hexes: Record<string, string>) {
+function mirrored(tokens: typeof night, names: readonly string[], hexes: Partial<Record<string, string>>) {
   return names.every((name) => {
     const token = tokens[name];
     const hex = hexes[name];

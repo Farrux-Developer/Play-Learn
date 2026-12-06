@@ -4,7 +4,7 @@ type Rgb = [number, number, number];
 
 // Any colour the browser understands, oklch included, as 8-bit sRGB. A computed `oklch(...)` is not
 // written as `rgb(...)`, so the browser itself converts it, through a canvas pixel.
-export async function cssColorToRgb(page: Page, value: string): Promise<Rgb> {
+async function cssColorToRgb(page: Page, value: string): Promise<Rgb> {
   return page.evaluate((color) => {
     const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
     if (!context) throw new Error("No 2D canvas to convert a colour with.");

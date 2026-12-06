@@ -41,14 +41,14 @@ export function parseColor(value: string): Color {
 
   const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(text);
   if (hex) {
-    const [red = "0", green = "0", blue = "0"] = hex.slice(1);
+    const [red, green, blue] = hex.slice(1).map((part) => parseInt(part, 16));
 
-    return { rgb: [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)], alpha: 1 };
+    return { rgb: [red ?? 0, green ?? 0, blue ?? 0], alpha: 1 };
   }
 
   const oklch = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(text);
   if (oklch) {
-    const [, lightness = "0", chroma = "0", hue = "0", alpha, percent] = oklch;
+    const [, lightness, chroma, hue, alpha, percent] = oklch;
     const opacity = alpha === undefined ? 1 : Number(alpha) / (percent ? 100 : 1);
 
     return { rgb: fromOklch(Number(lightness), Number(chroma), Number(hue)), alpha: opacity };
@@ -69,9 +69,9 @@ function luminance([red, green, blue]: Rgb): number {
 
 // The WCAG contrast ratio of two opaque colours.
 export function contrast(one: Rgb, other: Rgb): number {
-  const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a);
+  const [first, second] = [luminance(one), luminance(other)];
 
-  return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05);
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
 // What `top` looks like over an opaque `bottom`.
@@ -92,14 +92,17 @@ function blockOf(css: string, selector: string): string {
 
 // The colour tokens of the day (`:root`) or the night (`.dark`). A value that is another token
 // (`var(--background)`) is that token's colour; a value that is not a plain colour is left out.
-export function themeTokens(css: string, theme: "day" | "night"): Record<string, Color> {
+export function themeTokens(
+  css: string,
+  theme: "day" | "night",
+): Partial<Record<string, Color>> {
   const block = blockOf(css.replace(/\/\*[\s\S]*?\*\//g, ""), theme === "day" ? ":root" : ".dark");
   const raw = new Map<string, string>();
   for (const [, name, value] of block.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
     if (name && value) raw.set(name, value.trim());
   }
 
-  const tokens: Record<string, Color> = {};
+  const tokens: Partial<Record<string, Color>> = {};
   for (const [name, written] of raw) {
     let value = written;
     for (let hops = 0; hops < 4; hops += 1) {
