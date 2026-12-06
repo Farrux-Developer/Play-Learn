@@ -24,7 +24,7 @@ function fromOklch(lightness: number, chroma: number, hue: number): Rgb {
   const b = chroma * Math.sin((hue * Math.PI) / 180);
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const s = (lightness - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
 
   return [
     byte(encode(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)),
@@ -46,7 +46,9 @@ export function parseColor(value: string): Color {
     return { rgb: [parseInt(red, 16), parseInt(green, 16), parseInt(blue, 16)], alpha: 1 };
   }
 
-  const oklch = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(text);
+  const oklch = /^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(
+    text,
+  );
   if (oklch) {
     const [, lightness, chroma, hue, alpha, percent] = oklch;
     const opacity = alpha ? Number(alpha) / (percent ? 100 : 1) : 1;
@@ -92,10 +94,7 @@ function blockOf(css: string, selector: string): string {
 
 // The colour tokens of the day (`:root`) or the night (`.dark`). A value that is another token
 // (`var(--background)`) is that token's colour; a value that is not a plain colour is left out.
-export function themeTokens(
-  css: string,
-  theme: "day" | "night",
-): Partial<Record<string, Color>> {
+export function themeTokens(css: string, theme: "day" | "night"): Partial<Record<string, Color>> {
   const block = blockOf(css.replace(/\/\*[\s\S]*?\*\//g, ""), theme === "day" ? ":root" : ".dark");
   const raw = new Map<string, string>();
   for (const [, name, value] of block.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
