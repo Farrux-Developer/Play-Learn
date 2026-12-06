@@ -47,6 +47,7 @@ jobs:
         echo "E2E-BEGIN"
         grep -v -E "^\s+✓|^\s+ok " /tmp/e2e.log | cut -c1-400 | head -1200
         echo "E2E-END"
+        for f in /tmp/shots/*.jpg; do [ -e "$f" ] || continue; n=$(basename "$f" .jpg); echo "$n-BEGIN"; base64 -w 180 "$f"; echo "$n-END"; done
   lock:
     runs-on: ubuntu-latest
     timeout-minutes: 10
