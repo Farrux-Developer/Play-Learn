@@ -47,6 +47,22 @@ jobs:
         echo "E2E-BEGIN"
         grep -v -E "^\s+✓|^\s+ok " /tmp/e2e.log | cut -c1-400 | head -1200
         echo "E2E-END"
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 26
+        cache: npm
+    - name: lock
+      run: |
+        npm install --package-lock-only --ignore-scripts --no-audit --no-fund next-themes@latest > /tmp/lock.log 2>&1 || true
+        tail -5 /tmp/lock.log
+        echo "VERSION-BEGIN"; grep -n -A8 '"node_modules/next-themes"' package-lock.json; grep -n next-themes package.json; echo "VERSION-END"
+        git diff -- package.json package-lock.json | gzip -9 > /tmp/lock.diff.gz
+        echo "LOCKDIFF-BEGIN"; base64 -w 200 /tmp/lock.diff.gz; echo "LOCKDIFF-END"
 'on':
   push:
     branches:
