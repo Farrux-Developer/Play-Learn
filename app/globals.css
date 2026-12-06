@@ -194,6 +194,23 @@
     opacity: calc(1 - 2 * var(--theme-p));
   }
 
+  /* The hero's picture holds both themes (components/hero/hero-illustration.tsx): the night's
+     colours are its attributes, and by day these rules put the day's in their place, and swap the
+     stars for the clouds and soften the islands' glow. */
+  html:not(.dark) .hero-face {
+    fill: var(--d);
+    stroke: var(--d);
+  }
+
+  html:not(.dark) .hero-stars,
+  .dark .hero-clouds {
+    opacity: 0;
+  }
+
+  html:not(.dark) .hero-glow-core {
+    stop-opacity: var(--day-opacity);
+  }
+
   h1,
   h2,
   h3,

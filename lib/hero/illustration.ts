@@ -1,12 +1,14 @@
 // The hero scene drawn flat: the same islands, seen by the resting camera, as SVG shapes.
 // It runs on the server only, so none of Three.js reaches the browser through it.
-import { type Color, Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from "three";
+import { Color, Matrix4, type PerspectiveCamera, Quaternion, Vector3 } from "three";
 import { type DirectionId, directionIds } from "@/lib/content";
 import { createRestingCamera, stageFraction } from "@/lib/hero/camera";
 import { createIslandParts } from "@/lib/hero/island-geometry";
 import { labelAnchor } from "@/lib/hero/labels";
-import { GLOW, islandLayouts, LIGHT, pathLinks, STAGE } from "@/lib/hero/layout";
+import { GLOW, islandLayouts, LIGHT, pathLinks, STAGE, SUNSET_POSITION, type Vec3 } from "@/lib/hero/layout";
 import { pathAnchor, pathPoints } from "@/lib/hero/paths";
+import { clouds, stars } from "@/lib/hero/sky";
+import { type Look, looks } from "@/lib/theme/atmosphere";
 
 export type Illustration = {
   glows: { id: DirectionId; color: string; cx: number; cy: number; rx: number; ry: number }[];
@@ -16,19 +18,34 @@ export type Illustration = {
     from: { color: string; x: number; y: number };
     to: { color: string; x: number; y: number };
   }[];
-  faces: { d: string; fill: string }[];
+  // `fill` is the night's colour, `day` the day's.
+  faces: { d: string; fill: string; day: string }[];
+  // The night's stars and the day's clouds, placed by the resting camera.
+  stars: { cx: number; cy: number; r: number; opacity: number }[];
+  clouds: { cx: number; cy: number; rx: number; ry: number; opacity: number }[];
 };
 
 const up = new Vector3(0, 1, 0);
-const sunDirection = new Vector3(...LIGHT.sunPosition).normalize();
 
-// What Three's Lambert material shows under the scene's lights, with tone mapping off.
-export function shade(color: Color, normal: Vector3): string {
-  const irradiance = LIGHT.ambient + LIGHT.sun * Math.max(0, normal.dot(sunDirection));
+// What Three's Lambert material shows under the scene's lights, with tone mapping off: the
+// ambient light and the sun, each with its colour, from the `look` the scene has (the night's, a
+// white light as the scene always had, when none is given) and the sun at `sunPosition`.
+export function shade(
+  color: Color,
+  normal: Vector3,
+  look: Look = looks.night,
+  sunPosition: Vec3 = LIGHT.sunPosition,
+): string {
+  const sunDirection = new Vector3(...sunPosition).normalize();
+  const ambient = new Color(look.ambient.color).multiplyScalar(LIGHT.ambient * look.ambient.scale);
+  const sun = new Color(look.sun.color).multiplyScalar(
+    LIGHT.sun * look.sun.scale * Math.max(0, normal.dot(sunDirection)),
+  );
 
   return `#${color
     .clone()
-    .multiplyScalar(irradiance / Math.PI)
+    .multiply(ambient.add(sun))
+    .multiplyScalar(1 / Math.PI)
     .getHexString()}`;
 }
 
@@ -53,7 +70,7 @@ function islandFaces(id: DirectionId, camera: PerspectiveCamera) {
     new Quaternion().setFromAxisAngle(up, yaw),
     new Vector3(1, 1, 1),
   );
-  const faces: { d: string; fill: string; layer: number; distance: number }[] = [];
+  const faces: { d: string; fill: string; day: string; layer: number; distance: number }[] = [];
 
   for (const { geometry, color, layer } of createIslandParts(id)) {
     const vertices = geometry.getAttribute("position");
@@ -71,6 +88,7 @@ function islandFaces(id: DirectionId, camera: PerspectiveCamera) {
       faces.push({
         d: `M${from.x} ${from.y}L${via.x} ${via.y}L${to.x} ${to.y}Z`,
         fill: shade(color, normal.normalize()),
+        day: shade(color, normal, looks.day, SUNSET_POSITION),
         layer,
         distance: camera.position.distanceTo(centre),
       });
@@ -82,13 +100,14 @@ function islandFaces(id: DirectionId, camera: PerspectiveCamera) {
   return faces.sort((one, other) => one.layer - other.layer || other.distance - one.distance);
 }
 
-// Consecutive faces of one color become one path, which keeps the page's markup small.
-function joinNeighbours(faces: readonly { d: string; fill: string }[]) {
-  const paths: { d: string; fill: string }[] = [];
-  for (const { d, fill } of faces) {
+// Consecutive faces of one colour, in both themes, become one path, which keeps the page's markup
+// small.
+function joinNeighbours(faces: readonly { d: string; fill: string; day: string }[]) {
+  const paths: { d: string; fill: string; day: string }[] = [];
+  for (const { d, fill, day } of faces) {
     const last = paths.at(-1);
-    if (last?.fill === fill) last.d += d;
-    else paths.push({ d, fill });
+    if (last?.fill === fill && last.day === day) last.d += d;
+    else paths.push({ d, fill, day });
   }
 
   return paths;
@@ -113,6 +132,34 @@ function glowUnder(id: DirectionId, camera: PerspectiveCamera) {
   };
 }
 
+function starsOf(camera: PerspectiveCamera) {
+  return stars.map(({ position, size, brightness }) => {
+    const { x, y } = toStage(new Vector3(...position), camera);
+
+    return { cx: x, cy: y, r: Math.round(size * 10) / 10, opacity: Math.round(brightness * 100) / 100 };
+  });
+}
+
+function cloudsOf(camera: PerspectiveCamera) {
+  const right = new Vector3().setFromMatrixColumn(camera.matrixWorld, 0);
+  const above = new Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
+
+  return clouds.map(({ position, width, height, opacity }) => {
+    const centre = new Vector3(...position);
+    const middle = toStage(centre, camera);
+    const side = toStage(centre.clone().addScaledVector(right, width / 2), camera);
+    const top = toStage(centre.clone().addScaledVector(above, height / 2), camera);
+
+    return {
+      cx: middle.x,
+      cy: middle.y,
+      rx: Math.round(Math.abs(side.x - middle.x)),
+      ry: Math.round(Math.abs(middle.y - top.y)),
+      opacity,
+    };
+  });
+}
+
 function link([from, to]: readonly [DirectionId, DirectionId], camera: PerspectiveCamera) {
   const points = pathPoints(from, to).map((point) => toStage(point, camera));
   const d = points.map(({ x, y }, index) => `${index === 0 ? "M" : "L"}${x} ${y}`).join("");
@@ -133,6 +180,8 @@ export function buildIllustration(): Illustration {
     glows: farToNear.map((id) => glowUnder(id, camera)),
     links: pathLinks.map((ends) => link(ends, camera)),
     faces: joinNeighbours(farToNear.flatMap((id) => islandFaces(id, camera))),
+    stars: starsOf(camera),
+    clouds: cloudsOf(camera),
   };
 }
 

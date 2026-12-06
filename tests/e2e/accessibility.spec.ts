@@ -93,76 +93,76 @@ for (const { theme, name } of themes) {
       await startIn(page, theme);
     });
 
-  test("an answered quiz has no accessibility problems", async ({ page }) => {
-    if (!firstPage) throw new Error("The course should have first-page.");
-    await page.goto("/ru/tracks/web/first-page");
-    await page.waitForLoadState("networkidle");
+    test("an answered quiz has no accessibility problems", async ({ page }) => {
+      if (!firstPage) throw new Error("The course should have first-page.");
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
 
-    for (const [index, question] of firstPage.quiz.entries()) {
-      const shown = shuffledIndexes(question.options.length, `${firstPage.id}-${index}`);
-      await page
-        .locator(`input[name="${firstPage.id}-question-${index}"]`)
-        .nth(shown.indexOf(question.correct))
-        .check();
-    }
-    await page.getByRole("button", { name: /Проверить ответы/ }).click();
-    await expect(page.getByText("Без единой ошибки")).toBeVisible();
+      for (const [index, question] of firstPage.quiz.entries()) {
+        const shown = shuffledIndexes(question.options.length, `${firstPage.id}-${index}`);
+        await page
+          .locator(`input[name="${firstPage.id}-question-${index}"]`)
+          .nth(shown.indexOf(question.correct))
+          .check();
+      }
+      await page.getByRole("button", { name: /Проверить ответы/ }).click();
+      await expect(page.getByText("Без единой ошибки")).toBeVisible();
 
-    expect(await findAccessibilityProblems(page)).toEqual([]);
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
+      const task = firstWebTask;
+      if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+      const card = taskCard(page, task);
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
+
+      await card.getByRole("button", { name: "Проверить" }).click();
+      await expect(card.getByRole("status")).toContainText("Не пройдено проверок");
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+
+      await page.locator(`[id="${task.id}-html"]`).fill(task.solution.html);
+      await card.getByRole("button", { name: "Проверить" }).click();
+      await expect(card.getByRole("status")).toContainText("Все проверки пройдены");
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("a task's help, opened, has no accessibility problems", async ({ page }) => {
+      const task = firstWebTask;
+      if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
+      const card = taskCard(page, task);
+      await page.goto("/ru/tracks/web/first-page");
+      await page.waitForLoadState("networkidle");
+
+      await card.getByRole("button", { name: "Проверить" }).click();
+      for (const [index] of (task.hints ?? []).entries()) {
+        await card.getByRole("button", { name: /подсказка/i }).click();
+        await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
+      }
+      await card.getByRole("button", { name: "Показать решение" }).click();
+      await expect(card.getByRole("button", { name: "Скрыть решение" })).toBeVisible();
+
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
+
+    test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      const hero = page.getByTestId("hero");
+      await page.goto("/ru");
+
+      // The scene starts on a sign of interest, such as the pointer moving over the hero.
+      let step = 0;
+      await expect(async () => {
+        step += 1;
+        await page.mouse.move(200 + (step % 2) * 10, 200);
+        await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
+      }).toPass({ timeout: 60_000 });
+      await expect(hero.locator("canvas")).toHaveCount(1);
+
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+    });
   });
-
-  test("a task checked wrong, then right, has no accessibility problems", async ({ page }) => {
-    const task = firstWebTask;
-    if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = taskCard(page, task);
-    await page.goto("/ru/tracks/web/first-page");
-    await page.waitForLoadState("networkidle");
-
-    await card.getByRole("button", { name: "Проверить" }).click();
-    await expect(card.getByRole("status")).toContainText("Не пройдено проверок");
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-
-    await page.locator(`[id="${task.id}-html"]`).fill(task.solution.html);
-    await card.getByRole("button", { name: "Проверить" }).click();
-    await expect(card.getByRole("status")).toContainText("Все проверки пройдены");
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-  });
-
-  test("a task's help, opened, has no accessibility problems", async ({ page }) => {
-    const task = firstWebTask;
-    if (task?.type !== "web") throw new Error("first-page should have an HTML task.");
-    const card = taskCard(page, task);
-    await page.goto("/ru/tracks/web/first-page");
-    await page.waitForLoadState("networkidle");
-
-    await card.getByRole("button", { name: "Проверить" }).click();
-    for (const [index] of (task.hints ?? []).entries()) {
-      await card.getByRole("button", { name: /подсказка/i }).click();
-      await expect(card.getByText(`Подсказка ${index + 1}`, { exact: true })).toBeVisible();
-    }
-    await card.getByRole("button", { name: "Показать решение" }).click();
-    await expect(card.getByRole("button", { name: "Скрыть решение" })).toBeVisible();
-
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-  });
-
-  test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    const hero = page.getByTestId("hero");
-    await page.goto("/ru");
-
-    // The scene starts on a sign of interest, such as the pointer moving over the hero.
-    let step = 0;
-    await expect(async () => {
-      step += 1;
-      await page.mouse.move(200 + (step % 2) * 10, 200);
-      await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
-    }).toPass({ timeout: 60_000 });
-    await expect(hero.locator("canvas")).toHaveCount(1);
-
-    expect(await findAccessibilityProblems(page)).toEqual([]);
-  });
-});
 }
