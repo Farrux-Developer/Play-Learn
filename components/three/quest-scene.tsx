@@ -92,7 +92,8 @@ function Fragment({ spot, dayRef }: { spot: Spot; dayRef: RefObject<number> }) {
 
   useFrame((_, delta) => {
     if (mesh.current) mesh.current.rotation.y += delta * 1.5;
-    if (material.current) material.current.emissiveIntensity = FRAGMENT_SHINE * glowAt(dayRef.current);
+    if (material.current)
+      material.current.emissiveIntensity = FRAGMENT_SHINE * glowAt(dayRef.current);
   });
 
   return (

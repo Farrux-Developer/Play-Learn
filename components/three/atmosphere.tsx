@@ -147,11 +147,7 @@ type SkyProps = { dayRef: RefObject<number>; glow: Texture };
 // The night sky: points of light, by default the hero's, placed by the picture's own data
 // (lib/hero/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
 // the sky, so the scene's fog does not touch them.
-export function Stars({
-  dayRef,
-  glow,
-  field = heroStars,
-}: SkyProps & { field?: readonly Star[] }) {
+export function Stars({ dayRef, glow, field = heroStars }: SkyProps & { field?: readonly Star[] }) {
   const groupRef = useRef<Group>(null);
   const materialRef = useRef<PointsMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);

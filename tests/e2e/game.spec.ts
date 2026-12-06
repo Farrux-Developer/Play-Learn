@@ -178,7 +178,9 @@ test("the game changes its sky when the theme changes, and the run goes on", asy
     page.evaluate(
       () =>
         new Promise<number[]>((resolve) => {
-          const element = document.querySelector('section[aria-labelledby="quest-stage-title"] canvas');
+          const element = document.querySelector(
+            'section[aria-labelledby="quest-stage-title"] canvas',
+          );
           const seen: number[] = [];
           const start = performance.now();
           const sample = () => {

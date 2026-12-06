@@ -39,7 +39,8 @@ export const domeStars: readonly Star[] = Array.from({ length: STARS }, (_, inde
 export const domeClouds: readonly Cloud[] = Array.from({ length: CLOUDS }, (_, index) => {
   const ring = index % 2;
   const azimuth = ((Math.floor(index / 2) + ring * 0.5) / (CLOUDS / 2)) * 2 * Math.PI;
-  const elevation = ((ring === 0 ? -16 : -34) - 6 * fraction(index * GOLDEN_RATIO)) * (Math.PI / 180);
+  const elevation =
+    ((ring === 0 ? -16 : -34) - 6 * fraction(index * GOLDEN_RATIO)) * (Math.PI / 180);
   const width = 26 + 8 * fraction(index * 0.37);
 
   return {
