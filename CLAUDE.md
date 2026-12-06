@@ -27,6 +27,9 @@ open a portal to the next of three levels. Its design is in
 How the three languages are built, and why, is in
 `docs/superpowers/specs/2026-12-05-i18n-design.md`.
 
+The site has two themes, night (the default) and day, switched by a button in the header; its design
+is in `docs/superpowers/specs/2026-12-06-theme-design.md`.
+
 `README.md` is the project's front page, in English. What the last pass before hand-in decided,
 and what it measured to decide it, is in `docs/superpowers/specs/2026-12-05-final-audit-design.md`.
 
@@ -139,6 +142,31 @@ Languages:
   (`lib/sandbox/messages.ts`) puts the values in. Keep them plain: `{name}` and nothing more.
 - `app/global-error.tsx` has no provider above it: `next.config.ts` writes its few messages into
   it at build time.
+
+Theme:
+
+- `next-themes` (`components/theme-provider.tsx`, the first node of `<body>`) puts the class `dark`
+  on `<html>` from an inline script that runs before the first paint, so nothing flickers.
+  `<html>` carries `suppressHydrationWarning` and, in the server's markup, `dark`: the night is
+  what a visitor without scripts gets. The class is the one source of truth: `.dark` is the night,
+  its absence the day. Components and scenes read it through `lib/theme/mode.ts` (`readMode`,
+  `subscribeMode`; a MutationObserver on the class) and `hooks/use-theme-mode.ts`, never through
+  the library's own state.
+- The button is `components/theme-toggle.tsx`. Its sun and moon are one SVG
+  (`components/theme-icon.tsx`) whose shape is `calc()` over the CSS variable `--theme-p` (0 the
+  sun, 1 the moon): CSS sets it from the class, so the icon is right at the first paint, and
+  Motion (`components/theme-toggle-motion.tsx`, a lazy chunk that loads after the scene start
+  rule) animates the variable inline. Under `prefers-reduced-motion` it jumps. If the chunk fails
+  to load the still icon stays (`SceneErrorBoundary`). Its label is `Theme.toggle`, in all three
+  languages.
+- The 3D scenes ease one number, the day (0 night to 1 day), toward the class
+  (`components/three/atmosphere.tsx`: `useDayRef`, `DayEasing`, `useLook`). Everything the scene
+  shows follows it by mutation in the frame: lights (`SceneLights`), the stars and clouds
+  (`Stars`, `Clouds`), the sky and fog of the game (`SkyBackdrop`, `SkyFog`, `Dome`), the glow of
+  islands, paths, fragments and portal. The scene is never rebuilt; `data-day` on the canvas is
+  how a test sees the progress. The two looks are plain data in `lib/theme/atmosphere.ts` (`looks`,
+  `blendLook`, `glowAt`, `easeDay`), with no Three.js, so the hero's server-drawn picture shades
+  its faces from the same numbers.
 
 Pages:
 
@@ -274,6 +302,10 @@ Checking tasks:
   interacted, or 4 seconds after `load`; `isActive` is true while the element is on screen in a
   visible tab. A scene mounts on `hasStarted` and renders with `frameloop="always"` while active
   and `"demand"` otherwise. The XP crystal uses the same hook; so should any new scene.
+- The illustration holds both themes in its markup (the night's and the day's faces, stars and
+  clouds), and CSS shows the one that matches the class, so a visitor who chose the day never
+  sees the night first, scripts or not. `lib/hero/sky.ts` places the hero's stars and clouds by
+  the rays of the resting camera, once, for the picture and the canvas alike.
 - The illustration stays, and the page keeps working, without WebGL 2 (`lib/webgl.ts`), under
   `prefers-reduced-motion`, after a lost WebGL context, and when the scene's scripts fail to load
   (`components/three/scene-error-boundary.tsx`).
@@ -300,18 +332,29 @@ The game (Code Quest):
   level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
   pauses are `<dialog>` elements, which keep focus inside.
 - The scene starts on a click, so it does not use `useDeferredScene`.
+- Its sky is a screen-space gradient, its fog the horizon's colour, and `lib/game/sky.ts` places a
+  dome of stars and clouds round the camera (the camera looks down at the course, so the stars
+  cover the whole sphere and the clouds lie below the horizon). By day the course's colours are
+  mixed toward white (`DAY_TINT`): slate under a low sun is nearly black.
 
 ### Styling
 
 - Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
-  tokens are CSS variables in `:root`, exposed as utilities through `@theme inline`:
-  `bg-primary`, `text-success`, `font-heading`.
-- The app has one theme, and it is dark. The root layout puts `dark` on `<html>` so that the
-  `dark:` utilities inside shadcn/ui components apply. To override one of those utilities, use a
-  `dark:` class as well.
+  tokens are CSS variables, exposed as utilities through `@theme inline`: `bg-primary`,
+  `text-success`, `font-heading`.
+- Colours are written in oklch, in `app/globals.css` only: the day's block is `:root`, the night's
+  is `.dark`, and `@custom-variant dark` makes `dark:` follow the class. A component takes a token
+  (`bg-card`, `text-muted-foreground`), never a colour of its own. Code that cannot read CSS (the
+  3D scenes) mirrors the few values it needs in `lib/design-tokens.ts` (hex), and a test fails
+  when a mirror drifts. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
+  text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
+- The root layout puts `dark` on `<html>`. A first visit is dark (`defaultTheme="dark"`); the
+  button sets `light` or `dark` explicitly, and a saved choice wins on every later visit. To
+  override a `dark:` utility inside a shadcn/ui component, use a `dark:` class as well.
 - The palette has five colors: `primary` (electric blue `#2563eb`, the main accent), `secondary`
-  (violet), `success`, `warning`, and `destructive`. Keep them as hex: `lib/design-tokens.ts`
-  mirrors them for Three.js, and a test fails when the two drift apart.
+  (violet), `success`, `warning`, and `destructive`. Their hex values are the night's. By day
+  `success`, `warning` and `destructive` are darker, so that they read as text on the page; keep
+  the hex in `lib/design-tokens.ts` for Three.js.
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
 - Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to `h6`
@@ -359,14 +402,16 @@ components/         UI components; page.tsx, card.ts and choice-row.tsx are what
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ XP badge, sync manager, sign-in card
+components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
 components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
 components/three/   3D scenes (React Three Fiber)
-hooks/              React hooks shared by components
+hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
-lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions
+lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions, sky
+lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
@@ -480,11 +525,18 @@ npm run test:e2e
   zoom. It also holds back the scripts and then the fonts at seven widths, and the header must
   be as tall at each of those moments: when its height changes, the whole page jumps. That is
   why the badge has a row of its own on a phone instead of wrapping when it does not fit.
-- `tests/e2e/accessibility.spec.ts` scans every page with axe-core: the WCAG A and AA rules, and
-  4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
+- `tests/e2e/accessibility.spec.ts` scans every page with axe-core, in the night theme and in the
+  day theme: the WCAG A and AA rules, and 4.5:1 contrast for all text, large text included. Text whose contrast axe cannot judge, over an
   image, a canvas or a gradient, fails the scan unless `tests/e2e/helpers/axe.ts` lists it with a
-  worst case worked out by hand. `tests/e2e/keyboard.spec.ts` walks pages with Tab: every stop needs
-  a focus indicator with 3:1 contrast, and focus must come back around.
+  worst case worked out by hand (one for the night's glow, one for the day's sky).
+  `tests/e2e/keyboard.spec.ts` walks pages with Tab, in both themes: every stop needs a focus
+  indicator with 3:1 contrast, and focus must come back around.
+- `tests/e2e/theme.spec.ts` covers the theme: the script that comes before the first element, a
+  saved choice and a system one, the button, the label in three languages and the reduced-motion
+  jump; `tests/e2e/helpers/theme.ts` (`startIn`) starts a page in a theme, and
+  `tests/e2e/helpers/color.ts` reads a computed colour or the mean colour of a part of the
+  screen. The hero and the game each have a test that the theme changes their sky on the same
+  canvas, with the run going on.
 
 ## Continuous integration
 

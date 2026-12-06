@@ -7,6 +7,9 @@
     "tracks": "Tracks",
     "game": "Game"
   },
+  "Theme": {
+    "toggle": "Night mode"
+  },
   "LocaleSwitcher": {
     "label": "Language",
     "names": {

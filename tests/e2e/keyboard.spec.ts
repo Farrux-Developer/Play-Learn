@@ -4,6 +4,7 @@ import { trackLessons } from "@/lib/tracks";
 import { focusedStop, tabTo, tabWalk } from "@/tests/e2e/helpers/focus";
 import { taskCard } from "@/tests/e2e/helpers/lesson";
 import { tracks } from "@/tests/e2e/helpers/site";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const lessons = tracks.flatMap((track) => trackLessons(track).map((lesson) => ({ track, lesson })));
 const answerKinds = new Set(["choice", "input", "number", "order"]);
@@ -34,6 +35,24 @@ for (const path of pages) {
   test(`${path}: every stop of the Tab order shows a focus indicator with 3:1 contrast`, async ({
     page,
   }) => {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+
+    const stops = await tabWalk(page);
+
+    expect(stops.length).toBeGreaterThan(0);
+    for (const stop of stops) {
+      expect(stop.contrast, stop.element).toBeGreaterThanOrEqual(3);
+    }
+  });
+}
+
+// By day the page and the ring are other colours: the home page, and a lesson with its editors.
+for (const path of ["/ru", "/ru/tracks/web/first-page"]) {
+  test(`${path}: every stop of the Tab order shows a focus indicator with 3:1 contrast in the day theme`, async ({
+    page,
+  }) => {
+    await startIn(page, "light");
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 

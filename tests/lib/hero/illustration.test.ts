@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { directionIds } from "@/lib/content";
 import { buildIllustration, labelAnchors, shade } from "@/lib/hero/illustration";
 import { createIslandParts } from "@/lib/hero/island-geometry";
-import { LIGHT, pathLinks, STAGE } from "@/lib/hero/layout";
+import { LIGHT, pathLinks, STAGE, SUNSET_POSITION } from "@/lib/hero/layout";
+import { looks } from "@/lib/theme/atmosphere";
 
 // The [x, y] points of an SVG path that uses only M, L and Z.
 function points(d: string) {
@@ -38,8 +39,57 @@ describe("shade", () => {
   });
 });
 
+describe("shade, by night and by day", () => {
+  const white = new Color(1, 1, 1);
+  const sunny = new Vector3(0.5, 0.8, 0.3).normalize();
+
+  it("is what it was by night, whether or not the night's look is passed", () => {
+    // The scene's one white light pair, as it was before there was a day.
+    const sun = new Vector3(...LIGHT.sunPosition).normalize();
+    const before = (color: Color, normal: Vector3) =>
+      `#${color
+        .clone()
+        .multiplyScalar((LIGHT.ambient + LIGHT.sun * Math.max(0, normal.dot(sun))) / Math.PI)
+        .getHexString()}`;
+    const blue = new Color("#2563eb");
+
+    for (const normal of [sunny, new Vector3(0, -1, 0), new Vector3(1, 0, 0)]) {
+      expect(shade(blue, normal)).toBe(before(blue, normal));
+      expect(shade(blue, normal, looks.night)).toBe(before(blue, normal));
+    }
+  });
+
+  it("is brighter on a face that the sunset lights, and warmer than the night", () => {
+    const night = new Color(shade(white, sunny));
+    const day = new Color(shade(white, sunny, looks.day, SUNSET_POSITION));
+
+    // The day's light is golden: red over blue, more than at night.
+    expect(day.r / day.b).toBeGreaterThan(night.r / night.b);
+    expect(day.r).toBeGreaterThan(night.r * 0.9);
+  });
+});
+
 describe("buildIllustration", () => {
   const art = buildIllustration();
+
+  it("gives every face a day colour as well as a night one", () => {
+    for (const { fill, day } of art.faces) {
+      expect(fill).toMatch(/^#[0-9a-f]{6}$/);
+      expect(day).toMatch(/^#[0-9a-f]{6}$/);
+    }
+    expect(art.faces.some(({ fill, day }) => fill !== day)).toBe(true);
+  });
+
+  it("draws the stars and the clouds inside the stage, with margin", () => {
+    expect(art.stars).toHaveLength(64);
+    expect(art.clouds).toHaveLength(6);
+    for (const { cx, cy } of [...art.stars, ...art.clouds]) {
+      expect(cx).toBeGreaterThan(-0.15 * STAGE.width);
+      expect(cx).toBeLessThan(1.15 * STAGE.width);
+      expect(cy).toBeGreaterThan(-0.15 * STAGE.height);
+      expect(cy).toBeLessThan(1.15 * STAGE.height);
+    }
+  });
 
   it("keeps every island and path inside the stage", () => {
     const drawn = [...art.faces, ...art.links].flatMap(({ d }) => points(d));

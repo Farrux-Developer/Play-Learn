@@ -3,45 +3,97 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* shadcn/ui components style their dark look with `dark:` utilities;
-   the root layout puts the `dark` class on <html>. */
-@custom-variant dark (&:is(.dark *));
+/* shadcn/ui components style their dark look with `dark:` utilities. next-themes puts the `dark`
+   class on <html> before the page paints; the variant matches the root itself and everything in it. */
+@custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. The app has one theme, and it is dark. */
+/* Design tokens, in oklch, once for each theme: `:root` is the day and `.dark` is the night. The
+   night values are the hexes the site has always had. The day's three status colors are darker,
+   because #10b981 on white is 2.5:1 and they are used as text; tests/app/theme-contrast.test.ts
+   holds every text pair to 4.5:1 in both themes. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* Palette: five colors, kept as hex. lib/design-tokens.ts mirrors them for
-     the 3D scenes, and a test fails when the two drift apart. */
-  --primary: #2563eb; /* electric blue: the main accent, actions */
-  --secondary: #7c3aed; /* violet: the game layer (XP crystal, levels) */
-  --success: #10b981; /* emerald: completed, correct */
-  --warning: #f59e0b; /* amber: streaks, hints */
-  --destructive: #f43f5e; /* rose: errors, destructive actions */
+  /* Palette: five colors. lib/design-tokens.ts mirrors the night's for the 3D scenes, whose
+     materials keep their color in both themes, and a test fails when the two drift apart. */
+  --primary: oklch(0.5461 0.2152 262.88); /* electric blue: the main accent, actions */
+  --secondary: oklch(0.5413 0.2466 293.01); /* violet: the game layer (XP crystal, levels) */
+  --success: oklch(0.42 0.107 162.5); /* emerald: completed, correct */
+  --warning: oklch(0.44 0.12 62); /* amber: streaks, hints */
+  --destructive: oklch(0.44 0.197 16.4); /* rose: errors, destructive actions */
 
   /* Text that sits on a palette color. */
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #ffffff;
-  --success-foreground: var(--background);
-  --warning-foreground: var(--background);
+  --primary-foreground: oklch(1 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --success-foreground: oklch(1 0 0);
+  --warning-foreground: oklch(1 0 0);
 
   /* Neutrals: blue-tinted grays that sit well next to the accent. */
-  --background: #0b1120;
-  --foreground: #f1f5f9;
-  --card: #111a2e;
+  --background: oklch(0.9842 0.0034 247.86);
+  --foreground: oklch(0.2077 0.0398 265.75);
+  --card: oklch(1 0 0);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
+  --muted: oklch(0.9378 0.0126 255.51);
+  --muted-foreground: oklch(0.4455 0.0374 257.28);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
-  --border: rgb(255 255 255 / 10%);
-  --input: rgb(255 255 255 / 15%);
-  /* A light tint of the primary, so focus rings stand out on dark surfaces. */
-  --ring: color-mix(in oklab, var(--primary) 45%, white);
+  --border: oklch(0.2077 0.0398 265.75 / 12%);
+  --input: oklch(0.2077 0.0398 265.75 / 20%);
+  /* The primary, darker: focus rings and links stand out on light surfaces. */
+  --ring: oklch(0.4369 0.1722 262.88);
+
+  /* The sky behind the top of the page, and the one that the 3D scenes draw. */
+  --sky-top: oklch(0.88 0.05 245);
+  --sky-horizon: oklch(0.93 0.055 55);
+  --backdrop: linear-gradient(
+    to bottom,
+    var(--sky-top),
+    var(--sky-horizon) 20rem,
+    transparent 36rem
+  );
 
   --radius: 0.625rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --primary: oklch(0.5461 0.2152 262.88);
+  --secondary: oklch(0.5413 0.2466 293.01);
+  --success: oklch(0.6959 0.1491 162.48);
+  --warning: oklch(0.7686 0.1647 70.08);
+  --destructive: oklch(0.645 0.2154 16.44);
+
+  --primary-foreground: oklch(1 0 0);
+  --secondary-foreground: oklch(1 0 0);
+  --success-foreground: var(--background);
+  --warning-foreground: var(--background);
+
+  --background: oklch(0.1802 0.0325 266.62);
+  --foreground: oklch(0.9683 0.0069 247.9);
+  --card: oklch(0.2204 0.0416 264.83);
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.2795 0.0368 260.03);
+  --muted-foreground: oklch(0.7107 0.0351 256.79);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  /* A light tint of the primary, so focus rings stand out on dark surfaces. */
+  --ring: oklch(0.7958 0.0968 262.88);
+
+  --sky-top: oklch(0.1413 0.0257 264.81);
+  --sky-horizon: oklch(0.28 0.0783 265.58);
+  /* A soft glow of the accent behind the top of the page. */
+  --backdrop: radial-gradient(
+    60rem 30rem at 50% -10rem,
+    color-mix(in oklab, var(--primary) 15%, transparent),
+    transparent
+  );
 }
 
 /* Expose the tokens as Tailwind utilities: bg-primary, text-success, font-heading... */
@@ -109,13 +161,54 @@
 
   body {
     @apply bg-background text-foreground;
-    /* A soft glow of the accent behind the top of the page. */
-    background-image: radial-gradient(
-      60rem 30rem at 50% -10rem,
-      color-mix(in oklab, var(--primary) 15%, transparent),
-      transparent
-    );
+    /* The sky or the glow behind the top of the page, whichever the theme has. */
+    background-image: var(--backdrop);
     background-repeat: no-repeat;
+  }
+
+  /* The sun and moon of the theme button, from one variable: 0 is the sun, 1 the moon. The class
+     of <html> sets it, so the icon is right before a script has run; the animation moves it
+     through the values between (components/theme-toggle-motion.tsx). */
+  .theme-toggle-icon {
+    --theme-p: 0;
+    display: inline-flex;
+  }
+
+  .dark .theme-toggle-icon {
+    --theme-p: 1;
+  }
+
+  .theme-icon-body {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(calc(0.5 + 0.5 * var(--theme-p)));
+  }
+
+  .theme-icon-cut {
+    transform: translate(calc((1 - var(--theme-p)) * 14px), calc((1 - var(--theme-p)) * -14px));
+  }
+
+  .theme-icon-rays {
+    transform-origin: 12px 12px;
+    transform: rotate(calc(var(--theme-p) * 90deg)) scale(calc(1 - 0.5 * var(--theme-p)));
+    opacity: calc(1 - 2 * var(--theme-p));
+  }
+
+  /* The hero's picture holds both themes (components/hero/hero-illustration.tsx): the night's
+     colours are its attributes, and by day these rules put the day's in their place, and swap the
+     stars for the clouds and soften the islands' glow. */
+  html:not(.dark) .hero-faces > path {
+    fill: var(--d);
+    stroke: var(--d);
+  }
+
+  html:not(.dark) .hero-stars,
+  .dark .hero-clouds {
+    opacity: 0;
+  }
+
+  html:not(.dark) .hero-glow-core {
+    stop-opacity: var(--day-opacity);
   }
 
   h1,

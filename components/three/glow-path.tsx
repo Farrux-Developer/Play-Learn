@@ -2,12 +2,14 @@
 
 import { Line } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { type ComponentRef, useMemo, useRef } from "react";
+import { type ComponentRef, type RefObject, useMemo, useRef } from "react";
 import { Color } from "three";
+import { useLook } from "@/components/three/atmosphere";
 import type { DirectionId } from "@/lib/content";
 import { islandLayouts, PATH_STROKE } from "@/lib/hero/layout";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
 import { pathPoints, pathStroke } from "@/lib/hero/paths";
+import { glowAt } from "@/lib/theme/atmosphere";
 
 // World units per second that the dashes travel along a path.
 const FLOW_SPEED = 0.25;
@@ -17,13 +19,16 @@ type GlowPathProps = {
   to: DirectionId;
   // The stage's width in pixels, which the strokes scale with.
   stageWidth: number;
+  // How far the scene is from the night to the day.
+  dayRef: RefObject<number>;
 };
 
 // A path of light between two islands: a wide faint stroke for the glow, and flowing dashes on
 // top, both shading from one island's color to the other's.
-export function GlowPath({ from, to, stageWidth }: GlowPathProps) {
+export function GlowPath({ from, to, stageWidth, dayRef }: GlowPathProps) {
   const stroke = pathStroke(stageWidth);
   const dashesRef = useRef<ComponentRef<typeof Line>>(null);
+  const haloRef = useRef<ComponentRef<typeof Line>>(null);
   const points = useMemo(() => pathPoints(from, to), [from, to]);
   const colors = useMemo(() => {
     const start = new Color(islandLayouts[from].color);
@@ -31,6 +36,12 @@ export function GlowPath({ from, to, stageWidth }: GlowPathProps) {
 
     return points.map((_, index) => start.clone().lerp(end, index / (points.length - 1)));
   }, [from, to, points]);
+
+  // The wide faint stroke is the path's glow, and softens by day with the islands' glows.
+  useLook(dayRef, (_, day) => {
+    const material = haloRef.current?.material;
+    if (material) material.opacity = PATH_STROKE.glowOpacity * glowAt(day);
+  });
 
   useFrame((_, delta) => {
     const material = dashesRef.current?.material;
@@ -41,6 +52,7 @@ export function GlowPath({ from, to, stageWidth }: GlowPathProps) {
   return (
     <>
       <Line
+        ref={haloRef}
         points={points}
         vertexColors={colors}
         lineWidth={stroke.glow}

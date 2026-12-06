@@ -13,3 +13,10 @@ export const neutrals = {
   background: "#0b1120",
   foreground: "#f1f5f9",
 } as const;
+
+// The sky behind the 3D scenes, at night and by day: the top, and the horizon the fog fades to.
+// app/globals.css declares the same values as --sky-top and --sky-horizon in each theme.
+export const sky = {
+  night: { top: "#050914", horizon: "#16264f" },
+  day: { top: "#bddcf7", horizon: "#ffdfc6" },
+} as const;

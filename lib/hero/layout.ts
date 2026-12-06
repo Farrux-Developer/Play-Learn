@@ -77,6 +77,10 @@ export const LIGHT: { ambient: number; sun: number; sunPosition: Vec3 } = {
   sunPosition: [4, 7, 5],
 };
 
+// Where the sun stands in the day: low, in the front and to the side, so that it lights the islands
+// from the side and throws their faces into a warm shade.
+export const SUNSET_POSITION: Vec3 = [7, 3, 3.5];
+
 // Heights relative to an island's top: where its label sits and where paths attach.
 export const LABEL_HEIGHT = 1.65;
 export const PATH_ANCHOR_Y = -0.35;
