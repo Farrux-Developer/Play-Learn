@@ -1,6 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import {
+  GAME_LEVEL_XP,
+  HINT_PENALTY,
+  LESSON_XP,
+  PERFECT_QUIZ_BONUS,
+  TASK_XP,
+  WORLD_LEVEL_XP,
+} from "@/lib/progress/xp";
 import { completionKinds } from "@/lib/sync/rows";
 
 const folder = new URL("../../../supabase/migrations/", import.meta.url);
@@ -39,6 +46,11 @@ describe("database migrations", () => {
     expect(view).toContain(`when 'lesson' then ${LESSON_XP}`);
     expect(view).toContain(`when 'quiz_perfect' then ${PERFECT_QUIZ_BONUS}`);
     expect(view).toContain(`when 'game_level' then ${GAME_LEVEL_XP}`);
+    expect(view).toContain(
+      `when 'world_level' then greatest(0, ${WORLD_LEVEL_XP} - ${HINT_PENALTY} * (`,
+    );
+    expect(view).toContain("hint.kind = 'hint_opened'");
+    expect(view).toContain("starts_with(hint.item_id, completion.item_id || '-')");
     expect(view).toContain("floor(sqrt(coalesce(xp.xp, 0) / 100.0))");
   });
 

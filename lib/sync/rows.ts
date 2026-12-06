@@ -14,6 +14,8 @@ export const completionKinds = [
   "quiz_passed",
   "quiz_perfect",
   "game_level",
+  "world_level",
+  "hint_opened",
 ] as const;
 
 type CompletionKind = (typeof completionKinds)[number];
@@ -24,6 +26,8 @@ const kindByKey: Record<CompletionKey, CompletionKind> = {
   passedQuizzes: "quiz_passed",
   perfectQuizzes: "quiz_perfect",
   completedGameLevels: "game_level",
+  completedWorldLevels: "world_level",
+  openedHints: "hint_opened",
 };
 
 type CompletionRow = {
@@ -70,6 +74,8 @@ export function fromRows({ completions, days }: StoredRows): ProgressData {
     passedQuizzes: factsOfKind("quiz_passed"),
     perfectQuizzes: factsOfKind("quiz_perfect"),
     completedGameLevels: factsOfKind("game_level"),
+    completedWorldLevels: factsOfKind("world_level"),
+    openedHints: factsOfKind("hint_opened"),
     activeDays: days,
   });
 }

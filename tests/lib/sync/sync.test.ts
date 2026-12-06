@@ -15,6 +15,8 @@ describe("rows", () => {
     passedQuizzes: { q: early },
     perfectQuizzes: { q: late },
     completedGameLevels: { "quest-web-1": late },
+    completedWorldLevels: { "world-web-skeleton": late },
+    openedHints: { "world-web-styles-1": early },
     activeDays: ["2026-12-01", "2026-12-02"],
   });
 
@@ -23,10 +25,12 @@ describe("rows", () => {
 
     expect(rows.completions.map((row) => row.kind).sort()).toEqual([
       "game_level",
+      "hint_opened",
       "lesson",
       "quiz_passed",
       "quiz_perfect",
       "task",
+      "world_level",
     ]);
     expect(fromRows(rows)).toEqual(data);
   });
@@ -55,7 +59,7 @@ describe("rows", () => {
 
     // The task is known remotely, even though its time differs.
     expect(rows.completions.map((row) => row.kind)).not.toContain("task");
-    expect(rows.completions).toHaveLength(4);
+    expect(rows.completions).toHaveLength(6);
     expect(rows.days).toEqual(["2026-12-02"]);
   });
 });
