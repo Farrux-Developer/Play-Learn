@@ -124,7 +124,9 @@ describe.each(courses)("the course in $locale", ({ locale, tracks, folder, modul
       );
       const files = readdirSync(folder, { recursive: true, encoding: "utf8" })
         .map((name) => name.replaceAll("\\", "/"))
-        .filter((name) => /\.(ts|mdx)$/.test(name) && !name.endsWith("index.ts"));
+        .filter((name) => /\.(ts|mdx)$/.test(name) && !name.endsWith("index.ts"))
+        // The learning worlds have rules of their own: tests/content/worlds.test.ts.
+        .filter((name) => !name.startsWith("worlds/"));
 
       expect(files.filter((name) => !used.has(name))).toEqual([]);
     });
