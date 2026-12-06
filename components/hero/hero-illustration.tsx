@@ -69,11 +69,10 @@ export function HeroIllustration({ art: { glows, links, faces, stars, clouds } }
         ))}
       </g>
       {/* A hairline in each face's own color closes the seams between neighbouring faces. */}
-      <g strokeWidth="0.6" strokeLinejoin="round">
+      <g className="hero-faces" strokeWidth="0.6" strokeLinejoin="round">
         {faces.map(({ d, fill, day }, index) => (
           <path
             key={index}
-            className="hero-face"
             d={d}
             fill={fill}
             stroke={fill}

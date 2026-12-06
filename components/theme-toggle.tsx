@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 import { ThemeIcon } from "@/components/theme-icon";
+import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { Button } from "@/components/ui/button";
 import { useThemeMode } from "@/hooks/use-theme-mode";
 import { whenSceneMayStart } from "@/lib/scene-start";
@@ -18,7 +19,8 @@ function StillIcon() {
 }
 
 // Motion and its features stay out of every page's first load: this is fetched once the visitor
-// has shown interest, and the still icon, which CSS draws right, is shown until then.
+// has shown interest, and the still icon, which CSS draws right, is shown until then, and for
+// good if the script never arrives (the page around the button must not fail with it).
 const AnimatedThemeIcon = dynamic(() => import("@/components/theme-toggle-motion"), {
   ssr: false,
   loading: StillIcon,
@@ -31,6 +33,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const mode = useThemeMode();
   const { setTheme } = useTheme();
   const [isAnimated, setAnimated] = useState(false);
+  const [hasFailed, setFailed] = useState(false);
 
   useEffect(
     () =>
@@ -52,7 +55,17 @@ export function ThemeToggle({ className }: { className?: string }) {
         setTheme(mode === "dark" ? "light" : "dark");
       }}
     >
-      {isAnimated ? <AnimatedThemeIcon mode={mode} /> : <StillIcon />}
+      {isAnimated && !hasFailed ? (
+        <SceneErrorBoundary
+          onError={() => {
+            setFailed(true);
+          }}
+        >
+          <AnimatedThemeIcon mode={mode} />
+        </SceneErrorBoundary>
+      ) : (
+        <StillIcon />
+      )}
     </Button>
   );
 }

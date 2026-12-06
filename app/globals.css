@@ -197,7 +197,7 @@
   /* The hero's picture holds both themes (components/hero/hero-illustration.tsx): the night's
      colours are its attributes, and by day these rules put the day's in their place, and swap the
      stars for the clouds and soften the islands' glow. */
-  html:not(.dark) .hero-face {
+  html:not(.dark) .hero-faces > path {
     fill: var(--d);
     stroke: var(--d);
   }

@@ -186,3 +186,24 @@ test("the button is 44 px and inside the header", async ({ page }) => {
   expect(box?.height).toBe(44);
   await expect(page.locator("header").getByRole("button", { name: "Ночной режим" })).toHaveCount(1);
 });
+
+// Motion arrives as a script of its own. If it never does, the button stays as CSS draws it, and
+// the page around it carries on: a failed chunk must not take the page to its error screen.
+test("the button still works when the animation's scripts cannot load", async ({ page }) => {
+  await page.goto(ru("/tracks"));
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  let blocked = 0;
+  await page.route("**/*.js", (route) => {
+    blocked += 1;
+
+    return route.abort();
+  });
+
+  await page.mouse.move(200, 200);
+  await page.waitForTimeout(2000);
+
+  expect(blocked).toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(toggle(page)).toBeVisible();
+  await expect(page.getByTestId("theme-icon")).toHaveCount(1);
+});
