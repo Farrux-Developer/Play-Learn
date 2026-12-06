@@ -2,6 +2,7 @@
 // time limits. For Client Components only.
 
 import type { CodeTask, SqlTask } from "@/content/schema";
+import type { CodeChallenge } from "@/content/world-schema";
 import type { CodeLanguage, CompileResult } from "@/lib/sandbox/compile";
 import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import { type CheckOutcome, failedOutcome } from "@/lib/sandbox/outcome";
@@ -127,6 +128,27 @@ export async function checkCode(
   return run({
     kind: "code",
     request: { compiled: compiled.code, language, tests, html },
+    messages,
+  });
+}
+
+// A level's JavaScript, with the world API at hand.
+export async function checkWorldCode(
+  challenge: CodeChallenge,
+  source: string,
+  messages: SandboxMessages,
+): Promise<CheckOutcome> {
+  const compiled = await compile(source, "javascript", messages);
+  if (!compiled.ok) return failedOutcome(compiled.error);
+
+  return run({
+    kind: "code",
+    request: {
+      compiled: compiled.code,
+      language: "javascript",
+      tests: challenge.tests,
+      world: true,
+    },
     messages,
   });
 }
