@@ -8,21 +8,27 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". The body's glow is a gradient behind the top of every page, so for the
-// scan the body takes the glow's brightest colour, the worst it can put behind text.
+// such text as "incomplete". Behind the top of every page is a gradient, the night's glow or the
+// day's sky, so for the scan the body takes the colour of it that is worst for text: the glow's
+// brightest at night (light text on it), the sky's darker end by day (dark text on it).
 const glowAsSolid =
   "body { background: color-mix(in srgb, var(--primary) 15%, var(--background)) !important; }";
+const skyAsSolid = "body { background: var(--sky-top) !important; }";
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
 const checkedByHand = [
-  // The hero's labels: --foreground on --card at 80% over the scene. Over pure white, the brightest
-  // thing the scene could show, that is 8.4:1.
+  // The hero's labels: --foreground on --card at 80% over the scene. At night, over pure white, the
+  // brightest thing the scene could show, that is 8.4:1. By day the card is white and the worst
+  // case is the darkest thing the scene could show: over pure black, 80% white is #ccc, under
+  // --foreground at 10:1.
   "[data-direction] > span",
   // The hero's heading and subtitle, over its 3D canvas. The canvas is clear where it draws
   // nothing; its islands and paths stay in the stage, beside or above the copy, and only a few
   // small sparkles drift past. Behind the copy is the page with its glow: at the glow's brightest,
-  // 15:1 for the heading (--foreground) and 6.4:1 for the subtitle (--muted-foreground).
+  // 15:1 for the heading (--foreground) and 6.4:1 for the subtitle (--muted-foreground). By day,
+  // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
+  // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
   "#hero-title, #hero-title ~ p",
 ];
 
@@ -58,7 +64,14 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   if (!(await page.evaluate(() => (window as AxeWindow).axe !== undefined))) {
     await page.addScriptTag({ path: axeSource });
   }
-  const glow = await page.addStyleTag({ content: glowAsSolid });
+  // The day is the page without the `dark` class that has the sky's colours; a page that has
+  // neither (a test's own markup) takes the night's glow, which is nothing there.
+  const isDay = await page.evaluate(
+    () =>
+      !document.documentElement.classList.contains("dark") &&
+      getComputedStyle(document.documentElement).getPropertyValue("--sky-top").trim() !== "",
+  );
+  const glow = await page.addStyleTag({ content: isDay ? skyAsSolid : glowAsSolid });
   // Colours that are still changing are judged once they settle, as a person ends up seeing them.
   // An endless animation is not waited for, and nothing longer than two seconds.
   await page.evaluate(async () => {

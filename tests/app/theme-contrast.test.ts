@@ -94,4 +94,18 @@ describe("day theme", () => {
     expect(against(top)).toBeLessThan(against(horizon));
     expect(against(top)).toBeGreaterThan(MINIMUM);
   });
+
+  it("reads every text color, status colors and their 10% tints included, at 4.5:1 on the sky", () => {
+    const sky = solid("sky-top");
+
+    for (const text of ["foreground", "ring", "success", "warning", "destructive"]) {
+      expect(contrast(solid(text), sky), `${text} on the sky`).toBeGreaterThan(MINIMUM);
+    }
+    for (const status of ["success", "warning", "destructive"]) {
+      const tint = flatten({ rgb: token(status).rgb, alpha: 0.1 }, sky);
+      expect(contrast(solid(status), tint), `${status} on its tint over the sky`).toBeGreaterThan(
+        MINIMUM,
+      );
+    }
+  });
 });
