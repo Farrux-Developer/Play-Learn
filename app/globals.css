@@ -18,9 +18,9 @@
      materials keep their color in both themes, and a test fails when the two drift apart. */
   --primary: oklch(0.5461 0.2152 262.88); /* electric blue: the main accent, actions */
   --secondary: oklch(0.5413 0.2466 293.01); /* violet: the game layer (XP crystal, levels) */
-  --success: oklch(0.5 0.107 162.5); /* emerald: completed, correct */
-  --warning: oklch(0.52 0.12 62); /* amber: streaks, hints */
-  --destructive: oklch(0.493 0.197 16.4); /* rose: errors, destructive actions */
+  --success: oklch(0.44 0.107 162.5); /* emerald: completed, correct */
+  --warning: oklch(0.46 0.12 62); /* amber: streaks, hints */
+  --destructive: oklch(0.47 0.197 16.4); /* rose: errors, destructive actions */
 
   /* Text that sits on a palette color. */
   --primary-foreground: oklch(1 0 0);
