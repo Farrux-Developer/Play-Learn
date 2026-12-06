@@ -304,7 +304,7 @@ test.describe("hero 3D scene", () => {
     expect(toDay.some((day) => day > 0.05 && day < 0.95)).toBe(true);
     expect(toDay.at(-1)).toBe(1);
     // Nothing was rebuilt: the canvas is the one that was there.
-    expect(await handle?.evaluate((element) => element.isConnected)).toBe(true);
+    expect(await handle.evaluate((element) => element.isConnected)).toBe(true);
     await expect(page.locator('[data-testid="hero"] canvas')).toHaveCount(1);
 
     await page.getByRole("button", { name: "Ночной режим" }).click();

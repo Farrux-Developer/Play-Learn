@@ -34,7 +34,7 @@ export function DayEasing({ dayRef }: { dayRef: RefObject<number> }) {
   const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
 
   useEffect(() => {
-    canvas.dataset.day = dayRef.current.toFixed(2);
+    canvas.setAttribute("data-day", dayRef.current.toFixed(2));
 
     return subscribeMode(invalidate);
   }, [canvas, dayRef, invalidate]);
@@ -50,7 +50,7 @@ export function DayEasing({ dayRef }: { dayRef: RefObject<number> }) {
     if (next === dayRef.current) return;
 
     dayRef.current = next;
-    canvas.dataset.day = next.toFixed(2);
+    canvas.setAttribute("data-day", next.toFixed(2));
     invalidate();
   }, -1);
 
@@ -156,8 +156,7 @@ export function Clouds({ dayRef, glow }: { dayRef: RefObject<number>; glow: Text
 
     group.visible = look.clouds > 0.001;
     group.children.forEach((child, index) => {
-      const cloud = clouds[index];
-      if (child instanceof Sprite && cloud) child.material.opacity = look.clouds * cloud.opacity;
+      if (child instanceof Sprite) child.material.opacity = look.clouds * clouds[index].opacity;
     });
   });
 
