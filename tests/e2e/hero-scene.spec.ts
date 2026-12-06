@@ -335,9 +335,9 @@ test.describe("hero 3D scene", () => {
       await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? []),
     ).toEqual(expect.arrayContaining(["1.00"]));
     expect(
-      (await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? [])).filter(
-        (value) => value !== "1.00",
-      ),
+      (
+        await page.evaluate(() => (window as Window & { daysSeen?: string[] }).daysSeen ?? [])
+      ).filter((value) => value !== "1.00"),
     ).toEqual([]);
   });
 

@@ -161,6 +161,50 @@ test("a level won earlier shows in the header's XP and opens the next level", as
   await expect(page.getByRole("radio", { name: /Уровень 3/ })).toBeDisabled();
 });
 
+test("the game changes its sky when the theme changes, and the run goes on", async ({ page }) => {
+  await startGame(page);
+  const canvas = stage(page).locator("canvas");
+  const handle = await canvas.elementHandle();
+  await expect(canvas).toHaveAttribute("data-day", "0.00");
+  const figures = async () => [
+    await hud(page, "level").textContent(),
+    await hud(page, "fragments").textContent(),
+    await hud(page, "score").textContent(),
+  ];
+  const before = await figures();
+
+  // The progress from the night (0) to the day (1), once a frame, for a second and a half.
+  const watch = () =>
+    page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const element = document.querySelector('section[aria-labelledby="quest-stage-title"] canvas');
+          const seen: number[] = [];
+          const start = performance.now();
+          const sample = () => {
+            seen.push(parseFloat(element?.getAttribute("data-day") ?? "NaN"));
+            if (performance.now() - start < 1500) requestAnimationFrame(sample);
+            else resolve(seen);
+          };
+          sample();
+        }),
+    );
+
+  await page.getByRole("button", { name: "Ночной режим" }).click();
+  const toDay = await watch();
+  expect(toDay.some((day) => day > 0.05 && day < 0.95)).toBe(true);
+  expect(toDay.at(-1)).toBe(1);
+
+  // Nothing was rebuilt: the canvas is the one that was there, and the run has not restarted.
+  expect(await handle.evaluate((element) => element.isConnected)).toBe(true);
+  await expect(stage(page).locator("canvas")).toHaveCount(1);
+  expect(await figures()).toEqual(before);
+
+  await page.getByRole("button", { name: "Ночной режим" }).click();
+  expect((await watch()).at(-1)).toBe(0);
+  await expect(canvas).toHaveAttribute("data-day", "0.00");
+});
+
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 839 } });
 

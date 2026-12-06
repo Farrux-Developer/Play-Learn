@@ -117,7 +117,13 @@ function World({
         />
       ))}
       {pathLinks.map(([from, to]) => (
-        <GlowPath key={`${from}-${to}`} from={from} to={to} stageWidth={stageWidth} dayRef={dayRef} />
+        <GlowPath
+          key={`${from}-${to}`}
+          from={from}
+          to={to}
+          stageWidth={stageWidth}
+          dayRef={dayRef}
+        />
       ))}
     </>
   );
