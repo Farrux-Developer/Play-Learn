@@ -177,16 +177,16 @@ it on light, so the focus outline and `text-ring` links hold 4.5:1 on both. `--g
 glow at the top of every dark page, becomes the page's `--backdrop` image: the same glow at night,
 and by day a gradient from `--sky-top` through `--sky-horizon` into the page colour.
 
-| Token (day / night)  | Day                     | Night                   |
-| -------------------- | ----------------------- | ----------------------- |
-| background           | `oklch(0.9842 0.0034 247.86)` | `oklch(0.1802 0.0325 266.62)` |
-| foreground           | `oklch(0.2077 0.0398 265.75)` | `oklch(0.9683 0.0069 247.90)` |
-| card                 | white                   | `oklch(0.2204 0.0416 264.83)` |
-| muted                | `oklch(0.9378 0.0126 255.51)` | `oklch(0.2795 0.0368 260.03)` |
-| muted-foreground     | `oklch(0.4455 0.0374 257.28)` | `oklch(0.7107 0.0351 256.79)` |
+| Token (day / night)             | Day                                                                           | Night                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| background                      | `oklch(0.9842 0.0034 247.86)`                                                 | `oklch(0.1802 0.0325 266.62)`                                                               |
+| foreground                      | `oklch(0.2077 0.0398 265.75)`                                                 | `oklch(0.9683 0.0069 247.90)`                                                               |
+| card                            | white                                                                         | `oklch(0.2204 0.0416 264.83)`                                                               |
+| muted                           | `oklch(0.9378 0.0126 255.51)`                                                 | `oklch(0.2795 0.0368 260.03)`                                                               |
+| muted-foreground                | `oklch(0.4455 0.0374 257.28)`                                                 | `oklch(0.7107 0.0351 256.79)`                                                               |
 | success / warning / destructive | `oklch(0.50 0.107 162.5)` / `oklch(0.52 0.12 62)` / `oklch(0.493 0.197 16.4)` | `oklch(0.6959 0.1491 162.48)` / `oklch(0.7686 0.1647 70.08)` / `oklch(0.6450 0.2154 16.44)` |
-| primary, secondary   | as at night             | `oklch(0.5461 0.2152 262.88)` / `oklch(0.5413 0.2466 293.01)` |
-| sky top / horizon    | `oklch(0.88 0.05 245)` / `oklch(0.93 0.055 55)` | `oklch(0.1413 0.0257 264.81)` / `oklch(0.28 0.0783 265.58)` |
+| primary, secondary              | as at night                                                                   | `oklch(0.5461 0.2152 262.88)` / `oklch(0.5413 0.2466 293.01)`                               |
+| sky top / horizon               | `oklch(0.88 0.05 245)` / `oklch(0.93 0.055 55)`                               | `oklch(0.1413 0.0257 264.81)` / `oklch(0.28 0.0783 265.58)`                                 |
 
 The unit test parses both blocks and checks every pair that text and the focus outline can meet:
 the foregrounds on the background, the card, the muted surface and the sky's darkest end, and the

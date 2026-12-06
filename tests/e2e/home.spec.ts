@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
-
-// Perceived brightness (0-255) of a computed `rgb(r, g, b)` color.
-function brightness(rgb: string): number {
-  const [red = 0, green = 0, blue = 0] = (rgb.match(/\d+/g) ?? []).map(Number);
-
-  return (red * 299 + green * 587 + blue * 114) / 1000;
-}
+import { brightnessOf, colorOf, expectColor } from "@/tests/e2e/helpers/color";
 
 test.describe("home page", () => {
   test.beforeEach(async ({ page }) => {
@@ -54,13 +48,13 @@ test.describe("home page", () => {
   });
 
   test("is dark by default", async ({ page }) => {
-    const [background, text] = await page.evaluate(() => {
-      const style = getComputedStyle(document.body);
+    const body = page.locator("body");
+    const [background, text] = [
+      await colorOf(body, "background-color"),
+      await colorOf(body, "color"),
+    ];
 
-      return [style.backgroundColor, style.color];
-    });
-
-    expect(brightness(background)).toBeLessThan(brightness(text));
+    expect(brightnessOf(background)).toBeLessThan(brightnessOf(text));
   });
 
   test("sets body text in Inter", async ({ page }) => {
@@ -83,9 +77,10 @@ test.describe("home page", () => {
   });
 
   test("paints the primary action in the electric-blue accent", async ({ page }) => {
-    await expect(page.getByRole("link", { name: "Начать обучение" })).toHaveCSS(
+    await expectColor(
+      page.getByRole("link", { name: "Начать обучение" }),
       "background-color",
-      "rgb(37, 99, 235)",
+      [37, 99, 235],
     );
   });
 });
