@@ -8,3 +8,13 @@ type HasClasses = { classList: { contains: (name: string) => boolean } };
 export function readMode(root: HasClasses = document.documentElement): ThemeMode {
   return root.classList.contains("dark") ? "dark" : "light";
 }
+
+// Calls `onChange` whenever the root's classes change. Returns a function that stops.
+export function subscribeMode(onChange: () => void): () => void {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+  return () => {
+    observer.disconnect();
+  };
+}
