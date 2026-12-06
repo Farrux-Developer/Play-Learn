@@ -2,17 +2,22 @@
 
 import { PerformanceMonitor, Sparkles } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
-import { DataTexture, LinearFilter, RGBAFormat } from "three";
+import { type RefObject, useEffect, useRef, useState } from "react";
 import { heroGrid } from "@/components/hero/hero-grid";
-import { Clouds, DayEasing, SceneLights, Stars, useDayRef } from "@/components/three/atmosphere";
+import {
+  Clouds,
+  DayEasing,
+  SceneLights,
+  Stars,
+  useDayRef,
+  useGlowTexture,
+} from "@/components/three/atmosphere";
 import { GlowPath } from "@/components/three/glow-path";
 import { Island } from "@/components/three/island";
 import { StageRig } from "@/components/three/stage-rig";
 import { directionIds } from "@/lib/content";
 import { neutrals } from "@/lib/design-tokens";
 import { CAMERA } from "@/lib/hero/camera";
-import { createGlowPixels } from "@/lib/hero/glow";
 import { islandLayouts, LIGHT, pathLinks, STAGE, SUNSET_POSITION } from "@/lib/hero/layout";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
 import { cn } from "@/lib/utils";
@@ -20,7 +25,6 @@ import { cn } from "@/lib/utils";
 // The canvas fades in over this long (see the wrapper's class), and nothing moves until it has,
 // so that it matches the illustration underneath.
 const FADE_SECONDS = 0.7;
-const GLOW_PIXELS = 64;
 
 export type IslandsSceneProps = {
   // The box of the illustration, which holds the labels.
@@ -82,26 +86,7 @@ function World({
   stageWidth: number;
 }) {
   // One glow texture, tinted by each island's sprite, the stars and the clouds.
-  const glow = useMemo(() => {
-    const texture = new DataTexture(
-      createGlowPixels(GLOW_PIXELS),
-      GLOW_PIXELS,
-      GLOW_PIXELS,
-      RGBAFormat,
-    );
-    texture.magFilter = LinearFilter;
-    texture.minFilter = LinearFilter;
-    texture.needsUpdate = true;
-
-    return texture;
-  }, []);
-
-  useEffect(
-    () => () => {
-      glow.dispose();
-    },
-    [glow],
-  );
+  const glow = useGlowTexture();
 
   return (
     <>

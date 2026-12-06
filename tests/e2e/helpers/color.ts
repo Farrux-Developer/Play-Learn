@@ -48,3 +48,32 @@ export async function expectColor(
 export function brightnessOf([red, green, blue]: Rgb): number {
   return (red * 299 + green * 587 + blue * 114) / 1000;
 }
+
+// The mean colour of a part of the page as it is drawn, 8-bit sRGB: what the eye sees, WebGL
+// canvases included. The part is a rectangle in CSS pixels from the page's top left corner.
+export async function meanColorAt(
+  page: Page,
+  clip: { x: number; y: number; width: number; height: number },
+): Promise<Rgb> {
+  const picture = await page.screenshot({ clip, type: "png" });
+
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    if (!context) throw new Error("No 2D canvas to read pixels with.");
+    context.canvas.width = bitmap.width;
+    context.canvas.height = bitmap.height;
+    context.drawImage(bitmap, 0, 0);
+    const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    const sum = [0, 0, 0];
+    for (let index = 0; index < data.length; index += 4) {
+      sum[0] += data[index];
+      sum[1] += data[index + 1];
+      sum[2] += data[index + 2];
+    }
+    const pixels = data.length / 4;
+
+    return [sum[0] / pixels, sum[1] / pixels, sum[2] / pixels] satisfies Rgb;
+  }, picture.toString("base64"));
+}
