@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sky } from "@/lib/design-tokens";
-import { blendLook, dayOf, easeDay, looks, mixVec3 } from "@/lib/theme/atmosphere";
+import { blendLook, dayOf, easeDay, glowAt, looks, mixVec3 } from "@/lib/theme/atmosphere";
 
 describe("blendLook", () => {
   it("is the night at 0 and the day at 1", () => {
@@ -94,5 +94,13 @@ describe("mixVec3", () => {
     expect(mixVec3([0, 0, 0], [2, 4, 8], 0)).toEqual([0, 0, 0]);
     expect(mixVec3([0, 0, 0], [2, 4, 8], 1)).toEqual([2, 4, 8]);
     expect(mixVec3([0, 0, 0], [2, 4, 8], 0.5)).toEqual([1, 2, 4]);
+  });
+});
+
+describe("glowAt", () => {
+  it("is the glow of the blended look, at every step", () => {
+    for (const day of [0, 0.25, 0.5, 0.8, 1]) {
+      expect(glowAt(day)).toBeCloseTo(blendLook(day).glow, 10);
+    }
   });
 });

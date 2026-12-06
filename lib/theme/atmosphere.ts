@@ -89,6 +89,12 @@ export function blendLook(day: number): Look {
   };
 }
 
+// How much of the islands' glow shows at `day`: the one number of the look that the hero's many
+// small parts read each frame, without building a whole look for it.
+export function glowAt(day: number): number {
+  return lerp(looks.night.glow, looks.day.glow, clamp01(day));
+}
+
 export function mixVec3(from: Vec3, to: Vec3, t: number): Vec3 {
   return [lerp(from[0], to[0], t), lerp(from[1], to[1], t), lerp(from[2], to[2], t)];
 }
