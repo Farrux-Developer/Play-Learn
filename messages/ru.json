@@ -7,6 +7,9 @@
     "tracks": "Треки",
     "game": "Игра"
   },
+  "Theme": {
+    "toggle": "Ночной режим"
+  },
   "LocaleSwitcher": {
     "label": "Язык",
     "names": {

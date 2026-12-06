@@ -4,6 +4,7 @@ import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
+import { ThemeProvider } from "@/components/theme-provider";
 import { layoutNamespaces, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import { siteName } from "@/lib/site";
@@ -32,17 +33,21 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
 
   return (
-    // `dark` turns on the `dark:` utilities that shadcn/ui components ship with.
-    <html lang={locale} className={`${fontVariables} dark`}>
+    // `dark` is the theme of a visitor without scripts, and of one who has not chosen: next-themes'
+    // script, the first thing in <body>, keeps it or swaps it for the saved theme before the page
+    // paints, which is why React is told that the class may differ from what it rendered.
+    <html lang={locale} className={`${fontVariables} dark`} suppressHydrationWarning>
       <body className="antialiased">
-        {/* The messages that Client Components may use on any page. */}
-        <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
-          <Providers>
-            {/* One header for every page, the 404 and error pages included. */}
-            <SiteHeader />
-            {children}
-          </Providers>
-        </NextIntlClientProvider>
+        <ThemeProvider>
+          {/* The messages that Client Components may use on any page. */}
+          <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
+            <Providers>
+              {/* One header for every page, the 404 and error pages included. */}
+              <SiteHeader />
+              {children}
+            </Providers>
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -11,6 +11,7 @@ export const layoutNamespaces = [
   "Progress",
   "RouteError",
   "Sync",
+  "Theme",
   "Tracks",
 ] as const satisfies readonly (keyof Messages)[];
 
