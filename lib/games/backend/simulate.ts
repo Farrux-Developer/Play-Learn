@@ -4,8 +4,15 @@
 // browser and Node runs it in the tests.
 
 import { type Request, TICK_MS } from "@/lib/games/backend/traffic";
+import {
+  type CodeError,
+  type Functions as CompiledFunctions,
+  call,
+  codeErrorOf,
+  compile,
+} from "@/lib/games/compile";
 
-export type FunctionName = "route" | "handle" | "pick" | "allow";
+type FunctionName = "route" | "handle" | "pick" | "allow";
 
 type Outcome = "served" | "wrong" | "dropped" | "rejected";
 
@@ -28,54 +35,16 @@ export type Packet = {
   viaDb?: boolean;
 };
 
-type RunError =
-  { kind: "missing"; name: FunctionName } | { kind: "thrown"; name: string; message: string };
-
 export type Run = {
   packets: Packet[];
   // How many times the database was asked.
   dbQueries: number;
   // The tick by which every request is over.
   end: number;
-  error: RunError | null;
+  error: CodeError | null;
 };
 
-type Functions = Partial<Record<FunctionName, (...args: unknown[]) => unknown>>;
-
-type FunctionConstructor = new (...args: string[]) => () => unknown;
-
-// The constructor of plain functions: the learner's code becomes a function of its own, run once to
-// hand back the functions it declares.
-const plainPrototype = Object.getPrototypeOf(function () {
-  // Only the prototype of this function is needed.
-}) as { constructor: FunctionConstructor };
-const FunctionOf = plainPrototype.constructor;
-
-class Missing extends Error {
-  constructor(readonly fn: FunctionName) {
-    super(fn);
-  }
-}
-
-// The functions that the learner's code declares, of those the stage asks for. Each run compiles
-// the code again, so state the code keeps between calls starts afresh.
-export function compile(source: string, names: readonly FunctionName[]): Functions {
-  const picks = names.map((name) => `${name}: typeof ${name} === "function" ? ${name} : undefined`);
-  const make = new FunctionOf(`"use strict";\n${source}\n;return { ${picks.join(", ")} };`);
-  const functions = make() as Functions;
-  for (const name of names) {
-    if (typeof functions[name] !== "function") throw new Missing(name);
-  }
-
-  return functions;
-}
-
-function call(functions: Functions, name: FunctionName, ...args: unknown[]): unknown {
-  const fn = functions[name];
-  if (!fn) throw new Missing(name);
-
-  return fn(...args);
-}
+type Functions = CompiledFunctions<FunctionName>;
 
 // A copy for the learner's code, so that what it changes cannot change the simulation.
 const copy = (request: Request) => ({ ...request });
@@ -254,13 +223,6 @@ const functionsOf: Record<StageKind, readonly FunctionName[]> = {
   ddos: ["allow", "pick"],
 };
 
-function errorOf(error: unknown): RunError {
-  if (error instanceof Missing) return { kind: "missing", name: error.fn };
-  if (error instanceof Error) return { kind: "thrown", name: error.name, message: error.message };
-
-  return { kind: "thrown", name: "Error", message: text(error) };
-}
-
 // Runs a stage's traffic through the learner's code. `reference` is the stage's solution, for the
 // stage that compares answers with it.
 export function simulate(
@@ -281,6 +243,6 @@ export function simulate(
 
     return { packets, dbQueries, end, error: null };
   } catch (error) {
-    return { packets: [], dbQueries: 0, end: 0, error: errorOf(error) };
+    return { packets: [], dbQueries: 0, end: 0, error: codeErrorOf(error) };
   }
 }

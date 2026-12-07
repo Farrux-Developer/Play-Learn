@@ -520,6 +520,59 @@
         "usersRejected": "Cheklovchi haqiqiy foydalanuvchilarning {count} ta soʻrovini oʻtkazmadi.",
         "usersDropped": "Haqiqiy foydalanuvchilarning {count} ta soʻrovi toʻlgan serverlarda yoʻqoldi."
       }
+    },
+    "physics": {
+      "legend": {
+        "lab": "Robot chapdan yuguradi. Uning yoʻli punktir bilan chizilgan; bayroq ostidagi yashil chiziq — u toʻxtashi kerak boʻlgan joy.",
+        "marks": "Birinchi punktir chiziqda u sakraydi; qoʻngandan keyingi chiziqda “yugurish”ni qoʻyib yuboradi.",
+        "beam": "Tepadagi binafsha toʻsinga tegish mumkin emas.",
+        "rates": "Bitta kodni uchta robot ishlatadi: binafsha soniyasiga 30 kadrda, koʻk 60 da, yashil 120 da."
+      },
+      "knobs": {
+        "gravity": "Gravitatsiya",
+        "jump": "Sakrash tezligi",
+        "grip": "Yerga ilashish",
+        "speed": "Yugurish tezligi"
+      },
+      "planets": {
+        "moon": "Oy",
+        "mars": "Mars",
+        "earth": "Yer",
+        "jupiter": "Yupiter"
+      },
+      "gravityValue": "{planet}, {value} m/s²",
+      "speedValue": "{value} m/s",
+      "gripValue": "{value}",
+      "apiTitle": "Kodingiz nima bilan ishlaydi",
+      "api": {
+        "move": "`move(body, dt)` har bir kadrdan oldin chaqiriladi. `body.x` va `body.y` — robotning metrdagi joylashuvi, `body.vx` va `body.vy` — uning metr/soniyadagi tezliklari; tezliklarni dvijok belgilaydi. `dt` — bitta kadrning soniyadagi vaqti. `body` ni joyida oʻzgartiring.",
+        "update": "`update(body, input, dt)` har bir kadrdan oldin chaqiriladi. “Yugurish” bosib turilganda `input.right` rost, sakrash bosilgan oʻsha bitta kadrda esa `input.jump` rost. Robot platformada turganda `body.onGround` rost. `body.vx`, `body.vy`, `body.x` va `body.y` ni joyida oʻzgartiring."
+      },
+      "editor": "Kodingiz",
+      "run": "Robotni ishga tushirish",
+      "running": "Ishga tushmoqda…",
+      "tooLong": "Kod juda uzoq ishladi va toʻxtatildi. Hech qachon tugamaydigan sikl yoʻqmi?",
+      "notRun": "Robot hali ishga tushmagan: “Robotni ishga tushirish”ni bosing.",
+      "finished": "Robot yugurib boʻldi.",
+      "stopped": "Kod toʻxtadi: {reason}",
+      "atRate": "Soniyasiga {rate} kadrda: {outcome}",
+      "outcomes": {
+        "goal": "Robot bayroq yonida toʻxtadi.",
+        "bonked": "Robot boshini toʻsinga urib oldi.",
+        "fellShort": "Robot bayroqqa {by} m yetmay tushib ketdi.",
+        "fellLong": "Robot bayroqdan {by} m oʻtib tushib ketdi.",
+        "short": "Robot bayroqqa {by} m yetmay toʻxtadi.",
+        "long": "Robot bayroqdan {by} m oʻtib toʻxtadi.",
+        "flew": "Robot uchib ketdi va qaytib kelmadi.",
+        "timeout": "Oʻn soniyadan keyin ham robot harakatlanayotgan edi.",
+        "broken": "Kod son boʻlmagan son hosil qildi va robot yoʻqoldi.",
+        "late": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi.",
+        "early": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi."
+      },
+      "problems": {
+        "missing": "`{name}` funksiyasini eʼlon qiling: dvijok uni har bir kadrdan oldin chaqiradi.",
+        "thrown": "Kod xato bilan toʻxtadi: {reason}"
+      }
     }
   },
   "World": {

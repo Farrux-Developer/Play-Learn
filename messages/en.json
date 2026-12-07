@@ -520,6 +520,59 @@
         "usersRejected": "The limit turned away {count, plural, one {# request} other {# requests}} of real users.",
         "usersDropped": "{count, plural, one {# request} other {# requests}} of real users {count, plural, one {was} other {were}} dropped at full servers."
       }
+    },
+    "physics": {
+      "legend": {
+        "lab": "The robot runs from the left. Its path is dashed; the green strip under the flag is where it must stop.",
+        "marks": "At the first dashed line it jumps; at the line after the landing it lets go of “run”.",
+        "beam": "The violet beam overhead must not be touched.",
+        "rates": "Three robots run the same code: violet at 30 frames a second, blue at 60, green at 120."
+      },
+      "knobs": {
+        "gravity": "Gravity",
+        "jump": "Jump speed",
+        "grip": "Grip of the ground",
+        "speed": "Run speed"
+      },
+      "planets": {
+        "moon": "the Moon",
+        "mars": "Mars",
+        "earth": "the Earth",
+        "jupiter": "Jupiter"
+      },
+      "gravityValue": "{planet}, {value} m/s²",
+      "speedValue": "{value} m/s",
+      "gripValue": "{value}",
+      "apiTitle": "What your code works with",
+      "api": {
+        "move": "`move(body, dt)` is called before every frame. `body.x` and `body.y` are the robot’s position in metres, `body.vx` and `body.vy` its speeds in metres a second; the engine sets the speeds. `dt` is the time of one frame in seconds. Change `body` in place.",
+        "update": "`update(body, input, dt)` is called before every frame. `input.right` is true while “run” is held, `input.jump` on the one frame the jump is pressed. `body.onGround` is true while the robot stands on a platform. Change `body.vx`, `body.vy`, `body.x` and `body.y` in place."
+      },
+      "editor": "Your code",
+      "run": "Run the robot",
+      "running": "Running…",
+      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
+      "notRun": "The robot has not run yet: press “Run the robot”.",
+      "finished": "The robot has run.",
+      "stopped": "Your code stopped: {reason}",
+      "atRate": "At {rate, number} frames a second: {outcome}",
+      "outcomes": {
+        "goal": "The robot stopped on the flag.",
+        "bonked": "The robot hit its head on the beam.",
+        "fellShort": "The robot fell {by} m before the flag.",
+        "fellLong": "The robot fell {by} m past the flag.",
+        "short": "The robot stopped {by} m before the flag.",
+        "long": "The robot stopped {by} m past the flag.",
+        "flew": "The robot flew away and never came back.",
+        "timeout": "The robot was still moving after ten seconds.",
+        "broken": "Your code made a number that is not a number, and the robot was lost.",
+        "late": "The robot landed at {at} s, but the engine done right lands at {expected} s.",
+        "early": "The robot landed at {at} s, but the engine done right lands at {expected} s."
+      },
+      "problems": {
+        "missing": "Define the function `{name}`: the engine calls it before every frame.",
+        "thrown": "Your code stopped with an error: {reason}"
+      }
     }
   },
   "World": {

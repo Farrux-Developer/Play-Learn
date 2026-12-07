@@ -17,7 +17,7 @@ import {
   WEIGHT_STEP,
 } from "@/content/games/ai";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { decimal } from "@/lib/games/ai/format";
+import { decimal } from "@/lib/games/format";
 import { measure, neuronWeights, progressOf } from "@/lib/games/ai/judge";
 import { type Settings, type Training, initialWeights } from "@/lib/games/ai/network";
 import { parseNeuron, parseSettings, snapWeight } from "@/lib/games/ai/source";

@@ -357,12 +357,97 @@ code runs in a plain worker with the sandbox's lock-down, not in the lessons' ru
 game calls the learner's functions thousands of times per run and needs no esbuild, no test
 harness and no DOM.
 
+## Physics Lab (Game Dev)
+
+### What the learner sees
+
+A course seen from the side and a little above: platforms in the Game Dev island's colours, a violet
+beam overhead on the stages that have one, a flag over a green strip where the robot must come to
+rest, and dashed lines across the platform where the robot jumps and where it lets go of "run". The
+robot runs the course on its own; the learner changes only the rules it moves by. The dashed path of
+the last run stays on the course.
+
+The course is the only part of the four games in 3D, as the user asked. One orthographic camera,
+pitched down 20°, is plain numbers in `lib/games/game-dev/view.ts`; the server draws the course
+through it as an SVG (`components/games/game-dev/lab.tsx`, also the game's still picture), and
+`components/three/physics-lab-scene.tsx` renders the same course through the same camera, so the
+scene takes over without a jump. The scene starts by the site's rule (`useDeferredScene`), and stays
+away without WebGL 2, under reduced motion and after an error: the picture then plays the run
+instead. The verdict is read from the simulation, never from the scene, so the game is won the same
+without it. Its canvas is clear and decoration (`aria-hidden`); the legend says what it shows, a
+sentence under it says how each run ended, and a status region announces a run.
+
+Under the lab: the legend, the run's sentences, then two sliders (stages 1 and 2) or what the code
+works with and the editor (stages 3 and 4), and "Run the robot". A run plays in real time, ten
+seconds at most; under reduced motion it jumps to the end. A run of other work no longer describes
+the lab.
+
+### The physics
+
+`lib/games/game-dev/physics.ts`, pure and deterministic, without imports: a robot 0.6 by 0.8 m on a
+course of platforms and beams, stepped at a fixed rate. Each step the stage's rules, or the
+learner's code, change a copy of the robot's position and speeds; then the course's own rules,
+never the learner's, land it on a platform from above, stop it at a platform's side, and bump its
+head on a beam. A run ends when the robot stands still for 0.25 s after braking, falls below the
+course, flies 40 m away, makes a number that is not a number, or after ten seconds. The robot jumps
+once at the course's jump line and lets go of "run" at its brake line once it stands again.
+
+Slider stages run on the page: a run is milliseconds. Code stages run in
+`lib/games/game-dev/lab.worker.ts` after the sandbox's `lockDown`, one worker per run, stopped after
+5 s (`runner.ts`). The learner's code is compiled as Server Dispatcher's is, by the shared
+`lib/games/compile.ts`.
+
+### The stages
+
+The numbers below are what the tests measure (`tests/lib/games/game-dev/stages.test.ts`).
+
+1. **Gravity.** A ledge, a gap under a beam, and a higher platform beyond it. Two sliders: gravity,
+   one of four planets (the Moon 1.6, Mars 3.7, the Earth 9.8, Jupiter 24.8 m/s²), and the jump's
+   speed, 2 to 12 m/s by halves. The starter, the Moon and 6 m/s, bumps the beam and falls past the
+   far platform. The Earth lands with 6.5 to 7.5 m/s, Mars with 3 to 3.5; the Moon and Jupiter never
+   do. A jump that touches the beam fails even when it lands.
+2. **Friction.** One long platform; the robot lets go at the line and slides. Two sliders: the grip
+   of the ground, 0 to 1 by twentieths (the robot loses grip × 9.8 m/s every second), and the run's
+   speed, 2 to 10 m/s. The starter, ice at 0.05, slides off the end; 0.5 stops 1.9 m short. At 6 m/s
+   a grip of 0.25 or 0.3 stops on the flag, at 8 m/s 0.45 to 0.55; at 4 m/s nothing reaches it.
+3. **Frame rate.** The first course again, with the same rules, and the learner writes `move(body,
+dt)`, which moves the robot by its speeds and lets gravity pull. Three robots run the code at 30,
+   60 and 120 steps a second. The starter steps by a sixtieth: it traces the same path at every rate,
+   but lands at 4.07 s, 2.03 s and 1.02 s. The goal adds the moment: within 0.15 s of the rules done
+   right at 60 steps (2.03 s). Steps of `dt` land at 2.03 to 2.04 s at every rate; the other order
+   of the lines (position before speed) lands at most 0.1 s later and passes too.
+4. **Boss: Broken Engine (three minutes).** A gap, then a long platform with the flag near its end.
+   The learner gets the whole `update(body, input, dt)` with three bugs: gravity pushes up, friction
+   takes a whole step's worth each frame instead of `* dt`, and the robot jumps whenever it is on
+   the ground. Left alone, each bug fails on its own: without the gravity fix the robot flies away;
+   without the friction fix it stops 2.4 m short; without the jump fix it hops off the far end.
+   With only gravity fixed it hops on the far platform until the time runs out. The solution stops
+   at 13.2 m, in the goal of 12.5 to 13.5.
+
+A slider stage's draft is its settings as JSON, read back only where a slider offers the value
+(`source.ts`); a code stage's draft is its code.
+
+### The check
+
+The host's check runs the stage, shows that run in the lab and says what stands between it and the
+goal (`judge.ts`), for each robot, with its rate where there are three: a bump on the beam; how far
+before or past the flag it fell or stopped, in metres; that it flew away, never stopped, or made a
+number that is not a number; when it landed against when the rules done right land; a function the
+code does not declare, or the error it threw. The HUD's bar is the mean of the robots' scores: 100
+at the goal, 50 when only the moment is off, down to nothing 8 m from the goal, and nothing for a
+robot that flew away, never stopped or broke.
+
+### Why there is no new dependency
+
+The physics is about 240 lines: a robot of one box against platforms and beams needs no physics
+library, and the user asked that Rapier not come back. The 3D scene uses Three.js and React Three
+Fiber, which the site already has, and loads only on this route, after the start rule.
+
 ## What is left to the builder
 
-- The Game Dev game, through the same host and module.
-- Every game whose code is the learner's runs it in a Worker with a timeout. The sandbox's runner
-  worker is ready for it. World Builder runs no learner code: its HTML and CSS are rendered without
-  scripts. Neuro-Pet Trainer runs no learner code either, but trains in a worker with the same
-  kind of limit. Server Dispatcher runs the learner's JavaScript in a locked-down worker of its
-  own, stopped after 5 s.
-- Game Dev is the only one in 3D, and loads only on its route.
+- Every game whose code is the learner's runs it in a Worker with a timeout. World Builder runs no
+  learner code: its HTML and CSS are rendered without scripts. Neuro-Pet Trainer runs no learner
+  code either, but trains in a worker with the same kind of limit. Server Dispatcher and Physics
+  Lab run the learner's JavaScript in a locked-down worker of their own, stopped after 5 s.
+- The lobby keeps its "coming soon" branch for an island without a game; today every island has
+  one.

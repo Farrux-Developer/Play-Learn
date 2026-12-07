@@ -6,7 +6,7 @@ import { AiStage, type ShowTraining, settingsKey } from "@/components/games/ai/a
 import type { GameWords } from "@/content/game-schema";
 import { type TrainStage, aiStages } from "@/content/games/ai";
 import { gameLevelId } from "@/lib/game/ids";
-import { decimal } from "@/lib/games/ai/format";
+import { decimal } from "@/lib/games/format";
 import {
   type Measure,
   measure,

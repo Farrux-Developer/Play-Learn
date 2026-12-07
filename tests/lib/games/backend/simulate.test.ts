@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { compile, simulate } from "@/lib/games/backend/simulate";
+import { simulate } from "@/lib/games/backend/simulate";
+import { compile } from "@/lib/games/compile";
 import { routeTraffic } from "@/lib/games/backend/traffic";
 
 const routeAll = 'function route() { return "menu"; }';

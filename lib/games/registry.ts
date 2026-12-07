@@ -10,6 +10,8 @@ const loaders: Record<GameIsland, () => Promise<CreateGame>> = {
   ai: () => import("@/components/games/ai/game").then((module) => module.createAiGame),
   backend: () =>
     import("@/components/games/backend/game").then((module) => module.createBackendGame),
+  "game-dev": () =>
+    import("@/components/games/game-dev/game").then((module) => module.createPhysicsGame),
 };
 
 export function loadGame(island: GameIsland): Promise<CreateGame> {

@@ -151,12 +151,13 @@ describe("sitePaths", () => {
     );
     expect(paths.slice(0, 4)).toEqual(["/", "/play", "/play/web", "/play/web/skeleton"]);
     expect(paths).toContain("/play/web/loops");
-    expect(paths.slice(worldPages + 1, worldPages + 7)).toEqual([
+    expect(paths.slice(worldPages + 1, worldPages + 8)).toEqual([
       "/tracks",
       "/game",
       "/game/web",
       "/game/ai",
       "/game/backend",
+      "/game/game-dev",
       "/tracks/web",
     ]);
     expect(paths).toContain("/tracks/web/first-page");
@@ -173,6 +174,7 @@ describe("sitePaths", () => {
       "/game/web",
       "/game/ai",
       "/game/backend",
+      "/game/game-dev",
       "/tracks/web",
       "/tracks/web/a-slug",
       "/tracks/web/b-slug",
