@@ -1,7 +1,7 @@
-// How things move in Code Quest: the character's jump and the platforms' travel. Pure, and free
-// of Three.js and Rapier, so that tests can prove every level can be finished.
+// How things move in Code Islands: the character's jump and the platforms' travel. Pure, and free
+// of Three.js and Rapier, so that tests can prove every stage can be finished.
 
-import type { Level, Platform } from "@/lib/game/levels";
+import type { Platform, Stage } from "@/lib/game/stages";
 
 // The physics runs at this fixed step, whatever the frame rate.
 export const STEP_SECONDS = 1 / 60;
@@ -10,7 +10,7 @@ export const WALK_SPEED = 5;
 export const JUMP_SPEED = 8;
 export const GRAVITY = 20;
 
-// The character is a capsule: its centre is this far above its feet, and this wide.
+// The robot stands in a capsule: its centre is this far above its feet, and this wide.
 export const CHARACTER_HALF_HEIGHT = 0.8;
 export const CHARACTER_RADIUS = 0.4;
 
@@ -75,9 +75,16 @@ const STANDING_ABOVE = 0.12;
 const STANDING_BELOW = 0.2;
 
 // The platform under the character's feet, if it stands on one. `centre` is the capsule's centre.
-export function groundUnder(level: Level, seconds: number, centre: Vector): Ground | undefined {
+// `isSolid` leaves out a platform that cannot be stood on at the moment: a bridge not yet raised.
+export function groundUnder(
+  stage: Stage,
+  seconds: number,
+  centre: Vector,
+  isSolid: (index: number) => boolean = () => true,
+): Ground | undefined {
   const feet = centre.y - CHARACTER_HALF_HEIGHT;
-  for (const platform of level.platforms) {
+  for (const [index, platform] of stage.platforms.entries()) {
+    if (!isSolid(index)) continue;
     const top = platformTop(platform, seconds);
     const isOver =
       Math.abs(centre.x - top.x) <= platform.width / 2 + CHARACTER_RADIUS / 2 &&

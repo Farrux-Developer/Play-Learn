@@ -1,40 +1,39 @@
 import { describe, expect, it } from "vitest";
-import type { GameQuestion } from "@/lib/game/questions";
-import { type Action, type Session, isPortalOpen, lobby, reduce } from "@/lib/game/session";
-
-const question = (name: string): GameQuestion => ({
-  id: name,
-  lessonTitle: "Урок",
-  prompt: name,
-  options: ["да", "нет"],
-  correct: 0,
-  explanation: "Потому что.",
-});
-const pool = [question("a"), question("b")];
+import {
+  type Action,
+  BOSS_POINTS,
+  MODULE_POINTS,
+  type Session,
+  isBossAwake,
+  isBossBeaten,
+  isPortalOpen,
+  lobby,
+  reduce,
+  stageRules,
+} from "@/lib/game/session";
 
 const play = (session: Session, ...actions: Action[]) => actions.reduce(reduce, session);
-const started = (level = 1) => reduce(lobby, { type: "start", trackSlug: "web", level, pool });
-// Collects fragments `from` to `to - 1` with right answers.
-const keeping = (session: Session, from: number, to: number) => {
-  let next = session;
-  for (let fragment = from; fragment < to; fragment += 1) {
-    next = play(
-      next,
-      { type: "touch-fragment", fragment },
-      { type: "answer", option: 0 },
-      { type: "continue" },
-    );
-  }
-
-  return next;
-};
+const started = (stage = 1) => reduce(lobby, { type: "start", island: "web", stage });
+const solve = (session: Session, index: number) =>
+  play(
+    session,
+    { type: "touch-module", index },
+    { type: "check", isRight: true },
+    { type: "close" },
+  );
+// Every module of the stage, each at the first attempt.
+const allModules = (session: Session) =>
+  Array.from({ length: stageRules[session.stage - 1].modules }, (_, index) => index).reduce(
+    solve,
+    session,
+  );
 
 describe("starting", () => {
-  it("begins a level with nothing kept and no score", () => {
+  it("begins a stage with nothing kept and no score", () => {
     const session = started();
 
     expect(session.phase).toBe("playing");
-    expect([session.trackSlug, session.level, session.score, session.kept.length]).toEqual([
+    expect([session.island, session.stage, session.score, session.kept.length]).toEqual([
       "web",
       1,
       0,
@@ -42,146 +41,177 @@ describe("starting", () => {
     ]);
   });
 
-  it("refuses a level that does not exist, and a run without questions", () => {
-    expect(reduce(lobby, { type: "start", trackSlug: "web", level: 4, pool })).toBe(lobby);
-    expect(reduce(lobby, { type: "start", trackSlug: "web", level: 0, pool })).toBe(lobby);
-    expect(reduce(lobby, { type: "start", trackSlug: "web", level: 1, pool: [] })).toBe(lobby);
+  it("refuses a stage that does not exist, and a run without an island", () => {
+    expect(reduce(lobby, { type: "start", island: "web", stage: 4 })).toBe(lobby);
+    expect(reduce(lobby, { type: "start", island: "web", stage: 0 })).toBe(lobby);
+    expect(reduce(lobby, { type: "start", island: "", stage: 1 })).toBe(lobby);
+  });
+
+  it("asks for two, two and one module, and puts the boss on the last stage", () => {
+    expect(stageRules).toEqual([
+      { modules: 2, bossPhases: 0 },
+      { modules: 2, bossPhases: 0 },
+      { modules: 1, bossPhases: 2 },
+    ]);
   });
 });
 
-describe("a fragment", () => {
-  it("opens a question with the level's time", () => {
-    const session = reduce(started(), { type: "touch-fragment", fragment: 0 });
+describe("a module", () => {
+  it("opens its challenge and stops the stage", () => {
+    const session = reduce(started(), { type: "touch-module", index: 1 });
 
-    expect(session.phase).toBe("question");
-    expect(session.question?.id).toBe("a");
-    expect(session.secondsLeft).toBe(30);
+    expect(session.phase).toBe("challenge");
+    expect(session.opened).toEqual({ kind: "module", index: 1 });
+    expect([session.attempts, session.verdict]).toEqual([0, null]);
   });
 
-  it("is kept after a right answer, which gives 100 points and 2 per second left", () => {
-    const answered = play(
+  it("does not open when it does not exist, is kept, or the stage is not being played", () => {
+    const session = started();
+
+    expect(reduce(session, { type: "touch-module", index: 2 })).toBe(session);
+    expect(reduce(session, { type: "touch-module", index: 0.5 })).toBe(session);
+    const kept = solve(session, 0);
+    expect(reduce(kept, { type: "touch-module", index: 0 })).toBe(kept);
+    const paused = reduce(session, { type: "pause" });
+    expect(reduce(paused, { type: "touch-module", index: 0 })).toBe(paused);
+  });
+
+  it("is kept when solved at once, for the full points", () => {
+    const session = solve(started(), 0);
+
+    expect(session.phase).toBe("playing");
+    expect(session.kept).toEqual([0]);
+    expect(session.score).toBe(MODULE_POINTS.first);
+  });
+
+  it("stays after a wrong attempt, which costs nothing and can be tried again", () => {
+    const wrong = play(
       started(),
-      { type: "touch-fragment", fragment: 0 },
-      { type: "tick" },
-      { type: "tick" },
-      { type: "answer", option: 0 },
+      { type: "touch-module", index: 0 },
+      { type: "check", isRight: false },
     );
 
-    expect(answered.feedback).toEqual({ isRight: true, isTimeout: false, points: 156 });
-    expect(answered.phase).toBe("question");
+    expect(wrong.verdict).toBe("wrong");
+    expect(wrong.score).toBe(0);
+    // A second check waits for "try again".
+    expect(reduce(wrong, { type: "check", isRight: true })).toBe(wrong);
 
-    const after = reduce(answered, { type: "continue" });
-
-    expect([after.phase, after.score]).toEqual(["playing", 156]);
-    expect(after.kept).toEqual([0]);
+    const later = play(wrong, { type: "retry" }, { type: "check", isRight: true });
+    expect(later.verdict).toBe("right");
+    expect(later.score).toBe(MODULE_POINTS.later);
   });
 
-  it("goes back after a wrong answer, which costs 25 points but never more than there are", () => {
-    const wrong = [
-      { type: "touch-fragment", fragment: 1 },
-      { type: "answer", option: 1 },
-      { type: "continue" },
-    ] as const;
-    const broke = play(started(), ...wrong);
+  it("stays where it was when the learner walks away from a wrong attempt", () => {
+    const left = play(
+      started(),
+      { type: "touch-module", index: 0 },
+      { type: "check", isRight: false },
+      { type: "close" },
+    );
 
-    expect([broke.score, broke.kept.length, broke.phase]).toEqual([0, 0, "playing"]);
-
-    const rich = play(keeping(started(), 0, 1), ...wrong);
-
-    expect(rich.score).toBe(160 - 25);
-    expect(rich.kept).toEqual([0]);
+    expect(left.phase).toBe("playing");
+    expect(left.kept).toEqual([]);
+    expect(left.opened).toBeNull();
   });
 
-  it("counts as wrong when the time runs out", () => {
-    let session = reduce(started(3), { type: "touch-fragment", fragment: 0 });
-    for (let second = 0; second < 20; second += 1) session = reduce(session, { type: "tick" });
+  it("counts every verdict, so that the scene sees each one once", () => {
+    const session = play(
+      started(),
+      { type: "touch-module", index: 0 },
+      { type: "check", isRight: false },
+      { type: "retry" },
+      { type: "check", isRight: true },
+    );
 
-    expect(session.feedback).toEqual({ isRight: false, isTimeout: true, points: 0 });
-    expect(session.secondsLeft).toBe(0);
-    // Neither the clock nor a late answer changes a question that is over.
-    expect(reduce(session, { type: "tick" })).toBe(session);
-    expect(reduce(session, { type: "answer", option: 0 })).toBe(session);
-  });
-
-  it("asks the next question each time, and starts over when they run out", () => {
-    const asked: (string | undefined)[] = [];
-    let session = started();
-    for (let round = 0; round < 3; round += 1) {
-      session = reduce(session, { type: "touch-fragment", fragment: 0 });
-      asked.push(session.question?.id);
-      session = play(session, { type: "answer", option: 1 }, { type: "continue" });
-    }
-
-    expect(asked).toEqual(["a", "b", "a"]);
-  });
-
-  it("cannot be collected twice, or when the level has no such fragment", () => {
-    const session = keeping(started(), 0, 1);
-
-    expect(reduce(session, { type: "touch-fragment", fragment: 0 })).toBe(session);
-    expect(reduce(session, { type: "touch-fragment", fragment: 3 })).toBe(session);
-    expect(reduce(session, { type: "touch-fragment", fragment: -1 })).toBe(session);
+    expect(session.verdicts).toBe(2);
   });
 });
 
 describe("the portal", () => {
-  it("stays shut until every fragment is kept", () => {
-    const session = keeping(started(), 0, 2);
+  it("opens with every module of a stage without a boss", () => {
+    const session = solve(started(), 0);
 
     expect(isPortalOpen(session)).toBe(false);
     expect(reduce(session, { type: "enter-portal" })).toBe(session);
+    expect(isPortalOpen(solve(session, 1))).toBe(true);
   });
 
-  it("wins the level, and the next one keeps the score", () => {
-    const won = reduce(keeping(started(), 0, 3), { type: "enter-portal" });
-
+  it("wins the stage, and leads to the next one, which starts empty", () => {
+    const won = reduce(allModules(started()), { type: "enter-portal" });
     expect(won.phase).toBe("level-won");
 
-    const next = reduce(won, { type: "next-level" });
-
-    expect([next.phase, next.level, next.kept.length, next.score]).toEqual([
+    const next = reduce(won, { type: "next-stage" });
+    expect([next.phase, next.stage, next.kept.length, next.score]).toEqual([
       "playing",
       2,
       0,
       won.score,
     ]);
   });
+});
 
-  it("finishes the game on the last level", () => {
-    const done = reduce(keeping(started(3), 0, 5), { type: "enter-portal" });
+describe("the bug monster", () => {
+  it("sleeps until the stage's modules are kept", () => {
+    const session = started(3);
 
-    expect(done.phase).toBe("finished");
-    expect(reduce(done, { type: "next-level" })).toBe(done);
+    expect(isBossAwake(session)).toBe(false);
+    expect(reduce(session, { type: "touch-boss" })).toBe(session);
+    expect(isBossAwake(allModules(session))).toBe(true);
+  });
+
+  it("asks two challenges in one fight, and the portal opens once it is beaten", () => {
+    const awake = allModules(started(3));
+    const first = play(awake, { type: "touch-boss" }, { type: "check", isRight: true });
+    expect(first.opened).toEqual({ kind: "boss", phase: 0 });
+
+    // A hit, and its second phase follows at once.
+    const second = reduce(first, { type: "close" });
+    expect([second.phase, second.bossHits, second.verdict]).toEqual(["challenge", 1, null]);
+    expect(second.opened).toEqual({ kind: "boss", phase: 1 });
+    expect(isPortalOpen(second)).toBe(false);
+
+    const beaten = play(second, { type: "check", isRight: true }, { type: "close" });
+    expect([beaten.phase, beaten.bossHits]).toEqual(["playing", 2]);
+    expect(isBossBeaten(beaten)).toBe(true);
+    expect(isBossAwake(beaten)).toBe(false);
+    expect(isPortalOpen(beaten)).toBe(true);
+    expect(beaten.score - awake.score).toBe(2 * BOSS_POINTS.first);
+    expect(reduce(beaten, { type: "enter-portal" }).phase).toBe("finished");
+  });
+
+  it("waits where it stands when the learner walks away, at the phase it reached", () => {
+    const hit = play(
+      allModules(started(3)),
+      { type: "touch-boss" },
+      { type: "check", isRight: true },
+      { type: "close" },
+      { type: "check", isRight: false },
+      { type: "close" },
+    );
+
+    expect([hit.phase, hit.bossHits]).toEqual(["playing", 1]);
+    expect(reduce(hit, { type: "touch-boss" }).opened).toEqual({ kind: "boss", phase: 1 });
   });
 });
 
 describe("a pause", () => {
-  it("stops play and comes back to it", () => {
-    const paused = reduce(started(), { type: "pause" });
+  it("interrupts the stage or a challenge, and resumes where it was", () => {
+    const opened = reduce(started(), { type: "touch-module", index: 0 });
+    const paused = reduce(opened, { type: "pause" });
 
     expect(paused.phase).toBe("paused");
-    expect(reduce(paused, { type: "touch-fragment", fragment: 0 })).toBe(paused);
-    expect(reduce(paused, { type: "resume" }).phase).toBe("playing");
+    const resumed = reduce(paused, { type: "resume" });
+    expect([resumed.phase, resumed.opened]).toEqual([opened.phase, opened.opened]);
+    expect(reduce(started(), { type: "resume" }).phase).toBe("playing");
   });
 
-  it("stops a question's clock and comes back to the question", () => {
-    const asked = reduce(started(), { type: "touch-fragment", fragment: 0 });
-    const paused = reduce(asked, { type: "pause" });
-
-    expect(reduce(paused, { type: "tick" })).toBe(paused);
-    expect(reduce(paused, { type: "resume" })).toEqual({ ...asked, pausedFrom: "question" });
-  });
-
-  it("does nothing in the lobby or after a win", () => {
+  it("is not taken in the lobby or after a win", () => {
     expect(reduce(lobby, { type: "pause" })).toBe(lobby);
-    const won = reduce(keeping(started(), 0, 3), { type: "enter-portal" });
-
+    const won = reduce(allModules(started()), { type: "enter-portal" });
     expect(reduce(won, { type: "pause" })).toBe(won);
   });
 });
 
-describe("quitting", () => {
-  it("returns to the lobby from anywhere", () => {
-    expect(reduce(keeping(started(), 0, 2), { type: "quit" })).toBe(lobby);
-  });
+it("quitting goes back to the lobby", () => {
+  expect(reduce(solve(started(), 0), { type: "quit" })).toBe(lobby);
 });
