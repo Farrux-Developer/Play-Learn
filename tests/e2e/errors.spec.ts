@@ -13,7 +13,7 @@ test("an address that no route matches answers 404, under the site's header", as
   await expect(page).toHaveTitle("Страница не найдена — Play-Learn");
   await expect(header(page)).toBeVisible();
 
-  await page.getByRole("link", { name: "К учебным трекам" }).click();
+  await page.getByRole("link", { name: "В справочник" }).click();
   await expect(page).toHaveURL(/\/ru\/tracks$/);
 });
 
@@ -97,6 +97,6 @@ test("a failure in the layout itself gives way to a page with its own document",
   await page.evaluate("window.repair()");
   await page.getByRole("button", { name: "Попробовать снова" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Учебные треки" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Справочник" })).toBeVisible();
   await expect(header(page)).toBeVisible();
 });
