@@ -472,6 +472,54 @@
         "check": "New fruit judged right: {correct, number} of {total, number}; the goal is {goal, number}.",
         "byHeart": "On its own examples the pet is nearly perfect, {correct, number} of {total, number}: it has learned them by heart."
       }
+    },
+    "backend": {
+      "legendPackets": "Each dot is a request on its way. A ringed dot got a wrong answer; a red one was dropped or turned away.",
+      "legendClients": "On the left are the users who send the requests.",
+      "legendBots": "The two violet ones are bots: they send far more than any user.",
+      "legend": {
+        "route": "In the middle is the router; on the right, the services it can send a request to.",
+        "cache": "In the middle is the server. On the right are the cache, above, and the slow database, below, with the requests waiting for it.",
+        "balance": "In the middle is the load balancer. On the right are three servers, numbered 0, 1 and 2, each with room for four requests; the dashed one is old and slow. A dropped request lands under the balancer.",
+        "ddos": "First comes the limit, then the load balancer, then the three servers. A request the limit turns away lands under it, marked 429."
+      },
+      "apiTitle": "What your code works with",
+      "api": {
+        "route": "`route(request)` is called for every request. `request.method` is `\"GET\"` or `\"POST\"`, `request.path` is an address such as `\"/menu/tea\"`. Return the name of a service: `\"menu\"`, `\"orders\"` or `\"notFound\"`.",
+        "cache": "`handle(request, cache, db)` answers a request. `db.query(path)` gives the answer from the database, slowly. `cache` is a `Map`: `cache.has(key)`, `cache.get(key)`, `cache.set(key, value)`.",
+        "balance": "`pick(servers, request)` returns the number of a server, 0, 1 or 2. Each server has `waiting`, how many requests it holds, and `speed`, how many ticks one request takes it.",
+        "ddos": "`allow(request, counts)` returns `true` to let a request in, `false` to turn it away. `request.client` is the sender’s address, `request.time` the time in milliseconds; `counts` is a `Map` kept for the whole run. `pick` is the balancer of the last stage."
+      },
+      "editor": "Your code",
+      "run": "Run the traffic",
+      "running": "Running…",
+      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
+      "notRun": "No traffic has run through this code yet: press “Run the traffic”.",
+      "finished": "The traffic has run.",
+      "stopped": "Your code stopped: {reason}",
+      "stats": {
+        "routed": "Routed right: {served, number} of {total, number}",
+        "answered": "Answered right: {served, number} of {total, number}",
+        "average": "Average answer: {ms, number} ms",
+        "queries": "The database was asked {count, plural, one {# time} other {# times}}",
+        "served": "Served: {served, number} of {total, number}",
+        "dropped": "Dropped at full servers: {count, number}",
+        "users": "Users’ requests served: {served, number} of {total, number}",
+        "rejected": "Turned away by the limit: {count, number}"
+      },
+      "problems": {
+        "missing": "Define the function `{name}`: the server calls it for every request.",
+        "thrown": "Your code stopped with an error: {reason}",
+        "misrouted": "`{request}` went to `{answer}`, but it belongs to `{expected}`.",
+        "wrongAnswer": "`{request}` got `{answer}`, but the database holds `{expected}`.",
+        "more": "…and {count, plural, one {# more request} other {# more requests}} like that.",
+        "slow": "The average answer took {ms, number} ms; the goal is {goal, number} ms or less. The database was asked {queries, number} times for {requests, number} requests.",
+        "noServer": "`pick` returned `{value}` {count, plural, one {once} other {# times}}, which is no server: the servers are 0, 1 and 2.",
+        "full": "Server {server, number} was full: {count, plural, one {# request was} other {# requests were}} dropped there.",
+        "users": "Users’ requests served: {served, number} of {total, number}; the goal is {goal, number}.",
+        "usersRejected": "The limit turned away {count, plural, one {# request} other {# requests}} of real users.",
+        "usersDropped": "{count, plural, one {# request} other {# requests}} of real users {count, plural, one {was} other {were}} dropped at full servers."
+      }
     }
   },
   "World": {

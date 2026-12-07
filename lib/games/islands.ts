@@ -1,7 +1,7 @@
 // The islands that have a game, and the addresses of their games. Plain data, so any page may
 // import it; the games themselves load through lib/games/registry.ts.
 
-export const gameIslands = ["web", "ai"] as const;
+export const gameIslands = ["web", "ai", "backend"] as const;
 
 export type GameIsland = (typeof gameIslands)[number];
 

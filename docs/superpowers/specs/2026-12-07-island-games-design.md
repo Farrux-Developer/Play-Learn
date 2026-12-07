@@ -272,11 +272,97 @@ untrained pet's loss, ln 2, down to the goal.
 The network is under 200 lines: two inputs and at most sixteen hidden neurons need no library. The
 game's chunk is about 7.4 KB gzipped and its worker 1.1 KB. It draws in SVG, so no Three.js.
 
+## Server Dispatcher (Backend)
+
+### What the learner sees
+
+A small server room in the same 480 by 270 units, drawn as an SVG in the theme's tokens
+(`components/games/backend/server-room.tsx`): the clients on the left (the users in the Backend
+island's colour, two bots in violet on the boss), what the stage is about in the middle (a router,
+a server with a cache and a database, a load balancer, a limiter in front of it), and where
+requests end on the right. Every request is a dot that travels the room tick by tick. A request
+answered wrong is ringed; one that was lost or turned away is red and falls into a bin under the
+middle, the limiter's marked 429. A bin holds three rows of dots and counts the rest beside it
+("+110"), so a flood stays inside the room. A server's queue shows as four slots beside it, lit as
+they fill; the slow server is dashed.
+
+Under the room: the legend in words, the numbers of the last run, what the learner's functions
+receive and must return, the editor, and "Run the traffic". The room is decoration (`aria-hidden`):
+everything it shows is said in the legend and the numbers, and a status region announces the end of
+a run. A run plays out at 90 ms a tick, six seconds at most; under reduced motion it jumps to the
+end. A run of other code no longer describes the room, so editing the code clears it.
+
+### The simulation
+
+`lib/games/backend/simulate.ts`, pure and deterministic: a tick is 100 ms, the traffic of every
+stage is generated from a seed (`traffic.ts`, mulberry32), and requests that arrive in the same tick
+come in an order shuffled by the seed, so that no one is always first. The learner's code is
+compiled once per run, in strict mode, and hands back the functions the stage asks for; each
+function receives copies, so what it changes cannot change the simulation, and state it keeps
+starts afresh with each run.
+
+It runs in `lib/games/backend/dispatch.worker.ts`, one worker per run, after the sandbox's
+`lockDown` (`lib/sandbox/lock-down.ts`, shared with the lesson runner): no network, no storage, no
+nested workers. `dispatcher.ts` terminates the worker after 5 s, so a loop that never ends is
+stopped and the learner is told so. An error the code throws is explained with the sandbox's own
+sentences (`describeError`), which is why the game's page hands `Sandbox` to the browser too.
+
+### The stages
+
+The numbers below are what the tests measure (`tests/lib/games/backend/stages.test.ts`).
+
+1. **Routing.** `route(request)` names the service of each of twelve requests: `"menu"`,
+   `"orders"` or `"notFound"`. The starter knows only `/menu` and routes 4 right. Only `GET` reads
+   the menu: a router that looks at the path alone routes 11, because `POST /menu` must be
+   `notFound`. Goal: all 12. The expected answers come from running the stage's solution.
+2. **Cache.** `handle(request, cache, db)` answers thirty requests for three pages. `db.query(path)`
+   takes 400 ms and the database answers one query at a time; `cache` is a `Map`. The starter asks
+   the database every time: 30 queries, 4850 ms on average. With a cache, 3 queries and 163 ms.
+   Goal: every answer right and 300 ms or less. A cache that keeps everything under one key is fast
+   but answers wrong, and the verdict shows which.
+3. **Load balancer.** `pick(servers, request)` chooses one of three servers for 48 requests; two
+   take 200 ms a request and the third, an old one, 600 ms. A server holds four requests, the one it
+   works on included; more are dropped. The learner sees `waiting` and `speed` of each. Always 0
+   drops 21; taking turns drops 5 at the slow server; the server with the fewest waiting drops none.
+   Goal: none dropped.
+4. **Boss: DDoS Wave (three minutes).** Six users send a request now and then (36 in six seconds),
+   while two bots send twenty a second each for four seconds (160). The starter has three bugs: the
+   limiter counts by address over the whole run instead of per second, it lets everything in, and
+   `pick` chooses the busiest server. Goal: 34 of the 36 users' requests served. Fixing any two
+   is not enough; a limit of 3 or 4 a second serves all 36, a limit of 5 or more lets the bots fill
+   the servers (30), and a limit per address over the whole run turns real users away.
+
+The editor holds the stage's draft, so a stage reopens as it was left.
+
+### The check
+
+The host's check runs the traffic in the worker with the learner's code and shows that run in the
+room. The verdict says what stands between the run and the goal, with up to three examples of a
+kind and a count of the rest:
+
+- a function the code does not declare, or the error it threw;
+- a request routed or answered wrong: which request, what it got and what it should have;
+- an average above the goal, with the number of database queries for the number of requests;
+- `pick` naming no server (with what it returned), and how many were dropped at which server;
+- on the boss: users served of the goal, how many of theirs the limiter turned away, how many were
+  dropped at full servers.
+
+The HUD's bar is the stage's goal: requests routed or served of all, for the cache the right
+answers times how close the average is to the goal, for the boss the users served of 34.
+
+### Why there is no new dependency
+
+The simulation is about 250 lines and draws in SVG, so no library and no Three.js. The learner's
+code runs in a plain worker with the sandbox's lock-down, not in the lessons' runner, because the
+game calls the learner's functions thousands of times per run and needs no esbuild, no test
+harness and no DOM.
+
 ## What is left to the builder
 
-- The Backend and Game Dev games, one at a time, through the same host and module.
+- The Game Dev game, through the same host and module.
 - Every game whose code is the learner's runs it in a Worker with a timeout. The sandbox's runner
   worker is ready for it. World Builder runs no learner code: its HTML and CSS are rendered without
   scripts. Neuro-Pet Trainer runs no learner code either, but trains in a worker with the same
-  kind of limit.
+  kind of limit. Server Dispatcher runs the learner's JavaScript in a locked-down worker of its
+  own, stopped after 5 s.
 - Game Dev is the only one in 3D, and loads only on its route.

@@ -125,7 +125,12 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
     const context: MountContext = {
       stage,
       locale,
-      messages: { Game: messages.Game, Blocks: messages.Blocks, Lesson: messages.Lesson },
+      messages: {
+        Game: messages.Game,
+        Blocks: messages.Blocks,
+        Lesson: messages.Lesson,
+        Sandbox: messages.Sandbox,
+      },
       onChange: () => {
         setVerdict((current) => (current.state === "wrong" ? idle : current));
       },

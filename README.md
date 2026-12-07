@@ -12,7 +12,9 @@ and day streaks. Each direction also has an island with a game of its own, chose
 live 3D previews: on the Web island, World Builder, the learner builds a little world of HTML and
 CSS until it matches a dashed sketch, and the boss is a broken layout to fix against the clock; on
 the AI island, Neuro-Pet Trainer, they teach a real little neural network to tell ripe fruit from
-unripe, and the boss is overfitting. The
+unripe, and the boss is overfitting; on the Backend island, Server Dispatcher, they write the
+JavaScript a small server room runs on, routing, a cache and a load balancer, and the boss is a DDoS
+wave. The
 site and the whole course are in Uzbek, Russian and English, and written for someone who has never
 coded.
 
@@ -57,6 +59,11 @@ Neuro-Pet Trainer's boss, Overfitting: the pet judges 39 of its 40 examples righ
 new fruit, because it learned the examples by heart.
 
 ![The pet's fruit over its opinion, its brain of sixteen neurons, and the numbers](docs/screenshots/game-ai.webp)
+
+Server Dispatcher's boss, the DDoS Wave: a limiter of four requests a second per address turns
+away 128 of the two bots' 160 requests, and all 36 of the users' are served.
+
+![The server room: users and bots, the limiter, the balancer and three servers](docs/screenshots/game-backend.webp)
 
 ![On a phone: the catalog, a quiz, and World Builder](docs/screenshots/phones.webp)
 
@@ -196,7 +203,9 @@ its check measures the learner's page against the solution's, piece by piece, wi
 3 px. The world holds no text, so fonts cannot move it, and a browser test gets the same answers at
 four pixel densities in both themes. Neuro-Pet Trainer's network is under 200 lines of its own, with
 no library: it trains in a Web Worker from seeded weights, so every device, and every test, sees
-the same pet.
+the same pet. Server Dispatcher runs the learner's own JavaScript in a locked-down Web Worker that is
+stopped after 5 seconds, over traffic generated from a seed, so a run gives the same numbers
+everywhere.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's

@@ -30,6 +30,11 @@ const checkedByHand = [
   // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
   // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
   "#hero-title, #hero-title ~ p",
+  // The labels of Server Dispatcher's room: a server's number, "429", "+12" beside a pile. axe
+  // calls them too short to judge. They are --foreground on the room (--muted) or on a box
+  // (--card, or --muted for the slow server), and packets never cover them; foreground reaches
+  // 4.5:1 on both surfaces in both themes, as tests/app/theme-contrast.test.ts proves.
+  '[data-testid="server-room"] text',
 ];
 
 // The page's window once axe-core's script has run in it.

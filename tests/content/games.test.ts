@@ -3,12 +3,16 @@
 
 import { describe, expect, it } from "vitest";
 import enAi from "@/content/en/games/ai";
+import enBackend from "@/content/en/games/backend";
 import enWeb from "@/content/en/games/web";
 import { aiStages } from "@/content/games/ai";
+import { backendStages } from "@/content/games/backend";
 import { webStages } from "@/content/games/web";
 import ruAi from "@/content/ru/games/ai";
+import ruBackend from "@/content/ru/games/backend";
 import ruWeb from "@/content/ru/games/web";
 import uzAi from "@/content/uz/games/ai";
+import uzBackend from "@/content/uz/games/backend";
 import uzWeb from "@/content/uz/games/web";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import { HINT_COUNT } from "@/lib/games/hints";
@@ -26,6 +30,12 @@ const games = [
     island: "ai",
     stages: aiStages,
     words: { ru: ruAi, en: enAi, uz: uzAi },
+  },
+  {
+    game: "Server Dispatcher",
+    island: "backend",
+    stages: backendStages,
+    words: { ru: ruBackend, en: enBackend, uz: uzBackend },
   },
 ];
 

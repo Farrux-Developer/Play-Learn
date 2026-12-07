@@ -34,13 +34,14 @@ export const worldNamespaces = [
 // The lobby of the game: the islands to choose from.
 export const gameNamespaces = ["Game"] as const satisfies readonly (keyof Messages)[];
 
-// An island's game: its host and HUD, and what a game reuses of the board, the hints and the
-// lesson's editor. A game's own words travel inside Game.
+// An island's game: its host and HUD, and what a game reuses of the board, the hints, the
+// lesson's editor and the sandbox's explanations of errors. A game's own words travel inside Game.
 export const islandNamespaces = [
   "Game",
   "Blocks",
   "Hints",
   "Lesson",
+  "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
 export function pickMessages<Key extends keyof Messages>(

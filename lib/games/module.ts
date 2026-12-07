@@ -14,7 +14,7 @@ export type MountContext = {
   stage: number;
   locale: Locale;
   // The page's messages, for a game that renders words of its own.
-  messages: Pick<Messages, "Game" | "Blocks" | "Lesson">;
+  messages: Pick<Messages, "Game" | "Blocks" | "Lesson" | "Sandbox">;
   // The learner changed their work: a verdict shown for the old work no longer holds.
   onChange: () => void;
   // How close the work is to the goal, for the HUD's bar, as it changes.
