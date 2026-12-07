@@ -342,3 +342,26 @@ own panel, mapping and check, and keeps beats, hints, XP and the HUD as they are
   commands (an extension of `lib/sandbox/protocol.ts`).
 - Whether the still picture is a projected SVG or a plain placeholder (see "The level page").
 - How `components/world/` is split into files.
+
+## Decided while building
+
+What the build settled differently from the text above, and why:
+
+- **The still pictures are drawn, not projected.** A level's picture (`components/world/level-picture.tsx`)
+  is a side view and the map's (`components/world/world-map-picture.tsx`) an oblique one, both
+  drawn from the same `lib/world/` numbers as the scenes and coloured with the theme's tokens, so
+  they follow the theme from the first paint without holding both themes' faces. The boxes never
+  change size, so the canvas fading in changes the view but moves nothing. The map's box is 2:1 at
+  every width, the shape of its picture, so the scene fills it as the picture does.
+- **One "Check" button for every challenge.** Code challenges use the same "Check" (and Ctrl or
+  Cmd with Enter) as the web ones, instead of a separate "Run": it runs the code and checks it in
+  one action, and the scene replays the commands. JavaScript still never runs while typing.
+- **The HUD is on the level only.** On the map, the header's badge already shows XP, the level
+  and the streak; the list marks each level "won" or "up next" in words, and the scene shows the
+  same with its beacons. The scene is decoration and hidden from assistive technology.
+- **The map's paths are its own.** The hero's `GlowPath` is tied to the hero's four directions,
+  so the map draws its arcs with drei's `Line` directly: lit and flowing from a won level, dim
+  ahead of it.
+- **The level page hands over `Lesson` as well** (`worldNamespaces` is `World`, `Lesson` and
+  `Sandbox`): the challenge panels reuse the lesson's check buttons and results.
+- **The reference lesson says when its level is won**, beside its "Play this as a level" link.

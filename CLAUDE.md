@@ -13,13 +13,24 @@ Progress (XP, levels, day streaks) is kept in `localStorage` and synced to Supab
 email magic-link sign-in. The design and its reasons are in
 `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
 
+The game is the way in. The header leads to "Learn" (`/play`) and "Reference" (`/tracks`); the
+hero's button leads to `/play`. `/play` is the hub of the learning worlds: a world is a track
+played as a game, with a map of levels, and a level teaches what one reference lesson teaches,
+by doing. A mentor, the lantern robot, gives the theory in short beats, then the learner solves
+challenges whose result shows in a 3D diorama: building a bridge of HTML blocks, shaping a
+platform with CSS, placing planks with JavaScript. Each challenge has three Socratic hints, and
+the third costs XP. Only the Web world exists, with five levels; the others say "coming soon"
+and lead to their reference track. The lessons stay as the reference: prerendered, readable
+without JavaScript, and indexed. The design is in
+`docs/superpowers/specs/2026-12-06-learning-worlds-design.md`.
+
 The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
 AI, Backend, Game Dev), joined by glowing paths, with a "Start learning" button. The server
 draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
 
-`/game` is Code Quest, a 3D platformer that repeats finished lessons: the character collects
+`/game` is Code Quest, a 3D platformer that repeats finished lessons (the hub links it as review): the character collects
 "code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
 open a portal to the next of three levels. Its design is in
 `docs/superpowers/specs/2026-12-05-code-quest-design.md`.
@@ -215,10 +226,11 @@ Content and routes:
 Progress:
 
 - Progress is stored as **facts**, never totals (`lib/progress/data.ts`): solved tasks,
-  completed lessons, passed and flawless quizzes, won levels of the game (each with its first
-  time), and active days. XP, levels and streaks are derived by pure functions in
-  `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP, game level 40 XP,
-  level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
+  completed lessons, passed and flawless quizzes, won levels of the game and of the worlds,
+  opened last hints (each with its first time), and active days. XP, levels and streaks are
+  derived by pure functions in `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP,
+  game level 40 XP, world level 60 XP less 20 for each of its challenges whose last hint was
+  opened (never below 0), level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
   merge by set union without conflicts.
 - `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
@@ -313,6 +325,51 @@ Checking tasks:
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
 
+The worlds:
+
+- `content/world-schema.ts` defines World → Level → Challenge. The worlds exist once per
+  language: `content/<language>/worlds/` holds a world's `index.ts` and one file per level, and
+  `worldsIn(locale)` (`content/worlds.ts`) gives them. A level names its reference lesson
+  (`lessonId`); `levelForLesson` (`lib/worlds.ts`) and `findLessonById` (`lib/tracks.ts`) link the
+  two pages both ways. Build the addresses with `worldPath` and `levelPath` (`lib/worlds.ts`);
+  `sitePaths` puts them in the sitemap, so they join the Lighthouse gate and the page sweeps.
+- `app/[locale]/play/` has the hub, the map and the level page, prerendered like the course
+  pages and with `instant = false`. The level page renders the level as text on the server
+  (`components/world/level-text.tsx`): without JavaScript it reads as a short lesson.
+  `components/world/level-player.tsx` replaces it with play once the browser runs: the scene, the
+  HUD (`world-hud.tsx`), the mentor's beats (`mentor-panel.tsx`), then the challenges
+  (`challenge-panel.tsx`), each with its hints (`hints.tsx`). The page hands `World`, `Lesson`
+  and `Sandbox` to the browser (`worldNamespaces`); the hub and the map hand over nothing, so the
+  map's client parts take their words as props.
+- A challenge is one of three kinds. `blocks` (`blocks-challenge.tsx`): tags dragged from a tray
+  into a bridge with pointer events, or moved with the keyboard (Enter or Space picks up and
+  drops, the arrows move and nest, Escape cancels) and with 44 px buttons; every move is
+  announced. `web` (`web-challenge.tsx`): the lesson's editor and `checkWebTask`; while the
+  learner types, the source is measured in the hidden frame and the scene follows. `code`
+  (`code-challenge.tsx`): JavaScript run in the runner worker with the world API
+  (`lib/world/commands.ts`), whose calls are only recorded and replayed in the scene. Code runs
+  only on "Check", never while typing. Drafts are kept under `world:<challenge id>`.
+- `store/world-store.ts` holds the level being played (its step, the scene, the hints open) and
+  is not saved. Progress learns two facts from it: a level was won (`winWorldLevel`, item
+  `world-<world>-<level>`) and a last hint was opened (`openLastHint`, item `<challenge id>`, kind
+  `hint_opened`). The third hint asks first, with its price; on a level already won, or for a
+  hint already paid, it opens at once and costs nothing.
+- `lib/world/` holds the worlds without Three.js: the blocks' rules (`blocks.ts`), the scene's
+  state and what each kind of challenge makes of it (`scene-state.ts`, `mappings.ts`), what the
+  live region says about a change (`scene-notes.ts`), the diorama's layout (`diorama.ts`) and the
+  map (`map.ts`: the islands, and which level is won or next; nothing is locked).
+- The scenes are `components/three/level-scene.tsx` (two islands and the gap the learner bridges,
+  the mentor, the character that crosses once the level is won) and
+  `components/three/world-map-scene.tsx` (a chain of islands with a beacon each). Both load
+  through `next/dynamic`, start with `useDeferredScene`, and stand on a still picture drawn from
+  the same numbers with the theme's tokens (`level-picture.tsx`, `world-map-picture.tsx`), in a
+  box that never changes size. The scene is the feedback, never the gate: a level is won without
+  WebGL, and a visually hidden live region (`scene-status.tsx`) says what the scene did. The
+  map's scene is decoration, hidden from assistive technology: its list is the navigation.
+- The HUD is opaque: over a canvas axe cannot judge text on a translucent background. Colours a
+  learner writes pass through a 2D canvas's `fillStyle` before Three.js sees them, so a name the
+  browser does not know falls back instead of warning.
+
 The game (Code Quest):
 
 - `lib/game/` holds the game without Three.js or Rapier, as data and pure functions: the three
@@ -397,7 +454,8 @@ All of these folders sit at the repository root (no `src/`).
 ```
 app/                The sitemap, the icon, and the page that replaces a failed layout
 app/[locale]/       Routes: the layout and every page, once per language
-app/[locale]/tracks/ Catalog, track page and lesson page
+app/[locale]/tracks/ Catalog, track page and lesson page: the reference
+app/[locale]/play/  The hub of the worlds, a world's map and a level
 components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
@@ -406,17 +464,20 @@ components/theme-*.tsx The theme provider, the header's sun/moon button, its ico
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
 components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
+components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
 components/three/   3D scenes (React Three Fiber)
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
 lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions, sky
+lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
-content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>
+content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>,
+                    and the worlds: world-schema.ts, worlds.ts, <language>/worlds/<world>/<level>
 i18n/               The languages: routing, navigation, request config, which messages a browser gets
 messages/           The words of the interface: uz.json, ru.json, en.json
 proxy.ts            Sends an address without a language to the right one
@@ -435,7 +496,7 @@ tests/e2e/          Browser tests (Playwright)
 tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 ```
 
-- Course material (lessons, quizzes) lives in `content/`, and the words of the interface in
+- Course material (lessons, quizzes, the worlds' levels) lives in `content/`, and the words of the interface in
   `messages/`. Neither is hardcoded in components.
 - Lesson theory is MDX, compiled at build time through `@next/mdx` (configured in
   `next.config.ts`; plugins are named as strings, which Turbopack requires). The elements and the
@@ -481,6 +542,21 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 - Game Development tasks build original games only, and use the Three.js APIs of the
   "Prohibited" table (`Timer`, `PCFShadowMap`, `SRGBColorSpace`) in both theory and tests.
 - After writing a lesson, run `npx prettier --write content`, then the content tests.
+
+Levels of the worlds (`content/<language>/worlds/`) follow the same rules of language, ids and
+writing, and their own (`tests/content/worlds.test.ts`):
+
+- A level id is `world-<world>-<slug>`, a challenge id `<level id>-<n>` from 1. Never rename
+  either: wins and paid hints are saved under them.
+- A level has a goal of one sentence, the reference lesson it is based on (`lessonId`), three to
+  six beats of at most 280 characters (1200 in all), and one to three challenges. A `try` beat may
+  show only what the scene has.
+- Every challenge says what success is, in words, and has exactly three hints: questions (each
+  ends with "?") that lead to the answer without containing the solution's key line.
+- `tests/content/world-solutions.test.ts` runs the code challenges' solutions and starters in
+  Node and checks that a blocks challenge's reference arrangement is accepted;
+  `tests/e2e/web-tasks.spec.ts` plays every web challenge in a real browser, in every language.
+  `tests/content/locales.test.ts` compares each language's worlds with Russian.
 
 ## Conventions
 

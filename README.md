@@ -2,17 +2,24 @@
 
 [![CI](https://github.com/Farrux-Developer/Play-Learn/actions/workflows/ci.yml/badge.svg)](https://github.com/Farrux-Developer/Play-Learn/actions/workflows/ci.yml)
 
-Play-Learn teaches IT from the first HTML tag to a professional level, as a game. A learner reads
-a short piece of theory, solves tasks that the browser checks on the spot, passes a quiz, and
-earns XP, levels and day streaks. Code Quest, a 3D platformer, brings back the questions of the
-lessons they have finished. The site and the whole course are in Uzbek, Russian and English, and
+Play-Learn teaches IT from the first HTML tag to a professional level, as a game. The way in is a
+learning world: a map of floating islands, one level each. On a level, a small lantern robot
+explains the idea in a few short lines, and the learner then builds the way to the next island.
+They arrange HTML blocks into a bridge, shape a platform with CSS, or place planks with
+JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
+reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
+and day streaks, and Code Quest, a 3D platformer, brings back the questions of finished lessons. The site and the whole course are in Uzbek, Russian and English, and
 written for someone who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
 ![The home page: four floating islands, one for each track, above the learner's progress](docs/screenshots/home.webp)
 
-- **A whole course.** Four tracks (Web, AI and machine learning, Backend, Game Development) of
+- **Learning by doing.** The Web world has five levels: the skeleton of a page, styles, layout,
+  variables and loops. Each has a mentor, one to three challenges and three hints that ask
+  questions instead of giving the answer; the third costs XP. Blocks can be dragged, or moved
+  with the keyboard alone, and every move is announced to screen readers.
+- **A whole reference.** Four tracks (Web, AI and machine learning, Backend, Game Development) of
   three modules and five lessons each: 60 lessons, 208 tasks and 300 quiz questions.
 - **Three languages.** Uzbek first, then Russian and English: the interface, the theory, every
   task and every message of the checker. A learner can change the language on any page and keeps
@@ -91,7 +98,7 @@ The browser tests need Chromium once per machine: `npx playwright install chromi
 ```mermaid
 flowchart TB
   subgraph build["Build time"]
-    content["content/<br/>4 tracks, 60 lessons, in 3 languages<br/>typed data + MDX theory"]
+    content["content/<br/>4 tracks, 60 lessons, 1 world of 5 levels<br/>in 3 languages, typed data + MDX theory"]
     messages["messages/<br/>uz, ru, en"]
     prerender["Next.js 16 + next-intl<br/>prerenders every page<br/>in every language"]
     content --> prerender
@@ -125,10 +132,18 @@ flowchart TB
 
 **The course is data.** A lesson is two files in `content/<language>/<track>/<module>/`: a
 TypeScript file with its tasks and quiz, typed by `content/schema.ts`, and an MDX file with its
-theory. Nothing about the course is known only at run time, so Next.js prerenders all 201 pages,
+theory. Nothing about the course is known only at run time, so Next.js prerenders all 222 pages,
 and a mistake in a lesson fails the build or a test instead of reaching a learner: Vitest runs
 the reference solution of every code and SQL task against that task's own tests, and requires the
 starter code to fail them.
+
+**The worlds are data too.** A level is one typed file per language in `content/<language>/worlds/`:
+the mentor's lines, the challenges with their checks and hints, and the size of the gap to
+bridge. The page renders it as text on the server, so it reads as a short lesson without
+JavaScript, and the browser then turns it into play. The scene is the feedback, never the gate:
+a level can be won without WebGL, and a hidden live region says what the scene just did. The
+rules of the worlds (which levels are won, what an arrangement of blocks builds, where the
+islands stand) are pure functions in `lib/world/`, tested in Node.
 
 **Three languages, one course.** Every address names its language (`/uz`, `/ru`, `/en`); one
 without a language goes to the last one read, or to Uzbek. The words of the interface are in
@@ -139,7 +154,8 @@ and what a check looks for are in it too. A test holds the trees together: the s
 answers and checks. Progress is saved by id, so it is the same in every language.
 
 **Progress is facts, never totals.** The store keeps what happened and when it first happened:
-this task was solved, this quiz was passed, this level was won, this day was active. XP, levels
+this task was solved, this quiz was passed, this level was won, this hint was paid for, this day
+was active. XP, levels
 and streaks are pure functions of those facts (`lib/progress/`). Facts only ever grow, so two
 devices merge by set union and there is no conflict to resolve; the database accordingly allows
 inserts and reads but no updates. A view repeats the XP arithmetic in SQL, and a test fails when
@@ -245,13 +261,13 @@ CI adds two jobs that need more than a laptop usually has ready:
 ## Project layout
 
 ```
-app/          Routes, under [locale]/: the home page, /tracks, a track, a lesson, /game, error pages
-components/   UI: lesson/, game/, hero/, progress/, tracks/, three/ (the 3D scenes), ui/ (shadcn/ui)
-content/      The course: schema.ts and <language>/<track>/<module>/<lesson>.{ts,mdx}
+app/          Routes, under [locale]/: home, /play (the worlds), /tracks (the reference), /game, errors
+components/   UI: world/, lesson/, game/, hero/, progress/, tracks/, three/ (3D scenes), ui/ (shadcn/ui)
+content/      The course: <language>/<track>/<module>/<lesson>.{ts,mdx} and <language>/worlds/
 messages/     The words of the interface: uz.json, ru.json, en.json
 i18n/         The languages: routing, links, which messages reach the browser
-lib/          Logic without UI: progress/, sandbox/, checks/, sync/, game/, hero/
-store/        Zustand stores: progress, drafts, sync status, the game
+lib/          Logic without UI: progress/, sandbox/, checks/, sync/, world/, game/, hero/
+store/        Zustand stores: progress, drafts, sync status, the level being played, the game
 supabase/     Migrations, and the configuration of the local Supabase for tests
 tests/        Unit tests by folder, content rules, and e2e/ for the browser
 docs/         Design documents, and the screenshots above
@@ -263,7 +279,8 @@ The site is a standard Next.js application and deploys to Vercel as it is. For s
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the project's
 environment and add the site's `/tracks` address to Supabase's redirect URLs. When a release
 brings a migration, apply it to the database first: the database checks the kind of every fact it
-is sent, and would refuse one it does not know yet.
+is sent, and would refuse one it does not know yet. The learning worlds brought
+`20261207000000_world_levels.sql`, for won levels and paid hints.
 
 ## Limits, stated plainly
 
