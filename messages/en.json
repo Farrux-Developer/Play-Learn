@@ -320,10 +320,10 @@
       },
       "paint": {
         "classic": "Classic",
-        "web": "Meadow",
+        "web": "Sky",
         "ai": "Crystal",
-        "backend": "Steel",
-        "game-dev": "Sunset",
+        "backend": "Emerald",
+        "game-dev": "Amber",
         "gold": "Gold"
       }
     },

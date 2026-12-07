@@ -1,6 +1,9 @@
 // What each island looks like: the colours of its biome at night (by day the scene mixes them
 // toward white, as it does the whole course) and the kind of props that grow on it. Plain data,
-// with no Three.js, so the lobby may read the islands' order from it.
+// with no Three.js, so the lobby may read the islands' order from it. The top, side and rock of
+// each island are the shared tokens of lib/design-tokens.ts, which the lobby's carousel uses too.
+
+import { islandColors } from "@/lib/design-tokens";
 
 export type PropKind = "tree" | "crystal" | "monolith" | "cactus";
 
@@ -27,53 +30,53 @@ export const islandOrder = ["web", "ai", "backend", "game-dev"] as const;
 export type IslandSlug = (typeof islandOrder)[number];
 
 export const biomes: Readonly<Record<IslandSlug, Biome>> = {
-  // A meadow with round trees.
+  // A blue upland with pale round trees.
   web: {
-    grass: "#4ade80",
-    cliff: "#a16207",
-    rock: "#78716c",
-    prop: "#16a34a",
-    glow: "#fde047",
+    grass: islandColors.web.top,
+    cliff: islandColors.web.side,
+    rock: islandColors.web.rock,
+    prop: "#e0f2fe",
+    glow: "#a5f3fc",
     props: "tree",
-    hemisphere: { sky: "#bae6fd", ground: "#365314" },
-    shadow: "#14532d",
-    sparks: "#fde047",
+    hemisphere: { sky: "#dbeafe", ground: islandColors.web.rock },
+    shadow: islandColors.web.rock,
+    sparks: "#93c5fd",
   },
   // A grove of glowing crystals.
   ai: {
-    grass: "#a78bfa",
-    cliff: "#5b21b6",
-    rock: "#3b0764",
+    grass: islandColors.ai.top,
+    cliff: islandColors.ai.side,
+    rock: islandColors.ai.rock,
     prop: "#c084fc",
     glow: "#f0abfc",
     props: "crystal",
-    hemisphere: { sky: "#e9d5ff", ground: "#2e1065" },
-    shadow: "#3b0764",
+    hemisphere: { sky: "#e9d5ff", ground: islandColors.ai.rock },
+    shadow: islandColors.ai.rock,
     sparks: "#f0abfc",
   },
-  // A stone canyon with blinking server monoliths.
+  // An emerald plateau with blinking server monoliths.
   backend: {
-    grass: "#94a3b8",
-    cliff: "#475569",
-    rock: "#334155",
-    prop: "#1e293b",
-    glow: "#22d3ee",
+    grass: islandColors.backend.top,
+    cliff: islandColors.backend.side,
+    rock: islandColors.backend.rock,
+    prop: "#022c22",
+    glow: "#5eead4",
     props: "monolith",
-    hemisphere: { sky: "#cffafe", ground: "#1e293b" },
-    shadow: "#0f172a",
-    sparks: "#67e8f9",
+    hemisphere: { sky: "#d1fae5", ground: "#022c22" },
+    shadow: "#022c22",
+    sparks: "#6ee7b7",
   },
-  // Sunset dunes with cacti.
+  // Amber dunes with cacti.
   "game-dev": {
-    grass: "#fdba74",
-    cliff: "#c2410c",
-    rock: "#7c2d12",
+    grass: islandColors["game-dev"].top,
+    cliff: islandColors["game-dev"].side,
+    rock: islandColors["game-dev"].rock,
     prop: "#65a30d",
     glow: "#fb7185",
     props: "cactus",
-    hemisphere: { sky: "#fed7aa", ground: "#7c2d12" },
-    shadow: "#7c2d12",
-    sparks: "#fda4af",
+    hemisphere: { sky: "#fef3c7", ground: islandColors["game-dev"].rock },
+    shadow: islandColors["game-dev"].rock,
+    sparks: "#fde68a",
   },
 };
 

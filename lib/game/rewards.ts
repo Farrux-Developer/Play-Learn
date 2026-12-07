@@ -8,7 +8,7 @@ import type { Completions } from "@/lib/progress/data";
 export type BadgeId = "first-stage" | `island-${IslandSlug}` | "all-islands";
 
 // Whether an island's last stage, the one with the bug monster, is won.
-function isIslandBeaten(won: Completions, island: string): boolean {
+export function isIslandBeaten(won: Completions, island: string): boolean {
   return Object.hasOwn(won, gameLevelId(island, GAME_LEVELS));
 }
 
@@ -47,10 +47,10 @@ export type Paint = {
 // The classic paint is the site's blue; an island's is its biome's; gold is for all four.
 export const paints: readonly Paint[] = [
   { id: "classic", body: "#2563eb", trim: "#e2e8f0" },
-  { id: "web", body: "#16a34a", trim: "#fef9c3" },
+  { id: "web", body: "#0284c7", trim: "#e0f2fe" },
   { id: "ai", body: "#7c3aed", trim: "#f5d0fe" },
-  { id: "backend", body: "#0e7490", trim: "#cbd5e1" },
-  { id: "game-dev", body: "#ea580c", trim: "#ffe4e6" },
+  { id: "backend", body: "#059669", trim: "#d1fae5" },
+  { id: "game-dev", body: "#d97706", trim: "#fef3c7" },
   { id: "gold", body: "#eab308", trim: "#fefce8" },
 ];
 

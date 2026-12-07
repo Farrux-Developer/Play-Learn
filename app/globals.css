@@ -54,6 +54,22 @@
     transparent 36rem
   );
 
+  /* The four islands of the game, the same in both themes: the top of an island, its side, and
+     the rock that hangs under it. lib/design-tokens.ts mirrors them for the 3D scenes (the
+     carousel's previews and the game's biomes), and a test keeps the two in step. */
+  --island-web: oklch(0.7137 0.1434 254.62);
+  --island-web-side: oklch(0.4244 0.1809 265.64);
+  --island-web-rock: oklch(0.2823 0.0874 267.94);
+  --island-ai: oklch(0.709 0.1592 293.54);
+  --island-ai-side: oklch(0.432 0.2106 292.76);
+  --island-ai-rock: oklch(0.2827 0.1351 291.09);
+  --island-backend: oklch(0.7729 0.1535 163.22);
+  --island-backend-side: oklch(0.5081 0.1049 165.61);
+  --island-backend-rock: oklch(0.378 0.073 168.94);
+  --island-game-dev: oklch(0.8369 0.1644 84.43);
+  --island-game-dev-side: oklch(0.5553 0.1455 49);
+  --island-game-dev-rock: oklch(0.4137 0.1054 45.9);
+
   --radius: 0.625rem;
 }
 
@@ -126,6 +142,18 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-island-web: var(--island-web);
+  --color-island-web-side: var(--island-web-side);
+  --color-island-web-rock: var(--island-web-rock);
+  --color-island-ai: var(--island-ai);
+  --color-island-ai-side: var(--island-ai-side);
+  --color-island-ai-rock: var(--island-ai-rock);
+  --color-island-backend: var(--island-backend);
+  --color-island-backend-side: var(--island-backend-side);
+  --color-island-backend-rock: var(--island-backend-rock);
+  --color-island-game-dev: var(--island-game-dev);
+  --color-island-game-dev-side: var(--island-game-dev-side);
+  --color-island-game-dev-rock: var(--island-game-dev-rock);
 
   /* Two widths for the whole site. The header and every page share `max-w-page`, so their edges
      line up; text that is read at length, lesson theory, stays within `max-w-reading`. */

@@ -204,13 +204,13 @@ test("beating an island's boss earns its badge and unlocks its paint, which the 
   await page.goto("/ru/game");
 
   await expect(page.getByText(/Мастер Веба: .* \(получен\)/)).toBeVisible();
-  const meadow = page.getByRole("radio", { name: /Луговая/ });
-  await expect(meadow).toBeEnabled();
+  const sky = page.getByRole("radio", { name: /Небесная/ });
+  await expect(sky).toBeEnabled();
   await expect(page.getByRole("radio", { name: /Кристальная/ })).toBeDisabled();
-  await meadow.check();
+  await sky.check();
 
   await page.reload();
-  await expect(page.getByRole("radio", { name: /Луговая/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Небесная/ })).toBeChecked();
 });
 
 test("effects are off for a visitor who prefers less motion, and the choice is kept", async ({
