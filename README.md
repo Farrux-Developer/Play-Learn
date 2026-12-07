@@ -10,7 +10,9 @@ JavaScript, and the 3D scene shows the result as they work. The written lessons 
 reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
 and day streaks. Each direction also has an island with a game of its own, chosen in a carousel of
 live 3D previews: on the Web island, World Builder, the learner builds a little world of HTML and
-CSS until it matches a dashed sketch, and the boss is a broken layout to fix against the clock. The
+CSS until it matches a dashed sketch, and the boss is a broken layout to fix against the clock; on
+the AI island, Neuro-Pet Trainer, they teach a real little neural network to tell ripe fruit from
+unripe, and the boss is overfitting. The
 site and the whole course are in Uzbek, Russian and English, and written for someone who has never
 coded.
 
@@ -50,6 +52,11 @@ coded.
 | A track with three lessons passed                    | World Builder: the world, its dashed sketch and the mentor                       |
 | ---------------------------------------------------- | -------------------------------------------------------------------------------- |
 | ![The Web track's page](docs/screenshots/track.webp) | ![A world, its dashed sketch and the mentor's beats](docs/screenshots/game.webp) |
+
+Neuro-Pet Trainer's boss, Overfitting: the pet judges 39 of its 40 examples right but only 71 of 100
+new fruit, because it learned the examples by heart.
+
+![The pet's fruit over its opinion, its brain of sixteen neurons, and the numbers](docs/screenshots/game-ai.webp)
 
 ![On a phone: the catalog, a quiz, and World Builder](docs/screenshots/phones.webp)
 
@@ -187,7 +194,9 @@ starts loading when the pointer reaches "Play", and its page is readable as a sy
 JavaScript. World Builder needs no 3D at all: its world is a sandboxed frame without scripts, and
 its check measures the learner's page against the solution's, piece by piece, with a tolerance of
 3 px. The world holds no text, so fonts cannot move it, and a browser test gets the same answers at
-four pixel densities in both themes.
+four pixel densities in both themes. Neuro-Pet Trainer's network is under 200 lines of its own, with
+no library: it trains in a Web Worker from seeded weights, so every device, and every test, sees
+the same pet.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's

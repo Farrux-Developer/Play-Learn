@@ -7,6 +7,7 @@ import type { CreateGame } from "@/lib/games/module";
 
 const loaders: Record<GameIsland, () => Promise<CreateGame>> = {
   web: () => import("@/components/games/web/game").then((module) => module.createWebGame),
+  ai: () => import("@/components/games/ai/game").then((module) => module.createAiGame),
 };
 
 export function loadGame(island: GameIsland): Promise<CreateGame> {

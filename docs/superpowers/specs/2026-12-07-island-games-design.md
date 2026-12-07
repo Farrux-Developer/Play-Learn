@@ -193,10 +193,90 @@ each:
 | 1280 px | ×2      | night and day |
 | 1440 px | ×1      | night and day |
 
+## Neuro-Pet Trainer (AI)
+
+### What the learner sees
+
+A pet that wants to tell ripe fruit from unripe, in the same 480 by 270 units, drawn as an SVG in
+the theme's tokens (`components/games/ai/pet-world.tsx`):
+
+- on the left, a plot of fruit: across is the colour (green to red), up the softness (hard to
+  soft); amber dots are ripe, green ones are not. Under them a 24 by 24 grid shades the pet's
+  opinion of every point, stronger where it is surer. A fruit the pet judges wrong is ringed. Fruit
+  it never trained on are small hollow dots;
+- on the right, the pet's brain: two inputs, the hidden neurons, the output. Each line is a weight:
+  thicker is stronger, solid adds (primary) and dashed takes away (secondary);
+- under the brain, the pet itself, whose smile follows the share of examples it judges right.
+
+Under the world: the legend in words, the numbers (examples right, the loss, new fruit right), the
+stage's controls, "Train the pet", and once it has trained, a chart of the loss along the training:
+a solid line on the examples, a dashed one on new fruit, the goal as green dashes. The picture is
+decoration (`aria-hidden`); everything it shows is also said in text, and a status region
+announces the end of a training. A training plays out over 1.2 s through about 24 frames of its
+weights; under reduced motion it jumps to the end.
+
+### The network
+
+`lib/games/ai/network.ts`, without imports, so Node tests it and a worker runs it: two inputs, 0 to
+16 hidden neurons with `tanh`, one output with a sigmoid, cross-entropy loss, full-batch gradient
+descent. The starting weights come from a seeded generator (mulberry32), so a training gives the
+same result on every device and in the tests. A training returns its final weights, frames for the
+animation and about 60 points of each loss curve.
+
+It runs in `lib/games/ai/train.worker.ts`, one worker per training, terminated when it answers or
+after 5 s (`trainer.ts`). The longest training of the game, 16 neurons for 5000 steps on 40 fruit,
+takes a fraction of a second. The learner writes no code here: what they change are numbers, and
+the worker is there so that a slow phone never freezes the page.
+
+### The stages
+
+The data are generated, not drawn by hand (`lib/games/ai/fruit.ts`), and the numbers below are what
+the tests measure (`tests/lib/games/ai/stages.test.ts`).
+
+1. **A neuron by hand.** No training: three sliders, the weight of colour, the weight of softness
+   and the bias, from −4 to 4 in steps of 0.1, and the shading follows at once. Twelve fruit, ripe
+   ones red. The starter (softness 1 alone) gets 7 right; colour 2, softness 1, bias −0.2 gets all 12. Goal: every fruit right.
+2. **Learning rate.** One neuron, 50 steps, and the rate is the only control, on a slider of nine
+   notches from 0.01 to 100. Eighteen fruit, two of them odd, so the loss cannot reach zero. Goal:
+   loss 0.22 or below. Measured: 0.03 (the starter) 0.75, 1 gives 0.24, 3 gives 0.19, 10 gives 0.17,
+   30 gives 0.16, and 100 overshoots and bounces, 0.57.
+3. **Hidden layer.** Twenty-four fruit with the ripe ones in a ring round the unripe: no straight
+   border separates them. Rate 3 and 500 steps are fixed; the control is the number of hidden
+   neurons, 0 to 8. Right: 14 with none, 19 with one, 21 with two, all 24 from three. Goal: all 24.
+4. **Boss: Overfitting (two and a half minutes).** Forty examples, four of them labelled wrong, and
+   a hundred new fruit to judge. The pet starts with 16 neurons and 5000 steps: 39 of 40 examples
+   right, but only 71 of 100 new fruit. The controls are the neurons (1 to 16) and the steps (nine
+   notches, 50 to 5000). Goal: 88 new fruit right. 16 neurons for 300 steps give 92, for 1000 steps
+   90; 3 neurons for 5000 steps 90; 4 for 500, 91.
+
+The learner's settings are the stage's draft (JSON), so a stage reopens as it was left, and only
+values the controls offer are read back (`lib/games/ai/source.ts`).
+
+### The check
+
+Stage 1 is judged on the weights as they are. Stages 2 to 4 train in the worker with the learner's
+settings and show that training on the stage. The verdict says what stands between the pet and
+the goal:
+
+- fruit still judged wrong, and how many;
+- a loss above the goal, and why: the loss was still falling at the last step (too small a rate, or
+  too few steps) or it bounced up and down (too big a rate);
+- new fruit judged right short of the goal, and, when the examples are nearly all right, that the
+  pet has learned them by heart.
+
+The HUD's bar is the stage's goal: fruit right of how many, or for a loss goal the way from an
+untrained pet's loss, ln 2, down to the goal.
+
+### Why there is no new dependency
+
+The network is under 200 lines: two inputs and at most sixteen hidden neurons need no library. The
+game's chunk is about 7.4 KB gzipped and its worker 1.1 KB. It draws in SVG, so no Three.js.
+
 ## What is left to the builder
 
-- The AI, Backend and Game Dev games, one at a time, through the same host and module.
+- The Backend and Game Dev games, one at a time, through the same host and module.
 - Every game whose code is the learner's runs it in a Worker with a timeout. The sandbox's runner
   worker is ready for it. World Builder runs no learner code: its HTML and CSS are rendered without
-  scripts.
+  scripts. Neuro-Pet Trainer runs no learner code either, but trains in a worker with the same
+  kind of limit.
 - Game Dev is the only one in 3D, and loads only on its route.

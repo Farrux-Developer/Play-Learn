@@ -110,7 +110,7 @@ test("the Uzbek panel and its action fit a phone, for every island", async ({ pa
   for (const island of ["web", "ai", "backend", "game-dev"]) {
     // "Play" where the island has a game, the link to its track where it has none yet.
     const play =
-      island === "web"
+      island === "web" || island === "ai"
         ? page.getByRole("button", { name: "Oʻynash" })
         : page.getByTestId("island-soon").locator("xpath=following-sibling::a");
     await expect(carousel(page)).toHaveAttribute("data-centre", island);

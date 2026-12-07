@@ -436,6 +436,42 @@
         "colour": "{piece}: foni {colour} rangda boʻlishi kerak.",
         "noColour": "{piece}: eskizda uning fon rangi yoʻq."
       }
+    },
+    "ai": {
+      "worldTitle": "Uy hayvoni va uning mevalari",
+      "legend": "Har bir nuqta — misol meva: qahrabo rangdagisi pishgan, yashili pishmagan. Boʻyoq — uy hayvonining fikri: u “pishgan” deydigan joy qahrabo rangda, rang qanchalik toʻq boʻlsa, u shunchalik ishonchli.",
+      "axes": "Gorizontal boʻyicha — rang, yashildan qizilgacha. Vertikal boʻyicha — yumshoqlik, qattiqdan yumshoqqacha.",
+      "wrongKey": "Aylana bilan oʻralgan mevani uy hayvoni notoʻgʻri baholaydi.",
+      "checkKey": "Kichik boʻsh doirachalar — uy hayvoni oʻrganmagan yangi mevalar.",
+      "brainKey": "Oʻngda — uy hayvonining miyasi: har bir chiziq — vazn; qalinrogʻi kuchliroq, yaxlit chiziq qoʻshadi, uzuq chiziq ayiradi.",
+      "colour": "Rang vazni",
+      "softness": "Yumshoqlik vazni",
+      "bias": "Siljish",
+      "rate": "Oʻrganish tezligi",
+      "hidden": "Yashirin neyronlar",
+      "fewer": "Yashirin neyronlarni kamaytirish",
+      "more": "Yashirin neyronlarni koʻpaytirish",
+      "epochs": "Oʻrganish qadamlari",
+      "train": "Uy hayvonini oʻrgatish",
+      "training": "Oʻrganmoqda…",
+      "tooLong": "Oʻrganish juda uzoq choʻzildi va toʻxtatildi.",
+      "untrained": "Uy hayvoni hali oʻrganmagan: “Uy hayvonini oʻrgatish” tugmasini bosing.",
+      "correct": "Toʻgʻri baholangan misollar: {total} tadan {correct} ta",
+      "loss": "Misollardagi xato: {loss}",
+      "checkCorrect": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta",
+      "chartTitle": "Oʻrganish davomidagi xato",
+      "chartTrain": "Yaxlit chiziq — misollardagi xato.",
+      "chartCheck": "Uzuq chiziq — yangi mevalardagi xato.",
+      "chartGoal": "Yashil uzuq chiziq — maqsad, {goal}.",
+      "trained": "Oʻrganish tugadi. Toʻgʻri baholangan misollar: {total} tadan {correct} ta. Xato: {loss}.",
+      "problems": {
+        "wrong": "{count} ta meva hali ham notoʻgʻri baholangan: ular grafikda aylana bilan oʻralgan.",
+        "loss": "Misollardagi xato — {loss}, u esa {goal} yoki undan pastga tushishi kerak.",
+        "falling": "Oxirgi qadamda ham xato hali kamayayotgan edi: shuncha qadamda uy hayvoni maqsadga yetib bormaydi.",
+        "bouncing": "Xato tinchlanish oʻrniga yuqoriga va pastga sakradi: har bir qadam moʻljaldan oshib ketadi.",
+        "check": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta, maqsad esa — {goal} ta.",
+        "byHeart": "Oʻz misollarida uy hayvoni deyarli xatosiz, {total} tadan {correct} ta: u ularni yodlab olgan."
+      }
     }
   },
   "World": {

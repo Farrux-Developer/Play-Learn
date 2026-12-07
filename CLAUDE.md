@@ -32,10 +32,11 @@ visitor shows interest. Its design is in
 
 `/game` is where each direction is played as a game of its own: four islands, one per direction
 (Web, AI, Backend, Game Dev), each with three stages and a boss (stage 4), learned by doing, never by
-choosing an answer. A game lives at `/game/<island>`. Only Web's, World Builder, exists: the
-learner builds a little world of HTML and CSS until it matches a dashed sketch, and the boss is a
-broken layout against a two-minute clock. The other islands say "coming soon" and lead to their
-track. Their design, and the order the other three follow, is in
+choosing an answer. A game lives at `/game/<island>`. Two exist. Web's, World Builder: the learner
+builds a little world of HTML and CSS until it matches a dashed sketch, and the boss is a broken
+layout against a two-minute clock. AI's, Neuro-Pet Trainer: the learner teaches a real little
+neural network, trained in a worker, to tell ripe fruit from unripe, and the boss is overfitting.
+The other two islands say "coming soon" and lead to their track. Their design, and the order the other three follow, is in
 `docs/superpowers/specs/2026-12-07-island-games-design.md`; it replaced the Code Islands platformer
 (`docs/superpowers/specs/2026-12-07-code-islands-design.md`), whose stage ids it keeps. The lobby
 is "Choose your island": a carousel of the four islands as live 3D previews on one canvas, a panel
@@ -419,6 +420,17 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   8 steps of colour of tolerance). Each difference becomes a sentence of `Game.web.problems`. The
   same comparison, debounced, feeds the HUD's bar. `tests/e2e/web-game.spec.ts` plays every stage
   in every language and the same check at four densities and widths in both themes.
+- Neuro-Pet Trainer (`components/games/ai/`, `lib/games/ai/`): the same 480 by 270 units, an SVG in
+  the theme's tokens (`pet-world.tsx`): the plot of fruit over the pet's opinion, its brain (a line
+  per weight) and the pet. `network.ts` is the network, without imports: 0 to 16 `tanh` hidden
+  neurons, a sigmoid output, cross-entropy, full-batch gradient descent from seeded weights, so a
+  training is the same everywhere. It trains in `train.worker.ts`, one worker per run, stopped
+  after 5 s (`trainer.ts`). A stage's draft is its settings as JSON (`source.ts` reads back only
+  what the stage's controls offer); stage 1 is judged as it is, the others train in the check and
+  show that training. `judge.ts` measures the goal and the HUD's bar; `trendOf` tells a loss still
+  falling from one that bounced, for the verdict. The stages' data and their measured numbers are
+  in `content/games/ai.ts` and the design document; `tests/lib/games/ai/stages.test.ts` trains
+  every starter and solution, `tests/e2e/ai-game.spec.ts` plays every stage in every language.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
   `supabase/migrations/20261208000000_game_hints.sql` charges game stages for paid hints; its undo
@@ -515,7 +527,7 @@ components/theme-*.tsx The theme provider, the header's sun/moon button, its ico
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
 components/game/    The islands' lobby: carousel, pictures, info panel, stage picker, dialogs
-components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/)
+components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/, ai/)
 components/challenge/ What the worlds and the games share: the blocks board, the hint ladder
 components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
 components/three/   3D scenes (React Three Fiber); code-islands/ holds the carousel's island parts
@@ -523,7 +535,7 @@ hooks/              React hooks shared by components (use-theme-mode.ts reads th
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
 lib/game/           The lobby as data and pure functions: islands, ids, carousel, badges, sky
-lib/games/          The games: their contract, registry, hints rule, clock, and each game (web/)
+lib/games/          The games: their contract, registry, hints rule, clock, and each game (web/, ai/)
 lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)

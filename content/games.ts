@@ -2,16 +2,19 @@
 // its own language's words to the browser.
 
 import type { GameWords } from "@/content/game-schema";
+import enAi from "@/content/en/games/ai";
 import enWeb from "@/content/en/games/web";
+import ruAi from "@/content/ru/games/ai";
 import ruWeb from "@/content/ru/games/web";
+import uzAi from "@/content/uz/games/ai";
 import uzWeb from "@/content/uz/games/web";
 import type { Locale } from "next-intl";
 import type { GameIsland } from "@/lib/games/islands";
 
 const words: Record<Locale, Record<GameIsland, GameWords>> = {
-  uz: { web: uzWeb },
-  ru: { web: ruWeb },
-  en: { web: enWeb },
+  uz: { web: uzWeb, ai: uzAi },
+  ru: { web: ruWeb, ai: ruAi },
+  en: { web: enWeb, ai: enAi },
 };
 
 export function gameWordsIn(locale: Locale, island: GameIsland): GameWords {

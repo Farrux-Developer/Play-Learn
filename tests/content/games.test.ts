@@ -2,27 +2,57 @@
 // the stages that the words describe.
 
 import { describe, expect, it } from "vitest";
+import enAi from "@/content/en/games/ai";
 import enWeb from "@/content/en/games/web";
+import { aiStages } from "@/content/games/ai";
 import { webStages } from "@/content/games/web";
+import ruAi from "@/content/ru/games/ai";
 import ruWeb from "@/content/ru/games/web";
+import uzAi from "@/content/uz/games/ai";
 import uzWeb from "@/content/uz/games/web";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import { HINT_COUNT } from "@/lib/games/hints";
 import { solutionSource, stageSource } from "@/lib/games/web/source";
 
-const languages = [
-  { locale: "ru", words: ruWeb },
-  { locale: "en", words: enWeb },
-  { locale: "uz", words: uzWeb },
+const games = [
+  {
+    game: "World Builder",
+    island: "web",
+    stages: webStages,
+    words: { ru: ruWeb, en: enWeb, uz: uzWeb },
+  },
+  {
+    game: "Neuro-Pet Trainer",
+    island: "ai",
+    stages: aiStages,
+    words: { ru: ruAi, en: enAi, uz: uzAi },
+  },
 ];
+
+const languages = games.flatMap(({ game, island, stages, words }) =>
+  (["ru", "en", "uz"] as const).map((locale) => ({
+    game,
+    island,
+    stages,
+    locale,
+    words: words[locale],
+  })),
+);
 
 const normal = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
 
-describe.each(languages)("the words of World Builder in $locale", ({ words }) => {
+// Whether a hint names a key line: as written, and a number not as part of a longer one.
+function names(hint: string, line: string): boolean {
+  const escaped = normal(line).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  return new RegExp(`(^|[^\\d.,-])${escaped}($|[^\\d])`).test(normal(hint));
+}
+
+describe.each(languages)("the words of $game in $locale", ({ island, stages, words }) => {
   it("describe three stages and the boss, each stage of the game", () => {
-    expect(words.island).toBe("web");
+    expect(words.island).toBe(island);
     expect(words.stages).toHaveLength(GAME_LEVELS);
-    expect(webStages).toHaveLength(GAME_LEVELS);
+    expect(stages).toHaveLength(GAME_LEVELS);
   });
 
   it("give each stage a goal of one sentence, two to four short beats and its success", () => {
@@ -41,8 +71,8 @@ describe.each(languages)("the words of World Builder in $locale", ({ words }) =>
       expect(stage.hints).toHaveLength(HINT_COUNT);
       for (const hint of stage.hints) {
         expect(hint.trim().endsWith("?"), hint).toBe(true);
-        for (const line of webStages[index].keyLines) {
-          expect(normal(hint)).not.toContain(normal(line));
+        for (const line of stages[index]?.keyLines ?? []) {
+          expect(names(hint, line), `${hint} names ${line}`).toBe(false);
         }
       }
     });

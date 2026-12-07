@@ -436,6 +436,42 @@
         "colour": "{piece}: its background should be {colour}.",
         "noColour": "{piece}: in the sketch it has no background colour."
       }
+    },
+    "ai": {
+      "worldTitle": "The pet and its fruit",
+      "legend": "Each dot is an example fruit: amber is ripe, green is not. The shading is the pet’s opinion: amber where it would say “ripe”, and the stronger the colour, the surer it is.",
+      "axes": "Across: colour, from green to red. Up: softness, from hard to soft.",
+      "wrongKey": "A ringed fruit is one the pet judges wrong.",
+      "checkKey": "Small hollow dots are new fruit that the pet never trained on.",
+      "brainKey": "On the right is the pet’s brain: each line is a weight; thicker is stronger, solid adds and dashed takes away.",
+      "colour": "Weight of colour",
+      "softness": "Weight of softness",
+      "bias": "Bias",
+      "rate": "Learning rate",
+      "hidden": "Hidden neurons",
+      "fewer": "Fewer hidden neurons",
+      "more": "More hidden neurons",
+      "epochs": "Training steps",
+      "train": "Train the pet",
+      "training": "Training…",
+      "tooLong": "The training took too long and was stopped.",
+      "untrained": "The pet has not trained yet: press “Train the pet”.",
+      "correct": "Examples judged right: {correct, number} of {total, number}",
+      "loss": "Loss on the examples: {loss}",
+      "checkCorrect": "New fruit judged right: {correct, number} of {total, number}",
+      "chartTitle": "Loss during training",
+      "chartTrain": "Solid line: the loss on the examples.",
+      "chartCheck": "Dashed line: the loss on new fruit.",
+      "chartGoal": "Green dashes: the goal, {goal}.",
+      "trained": "Training finished. Examples judged right: {correct, number} of {total, number}. Loss: {loss}.",
+      "problems": {
+        "wrong": "{count, plural, one {# fruit is still judged wrong: it is} other {# fruit are still judged wrong: they are}} ringed on the plot.",
+        "loss": "The loss on the examples is {loss}; it must fall to {goal} or below.",
+        "falling": "At the very last step the loss was still falling: in this many steps the pet does not get far enough.",
+        "bouncing": "The loss jumped up and down instead of settling: each step overshoots.",
+        "check": "New fruit judged right: {correct, number} of {total, number}; the goal is {goal, number}.",
+        "byHeart": "On its own examples the pet is nearly perfect, {correct, number} of {total, number}: it has learned them by heart."
+      }
     }
   },
   "World": {

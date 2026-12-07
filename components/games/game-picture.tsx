@@ -1,8 +1,10 @@
+import { PetPicture } from "@/components/games/ai/pet-world";
 import { WorldBackdrop } from "@/components/games/web/world-backdrop";
 import type { GameIsland } from "@/lib/games/islands";
 
 const pictures: Record<GameIsland, () => React.JSX.Element> = {
   web: WorldBackdrop,
+  ai: PetPicture,
 };
 
 // The still picture of an island's game, drawn by the server in the box the game's stage then

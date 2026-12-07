@@ -102,11 +102,12 @@ test("an island whose boss is beaten wears a crown, and play asks which stage", 
 test("an island whose game is being built says so and leads to its lessons", async ({ page }) => {
   await page.goto("/ru/game");
   await page.getByRole("button", { name: "Следующий остров" }).click();
-  await expect(carousel(page)).toHaveAttribute("data-centre", "ai");
+  await page.getByRole("button", { name: "Следующий остров" }).click();
+  await expect(carousel(page)).toHaveAttribute("data-centre", "backend");
   await expect(page.getByTestId("island-soon")).toBeVisible();
   await expect(page.getByRole("button", { name: "Играть" })).toHaveCount(0);
   await page.getByRole("link", { name: /Пока — уроки направления/ }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks\/ai$/);
+  await expect(page).toHaveURL(/\/ru\/tracks\/backend$/);
 });
 
 test("effects are off for a visitor who prefers less motion, and the choice is kept", async ({
