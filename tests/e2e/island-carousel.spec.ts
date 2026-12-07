@@ -64,7 +64,9 @@ test("a drag snaps to the next island, and a click on a neighbour brings it to t
   await page.mouse.up();
   await expect(carousel(page)).toHaveAttribute("data-centre", "ai");
 
-  // A drag that does not get far enough, slowly, comes back.
+  // A drag that does not get far enough, slowly, comes back. It starts once the spring has come to
+  // rest: a carousel caught in motion snaps to wherever it is let go.
+  await page.waitForTimeout(1500);
   await page.mouse.move(box.x + box.width * 0.5, y);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.45, y, { steps: 5 });
