@@ -51,7 +51,7 @@ export default async function GamePage() {
 
   return (
     <PageShell>
-      <PageHeader>
+      <PageHeader aurora>
         <PageTitle>{gameName}</PageTitle>
         <PageLead>{t("lead")}</PageLead>
       </PageHeader>

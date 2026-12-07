@@ -18,7 +18,7 @@ type FigureProps = {
 
 function Figure({ icon, label, value }: FigureProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border bg-background p-3">
+    <div className="flex flex-col gap-1 rounded-2xl border bg-background p-3 sm:p-4">
       <dt className="flex items-center gap-2 text-sm text-muted-foreground">
         {icon}
         {label}
@@ -79,7 +79,10 @@ export function ProgressSummary() {
         <p className="min-h-5 text-sm text-muted-foreground">
           {stats &&
             [
-              t("toNext", { level: stats.level + 1, xp: stats.toNext }),
+              // An empty start says what the first step earns, not how far the next level is.
+              stats.xp === 0
+                ? t("empty")
+                : t("toNext", { level: stats.level + 1, xp: stats.toNext }),
               stats.streak.longest > 0 && t("bestStreak", { count: stats.streak.longest }),
               streakAtRisk && t("streakAtRisk"),
             ]

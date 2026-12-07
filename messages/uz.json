@@ -51,7 +51,8 @@
     "bestStreak": "Eng uzun ketma-ketlik: {count} kun.",
     "streakAtRisk": "Ketma-ketlik uzilmasligi uchun bugun kamida bitta topshiriq bajaring.",
     "crystal": "Tajriba ortgani sari oʻsadigan kristall",
-    "badgeHint": "Darajangiz, tajribangiz va ketma-ket kunlar seriyasi"
+    "badgeHint": "Darajangiz, tajribangiz va ketma-ket kunlar seriyasi",
+    "empty": "Hali boshlanmagan: birinchi dars 50 XP beradi."
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",

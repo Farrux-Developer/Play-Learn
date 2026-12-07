@@ -465,29 +465,56 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   the hex in `lib/design-tokens.ts` for Three.js.
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
-- Inter (`font-sans`) sets body text and Space Grotesk (`font-heading`) sets headings; `h1` to `h6`
+- Inter (`font-sans`) sets body text and Unbounded (`font-heading`) sets headings; `h1` to `h6`
   use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
-  `latin` subset; a browser test fails if a font without them takes their place. Space Grotesk has
-  no Cyrillic glyphs, so Cyrillic headings fall back to Inter. For that, nothing may stand between
-  the two in the font list: `app/fonts.ts` turns off the stand-in that next/font would add for Space
-  Grotesk, a local Arial, which has Cyrillic and would take those letters on every machine with
-  Arial. CI's machines have no Arial, so only the list itself can be tested
-  (`tests/e2e/home.spec.ts`).
+  `latin` subset (checked in the files Google serves), and both have a `cyrillic` subset, so
+  every language's headings are set in Unbounded. A browser test fails if a font without them
+  takes their place (`tests/e2e/home.spec.ts`). Headings are sized by fluid `clamp()` tokens:
+  `text-display` (the hero), `text-title` (a page's `h1`), `text-heading` (a section, a card).
 - Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
   and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
   imported by `app/globals.css`, are what those components animate and vary with: keep them.
-- Two widths, as tokens in `app/globals.css`: `max-w-page` (64rem) for the header and every page,
+- Two widths, as tokens in `app/globals.css`: `max-w-page` (72rem) for the header and every page,
   so that their edges line up, and `max-w-reading` (48rem) for lesson theory.
+- The visual language is soft (`docs/superpowers/specs/2026-12-07-soft-visual-language-design.md`):
+  pastel washes and glow, large radii, layered shadows in the ink's hue, a faint grain over the
+  page (`body::before`). Each direction has a colour: `dir-web` (blue), `dir-ai` (violet),
+  `dir-backend` (emerald), `dir-game-dev` (amber) set `--dir`, `--dir-ink` and `--dir-soft` on an
+  element, read as `bg-dir`, `text-dir-ink`, `bg-dir-wash`. `directionLook`
+  (`components/tracks/direction-look.ts`) gives a track's class and icon.
 - A bordered surface is `cardVariants` (`components/card.ts`), with `roomy`, `compact` or no
-  padding, and `interactive` for a card that is a link. A row that holds a radio or a checkbox is
-  a `ChoiceRow` (`components/choice-row.tsx`).
-- Radii: `rounded-xl` for cards, `rounded-lg` for controls and insets, `rounded-full` for pills,
-  `rounded` for inline code. Surfaces are told apart by borders: the only shadow is the glow of
-  the hero's call to action.
+  padding; `surface` `solid` (the card), `wash` (a direction's wash with a gradient edge) or
+  `glass`; and `interactive` for a card that is a link (it lifts and glows on hover). A row that
+  holds a radio or a checkbox is a `ChoiceRow` (`components/choice-row.tsx`).
+- Glass only where nothing but the page lies behind it: the header and `surface: "glass"`, never
+  over a canvas. The game HUD and the worlds' HUD stay opaque. `.glass` is a solid colour first
+  and blurs only under `@supports (backdrop-filter)`, and the axe scan judges its text.
+- Radii: `rounded-3xl` for cards, `rounded-2xl` for insets, panels, editors and fields,
+  `rounded-lg` for small chips, `rounded-full` for buttons and pills, `rounded` for inline code.
+- Shadows: `shadow-soft` (a resting surface), `shadow-lifted` (a popover, a hovered card) and
+  `shadow-glow` (the hero's call to action); nothing else.
+- Effects are small components in `components/fx/`: `Aurora` (drifting colour clouds behind a
+  header; its text is listed in `tests/e2e/helpers/axe.ts` with a worst case worked out by hand),
+  `BorderBeam`, `Marquee`, `TextReveal`, `BentoGrid`, `WaveDivider`, `Particles`, `Magnetic`,
+  `TiltCard`, `AnimatedNumber`, `CursorFollower` (mouse only), `PageTransition` (React's
+  `<ViewTransition>`), `SmoothScroll`. `lib/celebrate.ts` is a win: the sound and the confetti.
+- Motion: CSS animates only transform and opacity (or `translate`, `scale`, `rotate`), and every
+  animation and transition sits inside `@media (prefers-reduced-motion: no-preference)`; Motion
+  components sit under `MotionRoot` (`reducedMotion="user"`). Scroll reveals are CSS scroll-driven
+  animations (`.reveal`), which leave content whole where the browser has none.
+  `tests/app/motion.test.ts` enforces all three. GSAP is not used.
+- Lenis (`SmoothScroll`) runs only on reading pages, the home page and the catalog. It loads by
+  the scene start rule (`whenSceneMayStart`) and not at all under reduced motion; never mount it
+  near the carousel, an editor or a game canvas.
+- Sounds (`lib/sound.ts`, Web Audio tones, no files) are off by default; the header's button
+  turns them on (`store/sound-store.ts`, saved in this browser).
 - The app's own buttons take `size="touch"` (or `icon-touch`): 44 px, a finger's target. Text
   fields are 16 px on a phone (`text-base sm:text-sm`), because iOS zooms the page for less.
-- `tests/app/design-system.test.ts` reads the source and fails on another radius, a shadow, a
-  third page width, a card not made with `cardVariants`, or a page without `PageShell`.
+- `tests/app/design-system.test.ts` reads the source and fails on a radius or a shadow outside
+  the scales above, a colour, radius or shadow written as an arbitrary value, a card surface or
+  glass outside `components/card.ts` (and the header), a third page width, or a page without
+  `PageShell`. `tests/app/theme-contrast.test.ts` also judges muted text on the glass, the
+  direction washes, the aurora's worst overlap and the gradient text's stops, in both themes.
 
 ### Next.js 16
 
@@ -758,6 +785,10 @@ not add `@types/sql.js`.
 
 `react` and `react-dom` are pinned to exact versions because `@react-three/fiber` 9.8 supports
 React below 19.4. Check that range before upgrading either.
+
+`lenis` (smooth scrolling on the home page and the catalog, about 6 KB gzipped) loads as a lazy
+chunk by the scene start rule, so no page's first load includes it; scrolling by CSS alone cannot
+ease the wheel.
 
 `lint-staged` stays on version 16: version 17 requires Node.js 22.22.1 or newer.
 

@@ -34,10 +34,12 @@ export function StageBriefing({
       {children}
       <section aria-labelledby="mentor-title" className="flex flex-col gap-2">
         <h3 id="mentor-title" className="flex items-center gap-2 text-base">
-          <Lamp aria-hidden="true" className="size-4 text-warning" />
+          <span className="flex size-8 items-center justify-center rounded-full bg-warning/15 text-warning">
+            <Lamp aria-hidden="true" className="size-4" />
+          </span>
           {t("mentor")}
         </h3>
-        <ol className="flex flex-col gap-2 text-sm leading-6">
+        <ol className="flex flex-col gap-2 rounded-2xl rounded-tl-none border bg-muted/50 p-4 text-sm leading-6">
           {words.beats.map((beat, index) => (
             <li key={index}>
               <RichText text={beat} />

@@ -33,7 +33,7 @@ export function StagePicker({
               type="button"
               variant="outline"
               size="touch"
-              className="h-auto justify-start py-2 text-left whitespace-normal"
+              className="h-auto justify-start rounded-2xl py-2.5 text-left whitespace-normal"
               onClick={() => {
                 onPick(stage);
               }}

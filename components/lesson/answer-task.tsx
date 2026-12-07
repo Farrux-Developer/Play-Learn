@@ -81,7 +81,7 @@ function Typed({ task, onAnswer }: FieldProps & { task: InputTask | NumberTask }
             onAnswer(isRightNumber(task.answer, task.tolerance ?? 0, typed));
           } else onAnswer(isAcceptedText(task.accept, typed));
         }}
-        className="min-h-11 w-full max-w-sm rounded-lg border border-input bg-background px-3 text-base"
+        className="min-h-11 w-full max-w-sm rounded-2xl border border-input bg-background px-4 text-base"
       />
     </label>
   );
@@ -131,7 +131,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
         {order.map((item, position) => (
           <li
             key={item}
-            className="flex items-center gap-2 rounded-lg border bg-background py-1 pr-1 pl-3"
+            className="flex items-center gap-2 rounded-2xl border bg-background py-1 pr-1 pl-4"
           >
             <span className="w-5 shrink-0 text-sm text-muted-foreground">{position + 1}.</span>
             <span className="min-w-0 flex-1">
@@ -208,7 +208,7 @@ export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: (
       </form>
       <div role="status" className="empty:hidden">
         {verdict === true && (
-          <div className="rounded-lg border border-success/40 bg-success/10 p-3">
+          <div className="rounded-2xl border border-success/40 bg-success/10 p-4">
             <p className="font-medium text-success">{t("right")}</p>
             <RichText text={task.explanation} />
           </div>

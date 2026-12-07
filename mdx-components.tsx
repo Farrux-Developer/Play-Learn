@@ -13,7 +13,12 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
   const t = useTranslations("Lesson");
 
   return (
-    <div className="my-4 overflow-x-auto" tabIndex={0} role="group" aria-label={t("table")}>
+    <div
+      className="my-6 overflow-x-auto rounded-2xl border shadow-soft"
+      tabIndex={0}
+      role="group"
+      aria-label={t("table")}
+    >
       <table className={cn("w-full border-collapse text-sm", className)} {...props} />
     </div>
   );
@@ -22,10 +27,16 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
 // How the elements of lesson theory look. Next.js requires this file for MDX.
 const components: MDXComponents = {
   h2: ({ className, ...props }: ComponentProps<"h2">) => (
-    <h2 className={cn("mt-10 mb-4 text-2xl first:mt-0", className)} {...props} />
+    <h2
+      className={cn(
+        "mt-12 mb-4 flex items-center gap-3 text-heading before:h-6 before:w-1.5 before:shrink-0 before:rounded-full before:bg-linear-to-b before:from-primary before:to-secondary first:mt-0",
+        className,
+      )}
+      {...props}
+    />
   ),
   h3: ({ className, ...props }: ComponentProps<"h3">) => (
-    <h3 className={cn("mt-8 mb-3 text-xl", className)} {...props} />
+    <h3 className={cn("mt-8 mb-3 text-lg", className)} {...props} />
   ),
   p: ({ className, ...props }: ComponentProps<"p">) => (
     <p className={cn("my-4 leading-7", className)} {...props} />
@@ -44,7 +55,10 @@ const components: MDXComponents = {
   ),
   // A link to a page of this site, from theory most likely another lesson, fetches it ahead.
   a: ({ className, href, ...props }: ComponentProps<"a">) => {
-    const classes = cn("text-ring underline underline-offset-4 hover:no-underline", className);
+    const classes = cn(
+      "text-ring underline decoration-ring/40 decoration-2 underline-offset-4 hover:decoration-ring",
+      className,
+    );
 
     return isInternalHref(href) ? (
       <CourseLink href={href} className={classes} {...props} />
@@ -54,7 +68,10 @@ const components: MDXComponents = {
   },
   blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
     <blockquote
-      className={cn("my-4 border-l-4 border-primary pl-4 text-muted-foreground", className)}
+      className={cn(
+        "my-6 rounded-2xl border border-l-4 border-l-primary bg-muted/50 px-5 py-3 text-muted-foreground",
+        className,
+      )}
       {...props}
     />
   ),
@@ -71,7 +88,7 @@ const components: MDXComponents = {
       tabIndex={0}
       className={cn(
         cardVariants({ padding: "compact" }),
-        "my-4 overflow-x-auto text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
+        "my-6 overflow-x-auto rounded-2xl text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
         className,
       )}
       {...props}
@@ -79,10 +96,13 @@ const components: MDXComponents = {
   ),
   table: TheoryTable,
   th: ({ className, ...props }: ComponentProps<"th">) => (
-    <th className={cn("border bg-muted px-3 py-2 text-left font-semibold", className)} {...props} />
+    <th
+      className={cn("border-b bg-muted px-4 py-2.5 text-left font-semibold", className)}
+      {...props}
+    />
   ),
   td: ({ className, ...props }: ComponentProps<"td">) => (
-    <td className={cn("border px-3 py-2 align-top", className)} {...props} />
+    <td className={cn("border-b px-4 py-2.5 align-top", className)} {...props} />
   ),
   hr: ({ className, ...props }: ComponentProps<"hr">) => (
     <hr className={cn("my-8", className)} {...props} />

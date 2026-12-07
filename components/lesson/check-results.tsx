@@ -12,7 +12,7 @@ function Output({ lines, label }: { lines: string[]; label: string }) {
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <pre
         tabIndex={0}
-        className="mt-1 max-h-48 overflow-auto rounded-lg border bg-background p-3 text-xs leading-5"
+        className="mt-1 max-h-48 overflow-auto rounded-2xl border bg-background p-3 text-xs leading-5"
       >
         {lines.join("\n")}
       </pre>
@@ -77,7 +77,7 @@ export function CheckResults({ outcome }: { outcome: CheckOutcome | undefined })
       {outcome?.error !== undefined && (
         <pre
           tabIndex={0}
-          className="overflow-x-auto rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm leading-6 whitespace-pre-wrap"
+          className="overflow-x-auto rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm leading-6 whitespace-pre-wrap"
         >
           {outcome.error}
         </pre>

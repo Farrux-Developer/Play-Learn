@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { cardVariants } from "@/components/card";
+import { directionLook } from "@/components/tracks/direction-look";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { RichLine } from "@/components/lesson/rich-text";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
@@ -51,24 +52,37 @@ export default async function WorldPage({ params }: PageProps<"/[locale]/play/[w
 
   return (
     <PageShell>
-      <PageHeader>
+      <PageHeader aurora>
         <Breadcrumbs items={[{ label: t("hubTitle"), href: PLAY_PATH }, { label: world.title }]} />
         <PageTitle>{world.title}</PageTitle>
         <PageLead>{world.description}</PageLead>
       </PageHeader>
       <LazyWorldMap levelIds={levelIds} />
-      <ol aria-label={t("mapLabel")} className="flex flex-col gap-2">
+      {/* The levels as stations on a path: a numbered stop in the world's colour each. */}
+      <ol
+        aria-label={t("mapLabel")}
+        className={cn(
+          directionLook(world.id).dir,
+          "relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-8 before:w-0.5 before:-translate-x-1/2 before:bg-linear-to-b before:from-dir before:to-transparent sm:before:left-10",
+        )}
+      >
         {world.levels.map((level, index) => (
           <li
             key={level.id}
-            className={cn(cardVariants({ padding: "compact", interactive: true }), "flex gap-3")}
+            className={cn(
+              cardVariants({ padding: "compact", interactive: true }),
+              "group reveal flex items-start gap-3 sm:gap-4",
+            )}
           >
-            <span aria-hidden="true" className="w-6 shrink-0 text-muted-foreground">
-              {index + 1}.
+            <span
+              aria-hidden="true"
+              className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-dir font-heading text-sm font-bold text-dir-ink shadow-soft sm:size-10 sm:text-base"
+            >
+              {index + 1}
             </span>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <h2 className="text-base">
+                <h2 className="text-lg">
                   <CourseLink
                     href={levelPath(world, level)}
                     className="after:absolute after:inset-0"

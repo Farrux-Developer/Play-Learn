@@ -51,7 +51,8 @@
     "bestStreak": "Best streak: {count, plural, one {# day} other {# days}}.",
     "streakAtRisk": "Solve at least one task today to keep your streak going.",
     "crystal": "A crystal that grows as you gain experience",
-    "badgeHint": "Your level, experience and streak of days in a row"
+    "badgeHint": "Your level, experience and streak of days in a row",
+    "empty": "Nothing yet: your first lesson earns 50 XP."
   },
   "Sync": {
     "title": "Progress sync",

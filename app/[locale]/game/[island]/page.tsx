@@ -52,7 +52,7 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
 
   return (
     <PageShell>
-      <PageHeader>
+      <PageHeader aurora>
         <Breadcrumbs
           items={[
             { label: t("host.islands"), href: "/game" },

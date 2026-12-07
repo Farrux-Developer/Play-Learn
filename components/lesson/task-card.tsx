@@ -41,16 +41,18 @@ export function TaskCard({ lesson, task, number }: TaskCardProps) {
   return (
     <section aria-labelledby={titleId} className={cn(cardVariants(), "flex flex-col gap-4")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 id={titleId} className="text-lg">
+        <h3 id={titleId} className="text-heading">
           {t("title", { number, title: task.title })}
         </h3>
         {isSolved ? (
-          <p className="flex items-center gap-1 text-sm font-medium text-success">
+          <p className="flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-sm font-medium text-success">
             <Check aria-hidden="true" className="size-4" />
             {t("solved", { xp: TASK_XP })}
           </p>
         ) : (
-          <p className="text-sm text-muted-foreground">{t("reward", { xp: TASK_XP })}</p>
+          <p className="rounded-full border px-3 py-1 text-sm text-muted-foreground">
+            {t("reward", { xp: TASK_XP })}
+          </p>
         )}
       </div>
       <RichText text={task.prompt} />

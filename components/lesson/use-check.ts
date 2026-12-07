@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { type CheckOutcome, failedOutcome } from "@/lib/sandbox/outcome";
+import { cue } from "@/store/sound-store";
 
 // The state of a code, SQL or page check: running it, its result, and how often it failed.
 export function useCheck(onPass: () => void) {
@@ -24,8 +25,10 @@ export function useCheck(onPass: () => void) {
     }
     setOutcome(result);
     setChecking(false);
-    if (result.passed) onPass();
-    else setFailures((count) => count + 1);
+    if (result.passed) {
+      cue("success");
+      onPass();
+    } else setFailures((count) => count + 1);
   }
 
   return {

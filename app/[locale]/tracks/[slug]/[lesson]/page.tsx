@@ -6,9 +6,11 @@ import type { ComponentType } from "react";
 import { LessonCompletion } from "@/components/lesson/lesson-completion";
 import { Quiz } from "@/components/lesson/quiz";
 import { TaskCard } from "@/components/lesson/task-card";
+import { cardVariants } from "@/components/card";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
+import { directionLook } from "@/components/tracks/direction-look";
 import { CourseLink } from "@/components/tracks/course-link";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { LevelWonMark } from "@/components/world/level-states";
@@ -111,9 +113,13 @@ export default async function LessonPage({
     `@/content/${locale}/${track.slug}/${module.slug}/${lesson.slug}.mdx`
   )) as { default: ComponentType };
 
+  const { dir, Icon } = directionLook(track.id);
+
   return (
-    <PageShell>
-      <PageHeader>
+    <PageShell className={dir}>
+      <PageHeader
+        className={cn(cardVariants({ surface: "wash" }), "gap-4 overflow-hidden sm:gap-5")}
+      >
         <Breadcrumbs
           items={[
             { label: tracksLabel, href: "/tracks" },
@@ -121,6 +127,9 @@ export default async function LessonPage({
             { label: module.title },
           ]}
         />
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-dir text-dir-ink shadow-soft">
+          <Icon aria-hidden="true" className="size-6" />
+        </span>
         <PageTitle>{lesson.title}</PageTitle>
         <PageLead>{lesson.summary}</PageLead>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
@@ -139,7 +148,10 @@ export default async function LessonPage({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <CourseLink
               href={levelPath(level.world, level.level)}
-              className={cn(buttonVariants({ variant: "outline", size: "touch" }), "w-fit")}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "touch" }),
+                "h-auto min-h-11 w-fit max-w-full py-2.5 whitespace-normal",
+              )}
             >
               <Gamepad2 aria-hidden="true" />
               {tWorld("playLevel", { title: level.level.title })}
@@ -156,7 +168,7 @@ export default async function LessonPage({
       {/* The words of the tasks, the checks and the quiz reach the browser with this page only. */}
       <PageMessages namespaces={lessonNamespaces}>
         <section aria-labelledby="practice-title" className="flex flex-col gap-4">
-          <h2 id="practice-title" className="text-2xl">
+          <h2 id="practice-title" className="text-title">
             {t("practice")}
           </h2>
           {lesson.tasks.map((task, index) => (
@@ -164,7 +176,7 @@ export default async function LessonPage({
           ))}
         </section>
         <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
-          <h2 id="quiz-title" className="text-2xl">
+          <h2 id="quiz-title" className="text-title">
             {t("quizTitle")}
           </h2>
           <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />

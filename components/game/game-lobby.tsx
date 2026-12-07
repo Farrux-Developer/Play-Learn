@@ -9,7 +9,7 @@ import { IslandCarousel } from "@/components/game/island-carousel";
 import { IslandInfo } from "@/components/game/island-info";
 import { StagePicker } from "@/components/game/stage-picker";
 import { CourseLink } from "@/components/tracks/course-link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -178,7 +178,7 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
             </p>
             <CourseLink
               href={island.track.href}
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-medium hover:bg-muted"
+              className={buttonVariants({ variant: "outline", size: "touch" })}
             >
               <BookOpen aria-hidden="true" className="size-4" />
               {t("toTrack", { track: island.track.title })}

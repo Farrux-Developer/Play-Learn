@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Lamp, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
@@ -17,10 +17,19 @@ export function MentorPanel({ beat, isLast }: { beat: Beat; isLast: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl">{t("mentor")}</h2>
+      <h2 className="flex items-center gap-3 text-xl">
+        <span className="flex size-10 items-center justify-center rounded-full bg-warning/15 text-warning">
+          <Lamp aria-hidden="true" className="size-5" />
+        </span>
+        {t("mentor")}
+      </h2>
       {/* A new beat takes focus as it replaces the last one (level-player.tsx), so a screen
           reader reads it. */}
-      <div data-panel-start tabIndex={-1} className="flex flex-col gap-3 outline-none">
+      <div
+        data-panel-start
+        tabIndex={-1}
+        className="pop-in flex flex-col gap-3 rounded-2xl rounded-tl-none border bg-muted/50 p-4 outline-none sm:p-5"
+      >
         <RichText text={beat.text} />
         {beat.type === "try" && (
           <Button

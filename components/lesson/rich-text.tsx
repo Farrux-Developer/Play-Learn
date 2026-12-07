@@ -31,7 +31,7 @@ export function RichText({ text }: { text: string }) {
             <pre
               key={index}
               tabIndex={0}
-              className="overflow-x-auto rounded-lg border bg-background p-3 text-sm leading-6"
+              className="overflow-x-auto rounded-2xl border bg-background p-4 text-sm leading-6"
             >
               <code>{block.code}</code>
             </pre>

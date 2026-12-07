@@ -45,7 +45,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
   return (
     <div className="flex flex-col gap-4">
       {task.type === "sql" && (
-        <details className="rounded-lg border bg-background p-3">
+        <details className="rounded-2xl border bg-background p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("tables")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.setup.trim()}</code>
@@ -53,7 +53,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
         </details>
       )}
       {task.type === "code" && task.html !== undefined && task.html !== "" && (
-        <details className="rounded-lg border bg-background p-3">
+        <details className="rounded-2xl border bg-background p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("page")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.html.trim()}</code>

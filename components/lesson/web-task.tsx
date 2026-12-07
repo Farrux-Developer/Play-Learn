@@ -89,12 +89,12 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
               title={t("previewTitle", { title: task.title })}
               sandbox=""
               srcDoc={preview}
-              className="min-h-64 w-full flex-1 resize-y rounded-lg border bg-white"
+              className="min-h-64 w-full flex-1 resize-y rounded-2xl border bg-white"
             />
           ) : (
             // The preview is drawn when the task comes near the screen. Drawn with the page, the
             // previews of a whole lesson would load before anything else could respond.
-            <div className="min-h-64 w-full flex-1 rounded-lg border bg-white">
+            <div className="min-h-64 w-full flex-1 rounded-2xl border bg-white">
               <p className="sr-only">{t("previewPending")}</p>
             </div>
           )}
