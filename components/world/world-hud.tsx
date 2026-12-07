@@ -17,6 +17,7 @@ type WorldHudProps = {
 export function WorldHud({ step, total, hintCost }: WorldHudProps) {
   const t = useTranslations("World");
   const tProgress = useTranslations("Progress");
+  const tHints = useTranslations("Hints");
   const stats = useLearnerStats();
 
   return (
@@ -43,7 +44,7 @@ export function WorldHud({ step, total, hintCost }: WorldHudProps) {
       )}
       <span>{t("player.step", { step, total })}</span>
       {hintCost !== undefined && (
-        <span className="text-warning">{t("hints.last", { penalty: hintCost })}</span>
+        <span className="text-warning">{tHints("last", { penalty: hintCost })}</span>
       )}
     </div>
   );

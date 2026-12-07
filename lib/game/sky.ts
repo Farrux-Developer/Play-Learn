@@ -1,5 +1,5 @@
-// What fills the sky around Code Quest's course: the stars of the night, and the clouds of the day
-// that the course floats above. The camera looks down at the course, so the sky is a whole sphere
+// What fills the sky around the worlds' dioramas and maps: the stars of the night, and the clouds
+// of the day that the islands float above. The camera looks down at them, so the sky is a sphere
 // round the camera, not a hemisphere: stars on all of it, clouds in a sea below the horizon. Both
 // are placed once by arithmetic, so that they are the same on every run.
 import type { Cloud, Star } from "@/lib/hero/sky";

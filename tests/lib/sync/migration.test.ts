@@ -45,7 +45,9 @@ describe("database migrations", () => {
     expect(view).toContain(`when 'task' then ${TASK_XP}`);
     expect(view).toContain(`when 'lesson' then ${LESSON_XP}`);
     expect(view).toContain(`when 'quiz_perfect' then ${PERFECT_QUIZ_BONUS}`);
-    expect(view).toContain(`when 'game_level' then ${GAME_LEVEL_XP}`);
+    expect(view).toContain(
+      `when 'game_level' then greatest(0, ${GAME_LEVEL_XP} - ${HINT_PENALTY} * (`,
+    );
     expect(view).toContain(
       `when 'world_level' then greatest(0, ${WORLD_LEVEL_XP} - ${HINT_PENALTY} * (`,
     );
@@ -53,6 +55,19 @@ describe("database migrations", () => {
     expect(view).toContain("starts_with(hint.item_id, completion.item_id || '-')");
     expect(view).toContain("substr(hint.item_id, length(completion.item_id) + 2) ~ '^[0-9]+$'");
     expect(view).toContain("floor(sqrt(coalesce(xp.xp, 0) / 100.0))");
+  });
+
+  it("have a rollback for the change of the game's hints, which restores the view before it", () => {
+    const rollback = readFileSync(
+      new URL("../../../supabase/rollbacks/20261208000000_game_hints.down.sql", import.meta.url),
+      "utf8",
+    );
+    const before = readFileSync(new URL("20261207000000_world_levels.sql", folder), "utf8");
+    const viewOf = (text: string) =>
+      /create or replace view public\.progress_stats[^;]*;/.exec(text)?.[0] ?? "missing";
+
+    expect(viewOf(rollback)).toBe(viewOf(before));
+    expect(viewOf(rollback)).toContain(`when 'game_level' then ${GAME_LEVEL_XP}\n`);
   });
 
   it("accept exactly the kinds of facts the app sends", () => {

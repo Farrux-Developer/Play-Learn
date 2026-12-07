@@ -2,7 +2,7 @@
 // carousel's position, how the position moves (a spring, with inertia from a drag), and what the
 // info panel says about an island. The pictures, the 3D scene and the tests all read this.
 
-import { type IslandSlug, islandOrder } from "@/lib/game/biomes";
+import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 import { GAME_LEVELS, gameLevelId } from "@/lib/game/ids";
 import { isIslandBeaten } from "@/lib/game/rewards";
 import type { Completions } from "@/lib/progress/data";

@@ -98,7 +98,7 @@ test("a stage of the game won before signing in reaches the account, and counts 
   await signIn(other, email);
   await expect(other.getByRole("banner")).toContainText(`${GAME_LEVEL_XP} XP`);
   await other.goto(new URL("/ru/game", page.url()).href);
-  await expect(other.getByTestId("island-info").getByText("1 из 3 этапов")).toBeVisible();
+  await expect(other.getByTestId("island-info").getByText("1 из 4 этапов")).toBeVisible();
   await expect(other.getByText("Начнётся этап 2")).toBeVisible();
   await context.close();
 });

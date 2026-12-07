@@ -281,22 +281,45 @@
     "webDoctype": "The first line must be {doctype}."
   },
   "Game": {
-    "description": "A 3D adventure for review: a robot travels across floating islands, solves small code challenges and defeats bug monsters.",
-    "lead": "An adventure for review. Each island is a field of learning. Lead the robot across the platforms, open knowledge modules with small challenges, and defeat the bug monster at the end of the island.",
+    "description": "Games for review: each island has its own game where you learn by doing: build pages, train a neural network, route requests and tune physics.",
+    "lead": "Each island is a field of learning with a game of its own: three stages and a boss. You don’t pick answers here, you build. The Web island is open; the others are being built.",
+    "islands": {
+      "web": {
+        "name": "Web Island",
+        "boss": "Broken Layout",
+        "game": "World Builder",
+        "description": "The Web island’s game: build a world of HTML pieces and bring it to life with CSS, as the sketch shows."
+      },
+      "ai": {
+        "name": "AI Island",
+        "boss": "Overfitting",
+        "game": "Neuro-Pet Trainer",
+        "description": "The AI island’s game: train a real little neural network and keep it from overfitting."
+      },
+      "backend": {
+        "name": "Backend Island",
+        "boss": "DDoS Wave",
+        "game": "Server Dispatcher",
+        "description": "The Backend island’s game: route requests through servers, a cache and a database, and withstand a DDoS wave."
+      },
+      "game-dev": {
+        "name": "Game Dev Island",
+        "boss": "Broken Engine",
+        "game": "Physics Lab",
+        "description": "The Game Dev island’s game: tune gravity, friction and the jump, and repair a broken engine."
+      }
+    },
     "lobby": {
       "boss": "The island’s boss: {boss}",
       "stageNumber": "Stage {number, number}",
-      "stage1": "Two knowledge modules",
-      "stage2": "Two modules and a bridge raised by a plate",
-      "stage3": "A module and the bug monster",
-      "reward": "The first time you finish each stage gives {xp, number} XP. Replay stages as often as you like: a replay adds no XP.",
-      "controls": "Controls: W, A, S, D or the arrows to walk, Space to jump, Escape to pause. Push blocks by walking into them. On a phone, a joystick and a jump button appear.",
-      "effects": "Effects: glow, particles and moving water",
+      "bossStage": "Boss",
+      "reward": "The first time you finish each stage gives {xp, number} XP. The third hint costs {penalty, number} XP, taken only from that stage’s reward. A replay adds no XP.",
+      "effects": "Effects: the islands’ glow and flight",
       "effectsHint": "Turn them off if the game stutters or motion on screen bothers you.",
       "play": "Play",
-      "loading": "Loading the island…",
-      "noWebgl": "This browser does not support WebGL 2, so the game cannot run in it. Lessons and quizzes work as usual.",
-      "failed": "The island could not be loaded. Check your connection and try again."
+      "loading": "Flying to the island…",
+      "soon": "This island’s game is still being built and opens soon.",
+      "toTrack": "Meanwhile: the lessons of {track}"
     },
     "carousel": {
       "title": "Choose your island",
@@ -337,12 +360,8 @@
     },
     "rewards": {
       "title": "Rewards",
-      "badges": "Badges",
       "earned": "earned",
       "notEarned": "not earned yet",
-      "paints": "Robot paint",
-      "paintLocked": "Unlocked by defeating the boss of {island}",
-      "goldLocked": "Unlocked when all four bosses are defeated",
       "badge": {
         "first-stage": "First step: any stage finished",
         "island-web": "Web master: the boss of Web Island defeated",
@@ -350,83 +369,73 @@
         "island-backend": "Server keeper: the boss of Backend Island defeated",
         "island-game-dev": "World maker: the boss of Game Dev Island defeated",
         "all-islands": "Island conqueror: all four bosses defeated"
-      },
-      "paint": {
-        "classic": "Classic",
-        "web": "Sky",
-        "ai": "Crystal",
-        "backend": "Emerald",
-        "game-dev": "Amber",
-        "gold": "Gold"
       }
     },
-    "stage": {
-      "title": "Game",
-      "failed": "The game could not start on this device.",
-      "backToMenu": "Back to the menu",
-      "field": "The game field: a robot on floating islands, knowledge modules and a portal",
-      "loading": "Loading the game…",
-      "stage": "Stage",
-      "modules": "Modules",
+    "host": {
+      "islands": "Islands",
+      "notFound": "Game not found",
+      "stagesLabel": "The island’s stages",
+      "stage": "Stage {number, number}",
       "boss": "Boss",
-      "score": "Score",
-      "outOf": "{value, number} of {total, number}",
-      "pause": "Pause",
-      "collect": "Find the glowing knowledge modules: each opens a small challenge.",
-      "pushBlock": "The bridge is down. Push the block onto the plate to raise it.",
-      "bridgeUp": "The bridge is up! The block holds the plate down.",
-      "bossAwake": "Modules collected. {boss} is awake: go up to it!",
-      "portalOpen": "The way is clear. The portal is open: walk into it!",
-      "pausedText": "The game is paused. The Escape key resumes it too.",
-      "resume": "Resume",
-      "quit": "Quit to the menu",
-      "finished": "Island complete!",
-      "stageWon": "Stage {stage, number} complete!",
-      "xpWon": "You earned +{xp, number} XP for finishing the stage the first time.",
-      "xpAlready": "You have already earned the XP for this stage: it is given once.",
-      "finalScore": "Score for the game: {score, number}.",
-      "newBadge": "New badge: {badge}.",
-      "newPaint": "New robot paint: {paint}. Choose it in the menu.",
-      "nextStage": "Next stage"
-    },
-    "challenge": {
-      "module": "Knowledge module",
-      "bossPhase": "{boss}: hit {phase, number} of {total, number}",
+      "bossLabel": "The island’s boss",
+      "wonMark": "won",
+      "timeLeft": "Time left:",
+      "reward": "Reward: {xp, number} XP",
+      "rewardTaken": "Stage won, XP received",
+      "progress": "Matches the goal: {done, number} of {total, number}",
+      "progressLabel": "How closely the work matches the goal",
+      "mentor": "Mentor",
+      "success": "How you know it worked: {success}",
+      "noClock": "No time limit",
+      "noClockHint": "The clock is part of the challenge, but you can turn it off: the win counts the same.",
+      "checkRegion": "Check and hints",
       "check": "Check",
-      "right": "Right! +{points, plural, one {# point} other {# points}}.",
-      "wrong": "Not yet.",
-      "bossHit": "A hit! {boss} grows weaker.",
-      "bossBeaten": "{boss} is defeated!",
-      "orderHint": "{count, number} of {total, number} lines are in their place.",
-      "schemeHint": "{count, number} of {total, number} are in the right place.",
-      "debugHint": "Check both the line and the fix.",
+      "checking": "Checking…",
+      "startOver": "Start the stage over",
+      "notYet": "Not a match yet:",
+      "checkFailed": "The check failed. Try again.",
+      "bossBeaten": "Boss defeated: {boss}! Island complete.",
+      "stageWon": "Stage {number, number} won!",
+      "xpWon": "+{xp, number} XP for the first win.",
+      "xpAlready": "You already received this stage’s XP: it is given once.",
+      "nextStage": "Next stage",
+      "toBoss": "To the boss",
+      "backToIslands": "Back to the islands",
+      "timeUp": "Time’s up!",
+      "timeUpText": "The code is back to its broken state. Try again; a hint you already paid for stays free.",
       "tryAgain": "Try again",
-      "leave": "Back to the game",
-      "continue": "Continue",
-      "order": {
-        "help": "Drag the lines by their left edge, or move them with the buttons.",
-        "up": "Move line {number, number} up",
-        "down": "Move line {number, number} down",
-        "moved": "The line “{line}” is now in place {position, number} of {total, number}."
-      },
-      "scheme": {
-        "help": "Press a part to put it in the first empty place. Press a filled place to take its part out.",
-        "slots": "Scheme",
-        "parts": "Parts",
-        "empty": "empty",
-        "slot": "{label}: {part}",
-        "placed": "“{part}” is in the place “{label}”.",
-        "removed": "“{part}” is back among the parts."
-      },
-      "debug": {
-        "line": "Which line has the mistake?",
-        "lineNumber": "Line {number, number}",
-        "fix": "How do you fix it?"
-      }
+      "secondsLeft": "{seconds, plural, one {# second left} other {# seconds left}}",
+      "failed": "The game could not be loaded. Check your connection and reload the page.",
+      "allStages": "The stages of this game",
+      "stageTitle": "Stage {number, number}. {title}",
+      "bossTitle": "Boss. {title}",
+      "noScript": "To play, turn on JavaScript. What each stage teaches is written above."
     },
-    "touch": {
-      "stick": "Joystick: drag towards where to walk",
-      "jump": "Jump"
+    "web": {
+      "worldTitle": "The world you are building",
+      "sketchTitle": "Sketch of the goal",
+      "showSketch": "Show the sketch",
+      "sketchHint": "The dashed outline is the sketch: what the world should look like. The bar above the game shows how closely it matches.",
+      "fixedCss": "This stage’s CSS (no need to change it)",
+      "fixedHtml": "This stage’s HTML (no need to change it)",
+      "editorCss": "The page’s CSS",
+      "editorHtml": "The page’s HTML",
+      "move": {
+        "right": "{px, number} px to the right",
+        "left": "{px, number} px to the left",
+        "down": "{px, number} px lower",
+        "up": "{px, number} px higher"
+      },
+      "problems": {
+        "missing": "{parent} is missing: {piece} × {count, number}.",
+        "extra": "Extra inside {parent}: {piece} × {count, number}.",
+        "parent": "{piece} × {count, number}: move inside {parent}.",
+        "place": "{piece} is out of place: move it {move}.",
+        "placeBoth": "{piece} is out of place: move it {x} and {y}.",
+        "size": "{piece}: its size is {width, number} × {height, number} px, the sketch’s is {targetWidth, number} × {targetHeight, number} px.",
+        "colour": "{piece}: its background should be {colour}.",
+        "noColour": "{piece}: in the sketch it has no background colour."
+      }
     }
   },
   "World": {
@@ -475,16 +484,6 @@
       "editorWeb": "Your {part}",
       "editorCode": "Your code (JavaScript)"
     },
-    "hints": {
-      "open": "Hint {number, number} of 3",
-      "last": "Last hint: −{penalty, number} XP",
-      "lastFree": "Last hint",
-      "label": "Hint {number, number}",
-      "confirmTitle": "Open the last hint?",
-      "confirmText": "It points at the last step, not at the answer. This level will give you {penalty, number} XP less.",
-      "confirm": "Open for {penalty, number} XP",
-      "cancel": "I’ll think a bit more"
-    },
     "notes": {
       "bridge": "Bridge: {solid, number} of {total, plural, one {# plank} other {# planks}} in place.",
       "cracked": "Cracked planks: {count, number}.",
@@ -497,24 +496,48 @@
       "crossed": "The bridge is ready: the character has crossed to the far island."
     },
     "blocks": {
-      "instructions": "Blocks are buttons. Press a block in the tray or drag it onto the bridge. With the keyboard: Enter or Space picks a block up, the up and down arrows change its place, left and right its nesting, Enter or Space puts it down, Escape cancels.",
-      "tray": "Tray",
-      "bridge": "Bridge",
-      "empty": "The bridge is empty: drag a block here or press one in the tray.",
-      "trayEmpty": "Every block is on the bridge.",
-      "depth": "nesting {depth, number}",
-      "up": "Up: {block}",
-      "down": "Down: {block}",
-      "nest": "Nest deeper: {block}",
-      "unnest": "Move out a level: {block}",
-      "toTray": "Back to the tray: {block}",
-      "picked": "{block} picked up. The up and down arrows change its place, left and right its nesting. Enter or Space puts it down, Escape cancels.",
-      "moved": "{block}: place {position, number} of {total, number}, nesting {depth, number}.",
-      "dropped": "{block} put down: place {position, number} of {total, number}, nesting {depth, number}.",
-      "cancelled": "Cancelled: {block} is back where it was.",
-      "removed": "{block} is back in the tray.",
       "result": "The bridge is built of the right blocks in the right order",
       "notYet": "Not yet: check the order, the nesting and any extra blocks."
     }
+  },
+  "Blocks": {
+    "instructions": {
+      "bridge": "Blocks are buttons. Press a block in the tray or drag it onto the bridge. With the keyboard: Enter or Space picks a block up, the up and down arrows change its place, left and right its nesting, Enter or Space puts it down, Escape cancels.",
+      "page": "Blocks are buttons. Press a block in the tray or drag it onto the page. With the keyboard: Enter or Space picks a block up, the up and down arrows change its place, left and right its nesting, Enter or Space puts it down, Escape cancels."
+    },
+    "tray": "Tray",
+    "zone": {
+      "bridge": "Bridge",
+      "page": "Page"
+    },
+    "empty": {
+      "bridge": "The bridge is empty: drag a block here or press one in the tray.",
+      "page": "The page is empty: drag a block here or press one in the tray."
+    },
+    "trayEmpty": {
+      "bridge": "Every block is on the bridge.",
+      "page": "Every block is on the page."
+    },
+    "depth": "nesting {depth, number}",
+    "up": "Up: {block}",
+    "down": "Down: {block}",
+    "nest": "Nest deeper: {block}",
+    "unnest": "Move out a level: {block}",
+    "toTray": "Back to the tray: {block}",
+    "picked": "{block} picked up. The up and down arrows change its place, left and right its nesting. Enter or Space puts it down, Escape cancels.",
+    "moved": "{block}: place {position, number} of {total, number}, nesting {depth, number}.",
+    "dropped": "{block} put down: place {position, number} of {total, number}, nesting {depth, number}.",
+    "cancelled": "Cancelled: {block} is back where it was.",
+    "removed": "{block} is back in the tray."
+  },
+  "Hints": {
+    "open": "Hint {number, number} of 3",
+    "last": "Last hint: −{penalty, number} XP",
+    "lastFree": "Last hint",
+    "label": "Hint {number, number}",
+    "confirmTitle": "Open the last hint?",
+    "confirmText": "It points at the last step, not at the answer. Winning here will give you {penalty, number} XP less.",
+    "confirm": "Open for {penalty, number} XP",
+    "cancel": "I’ll think a bit more"
   }
 }

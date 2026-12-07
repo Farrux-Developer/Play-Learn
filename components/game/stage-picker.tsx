@@ -1,16 +1,16 @@
 import { useTranslations } from "next-intl";
 import { GameDialog } from "@/components/game/game-dialog";
 import { Button } from "@/components/ui/button";
-import { GAME_LEVELS } from "@/lib/game/ids";
-
-const stageTexts = ["stage1", "stage2", "stage3"] as const;
-const stageNumbers = Array.from({ length: GAME_LEVELS }, (_, index) => index + 1);
+import { BOSS_LEVEL } from "@/lib/game/ids";
 
 // "Play" on an island whose stages are all won: which one to play again.
 export function StagePicker({
+  titles,
   onPick,
   onClose,
 }: {
+  // The stages' titles, in order; the last is the boss.
+  titles: readonly string[];
   onPick: (stage: number) => void;
   onClose: () => void;
 }) {
@@ -24,23 +24,29 @@ export function StagePicker({
       </h2>
       <p className="text-sm text-muted-foreground">{t("text")}</p>
       <div className="flex flex-col gap-2">
-        {stageNumbers.map((stage) => (
-          <Button
-            key={stage}
-            type="button"
-            variant="outline"
-            size="touch"
-            className="h-auto justify-start py-2 text-left whitespace-normal"
-            onClick={() => {
-              onPick(stage);
-            }}
-          >
-            <span className="flex flex-col">
-              <span className="font-medium">{tl("stageNumber", { number: stage })}</span>
-              <span className="text-muted-foreground">{tl(stageTexts[stage - 1])}</span>
-            </span>
-          </Button>
-        ))}
+        {titles.map((title, index) => {
+          const stage = index + 1;
+
+          return (
+            <Button
+              key={stage}
+              type="button"
+              variant="outline"
+              size="touch"
+              className="h-auto justify-start py-2 text-left whitespace-normal"
+              onClick={() => {
+                onPick(stage);
+              }}
+            >
+              <span className="flex flex-col">
+                <span className="font-medium">
+                  {stage === BOSS_LEVEL ? tl("bossStage") : tl("stageNumber", { number: stage })}
+                </span>
+                <span className="text-muted-foreground">{title}</span>
+              </span>
+            </Button>
+          );
+        })}
       </div>
       <Button type="button" variant="ghost" size="touch" className="self-end" onClick={onClose}>
         {t("cancel")}

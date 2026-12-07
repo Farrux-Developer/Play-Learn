@@ -6,25 +6,21 @@ import { safeLocalStorage } from "@/lib/storage";
 const GAME_SETTINGS_STORAGE_KEY = "play-learn:game-settings";
 
 export type GameSettings = {
-  // The robot's paint (lib/game/rewards.ts); a locked one is drawn as the classic paint.
-  paint: string;
-  // The effects (bloom, particles, moving water) on or off; null follows the system: off under
-  // prefers-reduced-motion, on otherwise.
+  // The effects (the glow of the islands' 3D scenes) on or off; null follows the system: off
+  // under prefers-reduced-motion, on otherwise.
   effects: boolean | null;
 };
 
 type GameSettingsState = GameSettings & {
-  setPaint: (paint: string) => void;
   setEffects: (effects: boolean) => void;
 };
 
-const defaults: GameSettings = { paint: "classic", effects: null };
+const defaults: GameSettings = { effects: null };
 
 export function parseGameSettings(value: unknown): GameSettings {
   if (!isRecord(value)) return defaults;
 
   return {
-    paint: typeof value.paint === "string" ? value.paint : defaults.paint,
     effects: typeof value.effects === "boolean" ? value.effects : defaults.effects,
   };
 }
@@ -36,9 +32,6 @@ export const useGameSettings = create<GameSettingsState>()(
   persist(
     (set) => ({
       ...defaults,
-      setPaint: (paint) => {
-        set({ paint });
-      },
       setEffects: (effects) => {
         set({ effects });
       },
@@ -48,7 +41,7 @@ export const useGameSettings = create<GameSettingsState>()(
       version: 1,
       storage: safeLocalStorage(),
       skipHydration: true,
-      partialize: ({ paint, effects }) => ({ paint, effects }),
+      partialize: ({ effects }) => ({ effects }),
       merge: (persisted, current) => ({ ...current, ...parseGameSettings(persisted) }),
     },
   ),

@@ -3,8 +3,10 @@
 
 import type { Completions } from "@/lib/progress/data";
 
-// The stages of an island. Their facts keep the name they had in Code Quest: a stage is a level.
-export const GAME_LEVELS = 3;
+// The stages of an island: three, then the boss. Their facts keep the name they had in Code Quest:
+// a stage is a level, and the boss is level 4.
+export const GAME_LEVELS = 4;
+export const BOSS_LEVEL = 4;
 
 // Progress is saved under this id: never change its shape.
 export function gameLevelId(trackSlug: string, level: number): string {

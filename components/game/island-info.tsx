@@ -2,7 +2,7 @@ import { Clock, Crown, Gauge, Layers, Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ProgressBar } from "@/components/progress/progress-bar";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { IslandSlug } from "@/lib/game/biomes";
+import type { IslandSlug } from "@/lib/game/islands";
 import { type IslandSummary, islandFacts } from "@/lib/game/carousel";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";

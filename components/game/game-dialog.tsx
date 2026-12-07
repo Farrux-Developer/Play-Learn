@@ -5,8 +5,7 @@ import { cardVariants } from "@/components/card";
 import { cn } from "@/lib/utils";
 
 // A modal dialog over the game. The browser's own <dialog> keeps focus inside it and gives it
-// back afterwards. Escape is left to the game, which decides what it means (components/game/
-// game-stage.tsx), unless `onCancel` says what it does.
+// back afterwards. Escape does what `onCancel` says, and nothing without it.
 type GameDialogProps = { labelledBy: string; onCancel?: () => void; children: ReactNode };
 
 export function GameDialog({ labelledBy, onCancel, children }: GameDialogProps) {

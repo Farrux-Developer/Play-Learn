@@ -8,10 +8,11 @@ explains the idea in a few short lines, and the learner then builds the way to t
 They arrange HTML blocks into a bridge, shape a platform with CSS, or place planks with
 JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
 reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
-and day streaks, and Code Islands, a 3D adventure, brings the lessons back as mini-challenges: a
-robot crosses one floating island per direction, solves code puzzles at glowing modules and beats
-a bug monster at the end of each island; the islands are chosen in a carousel of live 3D previews. The site and the whole course are in Uzbek, Russian and English, and
-written for someone who has never coded.
+and day streaks. Each direction also has an island with a game of its own, chosen in a carousel of
+live 3D previews: on the Web island, World Builder, the learner builds a little world of HTML and
+CSS until it matches a dashed sketch, and the boss is a broken layout to fix against the clock. The
+site and the whole course are in Uzbek, Russian and English, and written for someone who has never
+coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
@@ -42,15 +43,15 @@ written for someone who has never coded.
 
 ## Screenshots
 
-| A lesson: the task, an editor, a live preview and the checks        | Code Islands: a knowledge module's challenge over the game                |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![An order challenge over the game](docs/screenshots/game-challenge.webp) |
+| A lesson: the task, an editor, a live preview and the checks        | World Builder's boss: a broken layout to fix against the clock               |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![The boss stage, its clock and three bugs](docs/screenshots/game-boss.webp) |
 
-| A track with three lessons passed                    | The robot on the web island's first stage                              |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![The Web track's page](docs/screenshots/track.webp) | ![Islands, knowledge modules and a portal](docs/screenshots/game.webp) |
+| A track with three lessons passed                    | World Builder: the world, its dashed sketch and the mentor                       |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ![The Web track's page](docs/screenshots/track.webp) | ![A world, its dashed sketch and the mentor's beats](docs/screenshots/game.webp) |
 
-![On a phone: the catalog, a quiz, and the game with its touch controls](docs/screenshots/phones.webp)
+![On a phone: the catalog, a quiz, and World Builder](docs/screenshots/phones.webp)
 
 ## Run it
 
@@ -112,7 +113,7 @@ flowchart TB
     sandbox["Sandbox<br/>Web Workers: esbuild-wasm, sql.js, linkedom<br/>a frame without scripts: HTML and CSS"]
     stores["Zustand stores<br/>progress as facts"]
     storage[("localStorage")]
-    scenes["3D, loaded on demand<br/>React Three Fiber, Rapier"]
+    scenes["3D, loaded on demand<br/>React Three Fiber"]
     sync["Sync manager<br/>supabase-js, loaded on sign-in"]
     pages -- "the learner's code" --> sandbox
     sandbox -- "checks passed" --> stores
@@ -179,11 +180,14 @@ wait, such as the figures of saved progress before they are read.
 **3D is an enhancement.** The hero's islands are described once, as data and pure functions
 (`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
 same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
-after a lost context, the picture simply stays. Code Islands keeps its rules, stages and physics
-maths free of Three.js (`lib/game/`), so a unit test can prove that every stage can be finished.
-Its lobby's carousel shows the four islands as pictures first, then as live previews on a single
-canvas under the same start rule as the hero; the game's scene and the Rapier physics engine (about
-2 MB of WebAssembly) start loading only when the pointer reaches "Play". A browser test plays the first stage from start to finish.
+after a lost context, the picture simply stays. The islands' lobby shows the four islands as
+pictures first, then as live previews on a single canvas under the same start rule as the hero.
+Each island's game is a chunk of its own, behind one small contract (`lib/games/module.ts`); it
+starts loading when the pointer reaches "Play", and its page is readable as a syllabus without
+JavaScript. World Builder needs no 3D at all: its world is a sandboxed frame without scripts, and
+its check measures the learner's page against the solution's, piece by piece, with a tolerance of
+3 px. The world holds no text, so fonts cannot move it, and a browser test gets the same answers at
+four pixel densities in both themes.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's
@@ -227,8 +231,6 @@ turned down and why.
   no cost per run, no round trip, and nothing to abuse. Each loads inside a worker on first use.
 - **React Three Fiber and three.js.** Scenes are components that share state with the rest of the
   UI. All geometry is procedural: there is not one model file to download.
-- **Rapier** (`@react-three/rapier`). A platformer needs real collisions. It runs at a fixed step
-  of 1/60 s, so a slow frame cannot change a level.
 - **Vitest.** Fast unit tests in Node, including the run of every reference solution with the
   real compilers.
 - **Playwright and axe-core.** The browser tests run against a production build: the flows, the

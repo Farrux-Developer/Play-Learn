@@ -1,4 +1,4 @@
-import type { IslandSlug } from "@/lib/game/biomes";
+import type { IslandSlug } from "@/lib/game/islands";
 
 // The still picture of an island in the lobby's carousel: the island in its three colour tokens,
 // and a flat sign of what its 3D preview shows. It is what a visitor sees before the scene starts,

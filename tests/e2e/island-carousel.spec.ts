@@ -104,11 +104,15 @@ test("under reduced motion the pictures stay and the carousel jumps", async ({ p
   expect(await slide.evaluate((element) => element.style.transform)).toBe(placed);
 });
 
-test("the Uzbek panel and button fit a phone, for every island", async ({ page }) => {
+test("the Uzbek panel and its action fit a phone, for every island", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await open(page, "/uz/game");
-  const play = page.getByRole("button", { name: "Oʻynash" });
   for (const island of ["web", "ai", "backend", "game-dev"]) {
+    // "Play" where the island has a game, the link to its track where it has none yet.
+    const play =
+      island === "web"
+        ? page.getByRole("button", { name: "Oʻynash" })
+        : page.getByTestId("island-soon").locator("xpath=following-sibling::a");
     await expect(carousel(page)).toHaveAttribute("data-centre", island);
     const panel = info(page);
     // Nothing inside the panel is wider than the panel.

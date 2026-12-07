@@ -5,7 +5,7 @@ import { type ReactNode, type RefObject, useMemo, useRef } from "react";
 import { Euler, type Group, type Mesh, Quaternion, Vector3 } from "three";
 import { assign } from "@/components/three/code-islands/mutate";
 import { useToon } from "@/components/three/code-islands/toon";
-import type { IslandSlug } from "@/lib/game/biomes";
+import type { IslandSlug } from "@/lib/game/islands";
 import { islandColors } from "@/lib/design-tokens";
 
 // The islands of the lobby's carousel, in the units of their still pictures

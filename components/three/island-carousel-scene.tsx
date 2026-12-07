@@ -9,7 +9,7 @@ import { assign } from "@/components/three/code-islands/mutate";
 import { IslandPreview } from "@/components/three/code-islands/previews";
 import { ToonContext, useToonRamp } from "@/components/three/code-islands/toon";
 import { islandColors } from "@/lib/design-tokens";
-import type { IslandSlug } from "@/lib/game/biomes";
+import type { IslandSlug } from "@/lib/game/islands";
 import { type Motion, offsetOf, slideLook } from "@/lib/game/carousel";
 import { glowAt } from "@/lib/theme/atmosphere";
 

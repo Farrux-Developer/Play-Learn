@@ -18,7 +18,7 @@ import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { Button } from "@/components/ui/button";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import type { IslandSlug } from "@/lib/game/biomes";
+import type { IslandSlug } from "@/lib/game/islands";
 import {
   type Motion,
   type SlideLook,

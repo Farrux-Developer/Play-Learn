@@ -90,7 +90,7 @@ for (const { locale, world, level } of webLevels) {
       if (challenge.kind === "blocks") {
         // Built with the keyboard: each block goes to the end of the bridge, then in as deep as
         // the first accepted arrangement has it.
-        const tray = panel.getByRole("list", { name: words.World.blocks.tray });
+        const tray = panel.getByRole("list", { name: words.Blocks.tray });
         for (const { block, depth } of challenge.accepted[0]) {
           const html = challenge.blocks.find((candidate) => candidate.id === block)?.html ?? block;
           await tray.getByRole("button", { name: html, exact: true }).focus();

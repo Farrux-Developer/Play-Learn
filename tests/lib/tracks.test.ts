@@ -1,3 +1,4 @@
+import { gameIslands } from "@/lib/games/islands";
 import { describe, expect, it } from "vitest";
 import { tracksIn } from "@/content";
 import { worldsIn } from "@/content/worlds";
@@ -123,11 +124,12 @@ describe("trackLessons and trackSummary", () => {
 
 describe("courseXp", () => {
   it("adds up everything the course can give", () => {
-    // Three lessons with one task each, 3 × (50 + 30 + 20), and the game's three levels, 3 × 40.
-    expect(courseXp(tracks, [])).toBe(420);
+    // Three lessons with one task each, 3 × (50 + 30 + 20), and the island's three stages and
+    // boss, 4 × 40.
+    expect(courseXp(tracks, [])).toBe(460);
     // And a world of two levels, 2 × 60.
     const world = { levels: [{}, {}] } as unknown as World;
-    expect(courseXp(tracks, [world])).toBe(540);
+    expect(courseXp(tracks, [world])).toBe(580);
   });
 });
 
@@ -145,13 +147,14 @@ describe("sitePaths", () => {
     const worldPages = 1 + worlds.length + worlds.flatMap((world) => world.levels).length;
 
     expect(paths).toHaveLength(
-      3 + worldPages + course.length + course.flatMap(trackLessons).length,
+      3 + worldPages + gameIslands.length + course.length + course.flatMap(trackLessons).length,
     );
     expect(paths.slice(0, 4)).toEqual(["/", "/play", "/play/web", "/play/web/skeleton"]);
     expect(paths).toContain("/play/web/loops");
-    expect(paths.slice(worldPages + 1, worldPages + 4)).toEqual([
+    expect(paths.slice(worldPages + 1, worldPages + 5)).toEqual([
       "/tracks",
       "/game",
+      "/game/web",
       "/tracks/web",
     ]);
     expect(paths).toContain("/tracks/web/first-page");
@@ -165,6 +168,7 @@ describe("sitePaths", () => {
       "/play",
       "/tracks",
       "/game",
+      "/game/web",
       "/tracks/web",
       "/tracks/web/a-slug",
       "/tracks/web/b-slug",
