@@ -436,6 +436,143 @@
         "colour": "{piece}: foni {colour} rangda boʻlishi kerak.",
         "noColour": "{piece}: eskizda uning fon rangi yoʻq."
       }
+    },
+    "ai": {
+      "worldTitle": "Uy hayvoni va uning mevalari",
+      "legend": "Har bir nuqta — misol meva: qahrabo rangdagisi pishgan, yashili pishmagan. Boʻyoq — uy hayvonining fikri: u “pishgan” deydigan joy qahrabo rangda, rang qanchalik toʻq boʻlsa, u shunchalik ishonchli.",
+      "axes": "Gorizontal boʻyicha — rang, yashildan qizilgacha. Vertikal boʻyicha — yumshoqlik, qattiqdan yumshoqqacha.",
+      "wrongKey": "Aylana bilan oʻralgan mevani uy hayvoni notoʻgʻri baholaydi.",
+      "checkKey": "Kichik boʻsh doirachalar — uy hayvoni oʻrganmagan yangi mevalar.",
+      "brainKey": "Oʻngda — uy hayvonining miyasi: har bir chiziq — vazn; qalinrogʻi kuchliroq, yaxlit chiziq qoʻshadi, uzuq chiziq ayiradi.",
+      "colour": "Rang vazni",
+      "softness": "Yumshoqlik vazni",
+      "bias": "Siljish",
+      "rate": "Oʻrganish tezligi",
+      "hidden": "Yashirin neyronlar",
+      "fewer": "Yashirin neyronlarni kamaytirish",
+      "more": "Yashirin neyronlarni koʻpaytirish",
+      "epochs": "Oʻrganish qadamlari",
+      "train": "Uy hayvonini oʻrgatish",
+      "training": "Oʻrganmoqda…",
+      "tooLong": "Oʻrganish juda uzoq choʻzildi va toʻxtatildi.",
+      "untrained": "Uy hayvoni hali oʻrganmagan: “Uy hayvonini oʻrgatish” tugmasini bosing.",
+      "correct": "Toʻgʻri baholangan misollar: {total} tadan {correct} ta",
+      "loss": "Misollardagi xato: {loss}",
+      "checkCorrect": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta",
+      "chartTitle": "Oʻrganish davomidagi xato",
+      "chartTrain": "Yaxlit chiziq — misollardagi xato.",
+      "chartCheck": "Uzuq chiziq — yangi mevalardagi xato.",
+      "chartGoal": "Yashil uzuq chiziq — maqsad, {goal}.",
+      "trained": "Oʻrganish tugadi. Toʻgʻri baholangan misollar: {total} tadan {correct} ta. Xato: {loss}.",
+      "problems": {
+        "wrong": "{count} ta meva hali ham notoʻgʻri baholangan: ular grafikda aylana bilan oʻralgan.",
+        "loss": "Misollardagi xato — {loss}, u esa {goal} yoki undan pastga tushishi kerak.",
+        "falling": "Oxirgi qadamda ham xato hali kamayayotgan edi: shuncha qadamda uy hayvoni maqsadga yetib bormaydi.",
+        "bouncing": "Xato tinchlanish oʻrniga yuqoriga va pastga sakradi: har bir qadam moʻljaldan oshib ketadi.",
+        "check": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta, maqsad esa — {goal} ta.",
+        "byHeart": "Oʻz misollarida uy hayvoni deyarli xatosiz, {total} tadan {correct} ta: u ularni yodlab olgan."
+      }
+    },
+    "backend": {
+      "legendPackets": "Har bir nuqta — yoʻldagi soʻrov. Halqadagi nuqta notoʻgʻri javob olgan; qizili yoʻqolgan yoki oʻtkazilmagan.",
+      "legendClients": "Chapda — soʻrov yuboradigan foydalanuvchilar.",
+      "legendBots": "Ikkita binafsha rangdagisi — botlar: ular har qanday foydalanuvchidan ancha koʻp yuboradi.",
+      "legend": {
+        "route": "Oʻrtada — marshrutizator; oʻngda — u soʻrovni yubora oladigan servislar.",
+        "cache": "Oʻrtada — server. Oʻngda yuqorida kesh, pastda sekin maʼlumotlar bazasi, yonida esa uni kutayotgan soʻrovlar.",
+        "balance": "Oʻrtada — yuklama balansirovkachisi. Oʻngda 0, 1 va 2 raqamli uchta server, har birida toʻrtta soʻrovga joy bor; punktirlisi eski va sekin. Yoʻqolgan soʻrov balansirovkachi ostiga tushadi.",
+        "ddos": "Avval cheklovchi, keyin balansirovkachi, undan keyin uchta server turadi. Cheklovchi oʻtkazmagan soʻrov uning ostiga 429 belgisi bilan tushadi."
+      },
+      "apiTitle": "Kodingiz nima bilan ishlaydi",
+      "api": {
+        "route": "`route(request)` har bir soʻrov uchun chaqiriladi. `request.method` — `\"GET\"` yoki `\"POST\"`, `request.path` — `\"/menu/tea\"` kabi manzil. Servis nomini qaytaring: `\"menu\"`, `\"orders\"` yoki `\"notFound\"`.",
+        "cache": "`handle(request, cache, db)` soʻrovga javob beradi. `db.query(path)` javobni maʼlumotlar bazasidan sekin olib beradi. `cache` — bu `Map`: `cache.has(key)`, `cache.get(key)`, `cache.set(key, value)`.",
+        "balance": "`pick(servers, request)` server raqamini qaytaradi: 0, 1 yoki 2. Har bir serverda `waiting` — hozir undagi soʻrovlar soni, va `speed` — bitta soʻrovga ketadigan taktlar soni bor.",
+        "ddos": "`allow(request, counts)` soʻrovni oʻtkazish uchun `true`, rad etish uchun `false` qaytaradi. `request.client` — yuboruvchining manzili, `request.time` — millisekundlardagi vaqt; `counts` — butun yurgizish davomida saqlanadigan `Map`. `pick` — oldingi bosqichdagi balansirovkachi."
+      },
+      "editor": "Sizning kodingiz",
+      "run": "Trafikni yurgizish",
+      "running": "Trafik ketmoqda…",
+      "tooLong": "Kod juda uzoq ishladi va toʻxtatildi. Unda hech qachon tugamaydigan sikl yoʻqmi?",
+      "notRun": "Bu kod orqali hali trafik oʻtmagan: “Trafikni yurgizish”ni bosing.",
+      "finished": "Trafik oʻtdi.",
+      "stopped": "Kod toʻxtadi: {reason}",
+      "stats": {
+        "routed": "Toʻgʻri yoʻnaltirilgan: {total} tadan {served} ta",
+        "answered": "Toʻgʻri javob berilgan: {total} tadan {served} ta",
+        "average": "Oʻrtacha javob: {ms} ms",
+        "queries": "Maʼlumotlar bazasiga murojaatlar: {count}",
+        "served": "Xizmat koʻrsatilgan: {total} tadan {served} ta",
+        "dropped": "Toʻlgan serverlarda yoʻqolgan: {count}",
+        "users": "Foydalanuvchilar soʻrovlariga xizmat: {total} tadan {served} ta",
+        "rejected": "Cheklovchi oʻtkazmagan: {count}"
+      },
+      "problems": {
+        "missing": "`{name}` funksiyasini eʼlon qiling: server uni har bir soʻrov uchun chaqiradi.",
+        "thrown": "Kod xato bilan toʻxtadi: {reason}",
+        "misrouted": "`{request}` `{answer}`ga ketdi, lekin u `{expected}`ga tegishli.",
+        "wrongAnswer": "`{request}` `{answer}` oldi, lekin maʼlumotlar bazasida `{expected}`.",
+        "more": "…va yana shunday {count} ta soʻrov.",
+        "slow": "Oʻrtacha javob {ms} ms oldi, maqsad esa {goal} ms dan koʻp emas. {requests} ta soʻrov uchun maʼlumotlar bazasiga {queries} marta murojaat qilindi.",
+        "noServer": "`pick` {count} marta `{value}` qaytardi, bunday server yoʻq: serverlar 0, 1 va 2.",
+        "full": "{server}-server toʻlib ketdi: u yerda {count} ta soʻrov yoʻqoldi.",
+        "users": "Foydalanuvchilar soʻrovlariga xizmat: {total} tadan {served} ta, maqsad esa {goal} ta.",
+        "usersRejected": "Cheklovchi haqiqiy foydalanuvchilarning {count} ta soʻrovini oʻtkazmadi.",
+        "usersDropped": "Haqiqiy foydalanuvchilarning {count} ta soʻrovi toʻlgan serverlarda yoʻqoldi."
+      }
+    },
+    "physics": {
+      "legend": {
+        "lab": "Robot chapdan yuguradi. Uning yoʻli punktir bilan chizilgan; bayroq ostidagi yashil chiziq — u toʻxtashi kerak boʻlgan joy.",
+        "marks": "Birinchi punktir chiziqda u sakraydi; qoʻngandan keyingi chiziqda “yugurish”ni qoʻyib yuboradi.",
+        "beam": "Tepadagi binafsha toʻsinga tegish mumkin emas.",
+        "rates": "Bitta kodni uchta robot ishlatadi: binafsha soniyasiga 30 kadrda, koʻk 60 da, yashil 120 da."
+      },
+      "knobs": {
+        "gravity": "Gravitatsiya",
+        "jump": "Sakrash tezligi",
+        "grip": "Yerga ilashish",
+        "speed": "Yugurish tezligi"
+      },
+      "planets": {
+        "moon": "Oy",
+        "mars": "Mars",
+        "earth": "Yer",
+        "jupiter": "Yupiter"
+      },
+      "gravityValue": "{planet}, {value} m/s²",
+      "speedValue": "{value} m/s",
+      "gripValue": "{value}",
+      "apiTitle": "Kodingiz nima bilan ishlaydi",
+      "api": {
+        "move": "`move(body, dt)` har bir kadrdan oldin chaqiriladi. `body.x` va `body.y` — robotning metrdagi joylashuvi, `body.vx` va `body.vy` — uning metr/soniyadagi tezliklari; tezliklarni dvijok belgilaydi. `dt` — bitta kadrning soniyadagi vaqti. `body` ni joyida oʻzgartiring.",
+        "update": "`update(body, input, dt)` har bir kadrdan oldin chaqiriladi. “Yugurish” bosib turilganda `input.right` rost, sakrash bosilgan oʻsha bitta kadrda esa `input.jump` rost. Robot platformada turganda `body.onGround` rost. `body.vx`, `body.vy`, `body.x` va `body.y` ni joyida oʻzgartiring."
+      },
+      "editor": "Kodingiz",
+      "run": "Robotni ishga tushirish",
+      "running": "Ishga tushmoqda…",
+      "tooLong": "Kod juda uzoq ishladi va toʻxtatildi. Hech qachon tugamaydigan sikl yoʻqmi?",
+      "notRun": "Robot hali ishga tushmagan: “Robotni ishga tushirish”ni bosing.",
+      "finished": "Robot yugurib boʻldi.",
+      "stopped": "Kod toʻxtadi: {reason}",
+      "atRate": "Soniyasiga {rate} kadrda: {outcome}",
+      "outcomes": {
+        "goal": "Robot bayroq yonida toʻxtadi.",
+        "bonked": "Robot boshini toʻsinga urib oldi.",
+        "fellShort": "Robot bayroqqa {by} m yetmay tushib ketdi.",
+        "fellLong": "Robot bayroqdan {by} m oʻtib tushib ketdi.",
+        "short": "Robot bayroqqa {by} m yetmay toʻxtadi.",
+        "long": "Robot bayroqdan {by} m oʻtib toʻxtadi.",
+        "flew": "Robot uchib ketdi va qaytib kelmadi.",
+        "timeout": "Oʻn soniyadan keyin ham robot harakatlanayotgan edi.",
+        "broken": "Kod son boʻlmagan son hosil qildi va robot yoʻqoldi.",
+        "late": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi.",
+        "early": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi."
+      },
+      "problems": {
+        "missing": "`{name}` funksiyasini eʼlon qiling: dvijok uni har bir kadrdan oldin chaqiradi.",
+        "thrown": "Kod xato bilan toʻxtadi: {reason}"
+      }
     }
   },
   "World": {
