@@ -36,23 +36,61 @@ describe("the design system", () => {
     expect(uses.length).toBeGreaterThan(500);
   });
 
-  it("rounds corners in four ways: cards, controls and insets, pills, inline code", () => {
-    const allowed = new Set(["rounded-xl", "rounded-lg", "rounded-full", "rounded"]);
+  it("rounds corners on one scale: inline code, chips, controls, cards, pills", () => {
+    // `rounded` inline code; `rounded-lg` chips and small insets; `rounded-2xl` controls, insets and
+    // editors; `rounded-3xl` cards and panels; `rounded-full` pills, buttons and dots.
+    const scale = new Set(["", "-lg", "-2xl", "-3xl", "-full", "-none"]);
+    const off = where((name) => {
+      const match = /^rounded(?:-(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)(?=-|$))?(.*)$/.exec(name);
 
-    expect(where((name) => /^rounded(-|$)/.test(name) && !allowed.has(name))).toEqual([]);
+      return match !== null && !scale.has(match[1]);
+    });
+
+    expect(off).toEqual([]);
   });
 
-  it("separates surfaces by borders: only the hero's call to action casts a shadow", () => {
-    const shadows = where((name) => /^(drop-)?shadow(-|$)/.test(name));
+  it("gives depth with the three layered shadows of the tokens, and nothing else", () => {
+    const allowed = new Set(["shadow-soft", "shadow-lifted", "shadow-glow", "shadow-none"]);
+    const shadows = where((name) => /^(drop-|inset-|text-)?shadow(-|$)/.test(name));
 
-    expect(shadows.length).toBeGreaterThan(0);
-    expect(
-      shadows.filter((use) => !use.startsWith("components/hero/start-learning-button.tsx")),
-    ).toEqual([]);
+    expect(shadows.length).toBeGreaterThan(5);
+    expect(shadows.filter((use) => !allowed.has(use.slice(use.indexOf(": ") + 2)))).toEqual([]);
+  });
+
+  it("takes colours, radii and shadows from the tokens: no ad-hoc values in a class", () => {
+    // `bg-[#123456]`, `text-[oklch(...)]`, `rounded-[14px]`, `shadow-[0_0_4px_red]`: a value of its
+    // own instead of a token. Lengths in brackets stay possible (`min-h-[60vh]`).
+    const colour = /^\[(#|oklch|rgb|hsl|color-mix|var\(--)/;
+    const adHoc = where((name) => {
+      const match =
+        /^(bg|text|border|from|via|to|fill|stroke|ring|outline|decoration|caret|accent|rounded|shadow)-(\[.*)$/.exec(
+          name,
+        );
+      if (!match) return false;
+      const [, kind = "", value = ""] = match;
+
+      return kind === "rounded" || kind === "shadow" || colour.test(value);
+    });
+
+    expect(adHoc).toEqual([]);
   });
 
   it("builds every card with cardVariants", () => {
-    expect(where((name) => name === "bg-card")).toEqual(["components/card.ts: bg-card"]);
+    // The card colour, the pastel wash and the gradient edge are the surfaces of cardVariants.
+    for (const surface of ["bg-card", "bg-dir-wash", "border-gradient"]) {
+      expect(
+        where((name) => name === surface),
+        surface,
+      ).toEqual([`components/card.ts: ${surface}`]);
+    }
+  });
+
+  it("puts glass only where nothing but the page lies behind it", () => {
+    // Each of these has a solid fallback in the utility, and tests/e2e/visual.spec.ts checks the
+    // contrast of its text. A canvas never lies behind one: the game's HUD stays opaque.
+    expect(
+      [...new Set(where((name) => name === "glass").map((use) => use.split(":")[0]))].sort(),
+    ).toEqual(["components/card.ts", "components/site-header.tsx"]);
   });
 
   it("gives the header and every page one width", () => {

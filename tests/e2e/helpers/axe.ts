@@ -8,12 +8,14 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". Behind the top of every page is a gradient, the night's glow or the
-// day's sky, so for the scan the body takes the colour of it that is worst for text: the glow's
-// brightest at night (light text on it), the sky's darker end by day (dark text on it).
+// such text as "incomplete". Behind the top of every page is a gradient, the night's glows or the
+// day's sky with its pastel clouds, so for the scan the body takes the colour of it that is worst
+// for text, which app/globals.css names --backdrop-worst: the glows' brightest overlap at night
+// (light text on it), the sky's darker end by day (dark text on it). The grain over the page is
+// 4% noise and is hidden for the scan.
 const glowAsSolid =
-  "body { background: color-mix(in srgb, var(--primary) 15%, var(--background)) !important; }";
-const skyAsSolid = "body { background: var(--sky-top) !important; }";
+  "body { background: var(--backdrop-worst) !important; } body::before { display: none; }";
+const skyAsSolid = glowAsSolid;
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
@@ -30,6 +32,15 @@ const checkedByHand = [
   // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
   // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
   "#hero-title, #hero-title ~ p",
+  // A page header with the aurora behind it (components/page.tsx, `aurora`): by day each cloud is a
+  // pastel lighter than the sky, so the sky stays the worst case; at night a cloud is 12% of a
+  // direction's colour, and where two overlap at their strongest over the backdrop's brightest
+  // point --muted-foreground still reads above 4.5:1. tests/app/theme-contrast.test.ts proves both.
+  "[data-aurora-copy]",
+  // Key words in the accent's gradient (`text-gradient`): axe cannot read a colour clipped to text.
+  // Every stop of the gradient reads at 4.5:1 on the page, the card and the backdrop, in both
+  // themes (tests/app/theme-contrast.test.ts).
+  ".text-gradient",
 ];
 
 // The page's window once axe-core's script has run in it.

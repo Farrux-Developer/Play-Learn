@@ -23,7 +23,7 @@ export function Callout({ type = "tip", title, children }: CalloutProps) {
   const { icon: Icon, box } = kinds[type];
 
   return (
-    <aside className={cn("my-5 rounded-xl border p-4", box)}>
+    <aside className={cn("my-6 rounded-3xl border p-5", box)}>
       <p className="mb-1 flex items-center gap-2 font-heading font-semibold">
         <Icon aria-hidden="true" className="size-4 shrink-0" />
         {title ?? t(type)}

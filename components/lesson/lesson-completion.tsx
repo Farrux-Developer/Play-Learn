@@ -34,9 +34,9 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
   return (
     <div role="status" className="min-h-24">
       {/* Saved progress is read after the first render. */}
-      {status === undefined && <Skeleton className="h-24 rounded-xl" />}
+      {status === undefined && <Skeleton className="h-24 rounded-3xl" />}
       {status?.state === "completed" ? (
-        <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
+        <div className="flex items-center gap-3 rounded-3xl border border-success/40 bg-success/10 p-4">
           <Trophy aria-hidden="true" className="size-8 shrink-0 text-warning" />
           <div>
             <p className="font-heading text-lg font-semibold">

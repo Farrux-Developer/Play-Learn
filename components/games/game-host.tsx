@@ -232,7 +232,7 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
           progress={progress}
         />
       ) : (
-        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-xl" />
+        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-3xl" />
       )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
         <section
