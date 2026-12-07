@@ -59,7 +59,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
 
   return (
     <PageShell>
-      <PageHeader>
+      <PageHeader aurora>
         <Breadcrumbs
           items={[
             { label: t("hubTitle"), href: PLAY_PATH },

@@ -109,7 +109,7 @@ export function HintLadder({ hints, open, price, onOpen, onPay }: HintLadderProp
               key={index}
               ref={index === open - 1 ? newest : undefined}
               tabIndex={-1}
-              className="rounded-lg border border-warning/40 bg-warning/10 p-3"
+              className="rounded-2xl border border-warning/40 bg-warning/10 p-4"
             >
               <p className="text-xs font-medium text-muted-foreground">
                 {t("label", { number: index + 1 })}

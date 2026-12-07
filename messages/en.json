@@ -8,7 +8,8 @@
     "reference": "Reference"
   },
   "Theme": {
-    "toggle": "Night mode"
+    "toggle": "Night mode",
+    "hint": "Switch between day and night"
   },
   "LocaleSwitcher": {
     "label": "Language",
@@ -19,12 +20,20 @@
     }
   },
   "Home": {
-    "tracks": "Learning tracks"
+    "tracks": "Learning tracks",
+    "choose": "Choose how to learn",
+    "playTitle": "Learning worlds",
+    "playText": "A lantern robot explains in short steps, and you build bridges, platforms and paths with code.",
+    "gameTitle": "Island games",
+    "gameText": "Build a little world of HTML and CSS until it matches the sketch. The boss plays against the clock.",
+    "topics": "Lessons of the course"
   },
   "Hero": {
-    "lead": "Learn IT from scratch to professional level, one lesson at a time.",
+    "lead": "Learn IT from scratch to <accent>professional level</accent>, one lesson at a time.",
     "start": "Start learning",
-    "islands": "Floating islands of the learning directions: {titles}"
+    "islands": "Floating islands of the learning directions: {titles}",
+    "eyebrow": "Learn by playing",
+    "reference": "Open the reference"
   },
   "Progress": {
     "level": "Level {level, number}",
@@ -41,7 +50,9 @@
     "toNext": "{xp, number} XP to go until level {level, number}.",
     "bestStreak": "Best streak: {count, plural, one {# day} other {# days}}.",
     "streakAtRisk": "Solve at least one task today to keep your streak going.",
-    "crystal": "A crystal that grows as you gain experience"
+    "crystal": "A crystal that grows as you gain experience",
+    "badgeHint": "Your level, experience and streak of days in a row",
+    "empty": "Nothing yet: your first lesson earns 50 XP."
   },
   "Sync": {
     "title": "Progress sync",
@@ -676,5 +687,10 @@
     "confirmText": "It points at the last step, not at the answer. Winning here will give you {penalty, number} XP less.",
     "confirm": "Open for {penalty, number} XP",
     "cancel": "I’ll think a bit more"
+  },
+  "Sound": {
+    "toggle": "Interface sounds",
+    "on": "Sounds are on",
+    "off": "Sounds are off"
   }
 }

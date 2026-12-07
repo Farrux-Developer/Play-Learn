@@ -57,7 +57,7 @@ export function GameHud({
                       onStage(number);
                     }}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors motion-reduce:transition-none",
                       isCurrent ? "border-primary bg-primary/15" : "hover:bg-muted",
                     )}
                   >

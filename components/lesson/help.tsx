@@ -40,7 +40,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               key={index}
               ref={index === shownHints - 1 ? newestHint : undefined}
               tabIndex={-1}
-              className="rounded-lg border border-warning/40 bg-warning/10 p-3"
+              className="rounded-2xl border border-warning/40 bg-warning/10 p-4"
             >
               <p className="text-xs font-medium text-muted-foreground">
                 {t("hint", { number: index + 1 })}
@@ -85,7 +85,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               <p className="text-xs font-medium text-muted-foreground">{label}</p>
               <pre
                 tabIndex={0}
-                className="mt-1 overflow-x-auto rounded-lg border bg-background p-3 text-sm leading-6"
+                className="mt-1 overflow-x-auto rounded-2xl border bg-background p-4 text-sm leading-6"
               >
                 <code>{code}</code>
               </pre>

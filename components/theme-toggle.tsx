@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ThemeIcon } from "@/components/theme-icon";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useThemeMode } from "@/hooks/use-theme-mode";
 import { whenSceneMayStart } from "@/lib/scene-start";
 
@@ -44,28 +45,30 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon-touch"
-      className={className}
-      aria-label={t("toggle")}
-      aria-pressed={mode === undefined ? undefined : mode === "dark"}
-      onClick={() => {
-        setTheme(mode === "dark" ? "light" : "dark");
-      }}
-    >
-      {isAnimated && !hasFailed ? (
-        <SceneErrorBoundary
-          onError={() => {
-            setFailed(true);
-          }}
-        >
-          <AnimatedThemeIcon mode={mode} />
-        </SceneErrorBoundary>
-      ) : (
-        <StillIcon />
-      )}
-    </Button>
+    <Tooltip content={t("hint")}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon-touch"
+        className={className}
+        aria-label={t("toggle")}
+        aria-pressed={mode === undefined ? undefined : mode === "dark"}
+        onClick={() => {
+          setTheme(mode === "dark" ? "light" : "dark");
+        }}
+      >
+        {isAnimated && !hasFailed ? (
+          <SceneErrorBoundary
+            onError={() => {
+              setFailed(true);
+            }}
+          >
+            <AnimatedThemeIcon mode={mode} />
+          </SceneErrorBoundary>
+        ) : (
+          <StillIcon />
+        )}
+      </Button>
+    </Tooltip>
   );
 }

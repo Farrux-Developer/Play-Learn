@@ -10,6 +10,7 @@ export const layoutNamespaces = [
   "LocaleSwitcher",
   "Progress",
   "RouteError",
+  "Sound",
   "Sync",
   "Theme",
   "Tracks",

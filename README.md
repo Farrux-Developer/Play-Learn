@@ -323,5 +323,6 @@ is sent, and would refuse one it does not know yet. The learning worlds brought
 - TypeScript tasks are compiled, not type-checked: esbuild only strips the types.
 - In Uzbek a number is written as plain digits (`1250`), not grouped the Uzbek way (`1 250`):
   Chrome ships no Uzbek data for `Intl` and would write it the browser's own way instead.
-- Headings are set in Space Grotesk, which has no Cyrillic, so their Russian letters are set in
-  Inter.
+- Headings are set in Unbounded, a wide display face. Its `latin` and `cyrillic` subsets cover
+  Uzbek (ʻ and ʼ) and Russian; a long Uzbek word in a heading may break where it must
+  (`overflow-wrap: anywhere`) rather than run off a phone's screen.

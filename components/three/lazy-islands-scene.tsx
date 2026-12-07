@@ -12,7 +12,7 @@ function SceneSkeleton() {
       aria-hidden="true"
       className={cn(
         heroGrid.stage,
-        "pointer-events-none z-1 animate-pulse rounded-xl bg-foreground/5",
+        "pointer-events-none z-1 animate-pulse rounded-3xl bg-foreground/5",
       )}
     />
   );

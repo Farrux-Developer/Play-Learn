@@ -7,7 +7,7 @@ export function ChoiceRow({ className, ...props }: ComponentProps<"label">) {
   return (
     <label
       className={cn(
-        "flex min-h-11 items-center gap-3 rounded-lg border bg-background px-3 py-2 has-checked:border-primary has-enabled:cursor-pointer",
+        "flex min-h-11 items-center gap-3 rounded-2xl border bg-background px-4 py-2.5 has-checked:border-primary has-checked:bg-primary/8 has-enabled:cursor-pointer has-enabled:hover:border-primary/40",
         className,
       )}
       {...props}

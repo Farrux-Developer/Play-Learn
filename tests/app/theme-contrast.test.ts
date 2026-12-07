@@ -77,6 +77,98 @@ for (const theme of themes) {
   });
 }
 
+for (const theme of themes) {
+  describe(`${theme} theme, the soft language`, () => {
+    const { token, solid } = read(theme);
+    const backdrop = solid("backdrop-worst");
+
+    it("reads text on the backdrop's worst point, which axe stands in for its gradient", () => {
+      for (const text of ["foreground", "muted-foreground", "ring"]) {
+        expect(contrast(solid(text), backdrop), `${text} on the backdrop`).toBeGreaterThan(MINIMUM);
+      }
+    });
+
+    it("reads text on glass over the backdrop, and on the solid colour that replaces glass", () => {
+      // Glass blurs the page behind it, and nothing but the page lies behind any glass: its worst
+      // case is the backdrop's worst point.
+      const glass = flatten(token("glass"), backdrop);
+      for (const text of ["foreground", "muted-foreground", "ring"]) {
+        expect(contrast(solid(text), glass), `${text} on glass`).toBeGreaterThan(MINIMUM);
+        expect(
+          contrast(solid(text), solid("glass-solid")),
+          `${text} on solid glass`,
+        ).toBeGreaterThan(MINIMUM);
+      }
+    });
+
+    it("reads text on a card washed with any direction's colour, at its strongest corner", () => {
+      // bg-dir-wash: the card, with --tint of the direction mixed in, and --wash-glow more of it in
+      // the corner. The percentages are read from the stylesheet.
+      const percent = (name: string) => {
+        const found = new RegExp(`--${name}:\\s*([\\d.]+)%`).exec(
+          css.slice(css.search(theme === "day" ? /^:root\s*\{/m : /^\.dark\s*\{/m)),
+        );
+        if (!found?.[1]) throw new Error(`No --${name}.`);
+
+        return Number(found[1]) / 100;
+      };
+      const card = solid("card");
+      const islands = themeTokens(css, "day");
+      for (const direction of ["web", "ai", "backend", "game-dev"]) {
+        const colour = islands[`island-${direction}`];
+        if (!colour) throw new Error(direction);
+        const tinted = flatten({ rgb: colour.rgb, alpha: percent("tint") }, card);
+        const corner = flatten({ rgb: colour.rgb, alpha: percent("wash-glow") }, tinted);
+        for (const text of ["foreground", "muted-foreground"]) {
+          expect(contrast(solid(text), corner), `${text} on ${direction}`).toBeGreaterThan(MINIMUM);
+        }
+      }
+    });
+
+    it("reads text over the aurora, where two of its clouds overlap at their strongest", () => {
+      // components/fx/aurora.tsx: each cloud is a direction's colour mixed into --aurora-base by
+      // --aurora-strength, fading to nothing. By day the base is white, so the pastel is lighter than
+      // the sky; at night it is the background, so the cloud is a faint tint over the backdrop.
+      const strength =
+        Number(
+          /--aurora-strength:\s*([\d.]+)%/.exec(
+            css.slice(css.search(theme === "day" ? /^:root\s*\{/m : /^\.dark\s*\{/m)),
+          )?.[1],
+        ) / 100;
+      const base = theme === "day" ? ([255, 255, 255] as const) : solid("background");
+      const islands = themeTokens(css, "day");
+      for (const direction of ["web", "ai", "backend", "game-dev"]) {
+        const colour = islands[`island-${direction}`];
+        if (!colour) throw new Error(direction);
+        const cloud = flatten({ rgb: colour.rgb, alpha: strength }, base);
+        // The cloud at full strength over the backdrop's worst point, under a second cloud.
+        const once = theme === "day" ? cloud : flatten({ rgb: cloud, alpha: 1 }, backdrop);
+        const twice = theme === "day" ? cloud : flatten({ rgb: colour.rgb, alpha: strength }, once);
+        for (const text of ["foreground", "muted-foreground"]) {
+          expect(contrast(solid(text), twice), `${text} over ${direction}`).toBeGreaterThan(
+            MINIMUM,
+          );
+          if (theme === "day") {
+            expect(contrast(solid(text), cloud)).toBeGreaterThan(contrast(solid(text), backdrop));
+          }
+        }
+      }
+    });
+
+    it("reads every stop of the accent gradient at 4.5:1 on the page, the card and the backdrop", () => {
+      for (const stop of ["accent-from", "accent-via", "accent-to"]) {
+        for (const [name, surface] of [
+          ["background", solid("background")],
+          ["card", solid("card")],
+          ["backdrop", backdrop],
+        ] as const) {
+          expect(contrast(solid(stop), surface), `${stop} on ${name}`).toBeGreaterThan(MINIMUM);
+        }
+      }
+    });
+  });
+}
+
 describe("day theme", () => {
   const { token, solid } = read("day");
 

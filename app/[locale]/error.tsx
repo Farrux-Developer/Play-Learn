@@ -24,6 +24,7 @@ export default function RouteError({ error, retry }: RouteErrorProps) {
 
   return (
     <ProblemPage
+      kind="broken"
       title={t("title")}
       actions={
         <>

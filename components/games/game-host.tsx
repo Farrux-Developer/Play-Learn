@@ -1,5 +1,6 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { Crown, PartyPopper, RotateCcw } from "lucide-react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { GameDialog } from "@/components/game/game-dialog";
 import { GameHud } from "@/components/games/game-hud";
 import { StageBriefing } from "@/components/games/stage-briefing";
 import { RichText } from "@/components/lesson/rich-text";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { GameWords } from "@/content/game-schema";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -177,6 +178,7 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
       const isFirst = !Object.hasOwn(state.completedGameLevels, levelId);
       const xp = isFirst ? stageReward(state, island, stage) : 0;
       if (isFirst) winGameLevel(levelId);
+      celebrate();
       setVerdict({ state: "won", xp, isFirst });
     } catch (error) {
       console.error(error);
@@ -237,7 +239,7 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
           progress={progress}
         />
       ) : (
-        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-xl" />
+        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-3xl" />
       )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
         <section
@@ -317,12 +319,12 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
               </>
             )}
             {verdict.state === "won" && (
-              <div className="flex flex-col gap-3 rounded-lg border border-success p-3">
+              <div className="pop-in flex flex-col gap-3 rounded-2xl border border-success/50 bg-success/10 p-4 sm:p-5">
                 <p className="flex items-center gap-2 font-medium">
                   {isBoss ? (
-                    <Crown aria-hidden="true" className="size-5 text-warning" />
+                    <Crown aria-hidden="true" className="icon-pop size-6 text-warning" />
                   ) : (
-                    <PartyPopper aria-hidden="true" className="size-5 text-success" />
+                    <PartyPopper aria-hidden="true" className="icon-pop size-6 text-success" />
                   )}
                   {isBoss
                     ? t("bossBeaten", { boss: bossName })
@@ -345,7 +347,10 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
                 ) : (
                   <Link
                     href="/game"
-                    className="inline-flex min-h-11 items-center self-start rounded-lg border px-4 text-sm font-medium hover:bg-muted"
+                    className={cn(
+                      buttonVariants({ variant: "outline", size: "touch" }),
+                      "self-start",
+                    )}
                   >
                     {t("backToIslands")}
                   </Link>

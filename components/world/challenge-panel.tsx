@@ -1,5 +1,6 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { ArrowRight, CircleCheck, Map as MapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { RichText } from "@/components/lesson/rich-text";
@@ -39,6 +40,7 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
     if (!isLast) return;
     showScene({ crossed: true });
     winWorldLevel(level.id);
+    celebrate();
   };
 
   let body;

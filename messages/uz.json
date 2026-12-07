@@ -8,7 +8,8 @@
     "reference": "Qoʻllanma"
   },
   "Theme": {
-    "toggle": "Tungi rejim"
+    "toggle": "Tungi rejim",
+    "hint": "Kun va tun rejimini almashtirish"
   },
   "LocaleSwitcher": {
     "label": "Til",
@@ -19,12 +20,20 @@
     }
   },
   "Home": {
-    "tracks": "Oʻquv yoʻnalishlari"
+    "tracks": "Oʻquv yoʻnalishlari",
+    "choose": "Qanday oʻrganishni tanlang",
+    "playTitle": "Oʻquv olamlari",
+    "playText": "Fonar-robot qisqa qadamlar bilan tushuntiradi, siz esa kod bilan koʻprik, platforma va yoʻlaklar qurasiz.",
+    "gameTitle": "Orollar oʻyinlari",
+    "gameText": "HTML va CSS dan kichik olam yarating, toki u eskizga mos kelsin. Boss vaqtga qarshi oʻynaydi.",
+    "topics": "Kurs darslari"
   },
   "Hero": {
-    "lead": "IT sohasini noldan professional darajagacha oʻrganing — har safar bittadan dars.",
+    "lead": "IT sohasini noldan <accent>professional darajagacha</accent> oʻrganing — har safar bittadan dars.",
     "start": "Oʻqishni boshlash",
-    "islands": "Yoʻnalishlarning muallaq orollari: {titles}"
+    "islands": "Yoʻnalishlarning muallaq orollari: {titles}",
+    "eyebrow": "Oʻynab oʻrganing",
+    "reference": "Qoʻllanmani ochish"
   },
   "Progress": {
     "level": "{level}-daraja",
@@ -41,7 +50,9 @@
     "toNext": "{level}-darajagacha {xp} XP qoldi.",
     "bestStreak": "Eng uzun ketma-ketlik: {count} kun.",
     "streakAtRisk": "Ketma-ketlik uzilmasligi uchun bugun kamida bitta topshiriq bajaring.",
-    "crystal": "Tajriba ortgani sari oʻsadigan kristall"
+    "crystal": "Tajriba ortgani sari oʻsadigan kristall",
+    "badgeHint": "Darajangiz, tajribangiz va ketma-ket kunlar seriyasi",
+    "empty": "Hali boshlanmagan: birinchi dars 50 XP beradi."
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -676,5 +687,10 @@
     "confirmText": "U javobni emas, oxirgi qadamni koʻrsatadi. Bu yerdagi gʻalaba {penalty} XP kamroq beradi.",
     "confirm": "{penalty} XP evaziga ochish",
     "cancel": "Yana oʻylab koʻraman"
+  },
+  "Sound": {
+    "toggle": "Interfeys tovushlari",
+    "on": "Tovushlar yoqilgan",
+    "off": "Tovushlar oʻchirilgan"
   }
 }

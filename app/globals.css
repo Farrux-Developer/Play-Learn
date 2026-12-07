@@ -7,10 +7,10 @@
    class on <html> before the page paints; the variant matches the root itself and everything in it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens, in oklch, once for each theme: `:root` is the day and `.dark` is the night. The
-   night values are the hexes the site has always had. The day's three status colors are darker,
-   because #10b981 on white is 2.5:1 and they are used as text; tests/app/theme-contrast.test.ts
-   holds every text pair to 4.5:1 in both themes. */
+/* Design tokens, in oklch, once for each theme: `:root` is the day, a warm light, and `.dark` is
+   the night, a deep indigo. The language behind them is in
+   docs/superpowers/specs/2026-12-07-soft-visual-language-design.md. tests/app/theme-contrast.test.ts
+   holds every text pair to 4.5:1 in both themes, on glass and under the gradient accents too. */
 :root {
   color-scheme: light;
 
@@ -28,35 +28,56 @@
   --success-foreground: oklch(1 0 0);
   --warning-foreground: oklch(1 0 0);
 
-  /* Neutrals: blue-tinted grays that sit well next to the accent. */
-  --background: oklch(0.9842 0.0034 247.86);
-  --foreground: oklch(0.2077 0.0398 265.75);
-  --card: oklch(1 0 0);
+  /* Neutrals: a warm cream page, near-white cards, and a deep indigo ink. */
+  --background: oklch(0.985 0.012 85);
+  --foreground: oklch(0.24 0.06 278);
+  --card: oklch(0.995 0.006 85);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.9378 0.0126 255.51);
-  --muted-foreground: oklch(0.4455 0.0374 257.28);
+  --muted: oklch(0.95 0.016 80);
+  --muted-foreground: oklch(0.45 0.05 278);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.2077 0.0398 265.75 / 12%);
-  --input: oklch(0.2077 0.0398 265.75 / 20%);
+  --border: oklch(0.24 0.06 278 / 10%);
+  --input: oklch(0.24 0.06 278 / 18%);
   /* The primary, darker: focus rings and links stand out on light surfaces. */
   --ring: oklch(0.4369 0.1722 262.88);
+
+  /* Glass: a translucent card for small surfaces with no canvas behind them, and the solid colour
+     that a browser without backdrop-filter shows instead. */
+  --glass: oklch(1 0 0 / 62%);
+  --glass-solid: var(--card);
+
+  /* The gradient that accents a few key words: deep stops on the light page. */
+  --accent-from: oklch(0.46 0.2 262);
+  --accent-via: oklch(0.45 0.22 295);
+  --accent-to: oklch(0.47 0.17 330);
+
+  /* Shadows are tinted with the ink, never black: two strengths of one hue. */
+  --shadow-near: oklch(0.3 0.08 278 / 7%);
+  --shadow-far: oklch(0.3 0.08 278 / 10%);
+  --glow: oklch(0.6 0.18 270 / 22%);
+
+  /* The grain over the page: an SVG noise, painted once. */
+  --grain-opacity: 0.035;
 
   /* The sky behind the top of the page, and the one that the 3D scenes draw. */
   --sky-top: oklch(0.88 0.05 245);
   --sky-horizon: oklch(0.93 0.055 55);
-  --backdrop: linear-gradient(
-    to bottom,
-    var(--sky-top),
-    var(--sky-horizon) 20rem,
-    transparent 36rem
-  );
+  /* The day's page: the sky, warming into the cream, with soft pastel clouds of the directions. */
+  --backdrop:
+    radial-gradient(40rem 22rem at 12% 8rem, oklch(0.93 0.06 300 / 55%), transparent),
+    radial-gradient(36rem 20rem at 92% 14rem, oklch(0.94 0.06 165 / 45%), transparent),
+    linear-gradient(to bottom, var(--sky-top), var(--sky-horizon) 20rem, transparent 38rem);
+  /* What text behind which the backdrop lies has to be readable on: its darkest point. axe stands
+     it in for the gradient (tests/e2e/helpers/axe.ts), and the contrast test measures it. */
+  --backdrop-worst: var(--sky-top);
 
-  /* The four islands of the game, the same in both themes: the top of an island, its side, and
-     the rock that hangs under it. lib/design-tokens.ts mirrors them for the 3D scenes (the
-     carousel's previews and the game's biomes), and a test keeps the two in step. */
+  /* The four directions, the same in both themes: the top of an island, its side, and the rock
+     that hangs under it. lib/design-tokens.ts mirrors them for the 3D scenes (the carousel's
+     previews and the game's biomes), and a test keeps the two in step. Web is blue, AI violet,
+     Backend emerald, Game Dev amber. */
   --island-web: oklch(0.7137 0.1434 254.62);
   --island-web-side: oklch(0.4244 0.1809 265.64);
   --island-web-rock: oklch(0.2823 0.0874 267.94);
@@ -70,7 +91,15 @@
   --island-game-dev-side: oklch(0.5553 0.1455 49);
   --island-game-dev-rock: oklch(0.4137 0.1054 45.9);
 
-  --radius: 0.625rem;
+  /* A direction's pastel: its colour washed into the card, for the fills of its surfaces. */
+  --tint: 16%;
+  /* How strongly the aurora's clouds colour the page: pastel by day. */
+  --aurora-strength: 30%;
+  --aurora-base: oklch(1 0 0);
+  /* How strongly a washed card glows in its corner. */
+  --wash-glow: 22%;
+
+  --radius: 0.75rem;
 }
 
 .dark {
@@ -87,38 +116,74 @@
   --success-foreground: var(--background);
   --warning-foreground: var(--background);
 
-  --background: oklch(0.1802 0.0325 266.62);
-  --foreground: oklch(0.9683 0.0069 247.9);
-  --card: oklch(0.2204 0.0416 264.83);
+  /* A deep indigo night. */
+  --background: oklch(0.17 0.045 280);
+  --foreground: oklch(0.97 0.01 280);
+  --card: oklch(0.215 0.05 280);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.2795 0.0368 260.03);
-  --muted-foreground: oklch(0.7107 0.0351 256.79);
+  --muted: oklch(0.27 0.048 280);
+  --muted-foreground: oklch(0.79 0.04 280);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: oklch(0.85 0.06 280 / 11%);
+  --input: oklch(0.85 0.06 280 / 17%);
   /* A light tint of the primary, so focus rings stand out on dark surfaces. */
   --ring: oklch(0.7958 0.0968 262.88);
 
+  --glass: oklch(0.25 0.055 280 / 58%);
+  --glass-solid: var(--card);
+
+  /* Light pastel stops on the dark page. */
+  --accent-from: oklch(0.82 0.11 245);
+  --accent-via: oklch(0.8 0.13 295);
+  --accent-to: oklch(0.84 0.11 340);
+
+  --shadow-near: oklch(0.08 0.03 280 / 40%);
+  --shadow-far: oklch(0.08 0.03 280 / 55%);
+  --glow: oklch(0.62 0.2 275 / 35%);
+
+  --grain-opacity: 0.045;
+
   --sky-top: oklch(0.1413 0.0257 264.81);
   --sky-horizon: oklch(0.28 0.0783 265.58);
-  /* A soft glow of the accent behind the top of the page. */
-  --backdrop: radial-gradient(
-    60rem 30rem at 50% -10rem,
-    color-mix(in oklab, var(--primary) 15%, transparent),
-    transparent
-  );
+  /* Soft glows of the accent and of the AI's violet behind the top of the page. */
+  --backdrop:
+    radial-gradient(
+      50rem 28rem at 25% -8rem,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      40rem 26rem at 85% -4rem,
+      color-mix(in oklab, var(--secondary) 14%, transparent),
+      transparent
+    );
+  /* The brightest point of that backdrop, where the two glows overlap: light text is judged on it. */
+  --backdrop-worst: oklch(0.27 0.09 279);
+
+  --tint: 10%;
+  --wash-glow: 11%;
+  /* Faint at night, so that light text over them keeps its contrast. */
+  --aurora-strength: 12%;
+  --aurora-base: var(--background);
 }
 
-/* Expose the tokens as Tailwind utilities: bg-primary, text-success, font-heading... */
+/* Expose the tokens as Tailwind utilities: bg-primary, text-success, font-heading, shadow-soft... */
 @theme inline {
-  /* next/font sets --font-inter and --font-space-grotesk in the root layout.
-     Space Grotesk has no Cyrillic glyphs, so headings fall back to Inter for them. */
+  /* next/font sets --font-inter and --font-unbounded in the root layout. Unbounded has Latin with
+     the Uzbek signs ʻ and ʼ, and Cyrillic; Inter sets the text. */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading:
-    var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid sizes for the wide display face: from a phone to a desktop without a breakpoint. */
+  --text-display: clamp(2rem, 1.2rem + 3.6vw, 4rem);
+  --text-display--line-height: 1.08;
+  --text-title: clamp(1.6rem, 1.25rem + 1.5vw, 2.5rem);
+  --text-title--line-height: 1.15;
+  --text-heading: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  --text-heading--line-height: 1.3;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -142,6 +207,10 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-glass: var(--glass);
+  /* The colour of the direction an element belongs to (`dir-web`... set --dir): bg-dir, text-dir-ink. */
+  --color-dir: var(--dir);
+  --color-dir-ink: var(--dir-ink);
   --color-sky-top: var(--sky-top);
   --color-sky-horizon: var(--sky-horizon);
   --color-island-web: var(--island-web);
@@ -157,16 +226,23 @@
   --color-island-game-dev-side: var(--island-game-dev-side);
   --color-island-game-dev-rock: var(--island-game-dev-rock);
 
+  /* Three steps of depth, each two or three layered shadows in the ink's hue. */
+  --shadow-soft: 0 1px 2px var(--shadow-near), 0 6px 16px -6px var(--shadow-far);
+  --shadow-lifted:
+    0 1px 2px var(--shadow-near), 0 10px 24px -8px var(--shadow-far),
+    0 28px 56px -20px var(--shadow-far);
+  --shadow-glow: 0 1px 2px var(--shadow-near), 0 12px 36px -8px var(--glow);
+
   /* Two widths for the whole site. The header and every page share `max-w-page`, so their edges
      line up; text that is read at length, lesson theory, stays within `max-w-reading`. */
-  --container-page: 64rem;
+  --container-page: 72rem;
   --container-reading: 48rem;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-2xl: calc(var(--radius) * 1.6);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 }
@@ -194,6 +270,18 @@
     /* The sky or the glow behind the top of the page, whichever the theme has. */
     background-image: var(--backdrop);
     background-repeat: no-repeat;
+  }
+
+  /* The grain: a fixed, inert layer of noise over the page's background and under its content.
+     It is painted once and never moves. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
   /* The sun and moon of the theme button, from one variable: 0 is the sun, 1 the moon. The class
@@ -247,6 +335,435 @@
   h4,
   h5,
   h6 {
-    @apply font-heading font-semibold tracking-tight;
+    @apply font-heading font-semibold;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    /* A long Uzbek word breaks rather than widens its box. */
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The language's own utilities. Each one is a token of the design system: components take them by
+   name, and tests/app/design-system.test.ts keeps ad-hoc values out. */
+
+/* A direction's colour for the element and everything in it: `dir-web`, `dir-ai`, `dir-backend`,
+   `dir-game-dev`. `--dir` is the colour, `--dir-soft` its pastel over the card. */
+@utility dir-web {
+  --dir: var(--island-web);
+  --dir-deep: var(--island-web-side);
+  --dir-ink: var(--island-web-rock);
+  --dir-soft: color-mix(in oklab, var(--island-web) var(--tint), var(--card));
+}
+@utility dir-ai {
+  --dir: var(--island-ai);
+  --dir-deep: var(--island-ai-side);
+  --dir-ink: var(--island-ai-rock);
+  --dir-soft: color-mix(in oklab, var(--island-ai) var(--tint), var(--card));
+}
+@utility dir-backend {
+  --dir: var(--island-backend);
+  --dir-deep: var(--island-backend-side);
+  --dir-ink: var(--island-backend-rock);
+  --dir-soft: color-mix(in oklab, var(--island-backend) var(--tint), var(--card));
+}
+@utility dir-game-dev {
+  --dir: var(--island-game-dev);
+  --dir-deep: var(--island-game-dev-side);
+  --dir-ink: var(--island-game-dev-rock);
+  --dir-soft: color-mix(in oklab, var(--island-game-dev) var(--tint), var(--card));
+}
+
+/* A surface washed with its direction's pastel, from the corner where its light comes in. */
+@utility bg-dir-wash {
+  background-color: var(--card);
+  background-image:
+    radial-gradient(
+      28rem 16rem at 100% 0%,
+      color-mix(in oklab, var(--dir, var(--primary)) var(--wash-glow), transparent),
+      transparent
+    ),
+    linear-gradient(to bottom right, var(--dir-soft, var(--card)), var(--card) 70%);
+}
+
+/* Glass, only on small surfaces with nothing but the page behind them: never over a canvas. Without
+   backdrop-filter it is the solid card colour, so its text is judged on that. */
+@utility glass {
+  background-color: var(--glass-solid);
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: var(--glass);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+}
+
+/* A border drawn as a gradient: the element's own background stays, and a 1 px ring of the accent's
+   gradient lies over its edge. */
+@utility border-gradient {
+  border-color: transparent;
+  background-clip: padding-box;
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--dir, var(--accent-from)) 70%, transparent),
+      transparent 40%,
+      transparent 60%,
+      color-mix(in oklab, var(--accent-via) 55%, transparent)
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+}
+
+/* Key words in the accent's gradient. Their `color` is the gradient's middle stop, which is what a
+   browser that cannot clip a background to text shows. */
+@utility text-gradient {
+  color: var(--accent-via);
+  background-image: linear-gradient(
+    100deg,
+    var(--accent-from),
+    var(--accent-via) 55%,
+    var(--accent-to)
+  );
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* An underline that grows from the left on hover and focus: a scaled line, nothing reflows. */
+@utility link-underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.15em;
+    height: 2px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--accent-from), var(--accent-via));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+}
+
+/* A soft lift on hover for something that is a link or a button as a whole, with a glow that fades
+   in under it: a pseudo-element's opacity, never an animated shadow. */
+@utility lift {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-glow);
+    opacity: 0;
+    pointer-events: none;
+  }
+  &:hover::before,
+  &:focus-within::before {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    &::before {
+      transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    &:hover,
+    &:focus-within {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+/* A cloud of the aurora: a direction's pastel fading out from its middle. By day the pastel is the
+   colour washed into white, so it is lighter than the sky it lies on and only raises the contrast
+   of the dark text over it; at night it is a faint tint of the background. */
+@utility aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--dir) var(--aurora-strength), var(--aurora-base)),
+    transparent
+  );
+}
+
+/* A floating dot of a direction's colour. */
+@utility particle {
+  background: var(--dir);
+  opacity: 0.55;
+}
+
+/* The light of a border beam: one bright arc of the accent's gradient. */
+@utility beam-gradient {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 250deg,
+    var(--accent-from) 290deg,
+    var(--accent-via) 320deg,
+    var(--accent-to) 345deg,
+    transparent 360deg
+  );
+}
+
+/* Lenis (components/fx/smooth-scroll.tsx) sets these classes on <html> while it runs. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Motion, all of it on transform and opacity, and none of it under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* An icon that comes alive when the thing it belongs to is hovered or focused. */
+  .group:hover .icon-wiggle,
+  .group:focus-visible .icon-wiggle,
+  .group:focus-within .icon-wiggle {
+    animation: wiggle 0.6s ease-in-out;
+  }
+
+  .group:hover .icon-nudge,
+  .group:focus-visible .icon-nudge,
+  .group:focus-within .icon-nudge {
+    animation: nudge 0.7s ease-in-out infinite;
+  }
+
+  .group:hover .icon-pop,
+  .group:focus-visible .icon-pop,
+  .group:focus-within .icon-pop {
+    animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* A panel that arrives with good news (a stage won, a level won): it springs in from a little
+     smaller. Its own icon pops with it. */
+  .pop-in {
+    animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .pop-in .icon-pop {
+    animation: pop 0.6s 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* Reveal on scroll, where the browser can tie an animation to it. An element that is already on
+     screen when the page loads is past its range, so it shows whole: nothing above the fold starts
+     hidden. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .reveal-word {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 4%) entry calc(55% + var(--i, 0) * 4%);
+    }
+  }
+
+  .float-slow {
+    animation: float 9s ease-in-out infinite;
+  }
+
+  .drift {
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+
+  .marquee-track {
+    animation: marquee var(--marquee-duration, 40s) linear infinite;
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .beam {
+    animation: spin var(--beam-duration, 6s) linear infinite;
+  }
+
+  .shimmer::after {
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  .word-rise {
+    animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+  }
+}
+
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* `translate`, not `transform`: a revealed card keeps its own transform free for its lift and tilt. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-6%, -4%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 5%, 0) scale(1.15);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Page transitions (components/fx/page-transition.tsx): the old page fades and sinks a little, the
+   new one rises into its place. The header keeps its own name, so it stays still. */
+::view-transition-old(page) {
+  animation: 0.18s ease-in both page-out;
+}
+
+::view-transition-new(page) {
+  animation: 0.32s cubic-bezier(0.22, 1, 0.36, 1) both page-in;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The halo of the custom cursor (components/fx/cursor-follower.tsx). */
+.cursor-ring {
+  border: 1.5px solid color-mix(in oklab, var(--accent-via) 60%, transparent);
+  background: color-mix(in oklab, var(--accent-from) 10%, transparent);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-ring {
+    transition: opacity 0.3s;
   }
 }

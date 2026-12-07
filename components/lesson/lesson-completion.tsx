@@ -1,7 +1,9 @@
 "use client";
 
+import { celebrate } from "@/lib/celebrate";
 import { Circle, CircleCheck, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
 import { cardVariants } from "@/components/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLessonStatus } from "@/hooks/use-learner";
@@ -30,14 +32,32 @@ function Requirement({ done, text }: { done: boolean; text: string }) {
 export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
   const t = useTranslations("Lesson.completion");
   const status = useLessonStatus(lesson);
+  const state = status?.state;
+  // What the lesson was when this page first knew it: a lesson finished on an earlier visit is not
+  // celebrated again.
+  const firstState = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (state === undefined) return;
+    if (firstState.current === undefined) {
+      firstState.current = state;
+      return;
+    }
+    if (state === "completed" && firstState.current !== "completed") {
+      firstState.current = state;
+      celebrate();
+    }
+  }, [state]);
 
   return (
     <div role="status" className="min-h-24">
       {/* Saved progress is read after the first render. */}
-      {status === undefined && <Skeleton className="h-24 rounded-xl" />}
+      {status === undefined && <Skeleton className="h-24 rounded-3xl" />}
       {status?.state === "completed" ? (
-        <div className="flex items-center gap-3 rounded-xl border border-success/40 bg-success/10 p-4">
-          <Trophy aria-hidden="true" className="size-8 shrink-0 text-warning" />
+        <div className="group flex items-center gap-4 rounded-3xl border border-success/40 bg-success/10 p-5 shadow-soft">
+          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-warning/15">
+            <Trophy aria-hidden="true" className="icon-wiggle size-8 text-warning" />
+          </span>
           <div>
             <p className="font-heading text-lg font-semibold">
               {t("completed", { xp: LESSON_XP })}

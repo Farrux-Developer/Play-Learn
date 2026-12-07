@@ -61,19 +61,26 @@ test.describe("home page", () => {
     await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
   });
 
-  test("sets headings in Space Grotesk, and their Cyrillic in Inter", async ({ page }) => {
+  test("sets headings in Unbounded, which has the Cyrillic of the Russian ones", async ({
+    page,
+  }) => {
     const families = await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
       getComputedStyle(heading)
         .fontFamily.split(",")
         .map((name) => name.trim()),
     );
+    const cyrillic = await page.evaluate(async () => {
+      await document.fonts.ready;
 
-    // Space Grotesk has no Cyrillic, so a letter it lacks goes to the next font in the list, and
-    // that has to be Inter. A stand-in for Space Grotesk made of a local font, which next/font
-    // adds by default, would come first and keep those letters: in Arial, wherever Arial is.
-    expect(families.at(0)).toContain("Space Grotesk");
-    expect(families.at(1)).toContain("Inter");
-    expect(families.at(1)).not.toContain("Fallback");
+      return [...document.fonts].some(
+        (face) => face.family.includes("Unbounded") && /U\+0?4[0-4]/i.test(face.unicodeRange),
+      );
+    });
+
+    // The first family is Unbounded itself, and it has a face for Cyrillic: a Russian heading is
+    // not handed to another font.
+    expect(families.at(0)).toContain("Unbounded");
+    expect(cyrillic).toBe(true);
   });
 
   test("paints the primary action in the electric-blue accent", async ({ page }) => {

@@ -8,12 +8,14 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". Behind the top of every page is a gradient, the night's glow or the
-// day's sky, so for the scan the body takes the colour of it that is worst for text: the glow's
-// brightest at night (light text on it), the sky's darker end by day (dark text on it).
+// such text as "incomplete". Behind the top of every page is a gradient, the night's glows or the
+// day's sky with its pastel clouds, so for the scan the body takes the colour of it that is worst
+// for text, which app/globals.css names --backdrop-worst: the glows' brightest overlap at night
+// (light text on it), the sky's darker end by day (dark text on it). The grain over the page is
+// 4% noise and is hidden for the scan.
 const glowAsSolid =
-  "body { background: color-mix(in srgb, var(--primary) 15%, var(--background)) !important; }";
-const skyAsSolid = "body { background: var(--sky-top) !important; }";
+  "body { background: var(--backdrop-worst) !important; } body::before { display: none; }";
+const skyAsSolid = glowAsSolid;
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.

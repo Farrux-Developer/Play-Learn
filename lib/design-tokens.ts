@@ -10,8 +10,8 @@ export const palette = {
 
 // The page background and text colors, for shading and tinting inside the scenes.
 export const neutrals = {
-  background: "#0b1120",
-  foreground: "#f1f5f9",
+  background: "#0c0c22",
+  foreground: "#f3f4fc",
 } as const;
 
 // The sky behind the 3D scenes, at night and by day: the top, and the horizon the fog fades to.
