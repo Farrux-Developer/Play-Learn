@@ -405,6 +405,26 @@
       "sign": "Lavha: “{text}”.",
       "noSign": "Lavha boʻsh.",
       "crossed": "Koʻprik tayyor: qahramon narigi orolga oʻtdi."
+    },
+    "blocks": {
+      "instructions": "Bloklar — tugmalar. Patnisdagi blokni bosing yoki uni koʻprikka sudrab olib boring. Klaviaturada: Enter yoki boʻshliq blokni koʻtaradi, yuqori va pastki strelkalar uning joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi, Enter yoki boʻshliq qoʻyadi, Escape bekor qiladi.",
+      "tray": "Patnis",
+      "bridge": "Koʻprik",
+      "empty": "Koʻprik boʻsh: blokni bu yerga sudrang yoki patnisda uni bosing.",
+      "trayEmpty": "Hamma bloklar koʻprikda.",
+      "depth": "ichma-ichlik {depth}",
+      "up": "Yuqoriga: {block}",
+      "down": "Pastga: {block}",
+      "nest": "Chuqurroq joylash: {block}",
+      "unnest": "Bir pogʻona tashqariga: {block}",
+      "toTray": "Patnisga qaytarish: {block}",
+      "picked": "{block} koʻtarildi. Yuqori va pastki strelkalar joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi. Enter yoki boʻshliq — qoʻyish, Escape — bekor qilish.",
+      "moved": "{block}: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
+      "dropped": "{block} qoʻyildi: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
+      "cancelled": "Bekor qilindi: {block} oʻz joyiga qaytdi.",
+      "removed": "{block} patnisga qaytdi.",
+      "result": "Koʻprik kerakli bloklardan toʻgʻri tartibda qurildi",
+      "notYet": "Hali emas: tartibni, ichma-ichlikni va ortiqcha bloklarni tekshiring."
     }
   }
 }

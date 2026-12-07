@@ -6,6 +6,7 @@ import { RichText } from "@/components/lesson/rich-text";
 import { CourseLink } from "@/components/tracks/course-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Challenge, Level } from "@/content/world-schema";
+import { BlocksChallengeBody } from "@/components/world/blocks-challenge";
 import { CodeChallengeBody } from "@/components/world/code-challenge";
 import { Hints } from "@/components/world/hints";
 import { WebChallengeBody } from "@/components/world/web-challenge";
@@ -40,11 +41,11 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
     winWorldLevel(level.id);
   };
 
-  let body = null;
+  let body;
   if (challenge.kind === "web") body = <WebChallengeBody challenge={challenge} onSolve={onSolve} />;
   else if (challenge.kind === "code") {
     body = <CodeChallengeBody challenge={challenge} onSolve={onSolve} />;
-  }
+  } else body = <BlocksChallengeBody challenge={challenge} onSolve={onSolve} />;
 
   return (
     <div className="flex flex-col gap-4">

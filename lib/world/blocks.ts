@@ -45,3 +45,30 @@ export function nestBlock(
     at === index ? { ...item, depth: Math.max(0, Math.min(item.depth + change, deepest)) } : item,
   );
 }
+
+// Repairs the depths after a move: the first block at 0, and each block at most one level under
+// the block before it.
+export function settleDepths(arrangement: readonly Placement[]): Placement[] {
+  const settled: Placement[] = [];
+  for (const item of arrangement) {
+    const deepest = settled.length > 0 ? settled[settled.length - 1].depth + 1 : 0;
+    settled.push({ ...item, depth: Math.max(0, Math.min(item.depth, deepest)) });
+  }
+
+  return settled;
+}
+
+// Puts `block` at the place `index` (clamped) at `depth`, taking it out first if it is already
+// there: what a drop does.
+export function placeBlock(
+  arrangement: readonly Placement[],
+  block: string,
+  index: number,
+  depth: number,
+): Placement[] {
+  const rest = arrangement.filter((item) => item.block !== block);
+  const at = Math.max(0, Math.min(index, rest.length));
+  rest.splice(at, 0, { block, depth });
+
+  return settleDepths(rest);
+}

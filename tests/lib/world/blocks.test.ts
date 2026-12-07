@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { BlocksChallenge, Placement } from "@/content/world-schema";
-import { isArrangementAccepted, moveBlock, nestBlock } from "@/lib/world/blocks";
+import {
+  isArrangementAccepted,
+  moveBlock,
+  nestBlock,
+  placeBlock,
+  settleDepths,
+} from "@/lib/world/blocks";
 
 const challenge: BlocksChallenge = {
   id: "world-web-skeleton-1",
@@ -73,5 +79,41 @@ describe("nestBlock", () => {
   it("never unnests below zero", () => {
     expect(nestBlock(at(["html", 0]), 0, -1)).toEqual(at(["html", 0]));
     expect(nestBlock(at(["html", 0], ["body", 1]), 1, -1)).toEqual(at(["html", 0], ["body", 0]));
+  });
+});
+
+describe("settleDepths", () => {
+  it("keeps the first block at 0 and each block at most one under the one before it", () => {
+    expect(settleDepths(at(["body", 1], ["h1", 3], ["div", 0], ["html", 2]))).toEqual(
+      at(["body", 0], ["h1", 1], ["div", 0], ["html", 1]),
+    );
+  });
+
+  it("leaves a valid arrangement as it is", () => {
+    const valid = at(["html", 0], ["body", 1], ["h1", 2], ["div", 1]);
+
+    expect(settleDepths(valid)).toEqual(valid);
+  });
+});
+
+describe("placeBlock", () => {
+  it("puts a block in at a place and a depth, within the rules", () => {
+    expect(placeBlock(at(["html", 0], ["body", 1]), "h1", 2, 5)).toEqual(
+      at(["html", 0], ["body", 1], ["h1", 2]),
+    );
+    expect(placeBlock(at(["html", 0], ["body", 1]), "div", 0, 3)).toEqual(
+      at(["div", 0], ["html", 0], ["body", 1]),
+    );
+  });
+
+  it("moves a block that is already there instead of doubling it", () => {
+    expect(placeBlock(at(["html", 0], ["body", 1], ["h1", 2]), "html", 2, 0)).toEqual(
+      at(["body", 0], ["h1", 1], ["html", 0]),
+    );
+  });
+
+  it("clamps the place to the list", () => {
+    expect(placeBlock(at(["html", 0]), "body", 9, 1)).toEqual(at(["html", 0], ["body", 1]));
+    expect(placeBlock(at(["html", 0]), "body", -3, 0)).toEqual(at(["body", 0], ["html", 0]));
   });
 });

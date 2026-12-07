@@ -405,6 +405,26 @@
       "sign": "Sign: “{text}”.",
       "noSign": "The sign is empty.",
       "crossed": "The bridge is ready: the character has crossed to the far island."
+    },
+    "blocks": {
+      "instructions": "Blocks are buttons. Press a block in the tray or drag it onto the bridge. With the keyboard: Enter or Space picks a block up, the up and down arrows change its place, left and right its nesting, Enter or Space puts it down, Escape cancels.",
+      "tray": "Tray",
+      "bridge": "Bridge",
+      "empty": "The bridge is empty: drag a block here or press one in the tray.",
+      "trayEmpty": "Every block is on the bridge.",
+      "depth": "nesting {depth, number}",
+      "up": "Up: {block}",
+      "down": "Down: {block}",
+      "nest": "Nest deeper: {block}",
+      "unnest": "Move out a level: {block}",
+      "toTray": "Back to the tray: {block}",
+      "picked": "{block} picked up. The up and down arrows change its place, left and right its nesting. Enter or Space puts it down, Escape cancels.",
+      "moved": "{block}: place {position, number} of {total, number}, nesting {depth, number}.",
+      "dropped": "{block} put down: place {position, number} of {total, number}, nesting {depth, number}.",
+      "cancelled": "Cancelled: {block} is back where it was.",
+      "removed": "{block} is back in the tray.",
+      "result": "The bridge is built of the right blocks in the right order",
+      "notYet": "Not yet: check the order, the nesting and any extra blocks."
     }
   }
 }
