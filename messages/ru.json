@@ -367,6 +367,44 @@
     "reference": "Подробнее в справочнике: «{title}»",
     "playLevel": "Пройти как уровень: «{title}»",
     "worldNotFound": "Мир не найден",
-    "levelNotFound": "Уровень не найден"
+    "levelNotFound": "Уровень не найден",
+    "player": {
+      "region": "Ход уровня",
+      "hud": "Ваш прогресс в игре",
+      "step": "Шаг {step, number} из {total, number}",
+      "next": "Далее",
+      "toChallenge": "К задаче",
+      "skip": "Сразу к задаче",
+      "nextChallenge": "Следующая задача",
+      "solved": "Задача решена.",
+      "won": "Уровень пройден!",
+      "nextLevel": "Следующий уровень: {title}",
+      "toMap": "Вернуться к карте",
+      "fixedHtml": "Страница (HTML): её менять не нужно",
+      "fixedCss": "Стили (CSS): их менять не нужно",
+      "editorWeb": "Ваш {part}",
+      "editorCode": "Ваш код (JavaScript)"
+    },
+    "hints": {
+      "open": "Подсказка {number, number} из 3",
+      "last": "Последняя подсказка: −{penalty, number} XP",
+      "lastFree": "Последняя подсказка",
+      "label": "Подсказка {number, number}",
+      "confirmTitle": "Открыть последнюю подсказку?",
+      "confirmText": "Она подскажет последний шаг, но не ответ. За этот уровень вы получите на {penalty, number} XP меньше.",
+      "confirm": "Открыть за {penalty, number} XP",
+      "cancel": "Ещё подумаю"
+    },
+    "notes": {
+      "bridge": "Мост: на месте {solid, number} из {total, plural, one {# доски} other {# досок}}.",
+      "cracked": "Треснувших досок: {count, number}.",
+      "platform": "Платформа: {width, number} на {depth, number} м.",
+      "noPlatform": "Платформы нет: её не видно на странице.",
+      "stones": "Камни: {count, number}, последний в {reach, number} м от первого.",
+      "noStones": "Камни: ни одного не видно на странице.",
+      "sign": "Табличка: «{text}».",
+      "noSign": "Табличка пуста.",
+      "crossed": "Мост готов: персонаж перешёл на дальний остров."
+    }
   }
 }

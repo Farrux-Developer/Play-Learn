@@ -367,6 +367,44 @@
     "reference": "More in the reference: “{title}”",
     "playLevel": "Play it as a level: “{title}”",
     "worldNotFound": "World not found",
-    "levelNotFound": "Level not found"
+    "levelNotFound": "Level not found",
+    "player": {
+      "region": "Level progress",
+      "hud": "Your progress in the game",
+      "step": "Step {step, number} of {total, number}",
+      "next": "Next",
+      "toChallenge": "To the task",
+      "skip": "Skip to the task",
+      "nextChallenge": "Next task",
+      "solved": "Task solved.",
+      "won": "Level complete!",
+      "nextLevel": "Next level: {title}",
+      "toMap": "Back to the map",
+      "fixedHtml": "The page (HTML): no need to change it",
+      "fixedCss": "The styles (CSS): no need to change them",
+      "editorWeb": "Your {part}",
+      "editorCode": "Your code (JavaScript)"
+    },
+    "hints": {
+      "open": "Hint {number, number} of 3",
+      "last": "Last hint: −{penalty, number} XP",
+      "lastFree": "Last hint",
+      "label": "Hint {number, number}",
+      "confirmTitle": "Open the last hint?",
+      "confirmText": "It points at the last step, not at the answer. This level will give you {penalty, number} XP less.",
+      "confirm": "Open for {penalty, number} XP",
+      "cancel": "I’ll think a bit more"
+    },
+    "notes": {
+      "bridge": "Bridge: {solid, number} of {total, plural, one {# plank} other {# planks}} in place.",
+      "cracked": "Cracked planks: {count, number}.",
+      "platform": "Platform: {width, number} by {depth, number} m.",
+      "noPlatform": "No platform: it is not visible on the page.",
+      "stones": "Stones: {count, number}, the last {reach, number} m from the first.",
+      "noStones": "Stones: none visible on the page.",
+      "sign": "Sign: “{text}”.",
+      "noSign": "The sign is empty.",
+      "crossed": "The bridge is ready: the character has crossed to the far island."
+    }
   }
 }

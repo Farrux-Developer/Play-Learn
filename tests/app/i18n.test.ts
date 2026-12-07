@@ -1,7 +1,12 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { gameNamespaces, layoutNamespaces, lessonNamespaces } from "@/i18n/messages";
+import {
+  gameNamespaces,
+  layoutNamespaces,
+  lessonNamespaces,
+  worldNamespaces,
+} from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
@@ -43,13 +48,28 @@ describe("the application's source", () => {
 });
 
 // A Client Component reads only the messages that a provider handed to the browser: the layout's
-// on every page, the lesson's and the game's on their own pages (i18n/messages.ts).
+// on every page, the lesson's, the game's and a level's on their own pages (i18n/messages.ts).
 describe("the messages a browser gets", () => {
   const everywhere: readonly string[] = layoutNamespaces;
+  // A level's challenges reuse the lesson's editor and checks, so its page brings the lesson's
+  // namespaces too, and its components may read them.
   const homes = [
-    { namespaces: lessonNamespaces as readonly string[], folder: "components/lesson/" },
-    { namespaces: gameNamespaces as readonly string[], folder: "components/game/" },
+    {
+      namespaces: lessonNamespaces as readonly string[],
+      folders: ["components/lesson/", "components/world/"],
+    },
+    { namespaces: gameNamespaces as readonly string[], folders: ["components/game/"] },
+    { namespaces: worldNamespaces as readonly string[], folders: ["components/world/"] },
   ];
+  const pages = [
+    lessonNamespaces,
+    gameNamespaces,
+    worldNamespaces,
+  ] as readonly (readonly string[])[];
+  const foldersOf = (namespace: string) =>
+    homes
+      .filter(({ namespaces }) => namespaces.includes(namespace))
+      .flatMap(({ folders }) => folders);
   // useTranslations("Lesson.quiz") reads the namespace Lesson.
   const uses = [...sources].flatMap(([file, source]) =>
     [...source.matchAll(/useTranslations(?:<[^>]*>)?\(\s*"([A-Za-z]+)/g)].map(([, namespace]) => ({
@@ -67,7 +87,7 @@ describe("the messages a browser gets", () => {
   });
 
   it("include every namespace that a Client Component reads", () => {
-    const provided = new Set([...everywhere, ...lessonNamespaces, ...gameNamespaces]);
+    const provided = new Set([...everywhere, ...pages.flat()]);
     const missing = uses
       .filter(({ isClient, namespace }) => isClient && !provided.has(namespace))
       .map(({ file, namespace }) => `${file}: ${namespace}`);
@@ -76,21 +96,25 @@ describe("the messages a browser gets", () => {
   });
 
   it("are read only under the page that brings them", () => {
-    const astray = homes.flatMap(({ namespaces, folder }) =>
-      uses
-        .filter(({ file, namespace }) => namespaces.includes(namespace) && !file.startsWith(folder))
-        // Server Components read every message: the page itself, and the theory's elements.
-        .filter(({ isClient }) => isClient)
-        .map(({ file, namespace }) => `${file}: ${namespace}`),
-    );
+    const astray = uses
+      .filter(({ file, namespace }) => {
+        const folders = foldersOf(namespace);
+
+        return folders.length > 0 && !folders.some((folder) => file.startsWith(folder));
+      })
+      // Server Components read every message: the page itself, and the theory's elements.
+      .filter(({ isClient }) => isClient)
+      .map(({ file, namespace }) => `${file}: ${namespace}`);
 
     expect(astray).toEqual([]);
   });
 
-  it("are each handed over once", () => {
-    const all = [...layoutNamespaces, ...lessonNamespaces, ...gameNamespaces];
+  it("are each handed over once on a page", () => {
+    for (const page of pages) {
+      const all = [...layoutNamespaces, ...page];
 
-    expect(new Set(all).size).toBe(all.length);
+      expect(new Set(all).size).toBe(all.length);
+    }
   });
 });
 

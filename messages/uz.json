@@ -367,6 +367,44 @@
     "reference": "Batafsil qoʻllanmada: “{title}”",
     "playLevel": "Bosqich sifatida oʻtish: “{title}”",
     "worldNotFound": "Dunyo topilmadi",
-    "levelNotFound": "Bosqich topilmadi"
+    "levelNotFound": "Bosqich topilmadi",
+    "player": {
+      "region": "Bosqich jarayoni",
+      "hud": "Oʻyindagi natijangiz",
+      "step": "{step}-qadam, jami {total}",
+      "next": "Keyingisi",
+      "toChallenge": "Vazifaga",
+      "skip": "Toʻgʻri vazifaga",
+      "nextChallenge": "Keyingi vazifa",
+      "solved": "Vazifa yechildi.",
+      "won": "Bosqich oʻtildi!",
+      "nextLevel": "Keyingi bosqich: {title}",
+      "toMap": "Xaritaga qaytish",
+      "fixedHtml": "Sahifa (HTML): uni oʻzgartirish shart emas",
+      "fixedCss": "Uslublar (CSS): ularni oʻzgartirish shart emas",
+      "editorWeb": "Sizning {part} kodingiz",
+      "editorCode": "Sizning kodingiz (JavaScript)"
+    },
+    "hints": {
+      "open": "{number}-maslahat, jami 3",
+      "last": "Oxirgi maslahat: −{penalty} XP",
+      "lastFree": "Oxirgi maslahat",
+      "label": "{number}-maslahat",
+      "confirmTitle": "Oxirgi maslahatni ochasizmi?",
+      "confirmText": "U javobni emas, oxirgi qadamni koʻrsatadi. Bu bosqich uchun {penalty} XP kamroq olasiz.",
+      "confirm": "{penalty} XP evaziga ochish",
+      "cancel": "Yana oʻylab koʻraman"
+    },
+    "notes": {
+      "bridge": "Koʻprik: {total} ta taxtadan {solid} tasi joyida.",
+      "cracked": "Yorilgan taxtalar: {count} ta.",
+      "platform": "Platforma: {width} × {depth} m.",
+      "noPlatform": "Platforma yoʻq: u sahifada koʻrinmayapti.",
+      "stones": "Toshlar: {count} ta, oxirgisi birinchisidan {reach} m uzoqda.",
+      "noStones": "Toshlar: sahifada birortasi ham koʻrinmayapti.",
+      "sign": "Lavha: “{text}”.",
+      "noSign": "Lavha boʻsh.",
+      "crossed": "Koʻprik tayyor: qahramon narigi orolga oʻtdi."
+    }
   }
 }
