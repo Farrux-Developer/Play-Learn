@@ -62,12 +62,14 @@ before any task.
 ### Task 1: Progress facts and XP for world levels and hints
 
 **Files:**
+
 - Modify: `lib/progress/data.ts`, `lib/progress/rules.ts`, `lib/progress/xp.ts`,
   `store/progress-store.ts`, `hooks/use-learner.ts`
 - Test: `tests/lib/progress/xp.test.ts`, `tests/lib/progress/rules.test.ts`,
   `tests/lib/progress/data.test.ts` (extend the existing files)
 
 **Interfaces:**
+
 - Produces:
   - `ProgressData.completedWorldLevels: Completions` and `ProgressData.openedHints: Completions`,
     both in `completionKeys`, `emptyProgress`, `mergeProgress`, `parseProgress`, `pickProgress`.
@@ -82,7 +84,7 @@ before any task.
     `openLastHint(levelId: string, challengeId: string, now?: Date)`.
 
 - [ ] **Step 1: Install dependencies once.** Run `npm install`. Do not run
-  `npx playwright install`: Chromium is preinstalled (see the environment notes).
+      `npx playwright install`: Chromium is preinstalled (see the environment notes).
 
 - [ ] **Step 2: Write the failing tests**
 
@@ -96,11 +98,16 @@ describe("world levels", () => {
   it("lose 20 XP for each last hint of the level, never below 0", () => {
     const hints = (n: number) =>
       Object.fromEntries(
-        Array.from({ length: n }, (_, i) => [`world-web-skeleton-${i + 1}`, "2026-12-06T09:00:00.000Z"]),
+        Array.from({ length: n }, (_, i) => [
+          `world-web-skeleton-${i + 1}`,
+          "2026-12-06T09:00:00.000Z",
+        ]),
       );
     expect(worldLevelXp("world-web-skeleton", hints(1))).toBe(40);
     expect(worldLevelXp("world-web-skeleton", hints(3))).toBe(0);
-    expect(worldLevelXp("world-web-skeleton", { ...hints(3), "world-web-skeleton-4": "x" })).toBe(0);
+    expect(worldLevelXp("world-web-skeleton", { ...hints(3), "world-web-skeleton-4": "x" })).toBe(
+      0,
+    );
   });
   it("ignore hints of other levels and hints of levels not won", () => {
     const data = {
@@ -144,33 +151,35 @@ In `data.test.ts`, extend the existing merge and parse tests so that both new ke
 (earliest time) and that saved progress without them parses to `{}`.
 
 - [ ] **Step 3: Run them and see them fail.** `npm run test -- tests/lib/progress` → FAIL
-  (`worldLevelXp` not exported, unknown keys).
+      (`worldLevelXp` not exported, unknown keys).
 
 - [ ] **Step 4: Implement.** Add the keys and functions above. `worldLevelXp` counts the keys of
-  `openedHints` that start with `${levelId}-`. `totalXp` adds the sum of `worldLevelXp` over
-  `completedWorldLevels`. `openLastHint` writes the fact through a helper that does not add the
-  day (do not reuse `record`). Add both actions to the store and both keys to `pickProgress` and to
-  the `useShallow` selection in `useLearnerStats`.
+      `openedHints` that start with `${levelId}-`. `totalXp` adds the sum of `worldLevelXp` over
+      `completedWorldLevels`. `openLastHint` writes the fact through a helper that does not add the
+      day (do not reuse `record`). Add both actions to the store and both keys to `pickProgress` and to
+      the `useShallow` selection in `useLearnerStats`.
 
 - [ ] **Step 5: Run the tests and see them pass.** `npm run test -- tests/lib/progress tests/store`
-  → PASS.
+      → PASS.
 
 - [ ] **Step 6: Commit** `Progress: facts and XP for world levels and hints`.
 
 ### Task 2: Sync and the migration for the two new kinds
 
 **Files:**
+
 - Create: `supabase/migrations/20261207000000_world_levels.sql`
 - Modify: `lib/sync/rows.ts`, `lib/supabase/database.types.ts`
 - Test: `tests/lib/sync/migration.test.ts`, `tests/lib/sync/rows.test.ts`
 
 **Interfaces:**
+
 - Consumes: Task 1's keys and constants.
 - Produces: `completionKinds` ends with `"world_level", "hint_opened"`, mapped from
   `completedWorldLevels` and `openedHints`.
 
 - [ ] **Step 1: Write the failing tests.** In `migration.test.ts`, inside "use the same XP numbers
-  as the app":
+      as the app":
 
 ```ts
 expect(view).toContain(
@@ -180,15 +189,15 @@ expect(view).toContain("hint.kind = 'hint_opened'");
 expect(view).toContain("starts_with(hint.item_id, completion.item_id || '-')");
 ```
 
-  In `rows.test.ts`, a round trip `fromRows(toRows(data))` equals `data` for progress holding one
-  `completedWorldLevels` and one `openedHints` fact.
+In `rows.test.ts`, a round trip `fromRows(toRows(data))` equals `data` for progress holding one
+`completedWorldLevels` and one `openedHints` fact.
 
 - [ ] **Step 2: Run and see them fail.** `npm run test -- tests/lib/sync` → FAIL.
 
 - [ ] **Step 3: Write the migration.** Header comment as in `20261205000000_game_levels.sql`
-  (apply before deploying the app that sends the kinds). Replace the kind check with all seven
-  kinds in the order of `completionKinds`, then `create or replace view public.progress_stats`
-  identical to the previous one except the `xp` CTE, which reads:
+      (apply before deploying the app that sends the kinds). Replace the kind check with all seven
+      kinds in the order of `completionKinds`, then `create or replace view public.progress_stats`
+      identical to the previous one except the `xp` CTE, which reads:
 
 ```sql
 with xp as (
@@ -216,7 +225,7 @@ with xp as (
 ```
 
 - [ ] **Step 4: Map the kinds** in `lib/sync/rows.ts` (`completionKinds`, `kindByKey`,
-  `fromRows`) and add them to the `kind` union in `database.types.ts`.
+      `fromRows`) and add them to the `kind` union in `database.types.ts`.
 
 - [ ] **Step 5: Run and see them pass.** `npm run test -- tests/lib/sync` → PASS.
 
@@ -225,19 +234,30 @@ with xp as (
 ### Task 3: The world schema, the blocks check and the world API recorder
 
 **Files:**
+
 - Create: `content/world-schema.ts`, `lib/world/blocks.ts`, `lib/world/commands.ts`
 - Test: `tests/lib/world/blocks.test.ts`, `tests/lib/world/commands.test.ts`
 
 **Interfaces:**
+
 - Produces (`content/world-schema.ts`, types only):
 
 ```ts
-export type World = { id: string; slug: string; title: string; description: string; levels: Level[] };
+export type World = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  levels: Level[];
+};
 export type Level = {
-  id: string; slug: string; title: string; goal: string;
-  lessonId: string;            // the reference lesson
+  id: string;
+  slug: string;
+  title: string;
+  goal: string;
+  lessonId: string; // the reference lesson
   mentor: Beat[];
-  challenges: Challenge[];     // one to three
+  challenges: Challenge[]; // one to three
   scene: LevelScene;
 };
 export type LevelScene = { gap: number; slots: number }; // metres across; places on the bridge
@@ -245,30 +265,39 @@ export type Beat =
   | { type: "say"; text: string }
   | { type: "try"; text: string; button: string; scene: Partial<SceneState> };
 type ChallengeBase = {
-  id: string; title: string; goal: string; success: string;
+  id: string;
+  title: string;
+  goal: string;
+  success: string;
   hints: readonly [string, string, string];
 };
 export type Placement = { block: string; depth: number };
 export type BlocksChallenge = ChallengeBase & {
   kind: "blocks";
-  blocks: { id: string; html: string }[];  // tray order = this order
-  accepted: Placement[][];                 // the first is the reference solution
+  blocks: { id: string; html: string }[]; // tray order = this order
+  accepted: Placement[][]; // the first is the reference solution
 };
 export type WebChallenge = ChallengeBase & {
   kind: "web";
   editable: "html" | "css";
-  starter: WebSource; solution: WebSource; checks: WebCheck[];
-  measure: string[];                        // selectors the scene reads
+  starter: WebSource;
+  solution: WebSource;
+  checks: WebCheck[];
+  measure: string[]; // selectors the scene reads
 };
 export type CodeChallenge = ChallengeBase & {
-  kind: "code"; starter: string; solution: string; tests: TestCase[];
+  kind: "code";
+  starter: string;
+  solution: string;
+  tests: TestCase[];
 };
 export type Challenge = BlocksChallenge | WebChallenge | CodeChallenge;
 ```
 
-  `SceneState` is imported as a type from `lib/world/scene-state.ts`. Create that file in this
-  task with the `PlankState` and `SceneState` types exactly as Task 6's Interfaces give them;
-  Task 6 adds `initialScene`.
+`SceneState` is imported as a type from `lib/world/scene-state.ts`. Create that file in this
+task with the `PlankState` and `SceneState` types exactly as Task 6's Interfaces give them;
+Task 6 adds `initialScene`.
+
 - Produces (`lib/world/blocks.ts`):
   `isArrangementAccepted(arrangement: readonly Placement[], challenge: BlocksChallenge): boolean`
   (equal, in order and depth, to one accepted arrangement);
@@ -284,9 +313,9 @@ export type Challenge = BlocksChallenge | WebChallenge | CodeChallenge;
   stops at `MAX_COMMANDS`.
 
 - [ ] **Step 1: Write the failing tests:** accepted and rejected arrangements (wrong order, wrong
-  depth, a distractor included, one block missing); `nestBlock` never lets the first block nest and
-  never nests deeper than one under its predecessor; the recorder drops `placePlank("x")`, keeps
-  `placePlank(2)` as `{ type: "plank", index: 2, color: null }`, and stops at 100 commands.
+      depth, a distractor included, one block missing); `nestBlock` never lets the first block nest and
+      never nests deeper than one under its predecessor; the recorder drops `placePlank("x")`, keeps
+      `placePlank(2)` as `{ type: "plank", index: 2, color: null }`, and stops at 100 commands.
 - [ ] **Step 2: Run and see them fail.** `npm run test -- tests/lib/world` → FAIL.
 - [ ] **Step 3: Implement** the three files.
 - [ ] **Step 4: Run and see them pass.**
@@ -295,10 +324,12 @@ export type Challenge = BlocksChallenge | WebChallenge | CodeChallenge;
 ### Task 4: The world API in the sandbox
 
 **Files:**
+
 - Modify: `lib/sandbox/run-code.ts`, `lib/sandbox/outcome.ts`, `lib/sandbox/client.ts`
 - Test: `tests/lib/sandbox/run-code.test.ts` (extend)
 
 **Interfaces:**
+
 - Consumes: `createRecorder`, `WorldCommand` (Task 3).
 - Produces: `CodeRequest.world?: boolean`; when set, every run's globals include
   `buildBridge`, `placePlank` and `commands` (the recorder's array, readable by tests);
@@ -307,23 +338,25 @@ export type Challenge = BlocksChallenge | WebChallenge | CodeChallenge;
   in `client.ts` (compiles as `"javascript"` and runs with `world: true`).
 
 - [ ] **Step 1: Write the failing tests** with `runCodeTask` and the real esbuild, as the existing
-  file does: code `for (let i = 0; i < 3; i++) placePlank(i)` with `world: true` returns
-  `commands` of three planks and passes a test `expect(commands.length).toBe(3)`; the same code
-  without `world` fails with `placePlank is not defined`.
+      file does: code `for (let i = 0; i < 3; i++) placePlank(i)` with `world: true` returns
+      `commands` of three planks and passes a test `expect(commands.length).toBe(3)`; the same code
+      without `world` fails with `placePlank is not defined`.
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Implement.** A fresh recorder per run; spread its `api` and `commands` into the
-  globals passed to `execute`; keep the first run's `commands` for the outcome.
+      globals passed to `execute`; keep the first run's `commands` for the outcome.
 - [ ] **Step 4: Run and see them pass.** `npm run test -- tests/lib/sandbox` → PASS.
 - [ ] **Step 5: Commit** `Sandbox: the world API for level code`.
 
 ### Task 5: Measuring a page for the scene
 
 **Files:**
+
 - Create: `lib/checks/measure.ts`
 - Modify: `lib/checks/web.ts` (extract the frame setup that `checkWebTask` and `measureWebSource`
   share into `openWebFrame(source: WebSource, width: number): Promise<{ page: Page; close(): void } | undefined>`)
 
 **Interfaces:**
+
 - Produces: `type MeasuredBox = { x: number; y: number; width: number; height: number; backgroundColor: string; borderRadius: number; text: string }`
   (CSS pixels from `getBoundingClientRect()` inside the frame's document; `borderRadius` the
   computed top-left radius in pixels; `text` the trimmed `textContent`, at most 40 characters);
@@ -334,28 +367,30 @@ export type Challenge = BlocksChallenge | WebChallenge | CodeChallenge;
 Task 10; this task is a refactor kept green by the existing web-task spec.
 
 - [ ] **Step 1: Implement** `openWebFrame` and `measureWebSource`, and move `checkWebTask` onto
-  `openWebFrame` without changing what it reports.
+      `openWebFrame` without changing what it reports.
 - [ ] **Step 2: Verify** `npm run test:e2e -- web-tasks` → PASS (no behaviour change), and
-  `npm run typecheck`, `npm run lint` green.
+      `npm run typecheck`, `npm run lint` green.
 - [ ] **Step 3: Commit** `Checks: measure a learner's page for the scene`.
 
 ### Task 6: Scene state and the mappings
 
 **Files:**
+
 - Create: `lib/world/scene-state.ts`, `lib/world/mappings.ts`
 - Test: `tests/lib/world/mappings.test.ts`
 
 **Interfaces:**
+
 - Produces (`scene-state.ts`):
 
 ```ts
 export type PlankState = "solid" | "cracked" | "missing";
 export type SceneState = {
-  planks: PlankState[];                 // length = LevelScene.slots
-  plankColors: (string | null)[];       // CSS colours, null = the default wood
+  planks: PlankState[]; // length = LevelScene.slots
+  plankColors: (string | null)[]; // CSS colours, null = the default wood
   platform: { width: number; depth: number; color: string | null; radius: number } | null; // metres
-  stones: number[];                     // x of each stone, metres from the near edge
-  sign: string | null;                  // text on the far island, at most 40 characters
+  stones: number[]; // x of each stone, metres from the near edge
+  sign: string | null; // text on the far island, at most 40 characters
   crossed: boolean;
 };
 export function initialScene(scene: LevelScene): SceneState;
@@ -375,8 +410,8 @@ export function initialScene(scene: LevelScene): SceneState;
     `index` (ignored outside `0..slots-1`) solid with its colour.
 
 - [ ] **Step 1: Write the failing tests:** each mapping with a right input, a wrong one, and the
-  Review Focus cases (`width: -50px` box, empty measurement, `buildBridge(1e9, "red")`, an index of
-  `-1` and of `slots`).
+      Review Focus cases (`width: -50px` box, empty measurement, `buildBridge(1e9, "red")`, an index of
+      `-1` and of `slots`).
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run and see them pass.**
@@ -385,6 +420,7 @@ export function initialScene(scene: LevelScene): SceneState;
 ### Task 7: The Web world in Russian, and the content tests
 
 **Files:**
+
 - Create: `content/ru/worlds/index.ts` (`export const worlds: World[] = [webWorld]`),
   `content/ru/worlds/web/index.ts`, `content/ru/worlds/web/{skeleton,styles,layout,variables,loops}.ts`,
   `content/worlds.ts` (`worldsIn(locale: Locale): readonly World[]`; uz and en point at the
@@ -393,6 +429,7 @@ export function initialScene(scene: LevelScene): SceneState;
   `tests/content/world-solutions.test.ts`, `tests/lib/worlds.test.ts`
 
 **Interfaces:**
+
 - Produces (`lib/worlds.ts`): `PLAY_PATH = "/play"`, `worldPath(world: World): string`
   (`/play/<slug>`), `levelPath(world: World, level: Level): string`,
   `findWorld(worlds: readonly World[], slug: string): World | undefined`,
@@ -400,44 +437,46 @@ export function initialScene(scene: LevelScene): SceneState;
   `worldPaths(worlds: readonly World[]): string[]` (`/play`, then each world, then its levels).
 
 - [ ] **Step 1: Write the failing content tests** (`worlds.test.ts`, per language): world `web`
-  has the five slugs in order with the reference lessons of the Global Constraints; ids follow the
-  id rules; one to three challenges; three hints, each ending with `?` and none containing the
-  challenge's key solution text (blocks: no block's `html`; code and web: no line of the solution
-  that is not in the starter, compared trimmed and lower-cased); beats within their limits;
-  `lessonId` exists in `tracksIn(locale)`; every `try` beat's `scene` has only `SceneState` keys.
-  `world-solutions.test.ts`: every `blocks` challenge accepts `accepted[0]` and rejects the tray
-  order; every `code` challenge's solution passes and starter fails (run as
-  `tests/content/solutions.test.ts` does, with `world: true`). `tests/lib/worlds.test.ts`: paths
-  and lookups.
+      has the five slugs in order with the reference lessons of the Global Constraints; ids follow the
+      id rules; one to three challenges; three hints, each ending with `?` and none containing the
+      challenge's key solution text (blocks: no block's `html`; code and web: no line of the solution
+      that is not in the starter, compared trimmed and lower-cased); beats within their limits;
+      `lessonId` exists in `tracksIn(locale)`; every `try` beat's `scene` has only `SceneState` keys.
+      `world-solutions.test.ts`: every `blocks` challenge accepts `accepted[0]` and rejects the tray
+      order; every `code` challenge's solution passes and starter fails (run as
+      `tests/content/solutions.test.ts` does, with `world: true`). `tests/lib/worlds.test.ts`: paths
+      and lookups.
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Write the five Russian levels** to the spec's table ("The five levels"), with
-  natural, short mentor lines for a reader who has never coded, each term defined at its first use.
-  Level 1: a `blocks` challenge with `<!DOCTYPE html>`, `<html>`, `<head>`, `<title>`, `<body>`,
-  `<h1>` and two distractors, then a `web` challenge (`editable: "html"`, `measure: ["h1"]`).
-  Levels 2–3: `web` challenges with `editable: "css"`. Levels 4–5: `code` challenges whose
-  starters already end with the world call (`buildBridge(length, color)`) or hold the loop's
-  frame. Then run `npx prettier --write content`.
+      natural, short mentor lines for a reader who has never coded, each term defined at its first use.
+      Level 1: a `blocks` challenge with `<!DOCTYPE html>`, `<html>`, `<head>`, `<title>`, `<body>`,
+      `<h1>` and two distractors, then a `web` challenge (`editable: "html"`, `measure: ["h1"]`).
+      Levels 2–3: `web` challenges with `editable: "css"`. Levels 4–5: `code` challenges whose
+      starters already end with the world call (`buildBridge(length, color)`) or hold the loop's
+      frame. Then run `npx prettier --write content`.
 - [ ] **Step 4: Run and see them pass.** `npm run test -- tests/content tests/lib/worlds.test.ts`.
 - [ ] **Step 5: Commit** `Content: the Web world in Russian`.
 
 ### Task 8: The Web world in Uzbek and English
 
 **Files:**
+
 - Create: `content/uz/worlds/...`, `content/en/worlds/...` (same files as Task 7)
 - Modify: `content/worlds.ts`, `tests/content/locales.test.ts` (compare worlds too)
 
 - [ ] **Step 1: Write the failing test:** each language's worlds have the same ids, slugs, kinds,
-  block ids and `accepted`, `editable`, `measure`, check shapes (reuse `checkShape`), solutions
-  and test code as Russian; only words differ. Uzbek text has no `'` and no Cyrillic.
+      block ids and `accepted`, `editable`, `measure`, check shapes (reuse `checkShape`), solutions
+      and test code as Russian; only words differ. Uzbek text has no `'` and no Cyrillic.
 - [ ] **Step 2: Run and see it fail** (uz and en still alias Russian → Cyrillic in uz/en).
 - [ ] **Step 3: Write both languages** natively (Uzbek per `CLAUDE.md`: Latin, ʻ U+02BB,
-  ʼ U+02BC, “ ”). Point `worldsIn` at them. `npx prettier --write content`.
+      ʼ U+02BC, “ ”). Point `worldsIn` at them. `npx prettier --write content`.
 - [ ] **Step 4: Run and see it pass.** `npm run test -- tests/content`.
 - [ ] **Step 5: Commit** `Content: the Web world in Uzbek and English`.
 
 ### Task 9: Pages, navigation and the sitemap
 
 **Files:**
+
 - Create: `app/[locale]/play/page.tsx`, `app/[locale]/play/[world]/page.tsx`,
   `app/[locale]/play/[world]/[level]/page.tsx`, `components/world/level-text.tsx` (the server
   rendering of a level: goal, beats, challenges' goal and success, reference link, no-JS note)
@@ -449,6 +488,7 @@ export function initialScene(scene: LevelScene): SceneState;
 - Test: `tests/lib/tracks.test.ts`, `tests/app/sitemap.test.ts`, `tests/e2e/world-pages.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `worldsIn`, `lib/worlds.ts` (Task 7).
 - Produces: `sitePaths(tracks: readonly Track[], worlds: readonly World[]): string[]` =
   `["/", ...worldPaths(worlds), "/tracks", "/game", ...tracks]`; the `World` namespace (keys
@@ -456,25 +496,26 @@ export function initialScene(scene: LevelScene): SceneState;
   `Header.learn` and `Header.reference` replacing `tracks` and `game`.
 
 - [ ] **Step 1: Write the failing tests:** `sitePaths` starts
-  `["/", "/play", "/play/web", "/play/web/skeleton", ...]` and still has every track and lesson;
-  e2e (Russian): the header has links "Учиться" → `/ru/play` and "Справочник" → `/ru/tracks` and no
-  "Игра"; the hero button leads to `/ru/play`; `/ru/play/web/skeleton` with JavaScript disabled
-  shows the goal, every beat and the link to `/ru/tracks/web/first-page`; `/ru/play/nope` and
-  `/ru/play/web/nope` show the 404 page; the reference lesson `first-page` links to the level.
+      `["/", "/play", "/play/web", "/play/web/skeleton", ...]` and still has every track and lesson;
+      e2e (Russian): the header has links "Учиться" → `/ru/play` and "Справочник" → `/ru/tracks` and no
+      "Игра"; the hero button leads to `/ru/play`; `/ru/play/web/skeleton` with JavaScript disabled
+      shows the goal, every beat and the link to `/ru/tracks/web/first-page`; `/ru/play/nope` and
+      `/ru/play/web/nope` show the 404 page; the reference lesson `first-page` links to the level.
 - [ ] **Step 2: Run and see them fail.** `npm run test -- tests/lib/tracks.test.ts tests/app`,
-  `npm run test:e2e -- world-pages`.
+      `npm run test:e2e -- world-pages`.
 - [ ] **Step 3: Implement the pages** after the track pages' pattern (`generateStaticParams`,
-  `instant = false`, `pageAlternates`, `notFound`). The hub lists the four worlds from
-  `tracksIn(locale)` order: Web links to its map; the others say "coming soon" and link to their
-  reference track; a link to `/game` as review. The map lists the levels in order (state comes in
-  Task 13). The level page renders `LevelText` inside `PageMessages namespaces={worldNamespaces}`;
-  Task 10 adds the player.
+      `instant = false`, `pageAlternates`, `notFound`). The hub lists the four worlds from
+      `tracksIn(locale)` order: Web links to its map; the others say "coming soon" and link to their
+      reference track; a link to `/game` as review. The map lists the levels in order (state comes in
+      Task 13). The level page renders `LevelText` inside `PageMessages namespaces={worldNamespaces}`;
+      Task 10 adds the player.
 - [ ] **Step 4: Run and see them pass,** plus `npm run i18n:check`.
 - [ ] **Step 5: Commit** `Pages: the hub, the world map and the levels; the reference renamed`.
 
 ### Task 10: The level player: beats, challenges, hints, HUD
 
 **Files:**
+
 - Create: `store/world-store.ts`, `components/world/level-player.tsx`,
   `components/world/mentor-panel.tsx`, `components/world/challenge-panel.tsx`,
   `components/world/web-challenge.tsx`, `components/world/code-challenge.tsx`,
@@ -484,6 +525,7 @@ export function initialScene(scene: LevelScene): SceneState;
 - Test: `tests/store/world-store.test.ts`, `tests/e2e/world-levels.spec.ts`
 
 **Interfaces:**
+
 - Consumes: Tasks 1, 3–7.
 - Produces (`store/world-store.ts`, not persisted): state `{ levelId: string | null; step: number; scene: SceneState; hintsOpen: Record<string, number>; solved: Record<string, true> }`
   and actions `startLevel(level: Level)`, `nextStep()`, `skipToChallenges()`,
@@ -493,56 +535,59 @@ export function initialScene(scene: LevelScene): SceneState;
   owns the scene's box (fixed aspect ratio) and renders the still placeholder until Task 11.
 
 - [ ] **Step 1: Write the failing tests.** Store: steps run beats then challenges; skip lands on the
-  first challenge; `openHint` never exceeds 3. E2E (Russian, mouse), `world-levels.spec.ts`:
-  levels 2–5 are won with their solutions typed into the editor (`fill`), each showing "Next level"
-  and adding 60 XP to the header badge; the third hint asks for confirmation, then the level gives
-  40 XP; on a won level the third hint opens without confirmation; drafts survive a reload and a
-  language switch; a CSS draft with an unclosed brace keeps the panel usable (Review Focus 5);
-  progress from another tab (write `play-learn:progress` with a won level in a second page)
-  updates the HUD and makes the third hint free (Review Focus 2); a second tab that writes progress
-  with fewer XP-giving facts merged in (a `hint_opened` of a won level) lowers the badge's number
-  without an error in the console (Review Focus 3).
+      first challenge; `openHint` never exceeds 3. E2E (Russian, mouse), `world-levels.spec.ts`:
+      levels 2–5 are won with their solutions typed into the editor (`fill`), each showing "Next level"
+      and adding 60 XP to the header badge; the third hint asks for confirmation, then the level gives
+      40 XP; on a won level the third hint opens without confirmation; drafts survive a reload and a
+      language switch; a CSS draft with an unclosed brace keeps the panel usable (Review Focus 5);
+      progress from another tab (write `play-learn:progress` with a won level in a second page)
+      updates the HUD and makes the third hint free (Review Focus 2); a second tab that writes progress
+      with fewer XP-giving facts merged in (a `hint_opened` of a won level) lowers the badge's number
+      without an error in the console (Review Focus 3).
 - [ ] **Step 2: Run and see them fail.** `npm run test:e2e -- world-levels`.
 - [ ] **Step 3: Implement.** Mentor panel: one beat at a time, "Next", the `try` button calls
-  `showScene`, a "Skip to the challenge" link. Web challenge: `CodeEditor` over
-  `starter[editable]`, debounced 300 ms `measureWebSource` → `sceneFromMeasure` → `showScene`;
-  "Check" runs `checkWebTask`. Code challenge: `CodeEditor`, "Run" (and Ctrl/Cmd+Enter) calls
-  `checkWorldCode`, then `sceneFromCommands(outcome.commands ?? [])`. Results through the existing
-  `CheckResults`. Hints: three in order, the third behind a confirmation `<dialog>` showing
-  `HINT_PENALTY`, which calls the store's `openLastHint` unless the level is won. Winning the last
-  challenge sets `crossed`, calls `winWorldLevel`, shows "Next level" (or "Back to the map" after
-  level 5). HUD: `useLearnerStats` (Skeletons until hydrated) plus "step k of n". Drafts:
-  `useDraftStore` keyed `world:<challenge id>`. The scene status line announces each scene change
-  in words (`World.scene.*` messages).
+      `showScene`, a "Skip to the challenge" link. Web challenge: `CodeEditor` over
+      `starter[editable]`, debounced 300 ms `measureWebSource` → `sceneFromMeasure` → `showScene`;
+      "Check" runs `checkWebTask`. Code challenge: `CodeEditor`, "Run" (and Ctrl/Cmd+Enter) calls
+      `checkWorldCode`, then `sceneFromCommands(outcome.commands ?? [])`. Results through the existing
+      `CheckResults`. Hints: three in order, the third behind a confirmation `<dialog>` showing
+      `HINT_PENALTY`, which calls the store's `openLastHint` unless the level is won. Winning the last
+      challenge sets `crossed`, calls `winWorldLevel`, shows "Next level" (or "Back to the map" after
+      level 5). HUD: `useLearnerStats` (Skeletons until hydrated) plus "step k of n". Drafts:
+      `useDraftStore` keyed `world:<challenge id>`. The scene status line announces each scene change
+      in words (`World.scene.*` messages).
 - [ ] **Step 4: Run and see them pass.**
 - [ ] **Step 5: Commit** `World: the level player`.
 
 ### Task 11: The blocks panel, by pointer and by keyboard
 
 **Files:**
+
 - Create: `components/world/blocks-challenge.tsx`
 - Modify: `components/world/challenge-panel.tsx`, `messages/*.json`
 - Test: `tests/e2e/world-blocks.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `moveBlock`, `nestBlock`, `isArrangementAccepted` (Task 3), `sceneFromBlocks`
   (Task 6), the store's `showScene` and `solve` (Task 10).
 
 - [ ] **Step 1: Write the failing tests** (Russian): level 1's blocks challenge won (a) by mouse
-  drag with `page.mouse` between tray and bridge, and (b) with the keyboard only: Tab to a block,
-  Space to pick up, arrows to move and nest, Space to drop; Escape cancels a move; every move is
-  announced in the live region; the focused block's buttons (up, down, nest, unnest, back to tray)
-  are 44 px; then the HTML challenge is won and the level counts.
+      drag with `page.mouse` between tray and bridge, and (b) with the keyboard only: Tab to a block,
+      Space to pick up, arrows to move and nest, Space to drop; Escape cancels a move; every move is
+      announced in the live region; the focused block's buttons (up, down, nest, unnest, back to tray)
+      are 44 px; then the HTML challenge is won and the level counts.
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Implement** with pointer events (`setPointerCapture`), the keyboard model of the
-  spec ("The challenge panels"), and `aria-describedby` instructions. Every change calls
-  `sceneFromBlocks` → `showScene`, and `isArrangementAccepted` → `solve`.
+      spec ("The challenge panels"), and `aria-describedby` instructions. Every change calls
+      `sceneFromBlocks` → `showScene`, and `isArrangementAccepted` → `solve`.
 - [ ] **Step 4: Run and see them pass.** Also `npm run test:e2e -- keyboard accessibility`.
 - [ ] **Step 5: Commit** `World: the blocks panel, by pointer and keyboard`.
 
 ### Task 12: The level diorama
 
 **Files:**
+
 - Create: `components/three/level-scene.tsx`, `components/world/lazy-level-scene.tsx`,
   `lib/world/diorama.ts` (positions of islands, bridge places, mentor and character from
   `LevelScene`; Three-free), `components/world/level-picture.tsx` (the still picture)
@@ -550,66 +595,70 @@ export function initialScene(scene: LevelScene): SceneState;
 - Test: `tests/lib/world/diorama.test.ts`, `tests/e2e/world-scene.spec.ts`
 
 **Interfaces:**
+
 - Consumes: `SceneState` from the store; `createRockGeometry`, `useDayRef`, `DayEasing`,
   `SceneLights`, `Stars`, `Clouds`, `SceneErrorBoundary`, `useDeferredScene`, `supportsWebGL2`.
 - Produces: `LazyLevelScene({ scene: LevelScene; state: SceneState })`, mounted by the player in
   its reserved box; `data-day` on the canvas as the hero's.
 
 - [ ] **Step 1: Write the failing tests.** Unit: bridge places span exactly the gap; the crossing
-  path runs from the near island over every place to the far one. E2E: the canvas appears after
-  interaction on `/ru/play/web/styles` and the box size does not change when it does; the theme
-  button changes the sky on the same canvas (as `hero-scene.spec.ts`); the scripts the scene
-  downloads stay under 1.5 MB; with WebGL disabled (`--disable-webgl` context, as the hero test
-  does) the level is still won; the scene reflects a CSS change (canvas pixels differ before and
-  after setting `width` — use `tests/e2e/helpers/color.ts`).
+      path runs from the near island over every place to the far one. E2E: the canvas appears after
+      interaction on `/ru/play/web/styles` and the box size does not change when it does; the theme
+      button changes the sky on the same canvas (as `hero-scene.spec.ts`); the scripts the scene
+      downloads stay under 1.5 MB; with WebGL disabled (`--disable-webgl` context, as the hero test
+      does) the level is still won; the scene reflects a CSS change (canvas pixels differ before and
+      after setting `width` — use `tests/e2e/helpers/color.ts`).
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Implement** the diorama: two rock islands, bridge places (planks as boxes coloured
-  by `plankColors`, cracked planks tilted and darker, missing ones absent), the platform as a
-  rounded box from `platform`, stones from `stones`, the sign as a plane with a canvas texture,
-  the mentor (a floating sphere lantern with a glow, bobbing) and the character (a capsule as in
-  Code Quest) that walks the path when `crossed` becomes true (instant under reduced motion).
-  Follow `atmosphere.tsx` for night and day. The still picture: a themed SVG of the two islands
-  and the gap from `lib/world/diorama.ts` (both themes in the markup, like the hero).
+      by `plankColors`, cracked planks tilted and darker, missing ones absent), the platform as a
+      rounded box from `platform`, stones from `stones`, the sign as a plane with a canvas texture,
+      the mentor (a floating sphere lantern with a glow, bobbing) and the character (a capsule as in
+      Code Quest) that walks the path when `crossed` becomes true (instant under reduced motion).
+      Follow `atmosphere.tsx` for night and day. The still picture: a themed SVG of the two islands
+      and the gap from `lib/world/diorama.ts` (both themes in the markup, like the hero).
 - [ ] **Step 4: Run and see them pass.**
 - [ ] **Step 5: Commit** `World: the level diorama`.
 
 ### Task 13: The world map scene and level states
 
 **Files:**
+
 - Create: `components/three/world-map-scene.tsx`, `components/world/lazy-world-map.tsx`,
   `components/world/level-states.tsx`, `lib/world/map.ts` (island positions of the chain)
 - Modify: `app/[locale]/play/[world]/page.tsx`, the reference lesson page (shows "level won")
 - Test: `tests/lib/world/map.test.ts`, `tests/e2e/world-map.spec.ts`
 
 **Interfaces:**
+
 - Produces: `levelStates(levels: readonly Level[], won: Completions): ("won" | "next" | "open")[]`
   in `lib/world/map.ts` (the first not won is `next`; nothing is locked).
 
 - [ ] **Step 1: Write the failing tests:** `levelStates` for none, some and all won; e2e: after
-  winning level 1 the map marks it won and highlights level 2; every level opens from the map; the
-  map's scene keeps under 1.5 MB and Three.js is absent from the hub's and the map's initial
-  scripts (as `game.spec.ts` checks the lobby).
+      winning level 1 the map marks it won and highlights level 2; every level opens from the map; the
+      map's scene keeps under 1.5 MB and Three.js is absent from the hub's and the map's initial
+      scripts (as `game.spec.ts` checks the lobby).
 - [ ] **Step 2: Run and see them fail.**
 - [ ] **Step 3: Implement** five islands in a chain joined by `GlowPath`s, the next level glowing
-  brighter, a server SVG under it, and an ordered list of `CourseLink`s that is the real
-  navigation (the canvas is decoration, `aria-hidden`).
+      brighter, a server SVG under it, and an ordered list of `CourseLink`s that is the real
+      navigation (the canvas is decoration, `aria-hidden`).
 - [ ] **Step 4: Run and see them pass.**
 - [ ] **Step 5: Commit** `World: the map`.
 
 ### Task 14: The whole suite, Lighthouse, and the documents
 
 **Files:**
+
 - Modify: `CLAUDE.md` (Project, Architecture "The worlds", Directory Structure, Course Content
   rules for levels), `README.md` (the game as the main entry), the spec only if something was
   decided differently.
 
 - [ ] **Step 1: Run every check** and fix what fails, never the gate:
-  `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run knip`, `npm run test`,
-  `npm run test:e2e`. Expected: all green, including the sweeps (axe in both themes, keyboard,
-  responsive, loading, languages) over the new pages.
+      `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run knip`, `npm run test`,
+      `npm run test:e2e`. Expected: all green, including the sweeps (axe in both themes, keyboard,
+      responsive, loading, languages) over the new pages.
 - [ ] **Step 2: Measure Lighthouse by hand** on a production build (`npm run build`,
-  `npm run start`) for `/uz/play`, `/uz/play/web`, `/uz/play/web/skeleton`, `/uz/play/web/loops`
-  on the mobile preset: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90.
-  CI's numbers are the ones that count; locally note the scores in the commit message.
+      `npm run start`) for `/uz/play`, `/uz/play/web`, `/uz/play/web/skeleton`, `/uz/play/web/loops`
+      on the mobile preset: Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 95, SEO ≥ 90.
+      CI's numbers are the ones that count; locally note the scores in the commit message.
 - [ ] **Step 3: Update the documents.**
 - [ ] **Step 4: Commit** `Documents: learning worlds` and push the branch.

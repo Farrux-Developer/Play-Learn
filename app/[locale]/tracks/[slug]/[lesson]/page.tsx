@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Gamepad2 } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import { CourseLink } from "@/components/tracks/course-link";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { buttonVariants } from "@/components/ui/button";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import type { Lesson, Track } from "@/content/schema";
 import { lessonNamespaces } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
@@ -26,6 +27,7 @@ import {
   trackPath,
 } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
+import { levelForLesson, levelPath } from "@/lib/worlds";
 
 // Every language has the same lessons, so one language's list names them all.
 export function generateStaticParams() {
@@ -101,6 +103,7 @@ export default async function LessonPage({
   const t = await getTranslations("Lesson");
   const tracksLabel = (await getTranslations("Tracks"))("tracks");
   const ref = lessonRef(lesson);
+  const level = levelForLesson(worldsIn(locale), lesson.id);
   // The theory lives next to the lesson's data and is compiled at build time.
   const { default: Theory } = (await import(
     `@/content/${locale}/${track.slug}/${module.slug}/${lesson.slug}.mdx`
@@ -130,6 +133,15 @@ export default async function LessonPage({
           </p>
           <LessonState lesson={ref} />
         </div>
+        {level && (
+          <CourseLink
+            href={levelPath(level.world, level.level)}
+            className={cn(buttonVariants({ variant: "outline", size: "touch" }), "w-fit")}
+          >
+            <Gamepad2 aria-hidden="true" />
+            {(await getTranslations("World"))("playLevel", { title: level.level.title })}
+          </CourseLink>
+        )}
       </PageHeader>
       {/* Text that is read at length keeps a narrower column; the tasks below use the full width
           for their editors. */}

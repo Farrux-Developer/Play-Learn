@@ -4,8 +4,8 @@
   },
   "Header": {
     "navigation": "Main navigation",
-    "tracks": "Tracks",
-    "game": "Game"
+    "learn": "Learn",
+    "reference": "Reference"
   },
   "Theme": {
     "toggle": "Night mode"
@@ -75,8 +75,8 @@
     "stats": "In the account: {xp, number} XP, level {level, number}, best streak: {streak, plural, one {# day} other {# days}}."
   },
   "Tracks": {
-    "title": "Learning tracks",
-    "lead": "Choose a direction and work through its lessons. Every lesson has an explanation in plain words, tasks that are checked instantly and a short quiz. No programming experience is needed.",
+    "title": "Reference",
+    "lead": "Every lesson as text: an explanation in plain words, tasks that are checked instantly and a short quiz. Handy for going over what you have played, or for digging deeper. No programming experience is needed.",
     "description": "Four paths into IT from scratch: web development, machine learning, backend and game development.",
     "summary": "{modules, plural, one {# module} other {# modules}} · {lessons, plural, one {# lesson} other {# lessons}} · about {hours, plural, one {# hour} other {# hours}}",
     "difficulty": {
@@ -90,7 +90,7 @@
     "completed": "Completed",
     "started": "Tasks: {solved, number} of {total, number}",
     "breadcrumbs": "You are here",
-    "tracks": "Tracks",
+    "tracks": "Reference",
     "module": "Module {number, number}. {title}",
     "minutes": "≈ {minutes, plural, one {# minute} other {# minutes}}",
     "notFound": "Track not found"
@@ -99,7 +99,7 @@
     "metaTitle": "Page not found",
     "title": "There is no such page",
     "text": "Perhaps there is a typo in the address, or the lesson has moved.",
-    "toTracks": "To the learning tracks",
+    "toTracks": "To the reference",
     "toHome": "To the home page"
   },
   "RouteError": {
@@ -342,5 +342,31 @@
       "right": "Right",
       "jump": "Jump"
     }
+  },
+  "World": {
+    "hubTitle": "Learn by playing",
+    "hubLead": "Each direction is a world of islands. A mentor explains briefly, and you solve the task by doing: put tags together, write a couple of lines of code, and watch a bridge to the next island being built.",
+    "hubDescription": "Learn IT in a game: short explanations from a mentor and tasks that are solved by doing.",
+    "worlds": "Worlds",
+    "levels": "{count, plural, one {# level} other {# levels}}",
+    "comingSoon": "Coming soon",
+    "comingSoonText": "This world is still being built. Its lessons are in the reference for now.",
+    "toReference": "Open in the reference",
+    "reviewTitle": "Review",
+    "reviewText": "In Code Quest you run across platforms and answer questions from the lessons you have finished.",
+    "review": "Play Code Quest",
+    "mapLabel": "Levels of the world",
+    "levelNumber": "Level {number, number}",
+    "mentor": "Mentor",
+    "mentorName": "Lantern",
+    "challenges": "Tasks of the level",
+    "challenge": "Task {number, number}. {title}",
+    "success": "Done when: {success}",
+    "scene": "The level’s scene",
+    "noScript": "The scene and the checks need JavaScript. Without it you can read the level, and solve its tasks in the reference.",
+    "reference": "More in the reference: “{title}”",
+    "playLevel": "Play it as a level: “{title}”",
+    "worldNotFound": "World not found",
+    "levelNotFound": "Level not found"
   }
 }

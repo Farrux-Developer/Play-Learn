@@ -22,7 +22,7 @@ export function StartLearningButton({ children }: { children: ReactNode }) {
             without, any animation. */}
         <m.div animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 0.6, delay: 0.5 }}>
           <MotionLink
-            href="/tracks"
+            href="/play"
             className={cn(
               buttonVariants({ size: "lg" }),
               // CSS transitions only for colors: Motion drives the transform.

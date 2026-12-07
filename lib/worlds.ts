@@ -41,3 +41,16 @@ export function worldPaths(worlds: readonly World[]): string[] {
     ]),
   ];
 }
+
+// The level that plays a reference lesson, if one does: the lesson page links to it.
+export function levelForLesson(
+  worlds: readonly World[],
+  lessonId: string,
+): { world: World; level: Level } | undefined {
+  for (const world of worlds) {
+    const level = world.levels.find((candidate) => candidate.lessonId === lessonId);
+    if (level) return { world, level };
+  }
+
+  return undefined;
+}

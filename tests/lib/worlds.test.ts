@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { worldsIn } from "@/content/worlds";
-import { PLAY_PATH, findLevel, findWorld, levelPath, worldPath, worldPaths } from "@/lib/worlds";
+import {
+  PLAY_PATH,
+  findLevel,
+  findWorld,
+  levelForLesson,
+  levelPath,
+  worldPath,
+  worldPaths,
+} from "@/lib/worlds";
 
 const worlds = worldsIn("ru");
 const web = worlds[0];
@@ -41,5 +49,15 @@ describe("world lookups", () => {
     expect(findLevel(web, "skeleton")?.previous).toBeUndefined();
     expect(findLevel(web, "loops")?.next).toBeUndefined();
     expect(findLevel(web, "nope")).toBeUndefined();
+  });
+});
+
+describe("the level of a reference lesson", () => {
+  it("is found by the lesson's id", () => {
+    expect(levelForLesson(worlds, "web-first-page")).toEqual({ world: web, level: web.levels[0] });
+  });
+
+  it("is missing for a lesson that no level covers", () => {
+    expect(levelForLesson(worlds, "ai-what-is-ai")).toBeUndefined();
   });
 });

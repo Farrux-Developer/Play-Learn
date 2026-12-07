@@ -19,16 +19,16 @@ export function SiteHeader() {
             {siteName}
           </Link>
           <Link
+            href="/play"
+            className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            {t("learn")}
+          </Link>
+          <Link
             href="/tracks"
             className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
           >
-            {t("tracks")}
-          </Link>
-          <Link
-            href="/game"
-            className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
-          >
-            {t("game")}
+            {t("reference")}
           </Link>
         </nav>
         {/* Below a desktop's width the badge and the languages have a row of their own. Beside the

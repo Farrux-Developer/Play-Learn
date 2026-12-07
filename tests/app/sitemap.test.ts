@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import { routing } from "@/i18n/routing";
 import { siteOrigin } from "@/lib/site-url";
 import { sitePaths } from "@/lib/tracks";
@@ -10,7 +11,7 @@ describe("sitemap", () => {
 
   it("lists every page of the site in every language, at the site's origin", () => {
     const expected = routing.locales.flatMap((locale) =>
-      sitePaths(tracksIn(locale)).map((path) =>
+      sitePaths(tracksIn(locale), worldsIn(locale)).map((path) =>
         path === "/" ? `/${locale}` : `/${locale}${path}`,
       ),
     );

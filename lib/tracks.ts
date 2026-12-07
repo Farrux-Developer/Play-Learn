@@ -2,9 +2,11 @@
 // holds the real tracks.
 
 import type { Lesson, Module, Track } from "@/content/schema";
+import type { World } from "@/content/world-schema";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import type { LessonRef } from "@/lib/progress/rules";
 import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import { worldPaths } from "@/lib/worlds";
 
 export function findTrack(tracks: readonly Track[], slug: string): Track | undefined {
   return tracks.find((track) => track.slug === slug);
@@ -41,6 +43,19 @@ export function findLesson(track: Track, lessonSlug: string): FoundLesson | unde
   };
 }
 
+// A lesson by its id, which is unique across the course, with the track that holds it.
+export function findLessonById(
+  tracks: readonly Track[],
+  lessonId: string,
+): { track: Track; lesson: Lesson } | undefined {
+  for (const track of tracks) {
+    const lesson = trackLessons(track).find((candidate) => candidate.id === lessonId);
+    if (lesson) return { track, lesson };
+  }
+
+  return undefined;
+}
+
 // The addresses of a track's page and of a lesson's page. A slug is all they take, so the game's
 // outlines of the tracks can ask as well.
 export function trackPath(track: Pick<Track, "slug">): string {
@@ -51,11 +66,13 @@ export function lessonPath(track: Pick<Track, "slug">, lesson: Pick<Lesson, "slu
   return `${trackPath(track)}/${lesson.slug}`;
 }
 
-// Every page of the site, in the catalog's order: the home page, the catalog, the game, then each
-// track followed by its lessons. The sitemap lists them, and the Lighthouse gate in CI measures them.
-export function sitePaths(tracks: readonly Track[]): string[] {
+// Every page of the site: the home page, the worlds (the hub, each map and its levels), the
+// reference (the catalog), the game, then each track followed by its lessons. The sitemap lists
+// them, and the Lighthouse gate in CI measures them.
+export function sitePaths(tracks: readonly Track[], worlds: readonly World[]): string[] {
   return [
     "/",
+    ...worldPaths(worlds),
     "/tracks",
     "/game",
     ...tracks.flatMap((track) => [

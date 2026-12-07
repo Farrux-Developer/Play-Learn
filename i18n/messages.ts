@@ -20,6 +20,9 @@ export const lessonNamespaces = [
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
+// The level page adds the words of its mentor, tasks and checks.
+export const worldNamespaces = ["World", "Sandbox"] as const satisfies readonly (keyof Messages)[];
+
 export const gameNamespaces = ["Game"] as const satisfies readonly (keyof Messages)[];
 
 export function pickMessages<Key extends keyof Messages>(

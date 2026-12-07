@@ -4,8 +4,8 @@
   },
   "Header": {
     "navigation": "Asosiy menyu",
-    "tracks": "Yoʻnalishlar",
-    "game": "Oʻyin"
+    "learn": "Oʻrganish",
+    "reference": "Qoʻllanma"
   },
   "Theme": {
     "toggle": "Tungi rejim"
@@ -75,8 +75,8 @@
     "stats": "Akkauntda: {xp} XP, {level}-daraja, eng uzun ketma-ketlik — {streak} kun."
   },
   "Tracks": {
-    "title": "Oʻquv yoʻnalishlari",
-    "lead": "Yoʻnalishni tanlang va darslarni birma-bir oʻting. Har bir darsda sodda tilda tushuntirish, darhol tekshiriladigan topshiriqlar va qisqa test bor. Dasturlash tajribasi shart emas.",
+    "title": "Qoʻllanma",
+    "lead": "Barcha darslar matn koʻrinishida: sodda tilda tushuntirish, darhol tekshiriladigan topshiriqlar va qisqa test. Oʻtilganini takrorlash yoki chuqurroq tushunish uchun qulay. Dasturlash tajribasi shart emas.",
     "description": "IT sohasiga noldan toʻrtta yoʻl: veb-dasturlash, mashinali oʻqitish, backend va oʻyin yaratish.",
     "summary": "{modules} ta modul · {lessons} ta dars · taxminan {hours} soat",
     "difficulty": {
@@ -90,7 +90,7 @@
     "completed": "Oʻtilgan",
     "started": "Topshiriqlar: {total} tadan {solved} tasi",
     "breadcrumbs": "Siz shu yerdasiz",
-    "tracks": "Yoʻnalishlar",
+    "tracks": "Qoʻllanma",
     "module": "{number}-modul. {title}",
     "minutes": "≈ {minutes} daqiqa",
     "notFound": "Yoʻnalish topilmadi"
@@ -99,7 +99,7 @@
     "metaTitle": "Sahifa topilmadi",
     "title": "Bunday sahifa yoʻq",
     "text": "Ehtimol, manzilda xato bor yoki dars boshqa joyga koʻchirilgan.",
-    "toTracks": "Oʻquv yoʻnalishlariga",
+    "toTracks": "Qoʻllanmaga",
     "toHome": "Bosh sahifaga"
   },
   "RouteError": {
@@ -342,5 +342,31 @@
       "right": "Oʻngga",
       "jump": "Sakrash"
     }
+  },
+  "World": {
+    "hubTitle": "Oʻynab oʻrganing",
+    "hubLead": "Har bir yoʻnalish — orollardan iborat dunyo. Ustoz qisqa tushuntiradi, siz esa vazifani amalda yechasiz: teglarni yigʻasiz, bir-ikki qator kod yozasiz va keyingi orolga koʻprik qanday qurilayotganini koʻrasiz.",
+    "hubDescription": "IT ni oʻyinda oʻrganing: ustozning qisqa tushuntirishlari va amalda yechiladigan vazifalar.",
+    "worlds": "Dunyolar",
+    "levels": "{count} ta bosqich",
+    "comingSoon": "Tez orada",
+    "comingSoonText": "Bu dunyo hali qurilmoqda. Hozircha bu yoʻnalish darslari qoʻllanmada.",
+    "toReference": "Qoʻllanmada ochish",
+    "reviewTitle": "Takrorlash",
+    "reviewText": "Code Quest oʻyinida platformalar boʻylab yugurasiz va oʻtgan darslaringiz savollariga javob berasiz.",
+    "review": "Code Quest oʻynash",
+    "mapLabel": "Dunyo bosqichlari",
+    "levelNumber": "{number}-bosqich",
+    "mentor": "Ustoz",
+    "mentorName": "Chiroqcha",
+    "challenges": "Bosqich vazifalari",
+    "challenge": "{number}-vazifa. {title}",
+    "success": "Natija: {success}",
+    "scene": "Bosqich sahnasi",
+    "noScript": "Sahna va tekshiruv JavaScript bilan ishlaydi. Usiz bosqichni oʻqish mumkin, vazifalarni esa qoʻllanmada yechasiz.",
+    "reference": "Batafsil qoʻllanmada: “{title}”",
+    "playLevel": "Bosqich sifatida oʻtish: “{title}”",
+    "worldNotFound": "Dunyo topilmadi",
+    "levelNotFound": "Bosqich topilmadi"
   }
 }
