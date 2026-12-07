@@ -284,15 +284,11 @@
     "description": "Takrorlash uchun 3D sarguzasht: robot uchib yurgan orollar boʻylab sayohat qiladi, kod boʻyicha kichik topshiriqlarni yechadi va bag-maxluqlarni yengadi.",
     "lead": "Takrorlash uchun sarguzasht. Har bir orol — taʼlim yoʻnalishi. Robotni platformalar boʻylab olib boring, kichik topshiriqli bilim modullarini oching va orol oxiridagi bag-maxluqni yenging.",
     "lobby": {
-      "island": "Orol",
       "boss": "Orol boshligʻi: {boss}",
-      "stage": "Bosqich",
       "stageNumber": "{number}-bosqich",
-      "locked": "{number}-bosqichdan keyin ochiladi",
       "stage1": "Ikkita bilim moduli",
       "stage2": "Ikkita modul va plita koʻtaradigan koʻprik",
       "stage3": "Modul va bag-maxluq",
-      "won": "oʻtilgan",
       "reward": "Har bir bosqichdan birinchi marta oʻtganingizda {xp} XP beriladi. Bosqichlarni istagancha takrorlash mumkin: takror uchun XP qoʻshilmaydi.",
       "controls": "Boshqaruv: W, A, S, D yoki strelkalar — yurish, probel — sakrash, Escape — pauza. Bloklarni ularga qarab yurib itaring. Telefonda joystik va sakrash tugmasi paydo boʻladi.",
       "effects": "Effektlar: yorugʻlik, zarrachalar va suv harakati",
@@ -301,6 +297,43 @@
       "loading": "Orol yuklanmoqda…",
       "noWebgl": "Bu brauzer WebGL 2 ni qoʻllab-quvvatlamaydi, shuning uchun oʻyin unda ishga tushmaydi. Darslar va testlar odatdagidek ishlaydi.",
       "failed": "Orolni yuklab boʻlmadi. Aloqani tekshirib, qayta urinib koʻring."
+    },
+    "carousel": {
+      "title": "Orolni tanlang",
+      "roledescription": "karusel",
+      "hint": "Orollarni barmoq bilan suring yoki klaviatura strelkalari va yondagi tugmalardan foydalaning.",
+      "previous": "Oldingi orol",
+      "next": "Keyingi orol",
+      "position": "{name}: {count} ta oroldan {index}-si",
+      "difficulty": "Qiyinlik: {level}",
+      "level": {
+        "easy": "oson",
+        "medium": "oʻrtacha",
+        "hard": "yuqori"
+      },
+      "stages": "{count} ta bosqich",
+      "time": "≈ {minutes} daqiqa",
+      "progressLabel": "Orol boʻyicha natija",
+      "progress": "{total} bosqichdan {won} tasi oʻtildi",
+      "xp": "{total} XP dan {xp} XP",
+      "lessons": "Shu yoʻnalish darslari: {total} tadan {done} tasi",
+      "learnLabel": "Nimani oʻrganasiz:",
+      "learn": {
+        "web": "veb-sahifalar qanday tuzilgani — HTML, CSS va JavaScript.",
+        "ai": "mashinalar maʼlumotlardan qanday oʻrganishi — modellar, oʻqitish va neyron tarmoqlar.",
+        "backend": "serverlar qanday ishlashi — API, maʼlumotlar bazasi va soʻrovlar.",
+        "game-dev": "oʻyinlar qanday yaratilishi — oʻyin sikli, sahnalar va fizika."
+      },
+      "recommended": "Tavsiya etiladi",
+      "beaten": "Orol boshligʻi yengildi",
+      "lockedBy": "“{island}” orolining boshligʻi yengilgach ochiladi",
+      "startsAt": "{stage}-bosqich boshlanadi",
+      "allWon": "Barcha bosqichlar oʻtildi — qaysi birini qayta oʻynashni tanlang.",
+      "picker": {
+        "title": "Qaysi bosqichni oʻynaysiz?",
+        "text": "Bu orolning barcha bosqichlari oʻtilgan. Qayta oʻynaganda XP qoʻshilmaydi.",
+        "cancel": "Bekor qilish"
+      }
     },
     "rewards": {
       "title": "Mukofotlar",

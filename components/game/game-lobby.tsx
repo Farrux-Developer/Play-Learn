@@ -1,21 +1,24 @@
 "use client";
 
-import { Award, Check, Lock } from "lucide-react";
+import { Award, Lock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { type SyntheticEvent, useEffect, useRef, useState } from "react";
+import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { GameStage, loadScene } from "@/components/game/game-stage";
+import { IslandCarousel } from "@/components/game/island-carousel";
+import { IslandInfo } from "@/components/game/island-info";
+import { StagePicker } from "@/components/game/stage-picker";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Island } from "@/content/island-schema";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { GAME_LEVELS, gameLevelId, levelState } from "@/lib/game/ids";
+import type { IslandSlug } from "@/lib/game/biomes";
+import { firstUnfinishedStage, recommendedIsland, summaryOf } from "@/lib/game/carousel";
 import { loadIsland } from "@/lib/game/load-island";
 import { badges, isPaintUnlocked, paintToWear, paints } from "@/lib/game/rewards";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
-import type { Completions } from "@/lib/progress/data";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 import { useGameSettings } from "@/store/game-settings-store";
@@ -24,14 +27,16 @@ import { useProgressStore } from "@/store/progress-store";
 
 const PLAY_BUTTON_ID = "quest-play";
 
-const stageNumbers = Array.from({ length: GAME_LEVELS }, (_, index) => index + 1);
-const stageTexts = ["stage1", "stage2", "stage3"] as const;
+// What the lobby knows of an island before a game loads it: its name, its boss's, and the ids of
+// its track's lessons, whose progress the panel shows as a second line.
+export type IslandOutline = {
+  slug: IslandSlug;
+  name: string;
+  boss: string;
+  lessonIds: readonly string[];
+};
 
-// What the lobby knows of an island before a game loads it: its name and its boss's.
-export type IslandOutline = { slug: string; name: string; boss: string };
-
-// Stands in for the choices of a group while saved progress is read: which island is the
-// learner's, and which stages are open, is not known before that.
+// Stands in for the choices of a group while saved progress is read.
 function ChoicesSkeleton({ rows, className }: { rows: number; className: string }) {
   return (
     <div aria-hidden="true" className={className}>
@@ -42,26 +47,12 @@ function ChoicesSkeleton({ rows, className }: { rows: number; className: string 
   );
 }
 
-// The island of the stage won last, or the first one.
-function latestIsland(islands: readonly IslandOutline[], won: Completions): string | undefined {
-  let latest: { slug: string; time: number } | undefined;
-  for (const island of islands) {
-    for (const stage of stageNumbers) {
-      const id = gameLevelId(island.slug, stage);
-      const time = Object.hasOwn(won, id) ? Date.parse(won[id]) : Number.NaN;
-      if (!Number.isNaN(time) && (latest === undefined || time > latest.time)) {
-        latest = { slug: island.slug, time };
-      }
-    }
-  }
-
-  return latest?.slug ?? islands[0]?.slug;
-}
-
-// Where a game is set up: the island, the stage, the robot's paint and the effects. It holds no
-// Three.js: the scene loads when "Play" is pressed, or a little before, when it is hovered.
+// Where a game is set up: the island, chosen in a carousel, the robot's paint and the effects.
+// It holds no game: the game's scene loads when "Play" is pressed, or a little before, when it is
+// hovered. "Play" starts the island's first unfinished stage, or asks which one when all are won.
 export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
   const t = useTranslations("Game.lobby");
+  const tc = useTranslations("Game.carousel");
   const tr = useTranslations("Game.rewards");
   const locale = useLocale();
   const phase = useGameStore((state) => state.session.phase);
@@ -69,28 +60,51 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
   const isHydrated = useHydrated(useProgressStore);
   const areSettingsRead = useHydrated(useGameSettings);
   const won = useProgressStore((state) => state.completedGameLevels);
+  const lessonsDone = useProgressStore((state) => state.completedLessons);
   const chosenPaint = useGameSettings((state) => state.paint);
   const chosenEffects = useGameSettings((state) => state.effects);
   const setPaint = useGameSettings((state) => state.setPaint);
   const setEffects = useGameSettings((state) => state.setEffects);
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-  const [pickedIsland, setPickedIsland] = useState<string>();
-  const [pickedStage, setPickedStage] = useState<number>();
+  const [picked, setPicked] = useState<number>();
   const [loaded, setLoaded] = useState<Island>();
   const [status, setStatus] = useState<"idle" | "loading" | "no-webgl" | "failed">("idle");
+  const [isFlying, setFlying] = useState(false);
+  const [isPicking, setPicking] = useState(false);
   const wasPlaying = useRef(false);
+  // Resolves when the camera has flown into the island: the game starts after that.
+  const flown = useRef<(() => void) | null>(null);
 
-  const islandSlug = pickedIsland ?? latestIsland(islands, won);
-  const island = islands.find((candidate) => candidate.slug === islandSlug) ?? islands.at(0);
-  const states = stageNumbers.map((stage) => levelState(won, island?.slug ?? "", stage));
-  // The first stage not won yet, unless the learner picked one that is open.
-  const firstOpen = states.findIndex((state) => state === "open") + 1 || 1;
-  const stage =
-    pickedStage !== undefined && states[pickedStage - 1] !== "locked" ? pickedStage : firstOpen;
+  // Before saved progress is read, the carousel shows the first island and recommends nothing.
+  const recommended = isHydrated ? recommendedIsland(won) : undefined;
+  const index =
+    picked ??
+    Math.max(
+      islands.findIndex((outline) => outline.slug === recommended),
+      0,
+    );
+  const island = islands.at(index) ?? islands.at(0);
+  const summary = isHydrated && island ? summaryOf(won, island.slug) : undefined;
+  const lessons =
+    isHydrated && island
+      ? {
+          done: island.lessonIds.filter((id) => Object.hasOwn(lessonsDone, id)).length,
+          total: island.lessonIds.length,
+        }
+      : undefined;
+  const lockedByName = summary?.lockedBy
+    ? islands.find((outline) => outline.slug === summary.lockedBy)?.name
+    : undefined;
+  const nextStage = island && isHydrated ? firstUnfinishedStage(won, island.slug) : 1;
   const paint = paintToWear(won, chosenPaint);
   const hasEffects = chosenEffects ?? !prefersReducedMotion;
   const isInLobby = phase === "lobby";
   const isReady = isHydrated && areSettingsRead;
+
+  const onFlown = useCallback(() => {
+    flown.current?.();
+    flown.current = null;
+  }, []);
 
   // The settings are this browser's preference: read them after the first render.
   useEffect(() => {
@@ -121,24 +135,48 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
     void loadIsland(locale, island.slug).catch(() => undefined);
   };
 
-  const start = (event: SyntheticEvent) => {
-    event.preventDefault();
+  // The camera flies into the island while the island and the game's scene load.
+  const begin = (stage: number) => {
+    setPicking(false);
     if (!supportsWebGL2()) {
       setStatus("no-webgl");
 
       return;
     }
     setStatus("loading");
-    loadIsland(locale, island.slug)
-      .then((content) => {
+    setFlying(true);
+    const hasFlown = new Promise<void>((resolve) => {
+      flown.current = resolve;
+    });
+    Promise.all([loadIsland(locale, island.slug), loadScene(), hasFlown])
+      .then(([content]) => {
         setLoaded(content);
         setStatus("idle");
+        setFlying(false);
         dispatch({ type: "start", island: island.slug, stage });
       })
       .catch(() => {
+        flown.current = null;
         setStatus("failed");
+        setFlying(false);
       });
   };
+
+  const start = (event: SyntheticEvent) => {
+    event.preventDefault();
+    if (lockedByName !== undefined) return;
+    if (nextStage === undefined) setPicking(true);
+    else begin(nextStage);
+  };
+
+  const playHint =
+    !isHydrated || lockedByName !== undefined
+      ? ""
+      : nextStage === undefined
+        ? tc("allWon")
+        : nextStage > 1
+          ? tc("startsAt", { stage: nextStage })
+          : "";
 
   return (
     <form className="flex flex-col gap-4" aria-busy={!isReady} onSubmit={start}>
@@ -147,93 +185,70 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
         className={cn(cardVariants(), "flex flex-col gap-4")}
       >
         <h2 id="quest-island-title" className="text-lg">
-          {t("island")}
+          {tc("title")}
         </h2>
-        {isHydrated ? (
-          <div
-            role="radiogroup"
-            aria-labelledby="quest-island-title"
-            className="grid gap-2 sm:grid-cols-2"
+        <IslandCarousel
+          islands={islands}
+          index={index}
+          onIndexChange={(next) => {
+            setPicked(next);
+            setStatus("idle");
+          }}
+          labelledBy="quest-island-title"
+          hasEffects={hasEffects}
+          isFlying={isFlying}
+          onFlown={onFlown}
+        />
+        <IslandInfo
+          slug={island.slug}
+          name={island.name}
+          boss={island.boss}
+          summary={summary}
+          lessons={lessons}
+          isRecommended={recommended === island.slug}
+          lockedByName={lockedByName}
+        />
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            id={PLAY_BUTTON_ID}
+            type="submit"
+            size="touch"
+            className="px-6 text-base"
+            disabled={!isReady || status === "loading" || lockedByName !== undefined}
+            onPointerEnter={preload}
+            onFocus={preload}
           >
-            {islands.map((candidate) => (
-              <ChoiceRow key={candidate.slug}>
-                <input
-                  type="radio"
-                  name="quest-island"
-                  checked={candidate.slug === island.slug}
-                  onChange={() => {
-                    setPickedIsland(candidate.slug);
-                    setPickedStage(undefined);
-                  }}
-                  className={choiceInput}
-                />
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium">{candidate.name}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {t("boss", { boss: candidate.boss })}
-                  </span>
-                </span>
-              </ChoiceRow>
-            ))}
-          </div>
-        ) : (
-          <ChoicesSkeleton rows={islands.length} className="grid gap-2 *:h-15 sm:grid-cols-2" />
-        )}
+            {t("play")}
+          </Button>
+          <p className="min-w-0 text-sm text-muted-foreground empty:hidden">{playHint}</p>
+        </div>
+        <p role="status" className="text-sm font-medium empty:hidden">
+          {status === "loading" && t("loading")}
+          {status === "no-webgl" && t("noWebgl")}
+          {status === "failed" && t("failed")}
+        </p>
       </section>
 
-      <section
-        aria-labelledby="quest-stage-choice-title"
-        className={cn(cardVariants(), "flex flex-col gap-4")}
-      >
-        <h2 id="quest-stage-choice-title" className="text-lg">
-          {t("stage")}
-        </h2>
-        {isHydrated ? (
-          <div
-            role="radiogroup"
-            aria-labelledby="quest-stage-choice-title"
-            className="grid gap-2 sm:grid-cols-3"
-          >
-            {stageNumbers.map((number) => {
-              const state = states[number - 1];
-
-              return (
-                <ChoiceRow key={number} className="has-disabled:text-muted-foreground">
-                  <input
-                    type="radio"
-                    name="quest-stage"
-                    checked={number === stage}
-                    disabled={state === "locked"}
-                    onChange={() => {
-                      setPickedStage(number);
-                    }}
-                    className={choiceInput}
-                  />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="flex items-center gap-1.5 font-medium">
-                      {t("stageNumber", { number })}
-                      {state === "won" && (
-                        <Check aria-hidden="true" className="size-4 text-success" />
-                      )}
-                      {state === "locked" && <Lock aria-hidden="true" className="size-4" />}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {state === "locked"
-                        ? t("locked", { number: number - 1 })
-                        : state === "won"
-                          ? `${t(stageTexts[number - 1])}, ${t("won")}`
-                          : t(stageTexts[number - 1])}
-                    </span>
-                  </span>
-                </ChoiceRow>
-              );
-            })}
-          </div>
-        ) : (
-          <ChoicesSkeleton rows={GAME_LEVELS} className="grid gap-2 *:h-15 sm:grid-cols-3" />
-        )}
+      <div className="flex flex-col gap-3">
+        <ChoiceRow className="self-start">
+          <input
+            type="checkbox"
+            checked={hasEffects}
+            disabled={!areSettingsRead}
+            aria-describedby="quest-effects-hint"
+            onChange={(event) => {
+              setEffects(event.target.checked);
+            }}
+            className={choiceInput}
+          />
+          {t("effects")}
+        </ChoiceRow>
+        <p id="quest-effects-hint" className="text-sm text-muted-foreground">
+          {t("effectsHint")}
+        </p>
+        <p className="text-sm text-muted-foreground">{t("controls")}</p>
         <p className="text-sm text-muted-foreground">{t("reward", { xp: GAME_LEVEL_XP })}</p>
-      </section>
+      </div>
 
       <section
         aria-labelledby="quest-rewards-title"
@@ -324,43 +339,14 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
         )}
       </section>
 
-      <div className="flex flex-col gap-3">
-        <ChoiceRow className="self-start">
-          <input
-            type="checkbox"
-            checked={hasEffects}
-            disabled={!areSettingsRead}
-            aria-describedby="quest-effects-hint"
-            onChange={(event) => {
-              setEffects(event.target.checked);
-            }}
-            className={choiceInput}
-          />
-          {t("effects")}
-        </ChoiceRow>
-        <p id="quest-effects-hint" className="text-sm text-muted-foreground">
-          {t("effectsHint")}
-        </p>
-        <p className="text-sm text-muted-foreground">{t("controls")}</p>
-        <div>
-          <Button
-            id={PLAY_BUTTON_ID}
-            type="submit"
-            size="touch"
-            className="text-base"
-            disabled={!isReady || status === "loading"}
-            onPointerEnter={preload}
-            onFocus={preload}
-          >
-            {t("play")}
-          </Button>
-        </div>
-        <p role="status" className="text-sm font-medium empty:hidden">
-          {status === "loading" && t("loading")}
-          {status === "no-webgl" && t("noWebgl")}
-          {status === "failed" && t("failed")}
-        </p>
-      </div>
+      {isPicking && (
+        <StagePicker
+          onPick={begin}
+          onClose={() => {
+            setPicking(false);
+          }}
+        />
+      )}
     </form>
   );
 }

@@ -66,7 +66,7 @@ choice itself shows what the island is. An info panel under it says what the lea
   (stiffness 170, damping 26) carries it there. The carousel wraps, so each island has a
   neighbour on both sides. Under reduced motion it jumps. The pictures and the scene read the
   number each frame; React renders only when the centre island changes.
-- **Layout by offset from the centre (call).** Offset 0: full size and bright. Offset 1: 62%
+- **Layout by offset from the centre (call).** Offset 0: full size and bright. Offset 1: 40%
   wide off the centre, 60% of the size, turned 25 degrees towards the centre, dimmed to 45%.
   Beyond 1.6 an island is hidden.
 - **Still pictures (call).** One SVG per island: the island in its three colour tokens and a

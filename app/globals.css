@@ -142,6 +142,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-sky-top: var(--sky-top);
+  --color-sky-horizon: var(--sky-horizon);
   --color-island-web: var(--island-web);
   --color-island-web-side: var(--island-web-side);
   --color-island-web-rock: var(--island-web-rock);

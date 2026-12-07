@@ -284,15 +284,11 @@
     "description": "A 3D adventure for review: a robot travels across floating islands, solves small code challenges and defeats bug monsters.",
     "lead": "An adventure for review. Each island is a field of learning. Lead the robot across the platforms, open knowledge modules with small challenges, and defeat the bug monster at the end of the island.",
     "lobby": {
-      "island": "Island",
       "boss": "The island’s boss: {boss}",
-      "stage": "Stage",
       "stageNumber": "Stage {number, number}",
-      "locked": "Opens after stage {number, number}",
       "stage1": "Two knowledge modules",
       "stage2": "Two modules and a bridge raised by a plate",
       "stage3": "A module and the bug monster",
-      "won": "done",
       "reward": "The first time you finish each stage gives {xp, number} XP. Replay stages as often as you like: a replay adds no XP.",
       "controls": "Controls: W, A, S, D or the arrows to walk, Space to jump, Escape to pause. Push blocks by walking into them. On a phone, a joystick and a jump button appear.",
       "effects": "Effects: glow, particles and moving water",
@@ -301,6 +297,43 @@
       "loading": "Loading the island…",
       "noWebgl": "This browser does not support WebGL 2, so the game cannot run in it. Lessons and quizzes work as usual.",
       "failed": "The island could not be loaded. Check your connection and try again."
+    },
+    "carousel": {
+      "title": "Choose your island",
+      "roledescription": "carousel",
+      "hint": "Swipe through the islands, or use the arrow keys or the buttons at the sides.",
+      "previous": "Previous island",
+      "next": "Next island",
+      "position": "{name}: island {index, number} of {count, number}",
+      "difficulty": "Difficulty: {level}",
+      "level": {
+        "easy": "easy",
+        "medium": "medium",
+        "hard": "hard"
+      },
+      "stages": "{count, plural, one {# stage} other {# stages}}",
+      "time": "≈ {minutes, number} min",
+      "progressLabel": "Island progress",
+      "progress": "{won, number} of {total, number} stages",
+      "xp": "{xp, number} of {total, number} XP",
+      "lessons": "Lessons of this track: {done, number} of {total, number}",
+      "learnLabel": "What you will learn:",
+      "learn": {
+        "web": "how web pages are made, with HTML, CSS and JavaScript.",
+        "ai": "how machines learn from data: models, training and neural networks.",
+        "backend": "how servers work: APIs, databases and requests.",
+        "game-dev": "how games are made: the game loop, scenes and physics."
+      },
+      "recommended": "Recommended",
+      "beaten": "Boss beaten",
+      "lockedBy": "Opens once the boss of {island} is beaten",
+      "startsAt": "Starts stage {stage, number}",
+      "allWon": "Every stage is done: choose one to play again.",
+      "picker": {
+        "title": "Which stage do you want to play?",
+        "text": "Every stage of this island is done. A replay adds no XP.",
+        "cancel": "Cancel"
+      }
     },
     "rewards": {
       "title": "Rewards",

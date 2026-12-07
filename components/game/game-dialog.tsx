@@ -6,8 +6,10 @@ import { cn } from "@/lib/utils";
 
 // A modal dialog over the game. The browser's own <dialog> keeps focus inside it and gives it
 // back afterwards. Escape is left to the game, which decides what it means (components/game/
-// game-stage.tsx).
-export function GameDialog({ labelledBy, children }: { labelledBy: string; children: ReactNode }) {
+// game-stage.tsx), unless `onCancel` says what it does.
+type GameDialogProps = { labelledBy: string; onCancel?: () => void; children: ReactNode };
+
+export function GameDialog({ labelledBy, onCancel, children }: GameDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -26,6 +28,7 @@ export function GameDialog({ labelledBy, children }: { labelledBy: string; child
       aria-labelledby={labelledBy}
       onCancel={(event) => {
         event.preventDefault();
+        onCancel?.();
       }}
       className={cn(
         cardVariants(),

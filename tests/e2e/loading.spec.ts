@@ -102,9 +102,9 @@ test.describe("without JavaScript", () => {
   }) => {
     await page.goto("/ru/game");
 
-    // Four islands, three stages, six badges and six paints: which island is the learner's, which
-    // stages are open and which rewards are earned is not known yet.
-    await expect(skeletons(page)).toHaveCount(19);
+    // The island's progress, six badges and six paints: how far the learner is and which rewards
+    // are earned is not known yet.
+    await expect(skeletons(page)).toHaveCount(13);
     await expect(page.getByRole("radio")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Играть" })).toBeDisabled();
   });

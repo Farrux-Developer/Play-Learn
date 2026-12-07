@@ -15,7 +15,7 @@ export const LOCK_ISLANDS = false as boolean;
 
 // How an island off the centre looks, one place away: how far off the centre it stands (in
 // widths of the carousel), its size, its turn towards the centre and its brightness.
-const SIDE_SHIFT = 0.62;
+const SIDE_SHIFT = 0.4;
 const SIDE_SCALE = 0.6;
 const SIDE_TURN = (25 * Math.PI) / 180;
 const SIDE_DIM = 0.45;
@@ -97,7 +97,7 @@ export function snapTarget(position: number, velocity: number): number {
 }
 
 // How many of an island's stages are won.
-export function stagesWon(won: Completions, island: string): number {
+function stagesWon(won: Completions, island: string): number {
   return Array.from({ length: GAME_LEVELS }, (_, index) => gameLevelId(island, index + 1)).filter(
     (id) => Object.hasOwn(won, id),
   ).length;

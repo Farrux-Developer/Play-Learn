@@ -4,8 +4,10 @@ import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
 import { brightnessOf, meanColorAt } from "@/tests/e2e/helpers/color";
 import {
   answer,
+  carousel,
   challengeOn,
   hud,
+  info,
   play,
   stage,
   startGame,
@@ -39,7 +41,7 @@ async function reachFirstModule(page: Page) {
   return first;
 }
 
-test("the lobby downloads neither Three.js nor the physics engine; pressing play does", async ({
+test("the lobby waits to download Three.js, and only pressing play brings the physics engine", async ({
   page,
 }) => {
   const scripts: Promise<string>[] = [];
@@ -54,43 +56,49 @@ test("the lobby downloads neither Three.js nor the physics engine; pressing play
   await page.goto("/ru/game");
   await page.waitForLoadState("networkidle");
 
+  // The carousel's scene follows the site's rule: not while the page loads.
   expect(await downloaded("WebGLRenderer")).toBe(false);
   expect(await downloaded("rapier")).toBe(false);
 
-  await page.getByRole("button", { name: "Играть" }).click();
-  await expect(page.getByText("Загружаю игру…")).toHaveCount(0, { timeout: 30_000 });
-  await expect(stage(page).locator("canvas")).toBeVisible();
-
+  // Once the visitor shows interest, the carousel's islands come alive, without the physics.
+  await page.mouse.move(20, 20);
+  await expect(carousel(page)).toHaveAttribute("data-scene", "ready", { timeout: 20_000 });
   expect(await downloaded("WebGLRenderer")).toBe(true);
+  expect(await downloaded("rapier")).toBe(false);
+
+  await play(page);
   expect(await downloaded("rapier")).toBe(true);
 });
 
-test("the scene starts loading when the pointer reaches the play button", async ({ page }) => {
+test("the game's scene starts loading when the pointer reaches the play button", async ({
+  page,
+}) => {
   const scripts: Promise<string>[] = [];
   page.on("response", (response) => {
     if (response.request().resourceType() === "script") {
       scripts.push(response.text().catch(() => ""));
     }
   });
-  const hasScene = async () =>
-    (await Promise.all(scripts)).some((source) => source.includes("WebGLRenderer"));
+  const hasGame = async () =>
+    (await Promise.all(scripts)).some((source) => source.includes("rapier"));
   await page.goto("/ru/game");
   const play = page.getByRole("button", { name: "Играть" });
   // The button waits for the saved progress and settings, and a disabled button gets no hover.
   await expect(play).toBeEnabled();
-  expect(await hasScene()).toBe(false);
+  expect(await hasGame()).toBe(false);
 
   await play.hover();
-  await expect.poll(hasScene, { timeout: 15_000 }).toBe(true);
+  await expect.poll(hasGame, { timeout: 15_000 }).toBe(true);
 });
 
 test("the game starts on the web island with its HUD, and Escape pauses and resumes it", async ({
   page,
 }) => {
   await page.goto("/ru/game");
-  await expect(page.getByRole("radio", { name: /^Остров Веба/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Этап 1/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Этап 2/ })).toBeDisabled();
+  await expect(carousel(page)).toHaveAttribute("data-centre", "web");
+  await expect(info(page).getByRole("heading", { name: "Остров Веба" })).toBeVisible();
+  await expect(info(page).getByText("Рекомендуем")).toBeVisible();
+  await expect(info(page).getByText("0 из 3 этапов")).toBeVisible();
 
   await play(page);
   await expect(hud(page, "Этап")).toHaveText("1 из 3");
@@ -187,14 +195,48 @@ test("stage 1 plays from start to finish, and its win counts 40 XP once", async 
   await expect(hud(page, "Этап")).toHaveText("2 из 3");
 });
 
-test("a stage won earlier shows in the header's XP and opens the next stage", async ({ page }) => {
+test("a stage won earlier shows in the header's XP, and play starts the next stage", async ({
+  page,
+}) => {
   await saveWins(page, ["quest-web-1"]);
   await page.goto("/ru/game");
 
   await expect(page.getByRole("banner").getByText("40 XP")).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Этап 2/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Этап 3/ })).toBeDisabled();
+  await expect(info(page).getByText("1 из 3 этапов")).toBeVisible();
+  await expect(info(page).getByText("40 из 120 XP")).toBeVisible();
+  await expect(page.getByText("Начнётся этап 2")).toBeVisible();
   await expect(page.getByText(/Первый шаг: пройден любой этап \(получен\)/)).toBeVisible();
+
+  await play(page);
+  await expect(hud(page, "Этап")).toHaveText("2 из 3");
+});
+
+test("an island whose stages are all won wears a crown, and play asks which stage", async ({
+  page,
+}) => {
+  await saveWins(page, ["quest-web-1", "quest-web-2", "quest-web-3"]);
+  await page.goto("/ru/game");
+
+  // The next island is recommended now; the beaten one is a step back.
+  await expect(carousel(page)).toHaveAttribute("data-centre", "ai");
+  await expect(info(page).getByText("Рекомендуем")).toBeVisible();
+  await page.getByRole("button", { name: "Предыдущий остров" }).click();
+  await expect(carousel(page)).toHaveAttribute("data-centre", "web");
+  await expect(info(page).getByText("Босс побеждён")).toBeVisible();
+  await expect(info(page).getByText("Рекомендуем")).toHaveCount(0);
+  await expect(page.getByText(/Все этапы пройдены/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Играть" }).click();
+  const picker = page.getByRole("dialog", { name: "Какой этап сыграть?" });
+  await expect(picker).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(picker).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Играть" }).click();
+  await picker.getByRole("button", { name: /Этап 2/ }).click();
+  await expect(stage(page).locator("canvas")).toBeVisible({ timeout: 30_000 });
+  await expect(hud(page, "Этап")).toHaveText("2 из 3");
+  await expect(stage(page).locator("canvas")).toHaveAttribute("data-island", "web");
 });
 
 test("beating an island's boss earns its badge and unlocks its paint, which the robot keeps", async ({

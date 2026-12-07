@@ -6,6 +6,10 @@ const webIsland = islandsIn("ru").find((island) => island.track === "web");
 
 export const stage = (page: Page) => page.locator('section[aria-labelledby="quest-stage-title"]');
 
+// The lobby's carousel of islands, and the panel about the island in its centre.
+export const carousel = (page: Page) => page.getByTestId("island-carousel");
+export const info = (page: Page) => page.getByTestId("island-info");
+
 // The HUD's figures by their names: "Этап", "Модули", "Босс", "Очки".
 export const hud = (page: Page, name: string) =>
   stage(page)
