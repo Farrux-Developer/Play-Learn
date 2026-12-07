@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import { isRecord } from "@/lib/progress/data";
 import { safeLocalStorage } from "@/lib/storage";
 
-export const GAME_SETTINGS_STORAGE_KEY = "play-learn:game-settings";
+const GAME_SETTINGS_STORAGE_KEY = "play-learn:game-settings";
 
 export type GameSettings = {
   // The robot's paint (lib/game/rewards.ts); a locked one is drawn as the classic paint.

@@ -6,7 +6,7 @@ import type { Completions } from "@/lib/progress/data";
 import { useProgressStore } from "@/store/progress-store";
 
 // What the stage just won brought besides the score.
-export type Gains = {
+type Gains = {
   // Whether it gave XP: only its first win does.
   xp: boolean;
   badges: BadgeId[];

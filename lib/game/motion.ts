@@ -111,3 +111,26 @@ export function gapBetween(
 
   return { distance: Math.hypot(apartX, apartZ), rise: end.y - start.y };
 }
+
+// The top of the highest platform under a point that is not above it: where the robot's shadow
+// lies, and where it will land. Undefined over the void.
+export function surfaceBelow(
+  stage: Stage,
+  seconds: number,
+  point: Vector,
+  isSolid: (index: number) => boolean = () => true,
+): number | undefined {
+  let highest: number | undefined;
+  for (const [index, platform] of stage.platforms.entries()) {
+    if (!isSolid(index)) continue;
+    const top = platformTop(platform, seconds);
+    const isOver =
+      Math.abs(point.x - top.x) <= platform.width / 2 &&
+      Math.abs(point.z - top.z) <= platform.depth / 2;
+    if (isOver && top.y <= point.y + STANDING_ABOVE && (highest === undefined || top.y > highest)) {
+      highest = top.y;
+    }
+  }
+
+  return highest;
+}

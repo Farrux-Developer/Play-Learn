@@ -8,7 +8,9 @@ explains the idea in a few short lines, and the learner then builds the way to t
 They arrange HTML blocks into a bridge, shape a platform with CSS, or place planks with
 JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
 reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
-and day streaks, and Code Quest, a 3D platformer, brings back the questions of finished lessons. The site and the whole course are in Uzbek, Russian and English, and
+and day streaks, and Code Islands, a 3D adventure, brings the lessons back as mini-challenges: a
+robot crosses one floating island per direction, solves code puzzles at glowing modules and beats
+a bug monster at the end of each island. The site and the whole course are in Uzbek, Russian and English, and
 written for someone who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
@@ -40,13 +42,13 @@ written for someone who has never coded.
 
 ## Screenshots
 
-| A lesson: the task, an editor, a live preview and the checks        | Code Quest: a fragment asks a question from a finished lesson            |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![A question over the game's stage](docs/screenshots/game-question.webp) |
+| A lesson: the task, an editor, a live preview and the checks        | Code Islands: a knowledge module's challenge over the game                |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![An order challenge over the game](docs/screenshots/game-challenge.webp) |
 
-| A track with three lessons passed                    | The game's second level                                          |
-| ---------------------------------------------------- | ---------------------------------------------------------------- |
-| ![The Web track's page](docs/screenshots/track.webp) | ![Platforms, fragments and a portal](docs/screenshots/game.webp) |
+| A track with three lessons passed                    | The robot on the web island's first stage                              |
+| ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| ![The Web track's page](docs/screenshots/track.webp) | ![Islands, knowledge modules and a portal](docs/screenshots/game.webp) |
 
 ![On a phone: the catalog, a quiz, and the game with its touch controls](docs/screenshots/phones.webp)
 
@@ -177,9 +179,10 @@ wait, such as the figures of saved progress before they are read.
 **3D is an enhancement.** The hero's islands are described once, as data and pure functions
 (`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
 same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
-after a lost context, the picture simply stays. Code Quest keeps its rules, levels and physics
-maths free of Three.js (`lib/game/`), so a unit test can prove that every level can be finished;
-the scene and the Rapier physics engine (about 2 MB of WebAssembly) load when "Play" is pressed.
+after a lost context, the picture simply stays. Code Islands keeps its rules, stages and physics
+maths free of Three.js (`lib/game/`), so a unit test can prove that every stage can be finished;
+the scene, its bloom and the Rapier physics engine (about 2 MB of WebAssembly) start loading when
+the pointer reaches "Play". A browser test plays the first stage from start to finish.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's

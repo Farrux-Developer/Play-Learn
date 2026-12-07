@@ -9,6 +9,7 @@ import {
   jumpReach,
   platformTop,
   platformVelocity,
+  surfaceBelow,
 } from "@/lib/game/motion";
 import { stageRules } from "@/lib/game/session";
 import { BLOCK_SIZE, type Stage, isOnPlate, stageAt, stages } from "@/lib/game/stages";
@@ -116,6 +117,21 @@ const stillPlatformUnder = (stage: Stage, spot: { x: number; z: number }) =>
       Math.abs(spot.x - platform.x) < platform.width / 2 &&
       Math.abs(spot.z - platform.z) < platform.depth / 2,
   );
+
+describe("the surface below", () => {
+  const stage = stageAt(1);
+
+  it("is the top of the highest platform under the point, never one above it", () => {
+    expect(surfaceBelow(stage, 0, { x: 7, y: 5, z: -15 })).toBe(1.5);
+    expect(surfaceBelow(stage, 0, { x: 7, y: 1.2, z: -8 })).toBe(1);
+    expect(surfaceBelow(stage, 0, { x: 7, y: 0.5, z: -8 })).toBeUndefined();
+  });
+
+  it("is nothing over the void, or over a platform that is not solid", () => {
+    expect(surfaceBelow(stage, 0, { x: 30, y: 5, z: 0 })).toBeUndefined();
+    expect(surfaceBelow(stage, 0, { x: 0, y: 5, z: 0 }, (index) => index !== 0)).toBeUndefined();
+  });
+});
 
 describe("stages", () => {
   it("are three, with one module for each the rules ask", () => {

@@ -42,7 +42,10 @@ test("the hub opens the Web world, and the others lead to their reference", asyn
   }
 
   await page.goto(ru("/play"));
-  await expect(page.getByRole("link", { name: /Code Quest/ })).toHaveAttribute("href", "/ru/game");
+  await expect(page.getByRole("link", { name: /Code Islands/ })).toHaveAttribute(
+    "href",
+    "/ru/game",
+  );
   await expect(page.locator('a[href="/ru/tracks/ai"]')).toBeVisible();
 });
 

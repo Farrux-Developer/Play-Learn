@@ -91,7 +91,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
       if (isMobile) expect(Math.min(...fields)).toBeGreaterThanOrEqual(16);
     });
 
-    test("the game fits the screen: its stage, a pause and a question", async ({ page }) => {
+    test("the game fits the screen: its stage, a pause and a challenge", async ({ page }) => {
       await page.goto("/ru/game");
       await page.waitForLoadState("networkidle");
       await page.getByRole("button", { name: "Играть" }).click();
@@ -110,7 +110,7 @@ for (const { width, height, isMobile, hasTouch } of screens) {
         hud.y < pauseButton.y + pauseButton.height &&
         pauseButton.y < hud.y + hud.height;
       expect(overlap).toBe(false);
-      // A screen that is touched gets buttons to walk and jump; a keyboard needs none.
+      // A screen that is touched gets a joystick and a jump button; a keyboard needs neither.
       await expect(stage.getByRole("button", { name: "Прыжок" })).toHaveCount(hasTouch ? 1 : 0);
 
       await page.keyboard.press("Escape");
@@ -118,10 +118,10 @@ for (const { width, height, isMobile, hasTouch } of screens) {
       await page.keyboard.press("Escape");
 
       await page.keyboard.down("KeyW");
-      const question = page.getByRole("dialog", { name: /Вопрос из урока/ });
-      await expect(question).toBeVisible({ timeout: 45_000 });
+      const challenge = page.getByRole("dialog", { name: "Скелет страницы" });
+      await expect(challenge).toBeVisible({ timeout: 45_000 });
       await page.keyboard.up("KeyW");
-      await expectInsideScreen(question, page);
+      await expectInsideScreen(challenge, page);
     });
   });
 }

@@ -8,7 +8,7 @@ import type { Completions } from "@/lib/progress/data";
 export type BadgeId = "first-stage" | `island-${IslandSlug}` | "all-islands";
 
 // Whether an island's last stage, the one with the bug monster, is won.
-export function isIslandBeaten(won: Completions, island: string): boolean {
+function isIslandBeaten(won: Completions, island: string): boolean {
   return Object.hasOwn(won, gameLevelId(island, GAME_LEVELS));
 }
 

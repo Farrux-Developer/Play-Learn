@@ -77,7 +77,7 @@ export const biomes: Readonly<Record<IslandSlug, Biome>> = {
   },
 };
 
-export function isIsland(slug: string): slug is IslandSlug {
+function isIsland(slug: string): slug is IslandSlug {
   return (islandOrder as readonly string[]).includes(slug);
 }
 

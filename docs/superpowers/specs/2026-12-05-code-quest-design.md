@@ -1,5 +1,10 @@
 # Code Quest, a 3D platformer that repeats what was learned: design
 
+> Replaced on 2026-12-07 by Code Islands (`2026-12-07-code-islands-design.md`). Its ids
+> (`quest-<track>-<n>`), its XP and its fixed-step physics stay; its levels became the islands'
+> stages, and its quiz questions gave way to mini-challenges. The justification of
+> `@react-three/rapier` below still holds.
+
 The user described the game on 2026-12-05 and, asked what it is for, answered "do what is best".
 Everything below that the request does not state is Claude's call, marked **(call)**.
 
