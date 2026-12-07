@@ -13,16 +13,31 @@ Progress (XP, levels, day streaks) is kept in `localStorage` and synced to Supab
 email magic-link sign-in. The design and its reasons are in
 `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`.
 
+The game is the way in. The header leads to "Learn" (`/play`) and "Reference" (`/tracks`); the
+hero's button leads to `/play`. `/play` is the hub of the learning worlds: a world is a track
+played as a game, with a map of levels, and a level teaches what one reference lesson teaches,
+by doing. A mentor, the lantern robot, gives the theory in short beats, then the learner solves
+challenges whose result shows in a 3D diorama: building a bridge of HTML blocks, shaping a
+platform with CSS, placing planks with JavaScript. Each challenge has three Socratic hints, and
+the third costs XP. Only the Web world exists, with five levels; the others say "coming soon"
+and lead to their reference track. The lessons stay as the reference: prerendered, readable
+without JavaScript, and indexed. The design is in
+`docs/superpowers/specs/2026-12-06-learning-worlds-design.md`.
+
 The home page opens with a hero: four floating low-poly islands, one per learning direction (Web,
 AI, Backend, Game Dev), joined by glowing paths, with a "Start learning" button. The server
 draws them as an SVG at once, and a procedural React Three Fiber scene takes over once the
 visitor shows interest. Its design is in
 `docs/superpowers/specs/2026-12-01-hero-islands-design.md`.
 
-`/game` is Code Quest, a 3D platformer that repeats finished lessons: the character collects
-"code fragments", each asks a quiz question of a lesson the learner has passed, and right answers
-open a portal to the next of three levels. Its design is in
-`docs/superpowers/specs/2026-12-05-code-quest-design.md`.
+`/game` is Code Islands, a 3D adventure for review (the hub links it as such): a procedural robot
+crosses floating islands, one per direction (Web, AI, Backend, Game Dev), in a toon look with
+bloom. Each island has three stages; a stage's glowing knowledge modules open mini-challenges
+(order the lines, assemble a scheme, find and fix a bug), stage 2 has a block to push onto a plate
+that raises a bridge, and stage 3 ends with a bug monster beaten by two challenges. Winning
+stages earns XP, badges and paints for the robot. Its design is in
+`docs/superpowers/specs/2026-12-07-code-islands-design.md`; it replaced Code Quest
+(`docs/superpowers/specs/2026-12-05-code-quest-design.md`), whose ids and physics it keeps.
 
 How the three languages are built, and why, is in
 `docs/superpowers/specs/2026-12-05-i18n-design.md`.
@@ -215,10 +230,11 @@ Content and routes:
 Progress:
 
 - Progress is stored as **facts**, never totals (`lib/progress/data.ts`): solved tasks,
-  completed lessons, passed and flawless quizzes, won levels of the game (each with its first
-  time), and active days. XP, levels and streaks are derived by pure functions in
-  `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP, game level 40 XP,
-  level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
+  completed lessons, passed and flawless quizzes, won levels of the game and of the worlds,
+  opened last hints (each with its first time), and active days. XP, levels and streaks are
+  derived by pure functions in `lib/progress/`: lesson 50 XP, task 20 XP, flawless quiz 30 XP,
+  game level 40 XP, world level 60 XP less 20 for each of its challenges whose last hint was
+  opened (never below 0), level = floor(sqrt(xp / 100)). Facts only ever grow, so two devices
   merge by set union without conflicts.
 - `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
@@ -313,29 +329,95 @@ Checking tasks:
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
 
-The game (Code Quest):
+The worlds:
+
+- `content/world-schema.ts` defines World → Level → Challenge. The worlds exist once per
+  language: `content/<language>/worlds/` holds a world's `index.ts` and one file per level, and
+  `worldsIn(locale)` (`content/worlds.ts`) gives them. A level names its reference lesson
+  (`lessonId`); `levelForLesson` (`lib/worlds.ts`) and `findLessonById` (`lib/tracks.ts`) link the
+  two pages both ways. Build the addresses with `worldPath` and `levelPath` (`lib/worlds.ts`);
+  `sitePaths` puts them in the sitemap, so they join the Lighthouse gate and the page sweeps.
+- `app/[locale]/play/` has the hub, the map and the level page, prerendered like the course
+  pages and with `instant = false`. The level page renders the level as text on the server
+  (`components/world/level-text.tsx`): without JavaScript it reads as a short lesson.
+  `components/world/level-player.tsx` replaces it with play once the browser runs: the scene, the
+  HUD (`world-hud.tsx`), the mentor's beats (`mentor-panel.tsx`), then the challenges
+  (`challenge-panel.tsx`), each with its hints (`hints.tsx`). The page hands `World`, `Lesson`
+  and `Sandbox` to the browser (`worldNamespaces`); the hub and the map hand over nothing, so the
+  map's client parts take their words as props.
+- A challenge is one of three kinds. `blocks` (`blocks-challenge.tsx`): tags dragged from a tray
+  into a bridge with pointer events, or moved with the keyboard (Enter or Space picks up and
+  drops, the arrows move and nest, Escape cancels) and with 44 px buttons; every move is
+  announced. `web` (`web-challenge.tsx`): the lesson's editor and `checkWebTask`; while the
+  learner types, the source is measured in the hidden frame and the scene follows. `code`
+  (`code-challenge.tsx`): JavaScript run in the runner worker with the world API
+  (`lib/world/commands.ts`), whose calls are only recorded and replayed in the scene. Code runs
+  only on "Check", never while typing. Drafts are kept under `world:<challenge id>`.
+- `store/world-store.ts` holds the level being played (its step, the scene, the hints open) and
+  is not saved. Progress learns two facts from it: a level was won (`winWorldLevel`, item
+  `world-<world>-<level>`) and a last hint was opened (`openLastHint`, item `<challenge id>`, kind
+  `hint_opened`). The third hint asks first, with its price; on a level already won, or for a
+  hint already paid, it opens at once and costs nothing.
+- `lib/world/` holds the worlds without Three.js: the blocks' rules (`blocks.ts`), the scene's
+  state and what each kind of challenge makes of it (`scene-state.ts`, `mappings.ts`), what the
+  live region says about a change (`scene-notes.ts`), the diorama's layout (`diorama.ts`) and the
+  map (`map.ts`: the islands, and which level is won or next; nothing is locked).
+- The scenes are `components/three/level-scene.tsx` (two islands and the gap the learner bridges,
+  the mentor, the character that crosses once the level is won) and
+  `components/three/world-map-scene.tsx` (a chain of islands with a beacon each). Both load
+  through `next/dynamic`, start with `useDeferredScene`, and stand on a still picture drawn from
+  the same numbers with the theme's tokens (`level-picture.tsx`, `world-map-picture.tsx`), in a
+  box that never changes size. The scene is the feedback, never the gate: a level is won without
+  WebGL, and a visually hidden live region (`scene-status.tsx`) says what the scene did. The
+  map's scene is decoration, hidden from assistive technology: its list is the navigation.
+- The HUD is opaque: over a canvas axe cannot judge text on a translucent background. Colours a
+  learner writes pass through a 2D canvas's `fillStyle` before Three.js sees them, so a name the
+  browser does not know falls back instead of warning.
+
+The game (Code Islands):
 
 - `lib/game/` holds the game without Three.js or Rapier, as data and pure functions: the three
-  levels (`levels.ts`), how platforms and the jump move (`motion.ts`), the rules as a reducer
-  (`session.ts`), the questions (`questions.ts`) and the input (`input.ts`). A test proves that
-  every level can be finished: each jump of its route is within reach with a fifth to spare.
+  stages and their puzzle and boss (`stages.ts`), how platforms and the jump move (`motion.ts`),
+  the rules as a reducer (`session.ts`), the challenges' checks (`challenges.ts`), the biomes
+  (`biomes.ts`), badges and paints (`rewards.ts`) and the input, keys and joystick (`input.ts`). A
+  test proves that every stage can be finished: each jump of its route is within reach with a
+  fifth to spare.
+- The challenges are course material: `content/island-schema.ts`, and one file per island and
+  language in `content/<language>/islands/` (`islandsIn(locale)`, `content/islands.ts`). A
+  challenge id is `island-<track>-<stage>-<n>` or `island-<track>-boss-<n>`;
+  `tests/content/islands.test.ts` checks them in every language. The lobby loads only the chosen
+  island in the page's language (`lib/game/load-island.ts`).
 - `store/game-store.ts` holds one run and is not saved. It tells learning progress one thing, once:
-  a level was won (`winGameLevel`). XP comes from that fact, `quest-<track slug>-<level>`, never
-  from the score, so replaying cannot add XP and two devices still merge by union.
+  a stage was won (`winGameLevel`). XP comes from that fact, `quest-<track slug>-<stage>`, never
+  from the score, so replaying cannot add XP and two devices still merge by union. Badges and
+  paints are derived from the same facts, so they need no fact of their own.
+  `store/game-settings-store.ts` keeps the robot's paint and the effects switch in this browser.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
-- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. Pressing "Play" loads
-  the scene (`components/three/quest-scene.tsx`, with Rapier) and the chosen track's questions in
-  the page's language (`lib/game/load-track.ts`). A browser test keeps both out of the lobby.
-- Physics runs at a fixed step of 1/60 s. Moving platforms are placed from the step count, and the
-  ground under the character is worked out from the level's data, so a slow frame cannot change a
-  level. Everything that is text (HUD, questions, pause) is HTML over the canvas; questions and
-  pauses are `<dialog>` elements, which keep focus inside.
+- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. The pointer reaching
+  "Play", or focus on it, starts loading the scene (`components/three/code-islands-scene.tsx`, with
+  Rapier and `postprocessing`); pressing it loads the island too. A browser test keeps both out of
+  the lobby.
+- Physics runs at a fixed step of 1/60 s. Moving platforms and the rising bridge are placed from
+  the step count, and the ground under the robot is worked out from the stage's data, so a slow
+  frame cannot change a stage. Everything that is text (HUD, challenges, pause, win) is HTML over
+  the canvas; challenges and pauses are `<dialog>` elements, which keep focus inside. The boards
+  work with the pointer, the keyboard and 44 px buttons, and announce every move.
+- The scene's parts are in `components/three/code-islands/`: the toon material with its rim
+  (`toon.tsx`, a ramp made in code, so no texture), the robot (`robot.tsx`), the islands and the
+  pond (`islands.tsx`), the cloud sea and puffs (`sky.tsx`), particles (`particles.tsx`), the
+  modules, portal, plate, block and bug monster (`pieces.tsx`) and the bloom (`bloom.tsx`). Three.js
+  objects that change every frame are changed through `mutate.ts`: React's compiler refuses an
+  assignment to what a hook returned.
+- Quality steps down when the frame rate falls (`PerformanceMonitor`): first the bloom goes, then
+  the fireflies and the dust, then the pixel ratio. The effects switch in the lobby (off by default
+  under `prefers-reduced-motion`) turns off the bloom, particles and the motion of water and clouds;
+  reduced motion also stills the robot's body and snaps the camera.
 - The scene starts on a click, so it does not use `useDeferredScene`.
 - Its sky is a screen-space gradient, its fog the horizon's colour, and `lib/game/sky.ts` places a
   dome of stars and clouds round the camera (the camera looks down at the course, so the stars
-  cover the whole sphere and the clouds lie below the horizon). By day the course's colours are
-  mixed toward white (`DAY_TINT`): slate under a low sun is nearly black.
+  cover the whole sphere and the clouds lie below the horizon). By day the biomes' colours are
+  mixed toward white (`DAY_TINT` in `toon.tsx`): under a low sun they would read as mud.
 
 ### Styling
 
@@ -397,7 +479,8 @@ All of these folders sit at the repository root (no `src/`).
 ```
 app/                The sitemap, the icon, and the page that replaces a failed layout
 app/[locale]/       Routes: the layout and every page, once per language
-app/[locale]/tracks/ Catalog, track page and lesson page
+app/[locale]/tracks/ Catalog, track page and lesson page: the reference
+app/[locale]/play/  The hub of the worlds, a world's map and a level
 components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
@@ -405,18 +488,22 @@ components/progress/ XP badge, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
-components/game/    Code Quest outside the canvas: lobby, HUD, question and pause dialogs
-components/three/   3D scenes (React Three Fiber)
+components/game/    Code Islands outside the canvas: lobby, HUD, challenge boards and dialogs
+components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
+components/three/   3D scenes (React Three Fiber); code-islands/ holds the game scene's parts
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
-lib/game/           Code Quest as data and pure functions: levels, motion, rules, questions, sky
+lib/game/           Code Islands as data and pure functions: stages, motion, rules, rewards, sky
+lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
 lib/sandbox/        Web Workers that compile and run the learner's code
 lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
-content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>
+content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>,
+                    and the worlds: world-schema.ts, worlds.ts, <language>/worlds/<world>/<level>,
+                    and the game's challenges: island-schema.ts, islands.ts, <language>/islands/
 i18n/               The languages: routing, navigation, request config, which messages a browser gets
 messages/           The words of the interface: uz.json, ru.json, en.json
 proxy.ts            Sends an address without a language to the right one
@@ -435,7 +522,7 @@ tests/e2e/          Browser tests (Playwright)
 tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 ```
 
-- Course material (lessons, quizzes) lives in `content/`, and the words of the interface in
+- Course material (lessons, quizzes, the worlds' levels) lives in `content/`, and the words of the interface in
   `messages/`. Neither is hardcoded in components.
 - Lesson theory is MDX, compiled at build time through `@next/mdx` (configured in
   `next.config.ts`; plugins are named as strings, which Turbopack requires). The elements and the
@@ -481,6 +568,21 @@ tests/e2e/supabase/ Browser tests that sign in, against a local Supabase
 - Game Development tasks build original games only, and use the Three.js APIs of the
   "Prohibited" table (`Timer`, `PCFShadowMap`, `SRGBColorSpace`) in both theory and tests.
 - After writing a lesson, run `npx prettier --write content`, then the content tests.
+
+Levels of the worlds (`content/<language>/worlds/`) follow the same rules of language, ids and
+writing, and their own (`tests/content/worlds.test.ts`):
+
+- A level id is `world-<world>-<slug>`, a challenge id `<level id>-<n>` from 1. Never rename
+  either: wins and paid hints are saved under them.
+- A level has a goal of one sentence, the reference lesson it is based on (`lessonId`), three to
+  six beats of at most 280 characters (1200 in all), and one to three challenges. A `try` beat may
+  show only what the scene has.
+- Every challenge says what success is, in words, and has exactly three hints: questions (each
+  ends with "?") that lead to the answer without containing the solution's key line.
+- `tests/content/world-solutions.test.ts` runs the code challenges' solutions and starters in
+  Node and checks that a blocks challenge's reference arrangement is accepted;
+  `tests/e2e/web-tasks.spec.ts` plays every web challenge in a real browser, in every language.
+  `tests/content/locales.test.ts` compares each language's worlds with Russian.
 
 ## Conventions
 
@@ -612,9 +714,14 @@ starts, `using deprecated parameters for the initialization function` from Rapie
 Never add a dependency without explaining why. State in the PR description what it solves, why
 existing code or dependencies are not enough, and how it affects the client bundle.
 
-`@react-three/rapier` (the physics of Code Quest; it brings the Rapier engine as WebAssembly, about
+`@react-three/rapier` (the physics of the game; it brings the Rapier engine as WebAssembly, about
 2 MB) is justified in `docs/superpowers/specs/2026-12-05-code-quest-design.md`. It must stay in
 the chunk that "Play" loads.
+
+`postprocessing` (the game's bloom: an effect composer that merges bloom and tone mapping into one
+pass) is justified in `docs/superpowers/specs/2026-12-07-code-islands-design.md`. Like Rapier it
+loads only with the game's scene; `@react-three/postprocessing` is not needed, the scene drives the
+composer itself (`components/three/code-islands/bloom.tsx`).
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
 `@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the

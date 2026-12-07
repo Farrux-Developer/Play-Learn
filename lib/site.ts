@@ -2,4 +2,4 @@
 export const siteName = "Play-Learn";
 
 // The game's name, likewise.
-export const gameName = "Code Quest";
+export const gameName = "Code Islands";

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import type { Lesson, Track } from "@/content/schema";
+import type { World } from "@/content/world-schema";
 import {
   courseXp,
   findLesson,
+  findLessonById,
   findTrack,
   lessonPath,
   lessonRef,
@@ -87,6 +90,19 @@ describe("findLesson", () => {
   });
 });
 
+describe("findLessonById", () => {
+  it("finds a lesson anywhere in the course, with its track", () => {
+    const found = findLessonById(tracksIn("ru"), "web-first-page");
+
+    expect(found?.track.slug).toBe("web");
+    expect(found?.lesson.slug).toBe("first-page");
+  });
+
+  it("is undefined for an unknown id", () => {
+    expect(findLessonById(tracksIn("ru"), "web-nope")).toBeUndefined();
+  });
+});
+
 describe("lessonRef", () => {
   it("is what the progress rules need to know", () => {
     expect(lessonRef(lesson("a"))).toEqual({ id: "a", taskIds: ["a-1"] });
@@ -108,7 +124,10 @@ describe("trackLessons and trackSummary", () => {
 describe("courseXp", () => {
   it("adds up everything the course can give", () => {
     // Three lessons with one task each, 3 × (50 + 30 + 20), and the game's three levels, 3 × 40.
-    expect(courseXp(tracks)).toBe(420);
+    expect(courseXp(tracks, [])).toBe(420);
+    // And a world of two levels, 2 × 60.
+    const world = { levels: [{}, {}] } as unknown as World;
+    expect(courseXp(tracks, [world])).toBe(540);
   });
 });
 
@@ -120,19 +139,30 @@ describe("trackPath and lessonPath", () => {
 });
 
 describe("sitePaths", () => {
-  it("lists the home page, the catalog, the game, every track and every lesson of the course", () => {
-    const paths = sitePaths(course);
+  it("lists the home page, the worlds, the reference, the game, every track and every lesson", () => {
+    const worlds = worldsIn("ru");
+    const paths = sitePaths(course, worlds);
+    const worldPages = 1 + worlds.length + worlds.flatMap((world) => world.levels).length;
 
-    expect(paths).toHaveLength(3 + course.length + course.flatMap(trackLessons).length);
-    expect(paths.slice(0, 4)).toEqual(["/", "/tracks", "/game", "/tracks/web"]);
+    expect(paths).toHaveLength(
+      3 + worldPages + course.length + course.flatMap(trackLessons).length,
+    );
+    expect(paths.slice(0, 4)).toEqual(["/", "/play", "/play/web", "/play/web/skeleton"]);
+    expect(paths).toContain("/play/web/loops");
+    expect(paths.slice(worldPages + 1, worldPages + 4)).toEqual([
+      "/tracks",
+      "/game",
+      "/tracks/web",
+    ]);
     expect(paths).toContain("/tracks/web/first-page");
     expect(paths).toContain("/tracks/game-dev");
     expect(new Set(paths).size).toBe(paths.length);
   });
 
   it("follows the tracks it is given, in order, across modules", () => {
-    expect(sitePaths(tracks)).toEqual([
+    expect(sitePaths(tracks, [])).toEqual([
       "/",
+      "/play",
       "/tracks",
       "/game",
       "/tracks/web",

@@ -5,9 +5,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Lesson, Task, Track, WebCheck } from "@/content/schema";
+import type { Challenge, World } from "@/content/world-schema";
 import { routing } from "@/i18n/routing";
 import { type Course, courses } from "@/tests/content/courses";
 import { withoutCode } from "@/tests/content/prose";
+import { worldCourses } from "@/tests/content/worlds";
 
 // What a check looks at is the same in every language; the text it looks for is not.
 function checkShape(check: WebCheck) {
@@ -150,5 +152,83 @@ describe("the course in every language", () => {
         .filter(({ text }) => stray.test(withoutCode(text)))
         .map(({ where }) => where),
     ).toEqual([]);
+  });
+});
+
+// The learning worlds follow the same rule as the course: the same levels, challenges, checks and
+// solutions in every language; only the words differ.
+function challengeShape(challenge: Challenge) {
+  const shared = { id: challenge.id, kind: challenge.kind, hints: challenge.hints.length };
+  switch (challenge.kind) {
+    case "blocks":
+      return {
+        ...shared,
+        blocks: challenge.blocks.map((block) => block.id),
+        accepted: challenge.accepted,
+      };
+    case "web":
+      return {
+        ...shared,
+        editable: challenge.editable,
+        measure: challenge.measure,
+        checks: challenge.checks.map(checkShape),
+        // Comments are words, and words differ between languages.
+        css: [challenge.starter.css, challenge.solution.css].map((css) =>
+          css.replace(/\/\*[\s\S]*?\*\//g, ""),
+        ),
+      };
+    case "code":
+      return { ...shared, tests: challenge.tests.length };
+  }
+}
+
+function worldsShape(worlds: readonly World[]) {
+  return worlds.map((world) => ({
+    id: world.id,
+    slug: world.slug,
+    levels: world.levels.map((level) => ({
+      id: level.id,
+      slug: level.slug,
+      lessonId: level.lessonId,
+      scene: level.scene,
+      beats: level.mentor.map((beat) => (beat.type === "try" ? beat.scene : beat.type)),
+      challenges: level.challenges.map(challengeShape),
+    })),
+  }));
+}
+
+const worldsOf = (locale: string) => {
+  const found = worldCourses.find((candidate) => candidate.locale === locale);
+  if (!found) throw new Error(`There are no worlds in "${locale}".`);
+
+  return found.worlds;
+};
+
+describe("the worlds in every language", () => {
+  it.each(["uz", "en"])("have in %s the levels, challenges and answers of Russian", (locale) => {
+    expect(worldsShape(worldsOf(locale))).toEqual(worldsShape(worldsOf("ru")));
+  });
+
+  it.each(["uz", "en"])("leave nothing in Russian in %s", (locale) => {
+    expect(/[Ѐ-ӿ]/.test(JSON.stringify(worldsOf(locale)))).toBe(false);
+  });
+
+  it("spell Uzbek with its own apostrophes", () => {
+    const stray = /[A-Za-zʻʼ]['‘’`][A-Za-z]/;
+    const texts = worldsOf("uz").flatMap((world) =>
+      world.levels.flatMap((level) => [
+        level.title,
+        level.goal,
+        ...level.mentor.map((beat) => beat.text),
+        ...level.challenges.flatMap((challenge) => [
+          challenge.title,
+          challenge.goal,
+          challenge.success,
+          ...challenge.hints,
+        ]),
+      ]),
+    );
+
+    expect(texts.filter((text) => stray.test(withoutCode(text)))).toEqual([]);
   });
 });

@@ -65,12 +65,12 @@ test("a new learner registers, picks a track, completes a lesson and keeps the X
   await context.close();
 });
 
-test("a level of the game won before signing in reaches the account, and counts 40 XP there", async ({
+test("a stage of the game won before signing in reaches the account, and counts 40 XP there", async ({
   page,
   browser,
 }) => {
   const email = newAddress();
-  // What winning the first level of the Web track leaves in this browser.
+  // What winning the first stage of the web island leaves in this browser.
   const saved = {
     state: {
       ...emptyProgress(),
@@ -91,13 +91,13 @@ test("a level of the game won before signing in reaches the account, and counts 
     syncCard(page).getByText(`В аккаунте: ${GAME_LEVEL_XP} XP, уровень 0`),
   ).toBeVisible();
 
-  // Another browser: the account brings the level with it, and the next one is open.
+  // Another browser: the account brings the stage with it, and the next one is open.
   const context = await browser.newContext();
   const other = await context.newPage();
   await other.goto(new URL("/ru/tracks", page.url()).href);
   await signIn(other, email);
   await expect(other.getByRole("banner")).toContainText(`${GAME_LEVEL_XP} XP`);
   await other.goto(new URL("/ru/game", page.url()).href);
-  await expect(other.getByRole("radio", { name: /Уровень 2/ })).toBeChecked();
+  await expect(other.getByRole("radio", { name: /Этап 2/ })).toBeChecked();
   await context.close();
 });

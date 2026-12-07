@@ -41,7 +41,7 @@ export function buildWebDocument({ html, css }: WebSource): string {
     : opened.replace(headStart, () => `${headStart}${style}`);
 }
 
-type Page = {
+export type Page = {
   frame: HTMLIFrameElement;
   document: Document;
   window: Window;
@@ -153,18 +153,18 @@ function problemWith(
   }
 }
 
-export async function checkWebTask(
+// Places the learner's page in a hidden iframe that may not run scripts, and waits for it to
+// load. Undefined when the browser gives no document to measure. `close` removes the frame.
+export async function openWebFrame(
   source: WebSource,
-  checks: readonly WebCheck[],
-  // The words of failed checks, in the learner's language.
-  messages: SandboxMessages,
-): Promise<CheckOutcome> {
+  width = DEFAULT_WIDTH,
+): Promise<{ page: Page; close: () => void } | undefined> {
   const frame = document.createElement("iframe");
   // Same origin, so the page can be measured; never scripts.
   frame.setAttribute("sandbox", "allow-same-origin");
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
-  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${DEFAULT_WIDTH}px;height:600px;border:0;visibility:hidden`;
+  frame.style.cssText = `position:fixed;left:-10000px;top:0;width:${String(width)}px;height:600px;border:0;visibility:hidden`;
   const loaded = new Promise<boolean>((resolve) => {
     frame.addEventListener(
       "load",
@@ -180,15 +180,31 @@ export async function checkWebTask(
   });
   frame.srcdoc = buildWebDocument(source);
   document.body.append(frame);
+  const close = () => {
+    frame.remove();
+  };
+  await loaded;
+  const { contentDocument, contentWindow } = frame;
+  if (!contentDocument || !contentWindow) {
+    close();
+    return undefined;
+  }
+  // The policy stays in force after its element is gone.
+  for (const added of contentDocument.querySelectorAll("[data-sandbox]")) added.remove();
+
+  return { page: { frame, document: contentDocument, window: contentWindow }, close };
+}
+
+export async function checkWebTask(
+  source: WebSource,
+  checks: readonly WebCheck[],
+  // The words of failed checks, in the learner's language.
+  messages: SandboxMessages,
+): Promise<CheckOutcome> {
+  const opened = await openWebFrame(source);
+  if (!opened) return failedOutcome(messages.webNoPage);
+  const { page } = opened;
   try {
-    await loaded;
-    const { contentDocument, contentWindow } = frame;
-    if (!contentDocument || !contentWindow) {
-      return failedOutcome(messages.webNoPage);
-    }
-    const page: Page = { frame, document: contentDocument, window: contentWindow };
-    // The policy stays in force after its element is gone.
-    for (const added of contentDocument.querySelectorAll("[data-sandbox]")) added.remove();
     const results = checks.map((check): CheckResult => {
       let message: string | undefined;
       if (check.type === "doctype") {
@@ -197,7 +213,7 @@ export async function checkWebTask(
           : fill(messages.webDoctype, { doctype: "<!DOCTYPE html>" });
       } else {
         const width = "width" in check ? check.width : undefined;
-        frame.style.width = `${width ?? DEFAULT_WIDTH}px`;
+        page.frame.style.width = `${String(width ?? DEFAULT_WIDTH)}px`;
         message = problemWith(page, check, messages);
       }
 
@@ -206,6 +222,6 @@ export async function checkWebTask(
 
     return outcomeOf(results);
   } finally {
-    frame.remove();
+    opened.close();
   }
 }

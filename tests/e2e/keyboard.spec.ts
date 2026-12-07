@@ -83,28 +83,28 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
   expect(stop?.contrast).toBeGreaterThanOrEqual(3);
 });
 
-test("the home page's call to action leads to the catalog", async ({ page }) => {
+test("the home page's call to action leads to the game", async ({ page }) => {
   await page.goto("/ru");
   await page.waitForLoadState("networkidle");
 
   await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/ru\/tracks$/);
+  await expect(page).toHaveURL(/\/ru\/play$/);
 });
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
 for (const path of ["/ru", "/ru/tracks/web/first-page", "/ru/no-such-page"]) {
-  test(`${path}: the header leads to the catalog and to the game`, async ({ page }) => {
+  test(`${path}: the header leads to the game and to the reference`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
     const header = page.getByRole("navigation", { name: "Основная навигация" });
-    await tabTo(page, header.getByRole("link", { name: "Игра" }));
+    await tabTo(page, header.getByRole("link", { name: "Учиться" }));
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/game$/);
+    await expect(page).toHaveURL(/\/ru\/play$/);
 
-    await tabTo(page, header.getByRole("link", { name: "Треки" }));
+    await tabTo(page, header.getByRole("link", { name: "Справочник" }));
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/ru\/tracks$/);
   });

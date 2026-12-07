@@ -13,22 +13,27 @@ export function SiteHeader() {
   return (
     <header className="border-b bg-background/80">
       <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-3 px-4 md:gap-x-6">
-        <nav aria-label={t("navigation")} className="order-1 flex items-center gap-4 md:gap-5">
+        {/* At 360 px the links and the theme button just share one row, in every language; a
+            wider gap there would push the button onto a row of its own. */}
+        <nav
+          aria-label={t("navigation")}
+          className="order-1 flex items-center gap-3 sm:gap-4 md:gap-5"
+        >
           <Link href="/" className="flex min-h-12 items-center gap-2 font-heading font-bold">
             <Gamepad2 aria-hidden="true" className="size-5 text-ring" />
             {siteName}
           </Link>
           <Link
+            href="/play"
+            className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
+          >
+            {t("learn")}
+          </Link>
+          <Link
             href="/tracks"
             className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
           >
-            {t("tracks")}
-          </Link>
-          <Link
-            href="/game"
-            className="flex min-h-12 items-center text-sm text-muted-foreground hover:text-foreground"
-          >
-            {t("game")}
+            {t("reference")}
           </Link>
         </nav>
         {/* Below a desktop's width the badge and the languages have a row of their own. Beside the

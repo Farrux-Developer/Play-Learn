@@ -109,7 +109,7 @@ test.describe("the language switcher", () => {
   });
 });
 
-// Every message by its full name: "Header.game". next-intl prints that name where a message is
+// Every message by its full name: "Header.learn". next-intl prints that name where a message is
 // missing, so none of them may be read on a page.
 function messageNames(tree: object, prefix = ""): string[] {
   return Object.entries(tree).flatMap(([key, value]: [string, unknown]) =>
@@ -133,13 +133,13 @@ function wordsOf(html: string): string {
 }
 
 test("the test of the pages' words notices a key and a Russian letter", () => {
-  expect(nameInText.test('<h1 title="Header.game">x</h1>')).toBe(true);
+  expect(nameInText.test('<h1 title="Header.learn">x</h1>')).toBe(true);
   expect(nameInText.test("<p>Tracks.progress</p>")).toBe(true);
-  expect(nameInText.test("<p>Math.random and Header.gamepad</p>")).toBe(false);
+  expect(nameInText.test("<p>Math.random and Header.learning</p>")).toBe(false);
   expect(wordsOf('<a href="/ru" lang="ru" aria-label="RU — Русский">RU</a><p>Привет</p>')).toBe(
     " <p>Привет</p>",
   );
-  expect(wordsOf("<script>self.x = 'Header.game'</script><p>ok</p>")).toBe(" <p>ok</p>");
+  expect(wordsOf("<script>self.x = 'Header.learn'</script><p>ok</p>")).toBe(" <p>ok</p>");
 });
 
 for (const locale of languages) {

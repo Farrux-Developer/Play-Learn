@@ -1,5 +1,7 @@
 // What checking a task reports back to the page.
 
+import type { WorldCommand } from "@/lib/world/commands";
+
 export type CheckResult = {
   name: string;
   passed: boolean;
@@ -27,6 +29,8 @@ export type CheckOutcome = {
   // SQL tasks: the learner's result next to the wanted one.
   actual?: ResultTable;
   expected?: ResultTable;
+  // Levels of a learning world: what the code asked the world to do, on its first run.
+  commands?: WorldCommand[];
 };
 
 export function failedOutcome(error: string, logs: string[] = []): CheckOutcome {

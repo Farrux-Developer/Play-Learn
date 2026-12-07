@@ -15,6 +15,11 @@ export type ProgressData = {
   readonly perfectQuizzes: Completions;
   // Levels of the Code Quest game won, as `quest-<track slug>-<level>`.
   readonly completedGameLevels: Completions;
+  // Levels of the learning worlds won, as `world-<world>-<level slug>`.
+  readonly completedWorldLevels: Completions;
+  // Challenges of the worlds whose last hint was opened, by challenge id. Not progress: opening
+  // one costs XP when its level is won (lib/progress/xp.ts), and marks no active day.
+  readonly openedHints: Completions;
   // Local calendar days ("YYYY-MM-DD") on which something new was done, oldest first.
   readonly activeDays: readonly string[];
 };
@@ -25,6 +30,8 @@ export const completionKeys = [
   "passedQuizzes",
   "perfectQuizzes",
   "completedGameLevels",
+  "completedWorldLevels",
+  "openedHints",
 ] as const;
 
 export type CompletionKey = (typeof completionKeys)[number];
@@ -36,6 +43,8 @@ export function emptyProgress(): ProgressData {
     passedQuizzes: {},
     perfectQuizzes: {},
     completedGameLevels: {},
+    completedWorldLevels: {},
+    openedHints: {},
     activeDays: [],
   };
 }
@@ -61,6 +70,8 @@ export function mergeProgress(first: ProgressData, second: ProgressData): Progre
     passedQuizzes: mergeCompletions(first.passedQuizzes, second.passedQuizzes),
     perfectQuizzes: mergeCompletions(first.perfectQuizzes, second.perfectQuizzes),
     completedGameLevels: mergeCompletions(first.completedGameLevels, second.completedGameLevels),
+    completedWorldLevels: mergeCompletions(first.completedWorldLevels, second.completedWorldLevels),
+    openedHints: mergeCompletions(first.openedHints, second.openedHints),
     activeDays: sortedDays([...first.activeDays, ...second.activeDays]),
   };
 }
@@ -110,6 +121,8 @@ export function parseProgress(value: unknown): ProgressData {
     passedQuizzes: parseCompletions(value.passedQuizzes),
     perfectQuizzes: parseCompletions(value.perfectQuizzes),
     completedGameLevels: parseCompletions(value.completedGameLevels),
+    completedWorldLevels: parseCompletions(value.completedWorldLevels),
+    openedHints: parseCompletions(value.openedHints),
     activeDays: sortedDays(
       days.filter((day): day is string => typeof day === "string" && isDayKey(day)),
     ),

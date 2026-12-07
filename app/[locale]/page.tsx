@@ -6,6 +6,7 @@ import { ProgressSummary } from "@/components/progress/progress-summary";
 import { LazyProgressScene } from "@/components/three/lazy-progress-scene";
 import { TrackList } from "@/components/tracks/track-list";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import { pageAlternates } from "@/lib/alternates";
 import { courseXp } from "@/lib/tracks";
 
@@ -15,13 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const t = await getTranslations("Home");
-  const tracks = tracksIn(await getLocale());
+  const locale = await getLocale();
+  const tracks = tracksIn(locale);
 
   return (
     <PageShell>
       <HeroSection />
       <div className="grid gap-4 md:grid-cols-2">
-        <LazyProgressScene courseXp={courseXp(tracks)} />
+        <LazyProgressScene courseXp={courseXp(tracks, worldsIn(locale))} />
         <ProgressSummary />
       </div>
       <section aria-labelledby="tracks-title" className="flex flex-col gap-4">

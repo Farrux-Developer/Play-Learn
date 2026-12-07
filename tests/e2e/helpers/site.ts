@@ -1,5 +1,6 @@
 import type { Locale } from "next-intl";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import { sitePaths } from "@/lib/tracks";
 
 // The languages of the site, the default one first (i18n/routing.ts).
@@ -19,5 +20,5 @@ export const ru = (path: string) => inLanguage("ru", path);
 
 // Every page of the site, in every language.
 export const sitePages = languages.flatMap((locale) =>
-  sitePaths(tracksIn(locale)).map((path) => inLanguage(locale, path)),
+  sitePaths(tracksIn(locale), worldsIn(locale)).map((path) => inLanguage(locale, path)),
 );

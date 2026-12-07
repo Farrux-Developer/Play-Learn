@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { neutrals, palette, sky } from "@/lib/design-tokens";
+import { islandColors, neutrals, palette, sky } from "@/lib/design-tokens";
 import { parseColor, themeTokens, toHex } from "@/tests/helpers/color";
 
 const css = readFileSync("app/globals.css", "utf8");
@@ -56,5 +56,17 @@ describe("palette", () => {
         "sky-horizon": sky.day.horizon,
       }),
     ).toBe(true);
+  });
+
+  it("mirrors the islands' colours, which both themes share", () => {
+    const hexes = Object.fromEntries(
+      Object.entries(islandColors).flatMap(([slug, { top, side, rock }]) => [
+        [`island-${slug}`, top],
+        [`island-${slug}-side`, side],
+        [`island-${slug}-rock`, rock],
+      ]),
+    );
+    expect(Object.keys(hexes)).toHaveLength(12);
+    expect(mirrored(day, Object.keys(hexes), hexes)).toBe(true);
   });
 });

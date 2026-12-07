@@ -13,14 +13,14 @@ afterAll(async () => {
 async function run(
   source: string,
   tests: TestCase[],
-  options: { language?: CodeLanguage; html?: string } = {},
+  options: { language?: CodeLanguage; html?: string; world?: boolean } = {},
 ) {
   const language = options.language ?? "javascript";
   const compiled = await compileSource(esbuild, source, language, sandboxRu);
   if (!compiled.ok) throw new Error(compiled.error);
 
   return runCodeTask(
-    { compiled: compiled.code, language, tests, html: options.html },
+    { compiled: compiled.code, language, tests, html: options.html, world: options.world },
     sandboxModules,
     sandboxRu,
   );
@@ -405,5 +405,52 @@ function Form() {
     );
 
     expect(outcome.results[0]?.message).toBeUndefined();
+  });
+});
+
+describe("runCodeTask with the world API", () => {
+  const loop = "for (let i = 0; i < 3; i++) placePlank(i);";
+
+  it("records what the code asked the world to do, and lets tests read it", async () => {
+    const outcome = await run(loop, one("expect(commands.length).toBe(3);"), { world: true });
+
+    expect(outcome.passed).toBe(true);
+    expect(outcome.commands).toEqual([
+      { type: "plank", index: 0, color: null },
+      { type: "plank", index: 1, color: null },
+      { type: "plank", index: 2, color: null },
+    ]);
+  });
+
+  it("starts every test with no commands", async () => {
+    const tests = [
+      { name: "первый", code: "expect(commands.length).toBe(3);" },
+      { name: "второй", code: "expect(commands.length).toBe(3);" },
+    ];
+
+    expect((await run(loop, tests, { world: true })).passed).toBe(true);
+  });
+
+  it("keeps the recorded list out of the learner's reach", async () => {
+    const tamper = [
+      "placePlank(1);",
+      "if (typeof commands !== 'undefined') {",
+      "  for (let i = 0; i < 5000; i++) commands.push({ type: 'plank', index: 'zz', color: { a: 1 } });",
+      "  commands.push(null, () => 1);",
+      "}",
+    ].join("\n");
+    const outcome = await run(tamper, one("expect(commands.length).toBe(1);"), { world: true });
+
+    expect(outcome.passed).toBe(true);
+    expect(outcome.commands).toEqual([{ type: "plank", index: 1, color: null }]);
+    expect(() => structuredClone(outcome)).not.toThrow();
+  });
+
+  it("is not there for other tasks", async () => {
+    const outcome = await run(loop, one("expect(1).toBe(1);"));
+
+    expect(outcome.passed).toBe(false);
+    expect(outcome.error).toContain("placePlank");
+    expect(outcome.commands).toBeUndefined();
   });
 });

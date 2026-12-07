@@ -1,180 +1,198 @@
-// The rules of a Code Quest run, as a pure reducer. The scene reports what the character
-// touched; this decides what happens. store/game-store.ts holds the state.
+// The rules of a Code Islands run, as a pure reducer. The scene reports what the robot touched,
+// the challenge dialog reports whether an attempt was right; this decides what happens.
+// store/game-store.ts holds the state.
 
 import { GAME_LEVELS } from "@/lib/game/ids";
-import type { GameQuestion } from "@/lib/game/questions";
 
-export type LevelRules = {
-  fragments: number;
-  // Seconds to answer one question.
-  seconds: number;
+export type StageRules = {
+  modules: number;
+  // How many challenges the bug monster asks: one hit each. Zero where it does not live.
+  bossPhases: number;
 };
 
-// Level 1 first.
-export const levelRules: readonly LevelRules[] = [
-  { fragments: 3, seconds: 30 },
-  { fragments: 4, seconds: 25 },
-  { fragments: 5, seconds: 20 },
+// Stage 1 first.
+export const stageRules: readonly StageRules[] = [
+  { modules: 2, bossPhases: 0 },
+  { modules: 2, bossPhases: 0 },
+  { modules: 1, bossPhases: 2 },
 ];
 
-const RIGHT_ANSWER_POINTS = 100;
-const POINTS_PER_SECOND_LEFT = 2;
-const WRONG_ANSWER_COST = 25;
+// Points for a challenge solved at the first attempt, and at a later one.
+export const MODULE_POINTS = { first: 100, later: 50 } as const;
+export const BOSS_POINTS = { first: 150, later: 75 } as const;
 
-type Phase = "lobby" | "playing" | "question" | "paused" | "level-won" | "finished";
+type Phase = "lobby" | "playing" | "challenge" | "paused" | "level-won" | "finished";
 
-export type Feedback = {
-  isRight: boolean;
-  isTimeout: boolean;
-  // Points gained or lost by this answer.
-  points: number;
-};
+// The challenge on screen: a module by its place in the stage, or a phase of the boss.
+export type Opened = { kind: "module"; index: number } | { kind: "boss"; phase: number };
 
 export type Session = {
   phase: Phase;
   // What a pause interrupted.
-  pausedFrom: "playing" | "question";
-  trackSlug: string;
+  pausedFrom: "playing" | "challenge";
+  // The island is its track's slug.
+  island: string;
   // From 1.
-  level: number;
+  stage: number;
   score: number;
-  // The fragments answered right, by their place in the level.
+  // The modules solved, by their place in the stage.
   kept: readonly number[];
-  // The fragment whose question is open.
-  asking: number | null;
-  question: GameQuestion | null;
-  secondsLeft: number;
-  // Set once the open question is answered or runs out of time.
-  feedback: Feedback | null;
-  // Every question of the run, and how many have been asked. The list repeats when it runs out.
-  pool: readonly GameQuestion[];
-  asked: number;
+  bossHits: number;
+  opened: Opened | null;
+  // Attempts at the open challenge, and the verdict of the last one, until it is tried again.
+  attempts: number;
+  verdict: "right" | "wrong" | null;
+  // Counts the verdicts, so the scene can tell a new one (and show the robot's joy or error) from
+  // the same one seen again.
+  verdicts: number;
 };
 
 export const lobby: Session = {
   phase: "lobby",
   pausedFrom: "playing",
-  trackSlug: "",
-  level: 1,
+  island: "",
+  stage: 1,
   score: 0,
   kept: [],
-  asking: null,
-  question: null,
-  secondsLeft: 0,
-  feedback: null,
-  pool: [],
-  asked: 0,
+  bossHits: 0,
+  opened: null,
+  attempts: 0,
+  verdict: null,
+  verdicts: 0,
 };
 
 export type Action =
-  // `pool` is already shuffled. `score` carries over from the level before.
-  | { type: "start"; trackSlug: string; level: number; pool: readonly GameQuestion[] }
-  | { type: "touch-fragment"; fragment: number }
-  | { type: "answer"; option: number }
-  | { type: "tick" }
-  | { type: "continue" }
+  | { type: "start"; island: string; stage: number }
+  | { type: "touch-module"; index: number }
+  | { type: "touch-boss" }
+  // The dialog judged an attempt at the open challenge.
+  | { type: "check"; isRight: boolean }
+  | { type: "retry" }
+  // Leaves the challenge: after a right attempt it counts, after a wrong one the module stays.
+  | { type: "close" }
   | { type: "enter-portal" }
-  | { type: "next-level" }
+  | { type: "next-stage" }
   | { type: "pause" }
   | { type: "resume" }
   | { type: "quit" };
 
-export function rulesOf(level: number): LevelRules {
-  return levelRules[Math.min(Math.max(Math.trunc(level), 1), levelRules.length) - 1];
+export function rulesOf(stage: number): StageRules {
+  return stageRules[Math.min(Math.max(Math.trunc(stage), 1), stageRules.length) - 1];
+}
+
+export function hasAllModules(session: Session): boolean {
+  return session.kept.length >= rulesOf(session.stage).modules;
+}
+
+// The boss wakes once every module of its stage is kept.
+export function isBossAwake(session: Session): boolean {
+  const { bossPhases } = rulesOf(session.stage);
+
+  return bossPhases > 0 && hasAllModules(session) && session.bossHits < bossPhases;
+}
+
+export function isBossBeaten(session: Session): boolean {
+  const { bossPhases } = rulesOf(session.stage);
+
+  return bossPhases > 0 && session.bossHits >= bossPhases;
 }
 
 export function isPortalOpen(session: Session): boolean {
-  return session.kept.length >= rulesOf(session.level).fragments;
+  return hasAllModules(session) && session.bossHits >= rulesOf(session.stage).bossPhases;
 }
 
-function judge(session: Session, isRight: boolean, isTimeout: boolean): Session {
-  const points = isRight
-    ? RIGHT_ANSWER_POINTS + POINTS_PER_SECOND_LEFT * session.secondsLeft
-    : // Subtracted from zero, which is never the -0 that negating zero would give.
-      0 - Math.min(WRONG_ANSWER_COST, session.score);
-
-  return {
-    ...session,
-    score: session.score + points,
-    feedback: { isRight, isTimeout, points },
-  };
+function open(session: Session, opened: Opened): Session {
+  return { ...session, phase: "challenge", opened, attempts: 0, verdict: null };
 }
 
-function startLevel(session: Session, level: number): Session {
+function startStage(session: Session, stage: number): Session {
   return {
     ...session,
     phase: "playing",
-    level,
+    stage,
     kept: [],
-    asking: null,
-    question: null,
-    secondsLeft: 0,
-    feedback: null,
+    bossHits: 0,
+    opened: null,
+    verdict: null,
   };
+}
+
+// Counts a solved challenge and goes on: back to the stage, or to the boss's next phase.
+function settle(session: Session): Session {
+  const { opened } = session;
+  if (opened?.kind === "module") {
+    return {
+      ...session,
+      phase: "playing",
+      kept: [...session.kept, opened.index],
+      opened: null,
+      verdict: null,
+    };
+  }
+  const bossHits = session.bossHits + 1;
+  const next = { ...session, bossHits };
+
+  return bossHits < rulesOf(session.stage).bossPhases
+    ? open(next, { kind: "boss", phase: bossHits })
+    : { ...next, phase: "playing", opened: null, verdict: null };
 }
 
 export function reduce(session: Session, action: Action): Session {
   switch (action.type) {
     case "start": {
-      const isLevel = Number.isInteger(action.level) && action.level >= 1;
-      if (!isLevel || action.level > GAME_LEVELS || action.pool.length === 0) return session;
+      const isStage = Number.isInteger(action.stage) && action.stage >= 1;
+      if (!isStage || action.stage > GAME_LEVELS || action.island === "") return session;
 
-      return startLevel({ ...lobby, trackSlug: action.trackSlug, pool: action.pool }, action.level);
+      return startStage({ ...lobby, island: action.island }, action.stage);
     }
-    case "touch-fragment": {
-      const { fragments, seconds } = rulesOf(session.level);
-      const isFragment =
-        Number.isInteger(action.fragment) && action.fragment >= 0 && action.fragment < fragments;
-      if (session.phase !== "playing" || !isFragment || session.kept.includes(action.fragment)) {
+    case "touch-module": {
+      const { modules } = rulesOf(session.stage);
+      const isModule =
+        Number.isInteger(action.index) && action.index >= 0 && action.index < modules;
+      if (session.phase !== "playing" || !isModule || session.kept.includes(action.index)) {
         return session;
       }
 
-      return {
-        ...session,
-        phase: "question",
-        asking: action.fragment,
-        question: session.pool.at(session.asked % session.pool.length) ?? null,
-        asked: session.asked + 1,
-        secondsLeft: seconds,
-        feedback: null,
-      };
+      return open(session, { kind: "module", index: action.index });
     }
-    case "answer": {
-      if (session.phase !== "question" || session.feedback || !session.question) return session;
-
-      return judge(session, action.option === session.question.correct, false);
-    }
-    case "tick": {
-      if (session.phase !== "question" || session.feedback) return session;
-      const secondsLeft = Math.max(session.secondsLeft - 1, 0);
-
-      return secondsLeft === 0
-        ? judge({ ...session, secondsLeft }, false, true)
-        : { ...session, secondsLeft };
-    }
-    case "continue": {
-      if (session.phase !== "question" || !session.feedback || session.asking === null) {
+    case "touch-boss":
+      return session.phase === "playing" && isBossAwake(session)
+        ? open(session, { kind: "boss", phase: session.bossHits })
+        : session;
+    case "check": {
+      if (session.phase !== "challenge" || session.verdict !== null || !session.opened) {
         return session;
       }
+      const points = session.opened.kind === "boss" ? BOSS_POINTS : MODULE_POINTS;
+      const gained = action.isRight ? (session.attempts === 0 ? points.first : points.later) : 0;
 
       return {
         ...session,
-        phase: "playing",
-        kept: session.feedback.isRight ? [...session.kept, session.asking] : session.kept,
-        asking: null,
-        question: null,
-        feedback: null,
+        score: session.score + gained,
+        attempts: session.attempts + 1,
+        verdict: action.isRight ? "right" : "wrong",
+        verdicts: session.verdicts + 1,
       };
+    }
+    case "retry":
+      return session.phase === "challenge" && session.verdict === "wrong"
+        ? { ...session, verdict: null }
+        : session;
+    case "close": {
+      if (session.phase !== "challenge") return session;
+      if (session.verdict === "right") return settle(session);
+
+      return { ...session, phase: "playing", opened: null, verdict: null };
     }
     case "enter-portal": {
       if (session.phase !== "playing" || !isPortalOpen(session)) return session;
 
-      return { ...session, phase: session.level >= GAME_LEVELS ? "finished" : "level-won" };
+      return { ...session, phase: session.stage >= GAME_LEVELS ? "finished" : "level-won" };
     }
-    case "next-level":
-      return session.phase === "level-won" ? startLevel(session, session.level + 1) : session;
+    case "next-stage":
+      return session.phase === "level-won" ? startStage(session, session.stage + 1) : session;
     case "pause":
-      return session.phase === "playing" || session.phase === "question"
+      return session.phase === "playing" || session.phase === "challenge"
         ? { ...session, phase: "paused", pausedFrom: session.phase }
         : session;
     case "resume":

@@ -21,11 +21,11 @@ test.describe("hero section", () => {
     }
   });
 
-  test("leads to the tracks from the call to action", async ({ page }) => {
+  test("leads to the game from the call to action", async ({ page }) => {
     await page.getByRole("link", { name: "Начать обучение" }).click();
 
-    await expect(page).toHaveURL(/\/ru\/tracks$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Учебные треки" })).toBeVisible();
+    await expect(page).toHaveURL(/\/ru\/play$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Учиться играя" })).toBeVisible();
   });
 
   test("can be used from the keyboard", async ({ page }) => {
@@ -33,7 +33,7 @@ test.describe("hero section", () => {
     await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/tracks$/);
+    await expect(page).toHaveURL(/\/ru\/play$/);
   });
 
   for (const viewport of [

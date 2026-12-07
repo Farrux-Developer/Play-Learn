@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { languageAddresses } from "@/lib/alternates";
@@ -15,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (pathname: string) => new URL(pathname, origin).href;
 
   return routing.locales.flatMap((locale) =>
-    sitePaths(tracksIn(locale)).map((href) => ({
+    sitePaths(tracksIn(locale), worldsIn(locale)).map((href) => ({
       url: absolute(getPathname({ locale, href })),
       alternates: {
         languages: Object.fromEntries(

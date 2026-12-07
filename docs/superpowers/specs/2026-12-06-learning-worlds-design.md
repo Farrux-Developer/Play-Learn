@@ -129,13 +129,13 @@ this work.
 worlds to come, whose challenges are mostly JavaScript. Each level is based on one reference
 lesson:
 
-| # | Level slug | Reference lesson | Challenges, and what the scene shows |
-| - | ---------- | ---------------- | ------------------------------------ |
-| 1 | `skeleton` | `web-first-page` | **Blocks:** drag `<!DOCTYPE html>`, `<html>`, `<head>`, `<title>`, `<body>`, `<h1>` (and two blocks that do not belong) into order and nesting; each block in the right place is a plank of the bridge, a wrong one a cracked plank. **Code:** write the `<h1>` text; it appears as a sign on the far island. |
-| 2 | `styles` | `web-css-basics` | **Code (CSS):** two to five declarations on `.platform`: `width` stretches the platform across the gap, `background-color` gives it the colour the mentor names, `border-radius` and `padding` change its shape and its edge. Second challenge: a class selector, so that only one of two platforms changes. |
-| 3 | `layout` | `web-flexbox-grid` | **Code (CSS):** `display: flex`, `justify-content` and `gap` on a row of stepping stones; the real layout of the boxes places the stones in the scene, and the path is crossable when they line up with the landing points. |
-| 4 | `variables` | `web-variables-types` | **Code (JS):** declare `let length = …` and `const color = "…"`; the bridge is built to that length and colour. Second challenge: change a `let`, read a `const` by mistake, and see the error that comes back. |
-| 5 | `loops` | `web-conditions-loops` | **Code (JS):** a `for` loop that calls `placePlank(i)` eight times builds the bridge plank by plank, animated in order; an `if` inside makes every other plank a different colour. |
+| #   | Level slug  | Reference lesson       | Challenges, and what the scene shows                                                                                                                                                                                                                                                                          |
+| --- | ----------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `skeleton`  | `web-first-page`       | **Blocks:** drag `<!DOCTYPE html>`, `<html>`, `<head>`, `<title>`, `<body>`, `<h1>` (and two blocks that do not belong) into order and nesting; each block in the right place is a plank of the bridge, a wrong one a cracked plank. **Code:** write the `<h1>` text; it appears as a sign on the far island. |
+| 2   | `styles`    | `web-css-basics`       | **Code (CSS):** two to five declarations on `.platform`: `width` stretches the platform across the gap, `background-color` gives it the colour the mentor names, `border-radius` and `padding` change its shape and its edge. Second challenge: a class selector, so that only one of two platforms changes.  |
+| 3   | `layout`    | `web-flexbox-grid`     | **Code (CSS):** `display: flex`, `justify-content` and `gap` on a row of stepping stones; the real layout of the boxes places the stones in the scene, and the path is crossable when they line up with the landing points.                                                                                   |
+| 4   | `variables` | `web-variables-types`  | **Code (JS):** declare `let length = …` and `const color = "…"`; the bridge is built to that length and colour. Second challenge: change a `let`, read a `const` by mistake, and see the error that comes back.                                                                                               |
+| 5   | `loops`     | `web-conditions-loops` | **Code (JS):** a `for` loop that calls `placePlank(i)` eight times builds the bridge plank by plank, animated in order; an `if` inside makes every other plank a different colour.                                                                                                                            |
 
 The exact steps, numbers and wording of each level are content, written by the builder within
 these lines and the rules below.
@@ -342,3 +342,26 @@ own panel, mapping and check, and keeps beats, hints, XP and the HUD as they are
   commands (an extension of `lib/sandbox/protocol.ts`).
 - Whether the still picture is a projected SVG or a plain placeholder (see "The level page").
 - How `components/world/` is split into files.
+
+## Decided while building
+
+What the build settled differently from the text above, and why:
+
+- **The still pictures are drawn, not projected.** A level's picture (`components/world/level-picture.tsx`)
+  is a side view and the map's (`components/world/world-map-picture.tsx`) an oblique one, both
+  drawn from the same `lib/world/` numbers as the scenes and coloured with the theme's tokens, so
+  they follow the theme from the first paint without holding both themes' faces. The boxes never
+  change size, so the canvas fading in changes the view but moves nothing. The map's box is 2:1 at
+  every width, the shape of its picture, so the scene fills it as the picture does.
+- **One "Check" button for every challenge.** Code challenges use the same "Check" (and Ctrl or
+  Cmd with Enter) as the web ones, instead of a separate "Run": it runs the code and checks it in
+  one action, and the scene replays the commands. JavaScript still never runs while typing.
+- **The HUD is on the level only.** On the map, the header's badge already shows XP, the level
+  and the streak; the list marks each level "won" or "up next" in words, and the scene shows the
+  same with its beacons. The scene is decoration and hidden from assistive technology.
+- **The map's paths are its own.** The hero's `GlowPath` is tied to the hero's four directions,
+  so the map draws its arcs with drei's `Line` directly: lit and flowing from a won level, dim
+  ahead of it.
+- **The level page hands over `Lesson` as well** (`worldNamespaces` is `World`, `Lesson` and
+  `Sandbox`): the challenge panels reuse the lesson's check buttons and results.
+- **The reference lesson says when its level is won**, beside its "Play this as a level" link.

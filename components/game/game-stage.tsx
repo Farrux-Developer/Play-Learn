@@ -5,40 +5,63 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
+import { ChallengeDialog } from "@/components/game/challenge-dialog";
 import { GameDialog } from "@/components/game/game-dialog";
-import { QuestionDialog } from "@/components/game/question-dialog";
 import { TouchControls } from "@/components/game/touch-controls";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { Button } from "@/components/ui/button";
+import type { Challenge, Island } from "@/content/island-schema";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { GAME_LEVELS } from "@/lib/game/ids";
-import { controlFor, gameInput, releaseAll } from "@/lib/game/input";
-import { isPortalOpen, rulesOf } from "@/lib/game/session";
+import { controlFor, gameInput, gameStick, releaseAll } from "@/lib/game/input";
+import type { Paint } from "@/lib/game/rewards";
+import { type Opened, hasAllModules, isBossAwake, isPortalOpen, rulesOf } from "@/lib/game/session";
+import { stageAt } from "@/lib/game/stages";
 import { GAME_LEVEL_XP } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 import { useGameStore } from "@/store/game-store";
 
-// Three.js and the physics engine arrive with this import, and only here: after "Play".
-const QuestScene = dynamic(
-  () => import("@/components/three/quest-scene").then((mod) => mod.QuestScene),
-  { ssr: false },
-);
+// Three.js, the physics engine and the effects arrive with this import, and only here: after
+// "Play", or when "Play" is hovered (components/game/game-lobby.tsx asks for the same chunk).
+export const loadScene = () => import("@/components/three/code-islands-scene");
+
+const CodeIslandsScene = dynamic(() => loadScene().then((mod) => mod.CodeIslandsScene), {
+  ssr: false,
+});
+
+function challengeOf(island: Island, stage: number, opened: Opened): Challenge | undefined {
+  return opened.kind === "boss"
+    ? island.boss.phases[opened.phase]
+    : island.stages[stage - 1]?.[opened.index];
+}
+
+type GameStageProps = {
+  island: Island;
+  paint: Paint;
+  hasEffects: boolean;
+};
 
 // The game itself: the 3D scene with everything that is text laid over it as HTML.
-export function GameStage() {
+export function GameStage({ island, paint, hasEffects }: GameStageProps) {
   const t = useTranslations("Game.stage");
+  const tr = useTranslations("Game.rewards");
   const session = useGameStore((state) => state.session);
-  const wonXp = useGameStore((state) => state.wonXp);
+  const gains = useGameStore((state) => state.gains);
   const dispatch = useGameStore((state) => state.dispatch);
   const [outcome, setOutcome] = useState<"loading" | "ready" | "failed">("loading");
+  // The stage whose bridge the robot raised: a new stage starts with its bridge down.
+  const [raisedOn, setRaisedOn] = useState<number | null>(null);
   const hasTouch = useMediaQuery("(pointer: coarse)");
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
 
-  const { phase, level } = session;
+  const { phase, stage, opened } = session;
   const isPlaying = phase === "playing";
-  const isAsking = phase === "question" && session.feedback === null;
-  const fragments = rulesOf(level).fragments;
+  const isBridgeUp = raisedOn === stage;
+  const rules = rulesOf(stage);
   const portalOpen = isPortalOpen(session);
+  const bossAwake = isBossAwake(session);
+  const hasPuzzle = stageAt(stage).puzzle !== undefined;
+  const challenge = opened ? challengeOf(island, stage, opened) : undefined;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,30 +94,28 @@ export function GameStage() {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onHidden);
-      releaseAll(gameInput);
+      releaseAll(gameInput, gameStick);
     };
   }, [dispatch]);
 
-  // A key held when a question or a pause begins must not keep the character walking after it.
+  // A key held when a challenge or a pause begins must not keep the robot walking after it.
   useEffect(() => {
-    if (!isPlaying) releaseAll(gameInput);
+    if (!isPlaying) releaseAll(gameInput, gameStick);
   }, [isPlaying]);
-
-  // The question's clock: one tick a second, only while the question waits for an answer.
-  useEffect(() => {
-    if (!isAsking) return;
-    const timer = setInterval(() => {
-      dispatch({ type: "tick" });
-    }, 1000);
-
-    return () => {
-      clearInterval(timer);
-    };
-  }, [isAsking, dispatch]);
 
   const quit = () => {
     dispatch({ type: "quit" });
   };
+
+  const status = portalOpen
+    ? t("portalOpen")
+    : bossAwake
+      ? t("bossAwake", { boss: island.boss.name })
+      : hasPuzzle && !isBridgeUp
+        ? t("pushBlock")
+        : hasPuzzle && !hasAllModules(session)
+          ? t("bridgeUp")
+          : t("collect");
 
   return (
     <section aria-labelledby="quest-stage-title" className="flex flex-col gap-3">
@@ -122,17 +143,33 @@ export function GameStage() {
                   setOutcome("failed");
                 }}
               >
-                <QuestScene
-                  level={level}
+                <CodeIslandsScene
+                  island={island.track}
+                  stage={stage}
                   kept={session.kept}
+                  bossHits={session.bossHits}
+                  isBossAwake={bossAwake}
                   isPortalOpen={portalOpen}
                   isRunning={isPlaying}
+                  // The robot's face answers a verdict behind the dialog, so the scene keeps
+                  // drawing while a challenge is open (its physics is stopped).
+                  isDrawing={isPlaying || phase === "challenge"}
                   isMotionReduced={prefersReducedMotion}
-                  onFragment={(fragment) => {
-                    dispatch({ type: "touch-fragment", fragment });
+                  hasEffects={hasEffects}
+                  paint={paint}
+                  verdict={session.verdict}
+                  verdicts={session.verdicts}
+                  onModule={(index) => {
+                    dispatch({ type: "touch-module", index });
+                  }}
+                  onBoss={() => {
+                    dispatch({ type: "touch-boss" });
                   }}
                   onPortal={() => {
                     dispatch({ type: "enter-portal" });
+                  }}
+                  onBridge={(isUp) => {
+                    setRaisedOn(isUp ? stage : null);
                   }}
                   onReady={() => {
                     setOutcome("ready");
@@ -148,13 +185,19 @@ export function GameStage() {
             <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-center justify-between gap-2">
               <dl className="flex flex-wrap gap-x-4 gap-y-1 rounded-lg bg-background px-3 py-2 text-sm font-medium tabular-nums">
                 <div className="flex gap-1">
-                  <dt>{t("level")}:</dt>
-                  <dd>{t("outOf", { value: level, total: GAME_LEVELS })}</dd>
+                  <dt>{t("stage")}:</dt>
+                  <dd>{t("outOf", { value: stage, total: GAME_LEVELS })}</dd>
                 </div>
                 <div className="flex gap-1">
-                  <dt>{t("fragments")}:</dt>
-                  <dd>{t("outOf", { value: session.kept.length, total: fragments })}</dd>
+                  <dt>{t("modules")}:</dt>
+                  <dd>{t("outOf", { value: session.kept.length, total: rules.modules })}</dd>
                 </div>
+                {rules.bossPhases > 0 && (
+                  <div className="flex gap-1">
+                    <dt>{t("boss")}:</dt>
+                    <dd>{t("outOf", { value: session.bossHits, total: rules.bossPhases })}</dd>
+                  </div>
+                )}
                 <div className="flex gap-1">
                   <dt>{t("score")}:</dt>
                   <dd>{session.score}</dd>
@@ -177,19 +220,26 @@ export function GameStage() {
         )}
       </div>
       <p role="status" className="min-h-6 text-sm font-medium">
-        {portalOpen ? t("portalOpen") : t("collect")}
+        {status}
       </p>
 
-      {phase === "question" && session.question && (
-        <QuestionDialog
-          question={session.question}
-          secondsLeft={session.secondsLeft}
-          feedback={session.feedback}
-          onAnswer={(option) => {
-            dispatch({ type: "answer", option });
+      {phase === "challenge" && opened && challenge && (
+        <ChallengeDialog
+          key={challenge.id}
+          challenge={challenge}
+          opened={opened}
+          bossName={island.boss.name}
+          bossPhases={rules.bossPhases}
+          attempts={session.attempts}
+          verdict={session.verdict}
+          onCheck={(isRight) => {
+            dispatch({ type: "check", isRight });
           }}
-          onContinue={() => {
-            dispatch({ type: "continue" });
+          onRetry={() => {
+            dispatch({ type: "retry" });
+          }}
+          onClose={() => {
+            dispatch({ type: "close" });
           }}
         />
       )}
@@ -217,21 +267,31 @@ export function GameStage() {
       {(phase === "level-won" || phase === "finished") && (
         <GameDialog labelledBy="quest-won-title">
           <h2 id="quest-won-title" className="text-xl font-bold">
-            {phase === "finished" ? t("finished") : t("levelWon", { level })}
+            {phase === "finished" ? t("finished") : t("stageWon", { stage })}
           </h2>
           <p>
-            {wonXp ? t("xpWon", { xp: GAME_LEVEL_XP }) : t("xpAlready")}{" "}
+            {gains.xp ? t("xpWon", { xp: GAME_LEVEL_XP }) : t("xpAlready")}{" "}
             {t("finalScore", { score: session.score })}
           </p>
+          {gains.badges.map((badge) => (
+            <p key={badge} className="font-medium">
+              {t("newBadge", { badge: tr(`badge.${badge}`) })}
+            </p>
+          ))}
+          {gains.paints.map((gained) => (
+            <p key={gained} className="font-medium">
+              {t("newPaint", { paint: tr(`paint.${gained}`) })}
+            </p>
+          ))}
           <div className="flex flex-wrap gap-3">
             {phase === "level-won" && (
               <Button
                 size="touch"
                 onClick={() => {
-                  dispatch({ type: "next-level" });
+                  dispatch({ type: "next-stage" });
                 }}
               >
-                {t("nextLevel")}
+                {t("nextStage")}
               </Button>
             )}
             <Button variant="outline" size="touch" onClick={quit}>

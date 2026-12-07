@@ -1,51 +1,42 @@
 import { type Page, expect, test } from "@playwright/test";
 import { emptyProgress } from "@/lib/progress/data";
-import { trackLessons } from "@/lib/tracks";
 import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
 import { brightnessOf, meanColorAt } from "@/tests/e2e/helpers/color";
-import { tracks } from "@/tests/e2e/helpers/site";
+import {
+  answer,
+  challengeOn,
+  hud,
+  play,
+  stage,
+  startGame,
+  webChallenge,
+} from "@/tests/e2e/helpers/islands";
 import { startIn } from "@/tests/e2e/helpers/theme";
 
-const web = tracks.find((track) => track.slug === "web");
-// A newcomer's game asks the questions of the track's first lesson.
-const warmUp = web ? trackLessons(web).at(0) : undefined;
-
-const plain = (text: string) => text.replaceAll("`", "").replace(/\s+/g, " ").trim();
-const stage = (page: Page) => page.locator('section[aria-labelledby="quest-stage-title"]');
-const questionDialog = (page: Page) => page.getByRole("dialog", { name: /Вопрос из урока/ });
-// The HUD's figures, in order: the level, the fragments kept, the score.
-const hud = (page: Page, figure: "level" | "fragments" | "score") =>
-  stage(page)
-    .locator("dl > div")
-    .nth(["level", "fragments", "score"].indexOf(figure))
-    .locator("dd");
-
-async function startGame(page: Page) {
-  await page.goto("/ru/game");
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Играть" }).click();
-  await expect(stage(page).locator("canvas")).toBeVisible({ timeout: 30_000 });
-  // The physics engine has loaded and the level is in place.
-  await expect(page.getByText("Загружаю игру…")).toHaveCount(0, { timeout: 30_000 });
+// Saved progress with these stages of the game won.
+async function saveWins(page: Page, won: string[]) {
+  const saved = {
+    state: {
+      ...emptyProgress(),
+      completedGameLevels: Object.fromEntries(won.map((id) => [id, "2026-12-05T10:00:00.000Z"])),
+      activeDays: ["2026-12-05"],
+      ownerId: null,
+    },
+    version: 1,
+  };
+  await page.addInitScript((value) => {
+    window.localStorage.setItem("play-learn:progress", value);
+  }, JSON.stringify(saved));
 }
 
-// Walks forward until the first fragment of level 1, which is straight ahead, asks its question.
-async function reachFirstFragment(page: Page) {
+// Walks forward to the first module of stage 1, which is straight ahead of the start.
+async function reachFirstModule(page: Page) {
+  const first = challengeOn(page, webChallenge(1, 0));
   await page.keyboard.down("KeyW");
-  await expect(questionDialog(page)).toBeVisible({ timeout: 45_000 });
+  await expect(first).toBeVisible({ timeout: 45_000 });
   await page.keyboard.up("KeyW");
-}
 
-// The right answer to the question on screen, as the text of its button.
-async function rightAnswer(page: Page): Promise<string> {
-  if (!warmUp) throw new Error("The web track should have a first lesson.");
-  const shown = (await questionDialog(page).getByRole("button").allTextContents()).map(plain);
-  const question = warmUp.quiz.find((candidate) =>
-    candidate.options.every((option) => shown.includes(plain(option))),
-  );
-  if (!question) throw new Error(`No quiz question of ${warmUp.id} has the options on screen.`);
-
-  return plain(question.options[question.correct] ?? "");
+  return first;
 }
 
 test("the lobby downloads neither Three.js nor the physics engine; pressing play does", async ({
@@ -74,25 +65,38 @@ test("the lobby downloads neither Three.js nor the physics engine; pressing play
   expect(await downloaded("rapier")).toBe(true);
 });
 
-test("a newcomer is told whose questions the game asks, and starts on level 1", async ({
-  page,
-}) => {
-  if (!warmUp) throw new Error("The web track should have a first lesson.");
+test("the scene starts loading when the pointer reaches the play button", async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script") {
+      scripts.push(response.text().catch(() => ""));
+    }
+  });
+  const hasScene = async () =>
+    (await Promise.all(scripts)).some((source) => source.includes("WebGLRenderer"));
   await page.goto("/ru/game");
+  const play = page.getByRole("button", { name: "Играть" });
+  // The button waits for the saved progress and settings, and a disabled button gets no hover.
+  await expect(play).toBeEnabled();
+  expect(await hasScene()).toBe(false);
 
-  await expect(page.getByText("игра задаст вопросы первого урока")).toBeVisible();
-  await expect(page.getByRole("link", { name: `Открыть урок «${warmUp.title}»` })).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Уровень 1/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Уровень 2/ })).toBeDisabled();
-  await expect(page.getByRole("radio", { name: /Уровень 3/ })).toBeDisabled();
+  await play.hover();
+  await expect.poll(hasScene, { timeout: 15_000 }).toBe(true);
 });
 
-test("the game starts with its HUD, and Escape pauses and resumes it", async ({ page }) => {
-  await startGame(page);
+test("the game starts on the web island with its HUD, and Escape pauses and resumes it", async ({
+  page,
+}) => {
+  await page.goto("/ru/game");
+  await expect(page.getByRole("radio", { name: /^Остров Веба/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Этап 1/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Этап 2/ })).toBeDisabled();
 
-  await expect(hud(page, "level")).toHaveText("1 из 3");
-  await expect(hud(page, "fragments")).toHaveText("0 из 3");
-  await expect(hud(page, "score")).toHaveText("0");
+  await play(page);
+  await expect(hud(page, "Этап")).toHaveText("1 из 3");
+  await expect(hud(page, "Модули")).toHaveText("0 из 2");
+  await expect(hud(page, "Очки")).toHaveText("0");
+  await expect(stage(page).locator("canvas")).toHaveAttribute("data-island", "web");
 
   await page.keyboard.press("Escape");
   const pause = page.getByRole("dialog", { name: "Пауза" });
@@ -108,59 +112,118 @@ test("the game starts with its HUD, and Escape pauses and resumes it", async ({ 
   await expect(page.getByRole("button", { name: "Играть" })).toBeFocused();
 });
 
-test("a fragment asks a question over the game, and a right answer keeps it", async ({ page }) => {
+test("a module opens its challenge over the game; a wrong answer keeps it open to retry", async ({
+  page,
+}) => {
   await startGame(page);
-  await reachFirstFragment(page);
-
-  const dialog = questionDialog(page);
-  await expect(dialog.getByRole("timer")).toContainText("Осталось");
+  const dialog = await reachFirstModule(page);
+  const challenge = webChallenge(1, 0);
+  await expect(dialog.getByText("Модуль знаний")).toBeVisible();
   expect(await findAccessibilityProblems(page)).toEqual([]);
 
-  await dialog.getByRole("button", { name: await rightAnswer(page), exact: true }).click();
-  await expect(dialog.getByText(/Верно! \+\d+ очков/)).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Продолжить игру" })).toBeFocused();
-
+  // As shuffled, the lines are never in order: checking them at once is wrong.
+  await answer(dialog, challenge, false);
+  await expect(dialog.getByText(/Пока не так\. На своих местах \d+ из 9 строк\./)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Попробовать ещё" })).toBeFocused();
   await page.keyboard.press("Enter");
+
+  await answer(dialog, challenge);
+  await expect(dialog.getByText("Верно! +50 очков.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Дальше" }).click();
   await expect(dialog).toHaveCount(0);
-  await expect(hud(page, "fragments")).toHaveText("1 из 3");
-  expect(Number(await hud(page, "score").textContent())).toBeGreaterThan(100);
+  await expect(hud(page, "Модули")).toHaveText("1 из 2");
+  await expect(hud(page, "Очки")).toHaveText("50");
 });
 
-test("a wrong answer shows the explanation and puts the fragment back", async ({ page }) => {
+test("leaving a challenge puts the module back", async ({ page }) => {
   await startGame(page);
-  await reachFirstFragment(page);
-
-  const dialog = questionDialog(page);
-  const right = await rightAnswer(page);
-  const wrong = (await dialog.getByRole("button").allTextContents())
-    .map(plain)
-    .find((text) => text !== right);
-  await dialog.getByRole("button", { name: wrong, exact: true }).click();
-
-  await expect(dialog.getByText(/Неверно\./)).toBeVisible();
-  await expect(dialog.getByText("Верный ответ:")).toBeVisible();
-  await dialog.getByRole("button", { name: "Продолжить игру" }).click();
-  await expect(hud(page, "fragments")).toHaveText("0 из 3");
+  const dialog = await reachFirstModule(page);
+  await dialog.getByRole("button", { name: "Вернуться к игре" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(hud(page, "Модули")).toHaveText("0 из 2");
 });
 
-test("a level won earlier shows in the header's XP and opens the next level", async ({ page }) => {
-  const saved = {
-    state: {
-      ...emptyProgress(),
-      completedGameLevels: { "quest-web-1": "2026-12-05T10:00:00.000Z" },
-      activeDays: ["2026-12-05"],
-      ownerId: null,
-    },
-    version: 1,
-  };
-  await page.addInitScript((value) => {
-    window.localStorage.setItem("play-learn:progress", value);
-  }, JSON.stringify(saved));
+test("stage 1 plays from start to finish, and its win counts 40 XP once", async ({ page }) => {
+  test.slow();
+  await startGame(page);
+
+  // Forward to the first module: an order challenge.
+  const first = await reachFirstModule(page);
+  await answer(first, webChallenge(1, 0));
+  await first.getByRole("button", { name: "Дальше" }).click();
+
+  // Forward over the gap to the second platform, jumping at its edge.
+  await page.keyboard.down("KeyW");
+  await page.waitForTimeout(250);
+  await page.keyboard.press("Space");
+  await page.waitForTimeout(1250);
+  await page.keyboard.up("KeyW");
+
+  // Right, up onto the third platform: its module asks a scheme challenge.
+  const second = challengeOn(page, webChallenge(1, 1));
+  await page.keyboard.down("KeyD");
+  await page.waitForTimeout(400);
+  await page.keyboard.press("Space");
+  await expect(second).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.up("KeyD");
+  await answer(second, webChallenge(1, 1));
+  await second.getByRole("button", { name: "Дальше" }).click();
+  await expect(hud(page, "Модули")).toHaveText("2 из 2");
+  await expect(stage(page).getByText("Путь свободен. Портал открыт — идите в него!")).toBeVisible();
+
+  // Forward, up onto the last platform and into the portal.
+  await page.keyboard.down("KeyW");
+  await page.waitForTimeout(300);
+  await page.keyboard.press("Space");
+  const won = page.getByRole("dialog", { name: "Этап 1 пройден!" });
+  await expect(won).toBeVisible({ timeout: 10_000 });
+  await page.keyboard.up("KeyW");
+
+  await expect(won.getByText(/Вы получили \+40 XP/)).toBeVisible();
+  await expect(won.getByText(/Новый значок — Первый шаг/)).toBeVisible();
+  await expect(page.getByRole("banner").getByText("40 XP")).toBeVisible();
+  await expect(won.getByRole("button", { name: "Следующий этап" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(hud(page, "Этап")).toHaveText("2 из 3");
+});
+
+test("a stage won earlier shows in the header's XP and opens the next stage", async ({ page }) => {
+  await saveWins(page, ["quest-web-1"]);
   await page.goto("/ru/game");
 
   await expect(page.getByRole("banner").getByText("40 XP")).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Уровень 2/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Уровень 3/ })).toBeDisabled();
+  await expect(page.getByRole("radio", { name: /Этап 2/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Этап 3/ })).toBeDisabled();
+  await expect(page.getByText(/Первый шаг: пройден любой этап \(получен\)/)).toBeVisible();
+});
+
+test("beating an island's boss earns its badge and unlocks its paint, which the robot keeps", async ({
+  page,
+}) => {
+  await saveWins(page, ["quest-web-1", "quest-web-2", "quest-web-3"]);
+  await page.goto("/ru/game");
+
+  await expect(page.getByText(/Мастер Веба: .* \(получен\)/)).toBeVisible();
+  const sky = page.getByRole("radio", { name: /Небесная/ });
+  await expect(sky).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /Кристальная/ })).toBeDisabled();
+  await sky.check();
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: /Небесная/ })).toBeChecked();
+});
+
+test("effects are off for a visitor who prefers less motion, and the choice is kept", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ru/game");
+  const effects = page.getByRole("checkbox", { name: /Эффекты/ });
+  await expect(effects).not.toBeChecked();
+
+  await effects.check();
+  await page.reload();
+  await expect(page.getByRole("checkbox", { name: /Эффекты/ })).toBeChecked();
 });
 
 test("the game changes its sky when the theme changes, and the run goes on", async ({ page }) => {
@@ -169,9 +232,9 @@ test("the game changes its sky when the theme changes, and the run goes on", asy
   const handle = await canvas.elementHandle();
   await expect(canvas).toHaveAttribute("data-day", "0.00");
   const figures = async () => [
-    await hud(page, "level").textContent(),
-    await hud(page, "fragments").textContent(),
-    await hud(page, "score").textContent(),
+    await hud(page, "Этап").textContent(),
+    await hud(page, "Модули").textContent(),
+    await hud(page, "Очки").textContent(),
   ];
   const before = await figures();
 
@@ -227,13 +290,13 @@ async function stageBrightness(
   );
 }
 
-// Where the start platform lies in front of the character, well inside its edges, and a corner
-// of the sky.
-const underFoot = { x: 0.46, y: 0.82, width: 0.08, height: 0.07 };
+// Where the start island's grass lies beside the robot, well inside its edges, and a corner of
+// the sky.
+const besideRobot = { x: 0.56, y: 0.84, width: 0.08, height: 0.06 };
 const skyCorner = { x: 0.03, y: 0.05, width: 0.12, height: 0.12 };
 
 for (const theme of ["dark", "light"] as const) {
-  test(`the course can be told from the sky in the ${theme} theme`, async ({ page }) => {
+  test(`the islands can be told from the sky in the ${theme} theme`, async ({ page }) => {
     await startIn(page, theme);
     await startGame(page);
     await expect(stage(page).locator("canvas")).toHaveAttribute(
@@ -243,17 +306,17 @@ for (const theme of ["dark", "light"] as const) {
     // A few frames of the sky and the light are on screen.
     await page.waitForTimeout(500);
 
-    const platform = await stageBrightness(page, underFoot);
+    const grass = await stageBrightness(page, besideRobot);
     const sky = await stageBrightness(page, skyCorner);
 
-    // By day the sky is bright and the platform must not vanish into black against it; by night the
-    // sky is dark and the platform is still a shade lighter than it.
+    // By night the sky is dark and the grass well lighter; by day the sky is bright and the grass
+    // must not vanish into black against it.
     if (theme === "light") {
       expect(sky).toBeGreaterThan(150);
-      expect(platform).toBeGreaterThan(70);
+      expect(grass).toBeGreaterThan(70);
     } else {
       expect(sky).toBeLessThan(40);
-      expect(platform).toBeGreaterThan(sky);
+      expect(grass).toBeGreaterThan(sky + 40);
     }
   });
 }
@@ -261,11 +324,10 @@ for (const theme of ["dark", "light"] as const) {
 test.describe("on a phone", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 412, height: 839 } });
 
-  test("the game shows buttons to walk and jump", async ({ page }) => {
+  test("the game shows a joystick and a jump button", async ({ page }) => {
     await startGame(page);
 
-    for (const name of ["Вперёд", "Назад", "Влево", "Вправо", "Прыжок"]) {
-      await expect(stage(page).getByRole("button", { name })).toBeVisible();
-    }
+    await expect(stage(page).getByRole("img", { name: /Джойстик/ })).toBeVisible();
+    await expect(stage(page).getByRole("button", { name: "Прыжок" })).toBeVisible();
   });
 });

@@ -76,6 +76,26 @@ export function winGameLevel(data: ProgressData, levelId: string, now: Date): Pr
   return record(data, "completedGameLevels", levelId, now);
 }
 
+// A level of a learning world counts once, the first time it is won.
+export function winWorldLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
+  return record(data, "completedWorldLevels", levelId, now);
+}
+
+// The last hint of a challenge was opened. On a level already won it costs nothing and leaves no
+// trace, and it never marks the day: a hint is not progress.
+export function openLastHint(
+  data: ProgressData,
+  levelId: string,
+  challengeId: string,
+  now: Date,
+): ProgressData {
+  if (has(data, "completedWorldLevels", levelId) || has(data, "openedHints", challengeId)) {
+    return data;
+  }
+
+  return { ...data, openedHints: { ...data.openedHints, [challengeId]: now.toISOString() } };
+}
+
 export type LessonStatus = {
   state: "new" | "started" | "completed";
   solvedTasks: number;

@@ -6,6 +6,7 @@
 //   document, window, $, $$, click, type, press, submit, text   with a page
 //   React, render, findElements                             with React
 //   THREE                                                   when the code imports "three"
+//   commands (and buildBridge, placePlank for the code)     with the world API
 
 import type * as React from "react";
 import type * as ReactDom from "react-dom";
@@ -24,6 +25,7 @@ import {
   failedOutcome,
   outcomeOf,
 } from "@/lib/sandbox/outcome";
+import { type WorldCommand, createRecorder, sanitizeCommands } from "@/lib/world/commands";
 
 export type CodeRequest = {
   compiled: string;
@@ -31,6 +33,8 @@ export type CodeRequest = {
   tests: readonly TestCase[];
   // The page the code works with, when the task has one.
   html?: string;
+  // A level of a learning world: the code may call the world API (lib/world/commands.ts).
+  world?: boolean;
 };
 
 const MAX_LINES = 200;
@@ -168,7 +172,7 @@ async function execute(
 }
 
 export async function runCodeTask(
-  { compiled, language, tests, html }: CodeRequest,
+  { compiled, language, tests, html, world }: CodeRequest,
   loaders: ModuleLoaders,
   // The words of failed checks and of printed values, in the learner's language.
   messages: SandboxMessages,
@@ -215,6 +219,8 @@ export async function runCodeTask(
 
   const results: CheckResult[] = [];
   let ownLogs: string[] = [];
+  // What the code asked the world to do on its first run, for the scene to replay.
+  let firstCommands: WorldCommand[] | undefined;
   // A task without tests still runs the code once, to show its output and errors.
   const cases: readonly (TestCase | undefined)[] = tests.length > 0 ? tests : [undefined];
 
@@ -222,6 +228,9 @@ export async function runCodeTask(
     const lines: string[] = [];
     const { console, write } = createConsole(lines, messages);
     const timers = createTimers();
+    const recorder = world ? createRecorder() : undefined;
+    // The learner gets the API only; the tests read a copy of what it recorded.
+    const worldGlobals = recorder ? recorder.api : {};
     const opened = openPage(write);
     const page: Page | undefined = opened?.page;
     const react =
@@ -242,7 +251,7 @@ export async function runCodeTask(
           compiled,
           loaded,
           available,
-          { ...page?.globals, ...timers.globals, console },
+          { ...page?.globals, ...timers.globals, ...worldGlobals, console },
           messages,
         );
         page?.takeError();
@@ -250,7 +259,10 @@ export async function runCodeTask(
         return failedOutcome(describeError(error, messages), lines);
       }
       const before = lines.length;
-      if (index === 0) ownLogs = lines.slice(0, before);
+      if (index === 0) {
+        ownLogs = lines.slice(0, before);
+        firstCommands = recorder ? sanitizeCommands(recorder.commands) : undefined;
+      }
       if (!test) continue;
 
       try {
@@ -258,6 +270,7 @@ export async function runCodeTask(
           ...page?.helpers,
           ...react?.helpers,
           ...(loaded.has("three") ? { THREE: loaded.get("three") } : {}),
+          ...(recorder ? { commands: sanitizeCommands(recorder.commands) } : {}),
           expect: createExpect(messages),
           logs: lines,
           activeTimers: timers.count,
@@ -282,5 +295,7 @@ export async function runCodeTask(
     }
   }
 
-  return tests.length > 0 ? outcomeOf(results, ownLogs) : outcomeOf([], ownLogs);
+  const outcome = tests.length > 0 ? outcomeOf(results, ownLogs) : outcomeOf([], ownLogs);
+
+  return firstCommands ? { ...outcome, commands: firstCommands } : outcome;
 }
