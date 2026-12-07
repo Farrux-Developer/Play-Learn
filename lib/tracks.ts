@@ -4,6 +4,7 @@
 import type { Lesson, Module, Track } from "@/content/schema";
 import type { World } from "@/content/world-schema";
 import { GAME_LEVELS } from "@/lib/game/ids";
+import { gameIslands, gamePath } from "@/lib/games/islands";
 import type { LessonRef } from "@/lib/progress/rules";
 import {
   GAME_LEVEL_XP,
@@ -81,6 +82,7 @@ export function sitePaths(tracks: readonly Track[], worlds: readonly World[]): s
     ...worldPaths(worlds),
     "/tracks",
     "/game",
+    ...gameIslands.map((island) => gamePath(island)),
     ...tracks.flatMap((track) => [
       trackPath(track),
       ...trackLessons(track).map((lesson) => lessonPath(track, lesson)),

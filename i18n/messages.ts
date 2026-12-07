@@ -20,15 +20,28 @@ export const lessonNamespaces = [
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
-// The level page adds the words of its player, and those of the lesson's editor, checks and
-// sandbox, which its challenges reuse.
+// The level page adds the words of its player, those of the blocks board and the hints, which the
+// games share (components/challenge/), and those of the lesson's editor, checks and sandbox, which
+// its challenges reuse.
 export const worldNamespaces = [
   "World",
+  "Blocks",
+  "Hints",
   "Lesson",
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
+// The lobby of the game: the islands to choose from.
 export const gameNamespaces = ["Game"] as const satisfies readonly (keyof Messages)[];
+
+// An island's game: its host and HUD, and what a game reuses of the board, the hints and the
+// lesson's editor. A game's own words travel inside Game.
+export const islandNamespaces = [
+  "Game",
+  "Blocks",
+  "Hints",
+  "Lesson",
+] as const satisfies readonly (keyof Messages)[];
 
 export function pickMessages<Key extends keyof Messages>(
   messages: Messages,

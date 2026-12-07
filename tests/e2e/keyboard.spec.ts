@@ -16,12 +16,13 @@ const firstPage = lessons.find(
 )?.lesson;
 const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 
-// One page of each kind: home, catalog, the game's lobby, track, a lesson with HTML tasks, a lesson
-// with answers.
+// One page of each kind: home, catalog, the game's lobby and an island's game, track, a lesson with
+// HTML tasks, a lesson with answers.
 const pages = [
   "/ru",
   "/ru/tracks",
   "/ru/game",
+  "/ru/game/web",
   "/ru/tracks/web",
   "/ru/tracks/web/first-page",
   ...(answerLesson ? [`/ru/tracks/${answerLesson.track.slug}/${answerLesson.lesson.slug}`] : []),

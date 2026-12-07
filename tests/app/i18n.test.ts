@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   gameNamespaces,
+  islandNamespaces,
   layoutNamespaces,
   lessonNamespaces,
   worldNamespaces,
@@ -48,7 +49,8 @@ describe("the application's source", () => {
 });
 
 // A Client Component reads only the messages that a provider handed to the browser: the layout's
-// on every page, the lesson's, the game's and a level's on their own pages (i18n/messages.ts).
+// on every page, the lesson's, the lobby's, an island game's and a level's on their own pages
+// (i18n/messages.ts).
 describe("the messages a browser gets", () => {
   const everywhere: readonly string[] = layoutNamespaces;
   // A level's challenges reuse the lesson's editor and checks, so its page brings the lesson's
@@ -56,15 +58,26 @@ describe("the messages a browser gets", () => {
   const homes = [
     {
       namespaces: lessonNamespaces as readonly string[],
-      folders: ["components/lesson/", "components/world/"],
+      folders: ["components/lesson/", "components/world/", "components/games/"],
     },
-    { namespaces: gameNamespaces as readonly string[], folders: ["components/game/"] },
-    { namespaces: worldNamespaces as readonly string[], folders: ["components/world/"] },
+    {
+      namespaces: gameNamespaces as readonly string[],
+      folders: ["components/game/", "components/games/"],
+    },
+    {
+      namespaces: worldNamespaces as readonly string[],
+      folders: ["components/world/", "components/challenge/"],
+    },
+    {
+      namespaces: islandNamespaces as readonly string[],
+      folders: ["components/games/", "components/challenge/"],
+    },
   ];
   const pages = [
     lessonNamespaces,
     gameNamespaces,
     worldNamespaces,
+    islandNamespaces,
   ] as readonly (readonly string[])[];
   const foldersOf = (namespace: string) =>
     homes

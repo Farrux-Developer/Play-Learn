@@ -58,10 +58,13 @@ type Rim = { color: Color; strength: { value: number } };
 
 // A toon material with a rim of light along its silhouette: a few lines added to three's own
 // toon shader, so lights, fog and the ramp work as usual.
+// `dim` multiplies the light the surface sends out: the lobby's carousel darkens the islands at
+// its sides with it, all of an island's materials sharing one uniform.
 function createToon(
   ramp: Texture,
   rimStrength: number,
   flatShading: boolean,
+  dim: { value: number },
 ): { material: MeshToonMaterial; rim: Rim } {
   const material = new MeshToonMaterial({ gradientMap: ramp });
   // MeshToonMaterial has no `flatShading`, but its shaders honour the define that sets.
@@ -70,16 +73,18 @@ function createToon(
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.rimColor = { value: rim.color };
     shader.uniforms.rimStrength = rim.strength;
+    shader.uniforms.toonDim = dim;
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
-        "#include <common>\nuniform vec3 rimColor;\nuniform float rimStrength;",
+        "#include <common>\nuniform vec3 rimColor;\nuniform float rimStrength;\nuniform float toonDim;",
       )
       .replace(
         "#include <opaque_fragment>",
         [
           "float rimFacing = 1.0 - saturate(dot(normalize(vViewPosition), normal));",
           "outgoingLight += rimColor * rimStrength * smoothstep(0.55, 1.0, rimFacing);",
+          "outgoingLight *= toonDim;",
           "#include <opaque_fragment>",
         ].join("\n"),
       );
@@ -107,6 +112,8 @@ type ToonProps = {
   glow?: number;
   rim?: number;
   flatShading?: boolean;
+  // Shared by the materials of one carousel island; 1, full light, when not given.
+  dim?: { value: number };
 };
 
 // A toon material whose colour follows the day in place. A part that animates its glow takes the
@@ -117,11 +124,12 @@ export function useToon({
   glow = 0,
   rim = 0.35,
   flatShading = false,
+  dim,
 }: ToonProps): MeshToonMaterial {
   const { ramp, dayRef } = useToonWorld();
   const { material, rim: rimLight } = useMemo(
-    () => createToon(ramp, rim, flatShading),
-    [ramp, rim, flatShading],
+    () => createToon(ramp, rim, flatShading, dim ?? { value: 1 }),
+    [ramp, rim, flatShading, dim],
   );
   const pair = useMemo(
     () => ({ night: new Color(color), day: new Color(color).lerp(WHITE, DAY_TINT) }),

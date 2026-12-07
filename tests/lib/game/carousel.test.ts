@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { islandOrder } from "@/lib/game/biomes";
+import { islandOrder } from "@/lib/game/islands";
 import {
   LOCK_ISLANDS,
   type Motion,
@@ -102,7 +102,8 @@ describe("the info panel", () => {
       xp: 80,
       isBeaten: false,
     });
-    expect(summaryOf(won(["ai", 3, 1]), "ai").isBeaten).toBe(true);
+    expect(summaryOf(won(["ai", 3, 1]), "ai").isBeaten).toBe(false);
+    expect(summaryOf(won(["ai", 4, 1]), "ai").isBeaten).toBe(true);
   });
 
   it("has a difficulty and a time for every island", () => {
@@ -119,8 +120,8 @@ describe("locks", () => {
   it("when switched on, open each island with the boss of the one before it", () => {
     expect(lockedBy({}, "web", true)).toBeUndefined();
     expect(lockedBy({}, "ai", true)).toBe("web");
-    expect(lockedBy(won(["web", 3, 1]), "ai", true)).toBeUndefined();
-    expect(lockedBy(won(["web", 3, 1]), "backend", true)).toBe("ai");
+    expect(lockedBy(won(["web", 4, 1]), "ai", true)).toBeUndefined();
+    expect(lockedBy(won(["web", 4, 1]), "backend", true)).toBe("ai");
   });
 });
 
@@ -134,9 +135,9 @@ describe("the recommended island", () => {
   });
 
   it("moves on to the first island whose boss stands, and is none when all are beaten", () => {
-    expect(recommendedIsland(won(["web", 3, 1]))).toBe("ai");
-    expect(recommendedIsland(won(["web", 3, 1], ["ai", 3, 2], ["backend", 3, 3]))).toBe("game-dev");
-    const all = won(["web", 3, 1], ["ai", 3, 2], ["backend", 3, 3], ["game-dev", 3, 4]);
+    expect(recommendedIsland(won(["web", 4, 1]))).toBe("ai");
+    expect(recommendedIsland(won(["web", 4, 1], ["ai", 4, 2], ["backend", 4, 3]))).toBe("game-dev");
+    const all = won(["web", 4, 1], ["ai", 4, 2], ["backend", 4, 3], ["game-dev", 4, 4]);
     expect(recommendedIsland(all)).toBeUndefined();
   });
 
@@ -149,8 +150,9 @@ describe("the stage that Play starts", () => {
   it("is the first unfinished one, and none when all are won", () => {
     expect(firstUnfinishedStage({}, "web")).toBe(1);
     expect(firstUnfinishedStage(won(["web", 1, 1]), "web")).toBe(2);
-    expect(firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1], ["web", 3, 1]), "web")).toBe(
-      undefined,
-    );
+    expect(firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1], ["web", 3, 1]), "web")).toBe(4);
+    expect(
+      firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1], ["web", 3, 1], ["web", 4, 1]), "web"),
+    ).toBe(undefined);
   });
 });

@@ -71,7 +71,7 @@ export function submitQuiz(
   return next === data ? data : completeIfReady(next, lesson, now);
 }
 
-// A level of the Code Quest game counts once, the first time it is won.
+// A stage of a Code Islands game counts once, the first time it is won.
 export function winGameLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
   return record(data, "completedGameLevels", levelId, now);
 }
@@ -81,15 +81,20 @@ export function winWorldLevel(data: ProgressData, levelId: string, now: Date): P
   return record(data, "completedWorldLevels", levelId, now);
 }
 
-// The last hint of a challenge was opened. On a level already won it costs nothing and leaves no
-// trace, and it never marks the day: a hint is not progress.
+// The last hint of a challenge, of a world's level or a game's stage, was opened. On a level
+// already won it costs nothing and leaves no trace, and it never marks the day: a hint is not
+// progress.
 export function openLastHint(
   data: ProgressData,
   levelId: string,
   challengeId: string,
   now: Date,
 ): ProgressData {
-  if (has(data, "completedWorldLevels", levelId) || has(data, "openedHints", challengeId)) {
+  if (
+    has(data, "completedWorldLevels", levelId) ||
+    has(data, "completedGameLevels", levelId) ||
+    has(data, "openedHints", challengeId)
+  ) {
     return data;
   }
 

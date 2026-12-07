@@ -281,35 +281,87 @@
     "webDoctype": "Birinchi qator {doctype} boʻlishi kerak."
   },
   "Game": {
-    "description": "Takrorlash uchun 3D sarguzasht: robot uchib yurgan orollar boʻylab sayohat qiladi, kod boʻyicha kichik topshiriqlarni yechadi va bag-maxluqlarni yengadi.",
-    "lead": "Takrorlash uchun sarguzasht. Har bir orol — taʼlim yoʻnalishi. Robotni platformalar boʻylab olib boring, kichik topshiriqli bilim modullarini oching va orol oxiridagi bag-maxluqni yenging.",
+    "description": "Takrorlash uchun oʻyinlar: har bir orolda oʻz oʻyini bor, unda amalda oʻrganasiz — sahifa yigʻasiz, neyron tarmoqni oʻrgatasiz, soʻrovlarni taqsimlaysiz va fizikani sozlaysiz.",
+    "lead": "Har bir orol — taʼlim yoʻnalishi va oʻz oʻyini: uchta bosqich va boshliq. Bu yerda javob tanlanmaydi, balki quriladi. Veb oroli ochiq, qolganlari qurilmoqda.",
+    "islands": {
+      "web": {
+        "name": "Veb oroli",
+        "boss": "Buzilgan sahifa",
+        "game": "Olamlar konstruktori",
+        "description": "Veb orolining oʻyini: HTML detallaridan olam yigʻing va uni eskizdagidek CSS bilan jonlantiring."
+      },
+      "ai": {
+        "name": "Sunʼiy intellekt oroli",
+        "boss": "Ortiqcha moslashish",
+        "game": "Neyro-jonivor murabbiyi",
+        "description": "Sunʼiy intellekt orolining oʻyini: haqiqiy kichik neyron tarmoqni oʻrgating va uni ortiqcha moslashishdan saqlang."
+      },
+      "backend": {
+        "name": "Bekend oroli",
+        "boss": "DDoS toʻlqini",
+        "game": "Serverlar dispetcheri",
+        "description": "Bekend orolining oʻyini: soʻrovlarni serverlar, kesh va maʼlumotlar bazasi boʻylab taqsimlang va DDoS toʻlqiniga bardosh bering."
+      },
+      "game-dev": {
+        "name": "Geymdev oroli",
+        "boss": "Buzilgan dvijok",
+        "game": "Fizika laboratoriyasi",
+        "description": "Geymdev orolining oʻyini: tortishish, ishqalanish va sakrashni sozlang hamda buzilgan dvijokni tuzating."
+      }
+    },
     "lobby": {
-      "island": "Orol",
       "boss": "Orol boshligʻi: {boss}",
-      "stage": "Bosqich",
       "stageNumber": "{number}-bosqich",
-      "locked": "{number}-bosqichdan keyin ochiladi",
-      "stage1": "Ikkita bilim moduli",
-      "stage2": "Ikkita modul va plita koʻtaradigan koʻprik",
-      "stage3": "Modul va bag-maxluq",
-      "won": "oʻtilgan",
-      "reward": "Har bir bosqichdan birinchi marta oʻtganingizda {xp} XP beriladi. Bosqichlarni istagancha takrorlash mumkin: takror uchun XP qoʻshilmaydi.",
-      "controls": "Boshqaruv: W, A, S, D yoki strelkalar — yurish, probel — sakrash, Escape — pauza. Bloklarni ularga qarab yurib itaring. Telefonda joystik va sakrash tugmasi paydo boʻladi.",
-      "effects": "Effektlar: yorugʻlik, zarrachalar va suv harakati",
+      "bossStage": "Boshliq",
+      "reward": "Har bir bosqichdan birinchi marta oʻtganingizda {xp} XP beriladi. Uchinchi maslahat {penalty} XP turadi va faqat oʻsha bosqich mukofotidan ayriladi. Takror XP qoʻshmaydi.",
+      "effects": "Effektlar: orollarning yorugʻligi va parvozi",
       "effectsHint": "Oʻyin sekinlashsa yoki ekrandagi harakat xalaqit bersa, oʻchirib qoʻying.",
       "play": "Oʻynash",
-      "loading": "Orol yuklanmoqda…",
-      "noWebgl": "Bu brauzer WebGL 2 ni qoʻllab-quvvatlamaydi, shuning uchun oʻyin unda ishga tushmaydi. Darslar va testlar odatdagidek ishlaydi.",
-      "failed": "Orolni yuklab boʻlmadi. Aloqani tekshirib, qayta urinib koʻring."
+      "loading": "Orolga uchyapmiz…",
+      "soon": "Bu orolning oʻyini hali qurilmoqda — tez orada ochiladi.",
+      "toTrack": "Hozircha — “{track}” yoʻnalishi darslari"
+    },
+    "carousel": {
+      "title": "Orolni tanlang",
+      "roledescription": "karusel",
+      "hint": "Orollarni barmoq bilan suring yoki klaviatura strelkalari va yondagi tugmalardan foydalaning.",
+      "previous": "Oldingi orol",
+      "next": "Keyingi orol",
+      "position": "{name}: {count} ta oroldan {index}-si",
+      "difficulty": "Qiyinlik: {level}",
+      "level": {
+        "easy": "oson",
+        "medium": "oʻrtacha",
+        "hard": "yuqori"
+      },
+      "stages": "{count} ta bosqich",
+      "time": "≈ {minutes} daqiqa",
+      "progressLabel": "Orol boʻyicha natija",
+      "progress": "{total} bosqichdan {won} tasi oʻtildi",
+      "xp": "{total} XP dan {xp} XP",
+      "lessons": "Shu yoʻnalish darslari: {total} tadan {done} tasi",
+      "learnLabel": "Nimani oʻrganasiz:",
+      "learn": {
+        "web": "veb-sahifalar qanday tuzilgani — HTML, CSS va JavaScript.",
+        "ai": "mashinalar maʼlumotlardan qanday oʻrganishi — modellar, oʻqitish va neyron tarmoqlar.",
+        "backend": "serverlar qanday ishlashi — API, maʼlumotlar bazasi va soʻrovlar.",
+        "game-dev": "oʻyinlar qanday yaratilishi — oʻyin sikli, sahnalar va fizika."
+      },
+      "recommended": "Tavsiya etiladi",
+      "beaten": "Orol boshligʻi yengildi",
+      "lockedBy": "“{island}” orolining boshligʻi yengilgach ochiladi",
+      "startsAt": "{stage}-bosqich boshlanadi",
+      "allWon": "Barcha bosqichlar oʻtildi — qaysi birini qayta oʻynashni tanlang.",
+      "picker": {
+        "title": "Qaysi bosqichni oʻynaysiz?",
+        "text": "Bu orolning barcha bosqichlari oʻtilgan. Qayta oʻynaganda XP qoʻshilmaydi.",
+        "cancel": "Bekor qilish"
+      }
     },
     "rewards": {
       "title": "Mukofotlar",
-      "badges": "Nishonlar",
       "earned": "olingan",
       "notEarned": "hali olinmagan",
-      "paints": "Robot rangi",
-      "paintLocked": "“{island}” boshligʻini yengganda ochiladi",
-      "goldLocked": "Toʻrtala boshliq yengilganda ochiladi",
       "badge": {
         "first-stage": "Birinchi qadam: istalgan bosqich oʻtildi",
         "island-web": "Veb ustasi: Veb oroli boshligʻi yengildi",
@@ -317,83 +369,73 @@
         "island-backend": "Serverlar posboni: Bekend oroli boshligʻi yengildi",
         "island-game-dev": "Olamlar yaratuvchisi: Geymdev oroli boshligʻi yengildi",
         "all-islands": "Orollar fotihi: toʻrtala boshliq yengildi"
-      },
-      "paint": {
-        "classic": "Klassik",
-        "web": "Osmon",
-        "ai": "Billur",
-        "backend": "Zumrad",
-        "game-dev": "Qahrabo",
-        "gold": "Oltin"
       }
     },
-    "stage": {
-      "title": "Oʻyin",
-      "failed": "Bu qurilmada oʻyinni ishga tushirib boʻlmadi.",
-      "backToMenu": "Menyuga qaytish",
-      "field": "Oʻyin maydoni: uchib yurgan orollardagi robot, bilim modullari va portal",
-      "loading": "Oʻyin yuklanmoqda…",
-      "stage": "Bosqich",
-      "modules": "Modullar",
+    "host": {
+      "islands": "Orollar",
+      "notFound": "Oʻyin topilmadi",
+      "stagesLabel": "Orol bosqichlari",
+      "stage": "{number}-bosqich",
       "boss": "Boshliq",
-      "score": "Ochkolar",
-      "outOf": "{total} tadan {value}",
-      "pause": "Pauza",
-      "collect": "Yonib turgan bilim modullarini toping: har biri kichik topshiriq ochadi.",
-      "pushBlock": "Koʻprik tushirilgan. Uni koʻtarish uchun blokni plita ustiga itaring.",
-      "bridgeUp": "Koʻprik koʻtarildi! Blok plitani bosib turibdi.",
-      "bossAwake": "Modullar yigʻildi. {boss} uygʻondi — uning oldiga boring!",
-      "portalOpen": "Yoʻl ochiq. Portal ochildi — unga kiring!",
-      "pausedText": "Oʻyin toʻxtatilgan. Escape tugmasi ham oʻyinni davom ettiradi.",
-      "resume": "Davom etish",
-      "quit": "Menyuga chiqish",
-      "finished": "Orol oʻtildi!",
-      "stageWon": "{stage}-bosqich oʻtildi!",
-      "xpWon": "Bosqichdan birinchi marta oʻtganingiz uchun +{xp} XP oldingiz.",
-      "xpAlready": "Bu bosqich uchun XP ni allaqachon olgansiz: u bir marta beriladi.",
-      "finalScore": "Oʻyindagi ochkolar: {score}.",
-      "newBadge": "Yangi nishon — {badge}.",
-      "newPaint": "Robotning yangi rangi: “{paint}”. Uni menyuda tanlang.",
-      "nextStage": "Keyingi bosqich"
-    },
-    "challenge": {
-      "module": "Bilim moduli",
-      "bossPhase": "{boss}: {total} tadan {phase}-zarba",
+      "bossLabel": "Orol boshligʻi",
+      "wonMark": "oʻtildi",
+      "timeLeft": "Qolgan vaqt:",
+      "reward": "Mukofot: {xp} XP",
+      "rewardTaken": "Bosqichdan oʻtildi, XP olindi",
+      "progress": "Maqsadga mosligi: {total} tadan {done} ta",
+      "progressLabel": "Ish maqsadga qanchalik mos",
+      "mentor": "Ustoz",
+      "success": "Natijani qanday bilish mumkin: {success}",
+      "noClock": "Vaqt cheklovisiz",
+      "noClockHint": "Taymer — sinovning bir qismi, lekin uni oʻchirish mumkin: gʻalaba baribir hisoblanadi.",
+      "checkRegion": "Tekshirish va maslahatlar",
       "check": "Tekshirish",
-      "right": "Toʻgʻri! +{points} ochko.",
-      "wrong": "Hozircha notoʻgʻri.",
-      "bossHit": "Zarba! {boss} kuchsizlanmoqda.",
-      "bossBeaten": "{boss} yengildi!",
-      "orderHint": "{total} ta qatordan {count} tasi oʻz joyida.",
-      "schemeHint": "{total} tadan {count} tasi toʻgʻri joyda.",
-      "debugHint": "Qatorni ham, tuzatishni ham tekshiring.",
-      "tryAgain": "Yana urinish",
-      "leave": "Oʻyinga qaytish",
-      "continue": "Davom etish",
-      "order": {
-        "help": "Qatorlarni chap chetidan sudrang yoki tugmalar bilan suring.",
-        "up": "{number}-qatorni yuqoriga surish",
-        "down": "{number}-qatorni pastga surish",
-        "moved": "“{line}” qatori endi {total} tadan {position}-oʻrinda."
-      },
-      "scheme": {
-        "help": "Detalni birinchi boʻsh joyga qoʻyish uchun uni bosing. Detalni olib tashlash uchun toʻldirilgan joyni bosing.",
-        "slots": "Sxema",
-        "parts": "Detallar",
-        "empty": "boʻsh",
-        "slot": "{label}: {part}",
-        "placed": "“{part}” — “{label}” joyida.",
-        "removed": "“{part}” yana detallar orasida."
-      },
-      "debug": {
-        "line": "Qaysi qatorda xato bor?",
-        "lineNumber": "{number}-qator",
-        "fix": "Uni qanday tuzatish kerak?"
-      }
+      "checking": "Tekshirilmoqda…",
+      "startOver": "Bosqichni qaytadan boshlash",
+      "notYet": "Hali mos emas:",
+      "checkFailed": "Tekshirib boʻlmadi. Qayta urinib koʻring.",
+      "bossBeaten": "Boshliq yengildi: {boss}! Oroldan oʻtildi.",
+      "stageWon": "{number}-bosqichdan oʻtildi!",
+      "xpWon": "Birinchi gʻalaba uchun +{xp} XP.",
+      "xpAlready": "Bu bosqich uchun XP allaqachon olingan: u bir marta beriladi.",
+      "nextStage": "Keyingi bosqich",
+      "toBoss": "Boshliq tomon",
+      "backToIslands": "Orollarga qaytish",
+      "timeUp": "Vaqt tugadi!",
+      "timeUpText": "Kod yana buzilgan holiga qaytdi. Qayta urinib koʻring — toʻlangan maslahat uchun yana toʻlash shart emas.",
+      "tryAgain": "Yana bir bor",
+      "secondsLeft": "{seconds} soniya qoldi",
+      "failed": "Oʻyinni yuklab boʻlmadi. Aloqani tekshirib, sahifani yangilang.",
+      "allStages": "Bu oʻyinning bosqichlari",
+      "stageTitle": "{number}-bosqich. {title}",
+      "bossTitle": "Boshliq. {title}",
+      "noScript": "Oʻynash uchun JavaScriptni yoqing. Har bir bosqich nimani oʻrgatishi yuqorida yozilgan."
     },
-    "touch": {
-      "stick": "Joystik: yuradigan tomonga torting",
-      "jump": "Sakrash"
+    "web": {
+      "worldTitle": "Siz qurayotgan olam",
+      "sketchTitle": "Maqsad eskizi",
+      "showSketch": "Eskizni koʻrsatish",
+      "sketchHint": "Punktir — eskiz: olam shunday koʻrinishi kerak. Qanchalik mosligini oʻyin ustidagi chiziq koʻrsatadi.",
+      "fixedCss": "Bu bosqichning CSSi (oʻzgartirish shart emas)",
+      "fixedHtml": "Bu bosqichning HTMLi (oʻzgartirish shart emas)",
+      "editorCss": "Sahifaning CSSi",
+      "editorHtml": "Sahifaning HTMLi",
+      "move": {
+        "right": "{px} px oʻngga",
+        "left": "{px} px chapga",
+        "down": "{px} px pastga",
+        "up": "{px} px yuqoriga"
+      },
+      "problems": {
+        "missing": "{parent} ichida yetishmaydi: {piece} × {count}.",
+        "extra": "{parent} ichida ortiqcha: {piece} × {count}.",
+        "parent": "{piece} × {count}: {parent} ichiga oʻtkazing.",
+        "place": "{piece} joyida emas: uni {move} suring.",
+        "placeBoth": "{piece} joyida emas: uni {x} va {y} suring.",
+        "size": "{piece}: oʻlchami {width} × {height} px, eskizda esa {targetWidth} × {targetHeight} px.",
+        "colour": "{piece}: foni {colour} rangda boʻlishi kerak.",
+        "noColour": "{piece}: eskizda uning fon rangi yoʻq."
+      }
     }
   },
   "World": {
@@ -442,16 +484,6 @@
       "editorWeb": "Sizning {part} kodingiz",
       "editorCode": "Sizning kodingiz (JavaScript)"
     },
-    "hints": {
-      "open": "{number}-maslahat, jami 3",
-      "last": "Oxirgi maslahat: −{penalty} XP",
-      "lastFree": "Oxirgi maslahat",
-      "label": "{number}-maslahat",
-      "confirmTitle": "Oxirgi maslahatni ochasizmi?",
-      "confirmText": "U javobni emas, oxirgi qadamni koʻrsatadi. Bu bosqich uchun {penalty} XP kamroq olasiz.",
-      "confirm": "{penalty} XP evaziga ochish",
-      "cancel": "Yana oʻylab koʻraman"
-    },
     "notes": {
       "bridge": "Koʻprik: {total} ta taxtadan {solid} tasi joyida.",
       "cracked": "Yorilgan taxtalar: {count} ta.",
@@ -464,24 +496,48 @@
       "crossed": "Koʻprik tayyor: qahramon narigi orolga oʻtdi."
     },
     "blocks": {
-      "instructions": "Bloklar — tugmalar. Patnisdagi blokni bosing yoki uni koʻprikka sudrab olib boring. Klaviaturada: Enter yoki boʻshliq blokni koʻtaradi, yuqori va pastki strelkalar uning joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi, Enter yoki boʻshliq qoʻyadi, Escape bekor qiladi.",
-      "tray": "Patnis",
-      "bridge": "Koʻprik",
-      "empty": "Koʻprik boʻsh: blokni bu yerga sudrang yoki patnisda uni bosing.",
-      "trayEmpty": "Hamma bloklar koʻprikda.",
-      "depth": "ichma-ichlik {depth}",
-      "up": "Yuqoriga: {block}",
-      "down": "Pastga: {block}",
-      "nest": "Chuqurroq joylash: {block}",
-      "unnest": "Bir pogʻona tashqariga: {block}",
-      "toTray": "Patnisga qaytarish: {block}",
-      "picked": "{block} koʻtarildi. Yuqori va pastki strelkalar joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi. Enter yoki boʻshliq — qoʻyish, Escape — bekor qilish.",
-      "moved": "{block}: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
-      "dropped": "{block} qoʻyildi: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
-      "cancelled": "Bekor qilindi: {block} oʻz joyiga qaytdi.",
-      "removed": "{block} patnisga qaytdi.",
       "result": "Koʻprik kerakli bloklardan toʻgʻri tartibda qurildi",
       "notYet": "Hali emas: tartibni, ichma-ichlikni va ortiqcha bloklarni tekshiring."
     }
+  },
+  "Blocks": {
+    "instructions": {
+      "bridge": "Bloklar — tugmalar. Patnisdagi blokni bosing yoki uni koʻprikka sudrab olib boring. Klaviaturada: Enter yoki boʻshliq blokni koʻtaradi, yuqori va pastki strelkalar uning joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi, Enter yoki boʻshliq qoʻyadi, Escape bekor qiladi.",
+      "page": "Bloklar — tugmalar. Patnisdagi blokni bosing yoki uni sahifaga sudrab olib boring. Klaviaturada: Enter yoki boʻshliq blokni koʻtaradi, yuqori va pastki strelkalar uning joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi, Enter yoki boʻshliq qoʻyadi, Escape bekor qiladi."
+    },
+    "tray": "Patnis",
+    "zone": {
+      "bridge": "Koʻprik",
+      "page": "Sahifa"
+    },
+    "empty": {
+      "bridge": "Koʻprik boʻsh: blokni bu yerga sudrang yoki patnisda uni bosing.",
+      "page": "Sahifa boʻsh: blokni bu yerga sudrang yoki patnisda uni bosing."
+    },
+    "trayEmpty": {
+      "bridge": "Hamma bloklar koʻprikda.",
+      "page": "Hamma bloklar sahifada."
+    },
+    "depth": "ichma-ichlik {depth}",
+    "up": "Yuqoriga: {block}",
+    "down": "Pastga: {block}",
+    "nest": "Chuqurroq joylash: {block}",
+    "unnest": "Bir pogʻona tashqariga: {block}",
+    "toTray": "Patnisga qaytarish: {block}",
+    "picked": "{block} koʻtarildi. Yuqori va pastki strelkalar joyini, chap va oʻng strelkalar ichma-ichligini oʻzgartiradi. Enter yoki boʻshliq — qoʻyish, Escape — bekor qilish.",
+    "moved": "{block}: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
+    "dropped": "{block} qoʻyildi: {total} ta joydan {position}-joy, ichma-ichlik {depth}.",
+    "cancelled": "Bekor qilindi: {block} oʻz joyiga qaytdi.",
+    "removed": "{block} patnisga qaytdi."
+  },
+  "Hints": {
+    "open": "{number}-maslahat, jami 3",
+    "last": "Oxirgi maslahat: −{penalty} XP",
+    "lastFree": "Oxirgi maslahat",
+    "label": "{number}-maslahat",
+    "confirmTitle": "Oxirgi maslahatni ochasizmi?",
+    "confirmText": "U javobni emas, oxirgi qadamni koʻrsatadi. Bu yerdagi gʻalaba {penalty} XP kamroq beradi.",
+    "confirm": "{penalty} XP evaziga ochish",
+    "cancel": "Yana oʻylab koʻraman"
   }
 }

@@ -4,8 +4,3 @@
 export function assign<T extends object>(target: T, values: Partial<T>): void {
   Object.assign(target, values);
 }
-
-// Moves a shader's clock on.
-export function advance(uniform: { value: number }, seconds: number): void {
-  uniform.value += Math.min(seconds, 0.1);
-}

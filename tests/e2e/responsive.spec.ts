@@ -23,6 +23,7 @@ const pages = [
   "/ru/tracks/web/first-page",
   ...(sqlLesson ? [`/ru/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
   "/ru/game",
+  "/ru/game/web",
   "/ru/no-such-page",
 ];
 
@@ -91,37 +92,27 @@ for (const { width, height, isMobile, hasTouch } of screens) {
       if (isMobile) expect(Math.min(...fields)).toBeGreaterThanOrEqual(16);
     });
 
-    test("the game fits the screen: its stage, a pause and a challenge", async ({ page }) => {
-      await page.goto("/ru/game");
-      await page.waitForLoadState("networkidle");
-      await page.getByRole("button", { name: "Играть" }).click();
-      const stage = page.locator('section[aria-labelledby="quest-stage-title"]');
-      await expect(page.getByText("Загружаю игру…")).toHaveCount(0, { timeout: 30_000 });
-      await expect(stage.locator("canvas")).toBeVisible();
-
+    test("the web game fits the screen: its world, its editors and the end of the clock", async ({
+      page,
+    }) => {
+      await page.clock.install();
+      await page.goto("/ru/game/web?stage=4");
+      const world = page.getByTestId("web-world");
+      await expect(world).toBeVisible({ timeout: 15_000 });
       expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-      // The HUD and the pause button share the top of the stage without covering each other.
-      const hud = await stage.locator("dl").boundingBox();
-      const pauseButton = await stage.getByRole("button", { name: "Пауза" }).boundingBox();
-      if (!hud || !pauseButton) throw new Error("The HUD should be on screen.");
-      const overlap =
-        hud.x < pauseButton.x + pauseButton.width &&
-        pauseButton.x < hud.x + hud.width &&
-        hud.y < pauseButton.y + pauseButton.height &&
-        pauseButton.y < hud.y + hud.height;
-      expect(overlap).toBe(false);
-      // A screen that is touched gets a joystick and a jump button; a keyboard needs neither.
-      await expect(stage.getByRole("button", { name: "Прыжок" })).toHaveCount(hasTouch ? 1 : 0);
+      // The briefing comes first on a phone; scrolled to, the whole world fits the screen.
+      await world.evaluate((element) => {
+        element.scrollIntoView({ block: "center" });
+      });
+      await expectInsideScreen(world, page);
+      for (const editor of await page.locator("main textarea").all()) {
+        const box = await editor.boundingBox();
+        expect(box?.width).toBeGreaterThan(200);
+      }
 
-      await page.keyboard.press("Escape");
-      await expectInsideScreen(page.getByRole("dialog", { name: "Пауза" }), page);
-      await page.keyboard.press("Escape");
-
-      await page.keyboard.down("KeyW");
-      const challenge = page.getByRole("dialog", { name: "Скелет страницы" });
-      await expect(challenge).toBeVisible({ timeout: 45_000 });
-      await page.keyboard.up("KeyW");
-      await expectInsideScreen(challenge, page);
+      // The boss's two minutes run out: the dialog fits the screen too.
+      await page.clock.runFor(121_000);
+      await expectInsideScreen(page.getByRole("dialog", { name: "Время вышло!" }), page);
     });
   });
 }

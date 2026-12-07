@@ -5,7 +5,7 @@ const time = "2026-12-05T10:00:00.000Z";
 
 describe("game level ids", () => {
   it("names a level by its track and number", () => {
-    expect(GAME_LEVELS).toBe(3);
+    expect(GAME_LEVELS).toBe(4);
     expect(gameLevelId("game-dev", 2)).toBe("quest-game-dev-2");
   });
 });

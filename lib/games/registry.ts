@@ -1,0 +1,14 @@
+// How to load each island's game. A game is a chunk of its own, fetched only on its island's page
+// (app/[locale]/game/[island]/page.tsx), or a moment before, when "Play" is reached for in the
+// lobby; never with another game.
+
+import type { GameIsland } from "@/lib/games/islands";
+import type { CreateGame } from "@/lib/games/module";
+
+const loaders: Record<GameIsland, () => Promise<CreateGame>> = {
+  web: () => import("@/components/games/web/game").then((module) => module.createWebGame),
+};
+
+export function loadGame(island: GameIsland): Promise<CreateGame> {
+  return loaders[island]();
+}

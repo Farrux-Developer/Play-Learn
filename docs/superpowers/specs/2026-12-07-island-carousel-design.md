@@ -66,7 +66,7 @@ choice itself shows what the island is. An info panel under it says what the lea
   (stiffness 170, damping 26) carries it there. The carousel wraps, so each island has a
   neighbour on both sides. Under reduced motion it jumps. The pictures and the scene read the
   number each frame; React renders only when the centre island changes.
-- **Layout by offset from the centre (call).** Offset 0: full size and bright. Offset 1: 62%
+- **Layout by offset from the centre (call).** Offset 0: full size and bright. Offset 1: 40%
   wide off the centre, 60% of the size, turned 25 degrees towards the centre, dimmed to 45%.
   Beyond 1.6 an island is hidden.
 - **Still pictures (call).** One SVG per island: the island in its three colour tokens and a
@@ -88,6 +88,27 @@ choice itself shows what the island is. An info panel under it says what the lea
   fade, the viewport fades to the sky, and the game takes over. The island's content and the
   game's scene load while it flies. Under reduced motion, or without the scene, the game starts
   at once.
+
+## As built
+
+- **Spacing.** At 62% off the centre a neighbour stood wholly outside a phone's carousel, so the
+  side islands stand 40% off it: partly visible at every width.
+- **The scene.** An orthographic camera whose unit is one unit of the still picture, worked out
+  from the canvas's size the same way CSS fits the picture, so the canvas cross-fades in over the
+  pictures in place. The islands are lit with white light in both themes (softer by day): the
+  game's warm sunset turned the purple island pink. The side islands are darkened through a `dim`
+  uniform that every toon material of an island shares (`components/three/code-islands/toon.tsx`),
+  the scene's version of the pictures' CSS brightness. The centre island shows its full version
+  (moving pieces, glowing parts for the bloom) and turns; the sides show a low one, still, of a
+  few faces. The bloom is a lazy chunk, loaded only while the effects are on and the frame rate
+  holds.
+- **Fly-in.** The camera's zoom grows sevenfold in 0.9 s while the other islands sink and go dark;
+  the sky fades in over the view from 0.7 s, and at 1 s the game takes over from it, its island
+  and scene having loaded during the flight. A flight whose island fails to load puts the view
+  back.
+- **Before saved progress is read** the carousel shows the first island and the panel keeps the
+  place of the progress with a skeleton; once it is read, the carousel jumps (it does not slide)
+  to the recommended island, and announces nothing until the learner moves it.
 
 ## Left to the builder
 

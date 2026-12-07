@@ -6,7 +6,8 @@ import type { Completions, ProgressData } from "@/lib/progress/data";
 export const LESSON_XP = 50;
 export const TASK_XP = 20;
 export const PERFECT_QUIZ_BONUS = 30;
-// For each level of the Code Quest game, the first time it is won.
+// For each stage of a Code Islands game (the boss is stage 4), the first time it is won, less
+// the penalty for each of its challenges whose last hint was paid for, but never below 0.
 export const GAME_LEVEL_XP = 40;
 // For each level of a learning world, the first time it is won, less the penalty for each of its
 // challenges whose last hint was opened, but never below 0.
@@ -17,13 +18,23 @@ export const HINT_PENALTY = 20;
 // made of exactly those: `world-web-loops-1` is a hint of `world-web-loops`, while
 // `world-web-loops-advanced-1` is not. No time is compared: the database keeps the time a fact
 // first reached it, not the earliest, and the two would disagree.
-export function worldLevelXp(levelId: string, openedHints: Completions): number {
+function levelXp(base: number, levelId: string, openedHints: Completions): number {
   const prefix = `${levelId}-`;
   const hints = Object.keys(openedHints).filter(
     (id) => id.startsWith(prefix) && /^[0-9]+$/.test(id.slice(prefix.length)),
   ).length;
 
-  return Math.max(0, WORLD_LEVEL_XP - HINT_PENALTY * hints);
+  return Math.max(0, base - HINT_PENALTY * hints);
+}
+
+export function worldLevelXp(levelId: string, openedHints: Completions): number {
+  return levelXp(WORLD_LEVEL_XP, levelId, openedHints);
+}
+
+// The same rule for a stage of a game: `quest-web-2-1` is charged to `quest-web-2` alone
+// (lib/games/hints.ts).
+export function gameLevelXp(levelId: string, openedHints: Completions): number {
+  return levelXp(GAME_LEVEL_XP, levelId, openedHints);
 }
 
 export function totalXp(data: ProgressData): number {
@@ -31,7 +42,10 @@ export function totalXp(data: ProgressData): number {
     Object.keys(data.completedLessons).length * LESSON_XP +
     Object.keys(data.completedTasks).length * TASK_XP +
     Object.keys(data.perfectQuizzes).length * PERFECT_QUIZ_BONUS +
-    Object.keys(data.completedGameLevels).length * GAME_LEVEL_XP +
+    Object.keys(data.completedGameLevels).reduce(
+      (sum, levelId) => sum + gameLevelXp(levelId, data.openedHints),
+      0,
+    ) +
     Object.keys(data.completedWorldLevels).reduce(
       (sum, levelId) => sum + worldLevelXp(levelId, data.openedHints),
       0,

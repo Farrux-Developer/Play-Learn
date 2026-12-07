@@ -127,7 +127,7 @@ describe.each(courses)("the course in $locale", ({ locale, tracks, folder, modul
         .filter((name) => /\.(ts|mdx)$/.test(name) && !name.endsWith("index.ts"))
         // The learning worlds and the game's islands have rules of their own:
         // tests/content/worlds.test.ts and tests/content/islands.test.ts.
-        .filter((name) => !name.startsWith("worlds/") && !name.startsWith("islands/"));
+        .filter((name) => !name.startsWith("worlds/") && !name.startsWith("games/"));
 
       expect(files.filter((name) => !used.has(name))).toEqual([]);
     });
