@@ -12,7 +12,7 @@ export function LevelText({ level }: { level: Level }) {
     <div className="flex flex-col gap-6">
       <section aria-labelledby="mentor-title" className="flex flex-col gap-3">
         <h2 id="mentor-title" className="text-xl">
-          {t("mentor")}: {t("mentorName")}
+          {t("mentor")}
         </h2>
         <ol className="flex flex-col gap-3">
           {level.mentor.map((beat, index) => (

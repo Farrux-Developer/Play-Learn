@@ -13,17 +13,26 @@ export function SceneStatus() {
   const t = useTranslations("World.notes");
   const scene = useWorldStore((state) => state.scene);
   const levelId = useWorldStore((state) => state.levelId);
-  const previous = useRef<{ levelId: string | null; scene: SceneState }>({ levelId, scene });
+  const step = useWorldStore((state) => state.step);
+  const previous = useRef<{ levelId: string | null; step: number; scene: SceneState }>({
+    levelId,
+    step,
+    scene,
+  });
   const [notes, setNotes] = useState<SceneNote[]>([]);
 
   useEffect(() => {
     const before = previous.current;
-    previous.current = { levelId, scene };
-    // A new level, or a fresh scene for the next challenge, is not news.
-    if (before.levelId !== levelId) return;
+    previous.current = { levelId, step, scene };
+    // A new level, or a fresh scene for the next step, is not news; what was said about the
+    // last one is no longer true.
+    if (before.levelId !== levelId || before.step !== step) {
+      setNotes([]);
+      return;
+    }
     const changes = sceneNotes(before.scene, scene);
     if (changes.length > 0) setNotes(changes);
-  }, [levelId, scene]);
+  }, [levelId, step, scene]);
 
   const say = (note: SceneNote): string[] => {
     switch (note.kind) {

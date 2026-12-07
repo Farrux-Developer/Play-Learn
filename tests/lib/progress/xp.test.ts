@@ -123,7 +123,12 @@ describe("world levels", () => {
     const data = {
       ...emptyProgress(),
       completedWorldLevels: won,
-      openedHints: { "world-web-styles-1": time, "world-web-skeletons-1": time },
+      openedHints: {
+        "world-web-styles-1": time,
+        "world-web-skeletons-1": time,
+        // A later level whose slug begins as this one's does.
+        "world-web-skeleton-advanced-1": time,
+      },
     };
 
     expect(totalXp(data)).toBe(60);

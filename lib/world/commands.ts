@@ -15,10 +15,37 @@ const finite = (value: unknown): value is number =>
 const colorOf = (value: unknown): string | null =>
   typeof value === "string" && value.length <= MAX_COLOR_LENGTH ? value : null;
 
+// Commands that went through learners' hands, kept only if they are commands: at most
+// MAX_COMMANDS of them, each rebuilt from finite numbers and short strings. The page runs this on
+// what the worker sends, because code in the worker can change any array there, `push` included.
+export function sanitizeCommands(value: unknown): WorldCommand[] {
+  const kept: WorldCommand[] = [];
+  if (!Array.isArray(value)) return kept;
+  const length = Math.min(value.length, MAX_COMMANDS);
+  for (let index = 0; index < length; index++) {
+    const command: unknown = value[index];
+    if (typeof command !== "object" || command === null) continue;
+    const fields = command as Record<string, unknown>;
+    if (fields.type === "bridge") {
+      const color = colorOf(fields.color);
+      if (finite(fields.length) && color !== null) {
+        kept[kept.length] = { type: "bridge", length: fields.length, color };
+      }
+    } else if (fields.type === "plank" && finite(fields.index)) {
+      kept[kept.length] = { type: "plank", index: fields.index, color: colorOf(fields.color) };
+    }
+  }
+
+  return kept;
+}
+
+// The world API for one run, and what it recorded. Only the API is the learner's: the list is
+// read by the checks.
 export function createRecorder() {
   const commands: WorldCommand[] = [];
   const add = (command: WorldCommand) => {
-    if (commands.length < MAX_COMMANDS) commands.push(command);
+    // Not `push`: the learner's code may have replaced it.
+    if (commands.length < MAX_COMMANDS) commands[commands.length] = command;
   };
 
   return {

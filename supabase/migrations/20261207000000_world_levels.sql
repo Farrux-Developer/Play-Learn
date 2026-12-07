@@ -24,13 +24,15 @@ with xp as (
         when 'quiz_perfect' then 30
         when 'game_level' then 40
         -- A won level, less 20 for each of its challenges whose last hint was opened. A
-        -- challenge's id is the level's id, a hyphen and a number. No time is compared.
+        -- challenge's id is the level's id, a hyphen and a number, and nothing more: a level
+        -- whose slug begins as another's does is not charged for its hints. No time is compared.
         when 'world_level' then greatest(0, 60 - 20 * (
           select count(*)
           from public.progress_completions as hint
           where hint.user_id = completion.user_id
             and hint.kind = 'hint_opened'
             and starts_with(hint.item_id, completion.item_id || '-')
+            and substr(hint.item_id, length(completion.item_id) + 2) ~ '^[0-9]+$'
         ))
         else 0
       end

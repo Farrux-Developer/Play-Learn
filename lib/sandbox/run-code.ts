@@ -25,7 +25,7 @@ import {
   failedOutcome,
   outcomeOf,
 } from "@/lib/sandbox/outcome";
-import { type WorldCommand, createRecorder } from "@/lib/world/commands";
+import { type WorldCommand, createRecorder, sanitizeCommands } from "@/lib/world/commands";
 
 export type CodeRequest = {
   compiled: string;
@@ -229,7 +229,8 @@ export async function runCodeTask(
     const { console, write } = createConsole(lines, messages);
     const timers = createTimers();
     const recorder = world ? createRecorder() : undefined;
-    const worldGlobals = recorder ? { ...recorder.api, commands: recorder.commands } : {};
+    // The learner gets the API only; the tests read a copy of what it recorded.
+    const worldGlobals = recorder ? recorder.api : {};
     const opened = openPage(write);
     const page: Page | undefined = opened?.page;
     const react =
@@ -260,7 +261,7 @@ export async function runCodeTask(
       const before = lines.length;
       if (index === 0) {
         ownLogs = lines.slice(0, before);
-        firstCommands = recorder?.commands;
+        firstCommands = recorder ? sanitizeCommands(recorder.commands) : undefined;
       }
       if (!test) continue;
 
@@ -269,7 +270,7 @@ export async function runCodeTask(
           ...page?.helpers,
           ...react?.helpers,
           ...(loaded.has("three") ? { THREE: loaded.get("three") } : {}),
-          ...(recorder ? { commands: recorder.commands } : {}),
+          ...(recorder ? { commands: sanitizeCommands(recorder.commands) } : {}),
           expect: createExpect(messages),
           logs: lines,
           activeTimers: timers.count,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { tracksIn } from "@/content";
 import { worldsIn } from "@/content/worlds";
 import type { Lesson, Track } from "@/content/schema";
+import type { World } from "@/content/world-schema";
 import {
   courseXp,
   findLesson,
@@ -123,7 +124,10 @@ describe("trackLessons and trackSummary", () => {
 describe("courseXp", () => {
   it("adds up everything the course can give", () => {
     // Three lessons with one task each, 3 × (50 + 30 + 20), and the game's three levels, 3 × 40.
-    expect(courseXp(tracks)).toBe(420);
+    expect(courseXp(tracks, [])).toBe(420);
+    // And a world of two levels, 2 × 60.
+    const world = { levels: [{}, {}] } as unknown as World;
+    expect(courseXp(tracks, [world])).toBe(540);
   });
 });
 

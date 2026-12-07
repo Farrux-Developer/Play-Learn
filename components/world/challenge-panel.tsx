@@ -49,7 +49,10 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl">{t("challenge", { number, title: challenge.title })}</h2>
+      {/* Takes focus when the challenge begins (level-player.tsx). */}
+      <h2 data-panel-start tabIndex={-1} className="text-xl outline-none">
+        {t("challenge", { number, title: challenge.title })}
+      </h2>
       <RichText text={challenge.goal} />
       <p className="text-sm text-muted-foreground">
         {t("success", { success: challenge.success })}

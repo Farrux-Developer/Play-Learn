@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { cardVariants } from "@/components/card";
 import type { Level } from "@/content/world-schema";
 import { type Onward, ChallengePanel } from "@/components/world/challenge-panel";
@@ -38,9 +38,22 @@ export function LevelPlayer({ level, onward, children }: LevelPlayerProps) {
   const isFree = useLastHintIsFree(level.id, challenge?.id ?? "");
   const nextHintCosts = challenge !== undefined && hintsOpen[challenge.id] === 2 && !isFree;
 
+  // The same level in another language keeps its place: only the words change.
   useEffect(() => {
-    startLevel(level);
+    if (useWorldStore.getState().levelId !== level.id) startLevel(level);
   }, [level, startLevel]);
+
+  // A step replaces the panel, and the button that was pressed with it: focus goes to the new
+  // panel's start, which a screen reader then reads. Not on the first step, which nobody chose.
+  const region = useRef<HTMLElement>(null);
+  const shownStep = useRef<number | null>(null);
+  useEffect(() => {
+    if (!isStarted) return;
+    const previous = shownStep.current;
+    shownStep.current = step;
+    if (previous === null || previous === step) return;
+    region.current?.querySelector<HTMLElement>("[data-panel-start]")?.focus();
+  }, [isStarted, step]);
 
   let panel: ReactNode = children;
   if (isStarted) {
@@ -73,7 +86,7 @@ export function LevelPlayer({ level, onward, children }: LevelPlayerProps) {
         </div>
         <SceneStatus />
       </div>
-      <section aria-label={t("player.region")} className={cardVariants()}>
+      <section ref={region} aria-label={t("player.region")} className={cardVariants()}>
         {panel}
       </section>
     </div>

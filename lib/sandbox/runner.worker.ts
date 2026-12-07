@@ -66,7 +66,13 @@ async function run(message: RunRequest) {
     const reason = error instanceof Error ? error.message : String(error);
     outcome = failedOutcome(fill(message.messages.checkFailed, { reason }));
   }
-  post({ type: "done", outcome });
+  try {
+    post({ type: "done", outcome });
+  } catch {
+    // An outcome that cannot be copied to the page (whatever the learner's code left in it) is
+    // sent without the scene's commands, rather than leaving the page to wait for its time limit.
+    post({ type: "done", outcome: { ...outcome, commands: undefined } });
+  }
 }
 
 // A promise that the learner's code forgot to handle must not stop the checks.

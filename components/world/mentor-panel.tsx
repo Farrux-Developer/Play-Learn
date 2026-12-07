@@ -17,11 +17,10 @@ export function MentorPanel({ beat, isLast }: { beat: Beat; isLast: boolean }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl">
-        {t("mentor")}: {t("mentorName")}
-      </h2>
-      {/* A new beat is read out as it replaces the last one. */}
-      <div aria-live="polite" className="flex flex-col gap-3">
+      <h2 className="text-xl">{t("mentor")}</h2>
+      {/* A new beat takes focus as it replaces the last one (level-player.tsx), so a screen
+          reader reads it. */}
+      <div data-panel-start tabIndex={-1} className="flex flex-col gap-3 outline-none">
         <RichText text={beat.text} />
         {beat.type === "try" && (
           <Button

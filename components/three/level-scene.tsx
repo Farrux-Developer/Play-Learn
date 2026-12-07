@@ -38,17 +38,26 @@ const CROSSING_SECONDS = 2.4;
 const CHARACTER_RADIUS = 0.28;
 const CHARACTER_HEIGHT = 0.9;
 
+// What the browser made of the colours already read, and the one canvas that reads them. The
+// learner types a colour a letter at a time, so the cache is emptied when it grows large.
+const readColors = new Map<string, string | null>();
+let colorReader: CanvasRenderingContext2D | null | undefined;
+
 // A colour the learner wrote, as the browser reads it, or `fallback` when the browser does not
 // know it: Three.js would warn about a name it does not know.
 function cssColor(value: string | null, fallback: string): string {
   if (value === null) return fallback;
-  const context = document.createElement("canvas").getContext("2d");
-  if (!context) return fallback;
-  const unset = "#010203";
-  context.fillStyle = unset;
-  context.fillStyle = value;
+  if (!readColors.has(value)) {
+    colorReader ??= document.createElement("canvas").getContext("2d");
+    if (!colorReader) return fallback;
+    const unset = "#010203";
+    colorReader.fillStyle = unset;
+    colorReader.fillStyle = value;
+    if (readColors.size >= 256) readColors.clear();
+    readColors.set(value, colorReader.fillStyle === unset ? null : colorReader.fillStyle);
+  }
 
-  return context.fillStyle === unset ? fallback : context.fillStyle;
+  return readColors.get(value) ?? fallback;
 }
 
 function Island({ position, seed }: { position: [number, number, number]; seed: number }) {

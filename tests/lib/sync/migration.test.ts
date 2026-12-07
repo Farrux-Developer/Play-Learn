@@ -51,6 +51,7 @@ describe("database migrations", () => {
     );
     expect(view).toContain("hint.kind = 'hint_opened'");
     expect(view).toContain("starts_with(hint.item_id, completion.item_id || '-')");
+    expect(view).toContain("substr(hint.item_id, length(completion.item_id) + 2) ~ '^[0-9]+$'");
     expect(view).toContain("floor(sqrt(coalesce(xp.xp, 0) / 100.0))");
   });
 

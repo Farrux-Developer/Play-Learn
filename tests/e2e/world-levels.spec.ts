@@ -86,6 +86,20 @@ test("the mentor speaks one beat at a time, and its try button changes the scene
   await expect(page.getByText("Мост: на месте 2 из 6 досок.")).toBeAttached();
 });
 
+test("each step takes focus to the start of the new panel", async ({ page }) => {
+  await page.goto(levelUrl(variables));
+  const [, second] = variables.mentor;
+
+  await panel(page).getByRole("button", { name: "Далее" }).click();
+  await expect(panel(page).getByText(second.text.slice(0, 30))).toBeVisible();
+  await expect(page.locator(":focus")).toContainText(second.text.slice(0, 30));
+
+  await panel(page).getByRole("button", { name: "Сразу к задаче" }).click();
+  await expect(
+    panel(page).getByRole("heading", { name: `Задача 1. ${variables.challenges[0].title}` }),
+  ).toBeFocused();
+});
+
 test("levels 2 to 5 are won by typing their solutions, each for 60 XP", async ({ page }) => {
   test.setTimeout(120_000);
   let xp = 0;
@@ -155,7 +169,7 @@ test("on a level already won, the third hint opens at once and costs nothing", a
   await expect(badge(page).getByText("60 XP")).toBeVisible();
 });
 
-test("drafts outlive a reload and a change of language", async ({ page }) => {
+test("drafts outlive a reload, and a change of language keeps the place too", async ({ page }) => {
   const [challenge] = variables.challenges;
   const draft = "let length = 6;\n";
   await toChallenges(page, variables);
@@ -167,7 +181,10 @@ test("drafts outlive a reload and a change of language", async ({ page }) => {
 
   await page.getByRole("link", { name: "EN — English" }).click();
   await expect(page).toHaveURL(/\/en\/play\/web\/variables$/);
-  await page.getByRole("button", { name: "Skip to the task" }).click();
+  // The level keeps its place: the learner is still at the task, now in English.
+  await expect(
+    page.getByRole("heading", { name: /^Task 1\./ }).filter({ visible: true }),
+  ).toBeVisible();
   // The page left behind is kept, hidden, for the way back.
   await expect(page.locator(`[id="${challenge.id}-editor"]`).filter({ visible: true })).toHaveValue(
     draft,

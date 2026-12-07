@@ -14,10 +14,14 @@ export const WORLD_LEVEL_XP = 60;
 export const HINT_PENALTY = 20;
 
 // A challenge's id is its level's id, a hyphen and its number, so the level's hints are the ids
-// that start with the level's id and a hyphen. No time is compared: the database keeps the time a
-// fact first reached it, not the earliest, and the two would disagree.
+// made of exactly those: `world-web-loops-1` is a hint of `world-web-loops`, while
+// `world-web-loops-advanced-1` is not. No time is compared: the database keeps the time a fact
+// first reached it, not the earliest, and the two would disagree.
 export function worldLevelXp(levelId: string, openedHints: Completions): number {
-  const hints = Object.keys(openedHints).filter((id) => id.startsWith(`${levelId}-`)).length;
+  const prefix = `${levelId}-`;
+  const hints = Object.keys(openedHints).filter(
+    (id) => id.startsWith(prefix) && /^[0-9]+$/.test(id.slice(prefix.length)),
+  ).length;
 
   return Math.max(0, WORLD_LEVEL_XP - HINT_PENALTY * hints);
 }

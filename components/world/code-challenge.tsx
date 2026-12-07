@@ -7,7 +7,9 @@ import { CodeEditor } from "@/components/lesson/code-editor";
 import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import { useCheck } from "@/components/lesson/use-check";
 import type { CodeChallenge } from "@/content/world-schema";
+import { sanitizeCommands } from "@/lib/world/commands";
 import { sceneFromCommands } from "@/lib/world/mappings";
+import { initialScene } from "@/lib/world/scene-state";
 import { useDraftStore } from "@/store/draft-store";
 import { useWorldStore } from "@/store/world-store";
 
@@ -39,7 +41,8 @@ export function CodeChallengeBody({
     void check(async () => {
       const { checkWorldCode } = await sandbox();
       const result = await checkWorldCode(challenge, code, sandboxMessages(tSandbox));
-      showScene(sceneFromCommands(result.commands ?? [], layout));
+      // Checked again here: in the worker, the learner's code could reshape the list.
+      showScene(sceneFromCommands(sanitizeCommands(result.commands), layout));
 
       return result;
     });
@@ -68,6 +71,8 @@ export function CodeChallengeBody({
         onReset={() => {
           clearDraft(key);
           clear();
+          // The scene shows what the code built; with the code gone, so is what it built.
+          showScene(initialScene(layout));
         }}
       />
       <CheckResults outcome={outcome} />

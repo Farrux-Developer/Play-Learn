@@ -115,8 +115,11 @@ export function BlocksChallengeBody({
   const bridgeZone = useRef<HTMLDivElement>(null);
   const bridgeList = useRef<HTMLOListElement>(null);
   const trayZone = useRef<HTMLDivElement>(null);
-  // A block moved between the lists is a new button: focus follows it there.
+  // A block that moves, between the lists or within one, may lose focus as React moves its
+  // element: focus follows it there, to the block or to the button of its that was pressed.
   const focusNext = useRef<string | null>(null);
+  const focusAction = useRef<Action | null>(null);
+  const actionButtons = useRef(new Map<string, HTMLButtonElement>());
   const nameOf = (id: string) => challenge.blocks.find((block) => block.id === id)?.html ?? id;
   const tray = challenge.blocks.filter(
     (block) => !arrangement.some((placement) => placement.block === block.id),
@@ -140,9 +143,12 @@ export function BlocksChallengeBody({
 
   useLayoutEffect(() => {
     const id = focusNext.current;
+    const action = focusAction.current;
     if (id === null) return;
     focusNext.current = null;
-    buttons.current.get(id)?.focus();
+    focusAction.current = null;
+    const target = action === null ? undefined : actionButtons.current.get(`${id}:${action}`);
+    (target ?? buttons.current.get(id))?.focus();
   });
 
   // The scene shows every arrangement; a block still held is not yet a try.
@@ -203,7 +209,7 @@ export function BlocksChallengeBody({
       event.preventDefault();
       save(grab.before);
       setGrab(null);
-      if (!grab.before.some((placement) => placement.block === block)) focusNext.current = block;
+      focusNext.current = block;
       setStatus(t("cancelled", { block: nameOf(block) }));
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
@@ -288,8 +294,13 @@ export function BlocksChallengeBody({
 
   const act = (action: Action, block: string) => {
     const index = arrangement.findIndex((item) => item.block === block);
-    if (action === "toTray") toTray(block);
-    else if (action === "up" || action === "down") {
+    if (action === "toTray") {
+      toTray(block);
+      return;
+    }
+    focusNext.current = block;
+    focusAction.current = action;
+    if (action === "up" || action === "down") {
       change(moveBlock(arrangement, index, index + (action === "up" ? -1 : 1)), block);
     } else change(nestBlock(arrangement, index, action === "nest" ? 1 : -1), block);
   };
@@ -431,6 +442,10 @@ export function BlocksChallengeBody({
                           variant="outline"
                           size="icon-touch"
                           aria-label={t(action, { block: name })}
+                          ref={(element) => {
+                            if (element) actionButtons.current.set(`${block}:${action}`, element);
+                            else actionButtons.current.delete(`${block}:${action}`);
+                          }}
                           onClick={() => {
                             act(action, block);
                           }}

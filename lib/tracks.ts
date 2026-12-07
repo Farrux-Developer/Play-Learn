@@ -5,7 +5,13 @@ import type { Lesson, Module, Track } from "@/content/schema";
 import type { World } from "@/content/world-schema";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import type { LessonRef } from "@/lib/progress/rules";
-import { GAME_LEVEL_XP, LESSON_XP, PERFECT_QUIZ_BONUS, TASK_XP } from "@/lib/progress/xp";
+import {
+  GAME_LEVEL_XP,
+  LESSON_XP,
+  PERFECT_QUIZ_BONUS,
+  TASK_XP,
+  WORLD_LEVEL_XP,
+} from "@/lib/progress/xp";
 import { worldPaths } from "@/lib/worlds";
 
 export function findTrack(tracks: readonly Track[], slug: string): Track | undefined {
@@ -104,13 +110,15 @@ export function trackSummary(track: Track): TrackSummary {
   };
 }
 
-// All the XP that can be earned: every lesson, task and flawless quiz, and every level of the
-// game in every track.
-export function courseXp(tracks: readonly Track[]): number {
+// All the XP that can be earned: every lesson, task and flawless quiz, every level of the game
+// in every track, and every level of the worlds won without a paid hint.
+export function courseXp(tracks: readonly Track[], worlds: readonly World[]): number {
+  const levels = worlds.reduce((sum, world) => sum + world.levels.length, 0);
+
   return tracks
     .flatMap(trackLessons)
     .reduce(
       (sum, lesson) => sum + LESSON_XP + PERFECT_QUIZ_BONUS + lesson.tasks.length * TASK_XP,
-      tracks.length * GAME_LEVELS * GAME_LEVEL_XP,
+      tracks.length * GAME_LEVELS * GAME_LEVEL_XP + levels * WORLD_LEVEL_XP,
     );
 }

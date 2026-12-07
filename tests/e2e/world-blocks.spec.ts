@@ -132,6 +132,35 @@ test("Escape puts a block back, and a focused block's buttons are a finger's siz
   await expect(tray(page).getByRole("button", { name: "<html>", exact: true })).toBeVisible();
 });
 
+test("focus stays with a block that moves, after Escape and after its own buttons", async ({
+  page,
+}) => {
+  await open(page);
+  for (const id of ["doctype", "html", "head"]) {
+    await tray(page)
+      .getByRole("button", { name: htmlOf(id), exact: true })
+      .click();
+  }
+  const head = bridge(page).getByRole("button", { name: /^<head>/ });
+
+  // Picked up, moved twice, then put back where it was: React re-inserts its element.
+  await head.focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Escape");
+  await expect(announced(page)).toContainText("Отменено: <head>");
+  await expect(head).toBeFocused();
+
+  // "Down" moves the block's whole row, the pressed button with it.
+  const html = bridge(page).getByRole("button", { name: /^<html>/ });
+  await html.focus();
+  const down = bridge(page).getByRole("button", { name: "Ниже: <html>", exact: true });
+  await down.click();
+  await expect(announced(page)).toContainText("<html>: место 3 из 3");
+  await expect(down).toBeFocused();
+});
+
 for (const theme of ["dark", "light"] as const) {
   test(`the open blocks panel passes the accessibility scan in the ${theme} theme`, async ({
     page,

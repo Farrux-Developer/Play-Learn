@@ -431,6 +431,21 @@ describe("runCodeTask with the world API", () => {
     expect((await run(loop, tests, { world: true })).passed).toBe(true);
   });
 
+  it("keeps the recorded list out of the learner's reach", async () => {
+    const tamper = [
+      "placePlank(1);",
+      "if (typeof commands !== 'undefined') {",
+      "  for (let i = 0; i < 5000; i++) commands.push({ type: 'plank', index: 'zz', color: { a: 1 } });",
+      "  commands.push(null, () => 1);",
+      "}",
+    ].join("\n");
+    const outcome = await run(tamper, one("expect(commands.length).toBe(1);"), { world: true });
+
+    expect(outcome.passed).toBe(true);
+    expect(outcome.commands).toEqual([{ type: "plank", index: 1, color: null }]);
+    expect(() => structuredClone(outcome)).not.toThrow();
+  });
+
   it("is not there for other tasks", async () => {
     const outcome = await run(loop, one("expect(1).toBe(1);"));
 
