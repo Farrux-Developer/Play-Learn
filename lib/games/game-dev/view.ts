@@ -78,8 +78,15 @@ export function robotFaces(x: number, y: number): Faces {
   return boxFaces(x - HALF_WIDTH, x + HALF_WIDTH, y, y + HEIGHT, ROBOT_DEPTH);
 }
 
+const within = (value: number, high: number) => Math.min(high, Math.max(0, value));
+
+// A shape's points for SVG, held inside the picture. The picture clips what lies outside it, but
+// axe judges what covers the text under the picture by the shapes' own outlines: a platform that
+// reached below the picture would cover the legend for it.
 export const points = (shape: readonly Point[]) =>
-  shape.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+  shape
+    .map(([x, y]) => `${within(x, WIDTH).toFixed(1)},${within(y, HEIGHT_UNITS).toFixed(1)}`)
+    .join(" ");
 
 // Where the robot is `time` seconds into a run: the last frame at or before it.
 export function frameAt(run: Run, time: number): Frame {
