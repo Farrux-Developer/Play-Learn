@@ -10,7 +10,7 @@ JavaScript, and the 3D scene shows the result as they work. The written lessons 
 reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
 and day streaks, and Code Islands, a 3D adventure, brings the lessons back as mini-challenges: a
 robot crosses one floating island per direction, solves code puzzles at glowing modules and beats
-a bug monster at the end of each island. The site and the whole course are in Uzbek, Russian and English, and
+a bug monster at the end of each island; the islands are chosen in a carousel of live 3D previews. The site and the whole course are in Uzbek, Russian and English, and
 written for someone who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
@@ -180,9 +180,10 @@ wait, such as the figures of saved progress before they are read.
 (`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
 same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
 after a lost context, the picture simply stays. Code Islands keeps its rules, stages and physics
-maths free of Three.js (`lib/game/`), so a unit test can prove that every stage can be finished;
-the scene, its bloom and the Rapier physics engine (about 2 MB of WebAssembly) start loading when
-the pointer reaches "Play". A browser test plays the first stage from start to finish.
+maths free of Three.js (`lib/game/`), so a unit test can prove that every stage can be finished.
+Its lobby's carousel shows the four islands as pictures first, then as live previews on a single
+canvas under the same start rule as the hero; the game's scene and the Rapier physics engine (about
+2 MB of WebAssembly) start loading only when the pointer reaches "Play". A browser test plays the first stage from start to finish.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's

@@ -162,6 +162,10 @@ hero's), with its parts under `components/three/code-islands/`:
 - Island choice (four radio cards with the biome's name), the stages with their state, the
   rewards (badges earned and to earn; paints, with the locked ones saying what unlocks them), the
   effects switch, and "Play". Still no Three.js.
+- Later the same day the island and stage choices became a carousel of live 3D previews, and the
+  biomes took the carousel's colours (Web blue, AI purple, Backend emerald, Game Dev amber) from
+  shared tokens: `docs/superpowers/specs/2026-12-07-island-carousel-design.md`. Its scene loads
+  under the site's start rule; the game's scene, with Rapier, still loads only with "Play".
 - Hovering or focusing "Play" starts downloading the scene and the island's content, so the click
   starts sooner. Without WebGL 2 the lobby says so, as before.
 

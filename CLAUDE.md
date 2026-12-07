@@ -37,7 +37,11 @@ bloom. Each island has three stages; a stage's glowing knowledge modules open mi
 that raises a bridge, and stage 3 ends with a bug monster beaten by two challenges. Winning
 stages earns XP, badges and paints for the robot. Its design is in
 `docs/superpowers/specs/2026-12-07-code-islands-design.md`; it replaced Code Quest
-(`docs/superpowers/specs/2026-12-05-code-quest-design.md`), whose ids and physics it keeps.
+(`docs/superpowers/specs/2026-12-05-code-quest-design.md`), whose ids and physics it keeps. Its
+lobby is "Choose your island": a carousel of the four islands as live 3D previews on one canvas,
+a panel about the island in the centre, and "Play", which flies into the island and starts its
+first unfinished stage. Its design is in
+`docs/superpowers/specs/2026-12-07-island-carousel-design.md`.
 
 How the three languages are built, and why, is in
 `docs/superpowers/specs/2026-12-05-i18n-design.md`.
@@ -394,10 +398,23 @@ The game (Code Islands):
   `store/game-settings-store.ts` keeps the robot's paint and the effects switch in this browser.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
-- `/game` is a light page: `components/game/game-lobby.tsx` has no Three.js. The pointer reaching
-  "Play", or focus on it, starts loading the scene (`components/three/code-islands-scene.tsx`, with
-  Rapier and `postprocessing`); pressing it loads the island too. A browser test keeps both out of
-  the lobby.
+- The lobby (`components/game/game-lobby.tsx`) is "Choose your island", a carousel
+  (`island-carousel.tsx`). Its layout, spring, snap, the panel's summary, the recommended island
+  and `LOCK_ISLANDS` (false: every island is open; true locks each behind the boss of the one
+  before) are `lib/game/carousel.ts`, without React or Three.js. One number, the position, moves;
+  the pictures and the scene read it every frame, and React renders only when the island in the
+  centre changes. Still SVG pictures (`island-picture.tsx`) show first;
+  `components/three/island-carousel-scene.tsx` takes over with `useDeferredScene`: one
+  orthographic canvas for all four islands, in the pictures' own units so the cross-fade does not
+  jump, each island a full preview in the centre and a low one at the sides
+  (`code-islands/previews.tsx`), the sides darkened through the toon material's `dim` uniform.
+  The panel is `island-info.tsx`; when all of an island's stages are won, "Play" opens
+  `stage-picker.tsx`.
+- The game itself loads only on "Play": the pointer reaching it, or focus on it, starts loading
+  the scene (`components/three/code-islands-scene.tsx`, with Rapier); pressing it flies the
+  carousel's camera into the island for a second while the island and the scene load. The bloom
+  (`postprocessing`) is a lazy chunk of both scenes. A browser test keeps Three.js out of the
+  lobby until the start rule, and Rapier until "Play".
 - Physics runs at a fixed step of 1/60 s. Moving platforms and the rising bridge are placed from
   the step count, and the ground under the robot is worked out from the stage's data, so a slow
   frame cannot change a stage. Everything that is text (HUD, challenges, pause, win) is HTML over
@@ -428,7 +445,9 @@ The game (Code Islands):
   is `.dark`, and `@custom-variant dark` makes `dark:` follow the class. A component takes a token
   (`bg-card`, `text-muted-foreground`), never a colour of its own. Code that cannot read CSS (the
   3D scenes) mirrors the few values it needs in `lib/design-tokens.ts` (hex), and a test fails
-  when a mirror drifts. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
+  when a mirror drifts. The four islands' colours (`--island-<slug>`, `-side`, `-rock`) are the
+  same in both themes, in `:root`; the game's biomes, the carousel and the robot's island paints
+  take them. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
   text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
 - The root layout puts `dark` on `<html>`. A first visit is dark (`defaultTheme="dark"`); the
   button sets `light` or `dark` explicitly, and a saved choice wins on every later visit. To
@@ -488,7 +507,7 @@ components/progress/ XP badge, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
-components/game/    Code Islands outside the canvas: lobby, HUD, challenge boards and dialogs
+components/game/    Code Islands outside the canvas: lobby, carousel, HUD, challenge boards, dialogs
 components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
 components/three/   3D scenes (React Three Fiber); code-islands/ holds the game scene's parts
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
