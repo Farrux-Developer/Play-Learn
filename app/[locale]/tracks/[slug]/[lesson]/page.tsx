@@ -11,6 +11,7 @@ import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { CourseLink } from "@/components/tracks/course-link";
 import { LessonState } from "@/components/tracks/lesson-state";
+import { LevelWonMark } from "@/components/world/level-states";
 import { buttonVariants } from "@/components/ui/button";
 import { tracksIn } from "@/content";
 import { worldsIn } from "@/content/worlds";
@@ -104,6 +105,7 @@ export default async function LessonPage({
   const tracksLabel = (await getTranslations("Tracks"))("tracks");
   const ref = lessonRef(lesson);
   const level = levelForLesson(worldsIn(locale), lesson.id);
+  const tWorld = await getTranslations("World");
   // The theory lives next to the lesson's data and is compiled at build time.
   const { default: Theory } = (await import(
     `@/content/${locale}/${track.slug}/${module.slug}/${lesson.slug}.mdx`
@@ -134,13 +136,16 @@ export default async function LessonPage({
           <LessonState lesson={ref} />
         </div>
         {level && (
-          <CourseLink
-            href={levelPath(level.world, level.level)}
-            className={cn(buttonVariants({ variant: "outline", size: "touch" }), "w-fit")}
-          >
-            <Gamepad2 aria-hidden="true" />
-            {(await getTranslations("World"))("playLevel", { title: level.level.title })}
-          </CourseLink>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <CourseLink
+              href={levelPath(level.world, level.level)}
+              className={cn(buttonVariants({ variant: "outline", size: "touch" }), "w-fit")}
+            >
+              <Gamepad2 aria-hidden="true" />
+              {tWorld("playLevel", { title: level.level.title })}
+            </CourseLink>
+            <LevelWonMark levelId={level.level.id} label={tWorld("map.levelWon")} />
+          </div>
         )}
       </PageHeader>
       {/* Text that is read at length keeps a narrower column; the tasks below use the full width

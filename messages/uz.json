@@ -356,6 +356,7 @@
     "reviewText": "Code Quest oʻyinida platformalar boʻylab yugurasiz va oʻtgan darslaringiz savollariga javob berasiz.",
     "review": "Code Quest oʻynash",
     "mapLabel": "Dunyo bosqichlari",
+    "map": { "won": "Oʻtilgan", "next": "Navbatdagi", "levelWon": "Bosqich oʻtilgan" },
     "levelNumber": "{number}-bosqich",
     "mentor": "Ustoz",
     "mentorName": "Chiroqcha",

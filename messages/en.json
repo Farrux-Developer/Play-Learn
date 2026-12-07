@@ -356,6 +356,7 @@
     "reviewText": "In Code Quest you run across platforms and answer questions from the lessons you have finished.",
     "review": "Play Code Quest",
     "mapLabel": "Levels of the world",
+    "map": { "won": "Completed", "next": "Up next", "levelWon": "Level completed" },
     "levelNumber": "Level {number, number}",
     "mentor": "Mentor",
     "mentorName": "Lantern",

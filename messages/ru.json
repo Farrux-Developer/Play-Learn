@@ -356,6 +356,7 @@
     "reviewText": "В Code Quest вы бегаете по платформам и отвечаете на вопросы уроков, которые уже прошли.",
     "review": "Играть в Code Quest",
     "mapLabel": "Уровни мира",
+    "map": { "won": "Пройден", "next": "Дальше", "levelWon": "Уровень пройден" },
     "levelNumber": "Уровень {number, number}",
     "mentor": "Наставник",
     "mentorName": "Фонарик",
