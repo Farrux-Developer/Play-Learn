@@ -6,11 +6,12 @@ import { cardVariants } from "@/components/card";
 import type { Level } from "@/content/world-schema";
 import { type Onward, ChallengePanel } from "@/components/world/challenge-panel";
 import { useLastHintIsFree } from "@/components/world/hints";
+import { LazyLevelScene } from "@/components/world/lazy-level-scene";
 import { MentorPanel } from "@/components/world/mentor-panel";
 import { SceneStatus } from "@/components/world/scene-status";
 import { WorldHud } from "@/components/world/world-hud";
 import { HINT_PENALTY } from "@/lib/progress/xp";
-import { cn } from "@/lib/utils";
+import { initialScene } from "@/lib/world/scene-state";
 import { useWorldStore } from "@/store/world-store";
 
 type LevelPlayerProps = {
@@ -29,6 +30,8 @@ export function LevelPlayer({ level, onward, children }: LevelPlayerProps) {
   const isStarted = useWorldStore((state) => state.levelId === level.id);
   const step = useWorldStore((state) => (isStarted ? state.step : 0));
   const hintsOpen = useWorldStore((state) => state.hintsOpen);
+  const storedScene = useWorldStore((state) => state.scene);
+  const scene = isStarted ? storedScene : initialScene(level.scene);
   const beats = level.mentor.length;
   const total = beats + level.challenges.length;
   const challenge = step >= beats ? level.challenges.at(step - beats) : undefined;
@@ -60,11 +63,7 @@ export function LevelPlayer({ level, onward, children }: LevelPlayerProps) {
     <div className="grid items-start gap-4 md:grid-cols-2">
       {/* The scene keeps its place from the first paint, so nothing below it moves. */}
       <div className="relative md:sticky md:top-4">
-        <div
-          role="img"
-          aria-label={t("scene")}
-          className={cn(cardVariants({ padding: "none" }), "aspect-[4/3] w-full")}
-        />
+        <LazyLevelScene layout={level.scene} state={scene} />
         <div className="absolute inset-x-2 top-2">
           <WorldHud
             step={step + 1}

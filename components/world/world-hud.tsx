@@ -23,7 +23,7 @@ export function WorldHud({ step, total, hintCost }: WorldHudProps) {
     <div
       role="status"
       aria-label={t("player.hud")}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-background/90 px-3 py-1.5 text-sm font-medium tabular-nums"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border bg-background px-3 py-1.5 text-sm font-medium tabular-nums"
     >
       {stats ? (
         <>
