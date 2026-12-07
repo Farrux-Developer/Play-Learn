@@ -1,6 +1,7 @@
 // Runs one check and is then thrown away, so every run starts clean and a run that hangs can be
 // stopped by terminating the worker.
 
+import { lockDown } from "@/lib/sandbox/lock-down";
 import { fill } from "@/lib/sandbox/messages";
 import { sandboxModules } from "@/lib/sandbox/modules";
 import { type CheckOutcome, failedOutcome } from "@/lib/sandbox/outcome";
@@ -9,35 +10,6 @@ import { runCodeTask } from "@/lib/sandbox/run-code";
 
 // Kept before the learner's code can touch it.
 const post = self.postMessage.bind(self) as (response: RunResponse) => void;
-
-// The learner's code has no use for the network, stored data, more workers, or messages to the
-// page. Removing them guards against pasted code doing harm. It is a precaution, not a wall:
-// the sandbox is not meant for code from strangers.
-function lockDown() {
-  const names = [
-    "fetch",
-    "XMLHttpRequest",
-    "WebSocket",
-    "WebTransport",
-    "EventSource",
-    "indexedDB",
-    "caches",
-    "importScripts",
-    "BroadcastChannel",
-    "Worker",
-    "SharedWorker",
-    "postMessage",
-    "close",
-  ];
-  for (const name of names) {
-    let owner: object | null = self;
-    while (owner) {
-      if (Object.hasOwn(owner, name)) Reflect.deleteProperty(owner, name);
-      owner = Object.getPrototypeOf(owner) as object | null;
-    }
-    Object.defineProperty(self, name, { value: undefined, configurable: false });
-  }
-}
 
 async function check(message: RunRequest, start: () => void): Promise<CheckOutcome> {
   if (message.kind === "code") {

@@ -447,6 +447,143 @@
         "colour": "{piece}: its background should be {colour}.",
         "noColour": "{piece}: in the sketch it has no background colour."
       }
+    },
+    "ai": {
+      "worldTitle": "The pet and its fruit",
+      "legend": "Each dot is an example fruit: amber is ripe, green is not. The shading is the pet’s opinion: amber where it would say “ripe”, and the stronger the colour, the surer it is.",
+      "axes": "Across: colour, from green to red. Up: softness, from hard to soft.",
+      "wrongKey": "A ringed fruit is one the pet judges wrong.",
+      "checkKey": "Small hollow dots are new fruit that the pet never trained on.",
+      "brainKey": "On the right is the pet’s brain: each line is a weight; thicker is stronger, solid adds and dashed takes away.",
+      "colour": "Weight of colour",
+      "softness": "Weight of softness",
+      "bias": "Bias",
+      "rate": "Learning rate",
+      "hidden": "Hidden neurons",
+      "fewer": "Fewer hidden neurons",
+      "more": "More hidden neurons",
+      "epochs": "Training steps",
+      "train": "Train the pet",
+      "training": "Training…",
+      "tooLong": "The training took too long and was stopped.",
+      "untrained": "The pet has not trained yet: press “Train the pet”.",
+      "correct": "Examples judged right: {correct, number} of {total, number}",
+      "loss": "Loss on the examples: {loss}",
+      "checkCorrect": "New fruit judged right: {correct, number} of {total, number}",
+      "chartTitle": "Loss during training",
+      "chartTrain": "Solid line: the loss on the examples.",
+      "chartCheck": "Dashed line: the loss on new fruit.",
+      "chartGoal": "Green dashes: the goal, {goal}.",
+      "trained": "Training finished. Examples judged right: {correct, number} of {total, number}. Loss: {loss}.",
+      "problems": {
+        "wrong": "{count, plural, one {# fruit is still judged wrong: it is} other {# fruit are still judged wrong: they are}} ringed on the plot.",
+        "loss": "The loss on the examples is {loss}; it must fall to {goal} or below.",
+        "falling": "At the very last step the loss was still falling: in this many steps the pet does not get far enough.",
+        "bouncing": "The loss jumped up and down instead of settling: each step overshoots.",
+        "check": "New fruit judged right: {correct, number} of {total, number}; the goal is {goal, number}.",
+        "byHeart": "On its own examples the pet is nearly perfect, {correct, number} of {total, number}: it has learned them by heart."
+      }
+    },
+    "backend": {
+      "legendPackets": "Each dot is a request on its way. A ringed dot got a wrong answer; a red one was dropped or turned away.",
+      "legendClients": "On the left are the users who send the requests.",
+      "legendBots": "The two violet ones are bots: they send far more than any user.",
+      "legend": {
+        "route": "In the middle is the router; on the right, the services it can send a request to.",
+        "cache": "In the middle is the server. On the right are the cache, above, and the slow database, below, with the requests waiting for it.",
+        "balance": "In the middle is the load balancer. On the right are three servers, numbered 0, 1 and 2, each with room for four requests; the dashed one is old and slow. A dropped request lands under the balancer.",
+        "ddos": "First comes the limit, then the load balancer, then the three servers. A request the limit turns away lands under it, marked 429."
+      },
+      "apiTitle": "What your code works with",
+      "api": {
+        "route": "`route(request)` is called for every request. `request.method` is `\"GET\"` or `\"POST\"`, `request.path` is an address such as `\"/menu/tea\"`. Return the name of a service: `\"menu\"`, `\"orders\"` or `\"notFound\"`.",
+        "cache": "`handle(request, cache, db)` answers a request. `db.query(path)` gives the answer from the database, slowly. `cache` is a `Map`: `cache.has(key)`, `cache.get(key)`, `cache.set(key, value)`.",
+        "balance": "`pick(servers, request)` returns the number of a server, 0, 1 or 2. Each server has `waiting`, how many requests it holds, and `speed`, how many ticks one request takes it.",
+        "ddos": "`allow(request, counts)` returns `true` to let a request in, `false` to turn it away. `request.client` is the sender’s address, `request.time` the time in milliseconds; `counts` is a `Map` kept for the whole run. `pick` is the balancer of the last stage."
+      },
+      "editor": "Your code",
+      "run": "Run the traffic",
+      "running": "Running…",
+      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
+      "notRun": "No traffic has run through this code yet: press “Run the traffic”.",
+      "finished": "The traffic has run.",
+      "stopped": "Your code stopped: {reason}",
+      "stats": {
+        "routed": "Routed right: {served, number} of {total, number}",
+        "answered": "Answered right: {served, number} of {total, number}",
+        "average": "Average answer: {ms, number} ms",
+        "queries": "The database was asked {count, plural, one {# time} other {# times}}",
+        "served": "Served: {served, number} of {total, number}",
+        "dropped": "Dropped at full servers: {count, number}",
+        "users": "Users’ requests served: {served, number} of {total, number}",
+        "rejected": "Turned away by the limit: {count, number}"
+      },
+      "problems": {
+        "missing": "Define the function `{name}`: the server calls it for every request.",
+        "thrown": "Your code stopped with an error: {reason}",
+        "misrouted": "`{request}` went to `{answer}`, but it belongs to `{expected}`.",
+        "wrongAnswer": "`{request}` got `{answer}`, but the database holds `{expected}`.",
+        "more": "…and {count, plural, one {# more request} other {# more requests}} like that.",
+        "slow": "The average answer took {ms, number} ms; the goal is {goal, number} ms or less. The database was asked {queries, number} times for {requests, number} requests.",
+        "noServer": "`pick` returned `{value}` {count, plural, one {once} other {# times}}, which is no server: the servers are 0, 1 and 2.",
+        "full": "Server {server, number} was full: {count, plural, one {# request was} other {# requests were}} dropped there.",
+        "users": "Users’ requests served: {served, number} of {total, number}; the goal is {goal, number}.",
+        "usersRejected": "The limit turned away {count, plural, one {# request} other {# requests}} of real users.",
+        "usersDropped": "{count, plural, one {# request} other {# requests}} of real users {count, plural, one {was} other {were}} dropped at full servers."
+      }
+    },
+    "physics": {
+      "legend": {
+        "lab": "The robot runs from the left. Its path is dashed; the green strip under the flag is where it must stop.",
+        "marks": "At the first dashed line it jumps; at the line after the landing it lets go of “run”.",
+        "beam": "The violet beam overhead must not be touched.",
+        "rates": "Three robots run the same code: violet at 30 frames a second, blue at 60, green at 120."
+      },
+      "knobs": {
+        "gravity": "Gravity",
+        "jump": "Jump speed",
+        "grip": "Grip of the ground",
+        "speed": "Run speed"
+      },
+      "planets": {
+        "moon": "the Moon",
+        "mars": "Mars",
+        "earth": "the Earth",
+        "jupiter": "Jupiter"
+      },
+      "gravityValue": "{planet}, {value} m/s²",
+      "speedValue": "{value} m/s",
+      "gripValue": "{value}",
+      "apiTitle": "What your code works with",
+      "api": {
+        "move": "`move(body, dt)` is called before every frame. `body.x` and `body.y` are the robot’s position in metres, `body.vx` and `body.vy` its speeds in metres a second; the engine sets the speeds. `dt` is the time of one frame in seconds. Change `body` in place.",
+        "update": "`update(body, input, dt)` is called before every frame. `input.right` is true while “run” is held, `input.jump` on the one frame the jump is pressed. `body.onGround` is true while the robot stands on a platform. Change `body.vx`, `body.vy`, `body.x` and `body.y` in place."
+      },
+      "editor": "Your code",
+      "run": "Run the robot",
+      "running": "Running…",
+      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
+      "notRun": "The robot has not run yet: press “Run the robot”.",
+      "finished": "The robot has run.",
+      "stopped": "Your code stopped: {reason}",
+      "atRate": "At {rate, number} frames a second: {outcome}",
+      "outcomes": {
+        "goal": "The robot stopped on the flag.",
+        "bonked": "The robot hit its head on the beam.",
+        "fellShort": "The robot fell {by} m before the flag.",
+        "fellLong": "The robot fell {by} m past the flag.",
+        "short": "The robot stopped {by} m before the flag.",
+        "long": "The robot stopped {by} m past the flag.",
+        "flew": "The robot flew away and never came back.",
+        "timeout": "The robot was still moving after ten seconds.",
+        "broken": "Your code made a number that is not a number, and the robot was lost.",
+        "late": "The robot landed at {at} s, but the engine done right lands at {expected} s.",
+        "early": "The robot landed at {at} s, but the engine done right lands at {expected} s."
+      },
+      "problems": {
+        "missing": "Define the function `{name}`: the engine calls it before every frame.",
+        "thrown": "Your code stopped with an error: {reason}"
+      }
     }
   },
   "World": {
