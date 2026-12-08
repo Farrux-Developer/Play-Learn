@@ -26,9 +26,10 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const glowAsSolid = [
   "body { background: var(--backdrop-worst) !important; }",
   "body::before, [data-decoration], .border-gradient::after, .lift::before { display: none !important; }",
-  // A section that rises into view as it is scrolled to is half faded until then; a person sees
-  // it whole, so the scan does too.
-  ".reveal, .reveal-word { animation: none !important; }",
+  // A heading's words fade in as it is scrolled into view, and settle whole before a person reads
+  // them, so the scan sees them whole. Cards (`.reveal`) only slide, so their text keeps its contrast
+  // all the way and the scan judges them as they are.
+  ".reveal-word { animation: none !important; }",
   ".bg-dir-wash { background: color-mix(in oklab, var(--dir) var(--wash-glow), var(--dir-soft)) !important; }",
 ].join(" ");
 const skyAsSolid = glowAsSolid;
