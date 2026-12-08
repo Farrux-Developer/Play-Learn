@@ -545,7 +545,8 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
 - Motion: CSS animates only transform and opacity (or `translate`, `scale`, `rotate`), and every
   animation and transition sits inside `@media (prefers-reduced-motion: no-preference)`; Motion
   components sit under `MotionRoot` (`reducedMotion="user"`). Scroll reveals are CSS scroll-driven
-  animations (`.reveal`), which leave content whole where the browser has none.
+  animations (`.reveal` slides a card without fading it, so its text never drops under 4.5:1 while it
+  is half in view), which leave content whole where the browser has none.
   `tests/app/motion.test.ts` enforces all three. GSAP is not used.
 - Lenis (`SmoothScroll`) runs only on reading pages, the home page and the catalog. It loads by
   the scene start rule (`whenSceneMayStart`) and not at all under reduced motion; never mount it

@@ -76,7 +76,12 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
       </PageHeader>
       {/* The modules as stations on a line: a numbered dot in the direction's colour each, and the
           line that joins them down the page. */}
-      <div className="relative flex flex-col gap-12 before:absolute before:top-6 before:bottom-6 before:left-5 before:w-px before:bg-linear-to-b before:from-dir before:to-transparent max-sm:before:hidden sm:before:left-6">
+      <div className="relative flex flex-col gap-12">
+        <span
+          aria-hidden="true"
+          data-decoration
+          className="absolute top-6 bottom-6 left-6 w-px bg-linear-to-b from-dir to-transparent max-sm:hidden"
+        />
         {track.modules.map((module, moduleIndex) => (
           <section
             key={module.id}

@@ -574,7 +574,7 @@ html.lenis body {
      hidden. */
   @supports (animation-timeline: view()) {
     .reveal {
-      animation: rise linear both;
+      animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
@@ -668,7 +668,18 @@ html.lenis body {
   }
 }
 
-/* `translate`, not `transform`: a revealed card keeps its own transform free for its lift and tilt. */
+/* `translate`, not `transform`: a revealed card keeps its own transform free for its lift and tilt.
+   A card slides without fading: a card at the bottom edge of the screen is caught halfway, and its
+   muted text at half opacity fell under 4.5:1 (Lighthouse's audit of the track page saw 3.01). */
+@keyframes slide-up {
+  from {
+    translate: 0 1.25rem;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -724,12 +735,12 @@ html.lenis body {
 }
 
 /* Page transitions (components/fx/page-transition.tsx): the old page fades and sinks a little, the
-   new one rises into its place. The header keeps its own name, so it stays still. */
-::view-transition-old(page) {
+   new one rises into its place. React names the two by the classes `page-out` and `page-in`. */
+::view-transition-old(.page-out) {
   animation: 0.18s ease-in both page-out;
 }
 
-::view-transition-new(page) {
+::view-transition-new(.page-in) {
   animation: 0.32s cubic-bezier(0.22, 1, 0.36, 1) both page-in;
 }
 

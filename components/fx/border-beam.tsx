@@ -11,6 +11,7 @@ export function BorderBeam({ children, className }: { children: ReactNode; class
     >
       <span
         aria-hidden="true"
+        data-decoration
         className="beam absolute top-1/2 left-1/2 -z-10 aspect-square w-[200%] -translate-x-1/2 -translate-y-1/2 beam-gradient"
       />
       {children}

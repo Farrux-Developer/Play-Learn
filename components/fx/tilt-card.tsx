@@ -11,7 +11,7 @@ const spring = { stiffness: 180, damping: 20, mass: 0.5 };
 const MAX_TILT = 5;
 
 // A list item that leans toward the pointer in 3D, as if it were a card held in the hand. Only with
-// a mouse, and never under reduced motion; elsewhere it is a plain list item.
+// a mouse, and never under reduced motion; elsewhere it stands still.
 export function TiltCard({ children, className, ...props }: ComponentProps<"li">) {
   const isFine = useFinePointer();
   const px = useMotionValue(0.5);
@@ -32,21 +32,15 @@ export function TiltCard({ children, className, ...props }: ComponentProps<"li">
     py.set(0.5);
   }, [px, py]);
 
-  if (!isFine) {
-    return (
-      <li className={className} {...props}>
-        {children}
-      </li>
-    );
-  }
-
+  // The same element whatever the pointer, so that the card (and the link in it) is not built
+  // again when the browser finds out, after the first render, that there is a mouse.
   return (
     <MotionRoot>
       <m.li
         className={className}
-        style={{ rotateX, rotateY, transformPerspective: 900 }}
-        onPointerMove={lean}
-        onPointerLeave={settle}
+        style={isFine ? { rotateX, rotateY, transformPerspective: 900 } : undefined}
+        onPointerMove={isFine ? lean : undefined}
+        onPointerLeave={isFine ? settle : undefined}
         {...(props as ComponentProps<typeof m.li>)}
       >
         {children}

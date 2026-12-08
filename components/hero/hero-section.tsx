@@ -39,7 +39,7 @@ export async function HeroSection() {
     // cut off.
     <section
       aria-labelledby="hero-title"
-      className="relative isolate -mx-4 overflow-clip px-4 pt-4"
+      className="relative isolate -mx-4 overflow-clip px-4 sm:pt-4"
     >
       <Aurora />
       <Particles />
@@ -48,7 +48,8 @@ export async function HeroSection() {
         labels={labels}
         description={t("islands", { titles })}
       >
-        <div className="flex flex-col items-center gap-5 text-center lg:items-start lg:text-left">
+        {/* Tighter on a phone, so that the button is on the first screen at 360 by 640. */}
+        <div className="flex flex-col items-center gap-3 text-center sm:gap-5 lg:items-start lg:text-left">
           <p className="group inline-flex items-center gap-2 rounded-full border bg-background px-3.5 py-1.5 text-sm font-medium text-muted-foreground shadow-soft">
             <Sparkles aria-hidden="true" className="icon-pop size-4 text-warning" />
             {t("eyebrow")}
@@ -56,7 +57,7 @@ export async function HeroSection() {
           <h1 id="hero-title" className="text-display font-bold">
             {play}-<span className="text-gradient">{learn}</span>
           </h1>
-          <p className="max-w-md text-lg text-balance text-muted-foreground lg:text-xl">
+          <p className="max-w-md text-base text-balance text-muted-foreground sm:text-lg lg:text-xl">
             {t.rich("lead", { accent })}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">

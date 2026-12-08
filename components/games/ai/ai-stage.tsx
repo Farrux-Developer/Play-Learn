@@ -172,7 +172,7 @@ function NeuronStageView({ stage, draftKey, onChange, onProgress }: StageProps<N
       <figure className="flex flex-col gap-2">
         <div
           data-testid="pet-world"
-          className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border"
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
         >
           <PetWorld weights={weights} fruit={stage.fruit} />
         </div>
@@ -325,7 +325,7 @@ function TrainStageView({
       <figure className="flex flex-col gap-2">
         <div
           data-testid="pet-world"
-          className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border"
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
         >
           <PetWorld weights={weights} fruit={stage.fruit} check={stage.check} />
         </div>

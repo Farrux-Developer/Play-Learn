@@ -14,14 +14,15 @@ export function SiteHeader() {
   const t = useTranslations("Header");
 
   return (
-    <header className="px-1.5 pt-1.5 sm:px-4 sm:pt-3">
-      <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-3 rounded-3xl border glass px-2.5 shadow-soft sm:px-4 lg:gap-x-4">
-        {/* At 360 px the links and the theme button just share one row, in every language; a
-            wider gap there would push the button onto a row of its own. */}
-        <nav aria-label={t("navigation")} className="order-1 flex items-center gap-3 sm:gap-4">
+    <header className="px-1 pt-1.5 sm:px-4 sm:pt-3">
+      <div className="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-3 rounded-3xl border glass px-2 shadow-soft sm:px-4 lg:gap-x-4">
+        {/* At 360 px the links and the theme button just share one row, in every language: Unbounded
+            is a wide face, and Russian's links leave about ten pixels. A wider gap there would push
+            the button onto a row of its own. */}
+        <nav aria-label={t("navigation")} className="order-1 flex items-center gap-2 sm:gap-4">
           <Link
             href="/"
-            className="group flex min-h-12 items-center gap-2 font-heading text-sm font-bold sm:text-base"
+            className="group flex min-h-12 items-center gap-1.5 font-heading text-sm font-bold sm:text-base"
           >
             <span className="flex size-6 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-soft sm:size-7">
               <Gamepad2 aria-hidden="true" className="icon-wiggle size-3.5 sm:size-4" />

@@ -16,7 +16,11 @@ const dots = [
 // A few soft dots of the directions' colours that float up and down behind a section.
 export function Particles({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 -z-10", className)}>
+    <div
+      aria-hidden="true"
+      data-decoration
+      className={cn("pointer-events-none absolute inset-0 -z-10", className)}
+    >
       {dots.map(({ x, y, size, delay, dir }) => (
         <span
           key={`${String(x)}-${String(y)}`}

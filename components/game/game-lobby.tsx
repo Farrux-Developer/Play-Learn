@@ -178,7 +178,10 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
             </p>
             <CourseLink
               href={island.track.href}
-              className={buttonVariants({ variant: "outline", size: "touch" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "touch" }),
+                "h-auto max-w-full py-2.5 whitespace-normal",
+              )}
             >
               <BookOpen aria-hidden="true" className="size-4" />
               {t("toTrack", { track: island.track.title })}
@@ -225,8 +228,8 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
               <li
                 key={badge.id}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-lg border px-3 py-2 text-sm",
-                  badge.isEarned ? "border-primary" : "text-muted-foreground",
+                  "flex min-h-11 items-center gap-3 rounded-2xl border px-4 py-2 text-sm",
+                  badge.isEarned ? "border-success/50 bg-success/10" : "text-muted-foreground",
                 )}
               >
                 <Award
