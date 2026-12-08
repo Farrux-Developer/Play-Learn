@@ -48,15 +48,11 @@ const checkedByHand = [
   // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
   // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
   "#hero-title, #hero-title ~ p",
-  // A page header with the aurora behind it (components/page.tsx, `aurora`): by day each cloud is a
-  // pastel lighter than the sky, so the sky stays the worst case; at night a cloud is 12% of a
-  // direction's colour, and where two overlap at their strongest over the backdrop's brightest
-  // point --muted-foreground still reads above 4.5:1. tests/app/theme-contrast.test.ts proves both.
-  "[data-aurora-copy]",
-  // Key words in the accent's gradient (`text-gradient`): axe cannot read a colour clipped to text.
-  // Every stop of the gradient reads at 4.5:1 on the page, the card and the backdrop, in both
-  // themes (tests/app/theme-contrast.test.ts).
-  ".text-gradient",
+  // The labels of Server Dispatcher's room: a server's number, "429", "+12" beside a pile. axe
+  // calls them too short to judge. They are --foreground on the room (--muted) or on a box
+  // (--card, or --muted for the slow server), and packets never cover them; foreground reaches
+  // 4.5:1 on both surfaces in both themes, as tests/app/theme-contrast.test.ts proves.
+  '[data-testid="server-room"] text',
 ];
 
 // The page's window once axe-core's script has run in it.

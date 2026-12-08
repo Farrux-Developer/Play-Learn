@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { carousel, info } from "@/tests/e2e/helpers/islands";
 import { saveGameProgress } from "@/tests/e2e/helpers/progress";
 
-// The lobby of the islands' games: the carousel, "Play", and the islands still being built.
+// The lobby of the islands' games: the carousel and "Play".
 
 // Collects the scripts the page downloads, to ask whether one holds a marker.
 function scriptsOf(page: Page) {
@@ -99,14 +99,14 @@ test("an island whose boss is beaten wears a crown, and play asks which stage", 
   await expect(page).toHaveURL(/\/ru\/game\/web\?stage=2$/, { timeout: 15_000 });
 });
 
-test("an island whose game is being built says so and leads to its lessons", async ({ page }) => {
+test("the last island plays Physics Lab", async ({ page }) => {
   await page.goto("/ru/game");
-  await page.getByRole("button", { name: "Следующий остров" }).click();
-  await expect(carousel(page)).toHaveAttribute("data-centre", "ai");
-  await expect(page.getByTestId("island-soon")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Играть" })).toHaveCount(0);
-  await page.getByRole("link", { name: /Пока — уроки направления/ }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks\/ai$/);
+  await page.getByRole("button", { name: "Предыдущий остров" }).click();
+  await expect(carousel(page)).toHaveAttribute("data-centre", "game-dev");
+  await expect(page.getByTestId("island-soon")).toHaveCount(0);
+  await page.getByRole("button", { name: "Играть" }).click();
+  await expect(page).toHaveURL(/\/ru\/game\/game-dev\?stage=1$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Лаборатория физики" })).toBeVisible();
 });
 
 test("effects are off for a visitor who prefers less motion, and the choice is kept", async ({

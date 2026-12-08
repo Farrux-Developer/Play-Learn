@@ -32,10 +32,15 @@ visitor shows interest. Its design is in
 
 `/game` is where each direction is played as a game of its own: four islands, one per direction
 (Web, AI, Backend, Game Dev), each with three stages and a boss (stage 4), learned by doing, never by
-choosing an answer. A game lives at `/game/<island>`. Only Web's, World Builder, exists: the
-learner builds a little world of HTML and CSS until it matches a dashed sketch, and the boss is a
-broken layout against a two-minute clock. The other islands say "coming soon" and lead to their
-track. Their design, and the order the other three follow, is in
+choosing an answer. A game lives at `/game/<island>`. All four exist. Web's, World Builder: the learner
+builds a little world of HTML and CSS until it matches a dashed sketch, and the boss is a broken
+layout against a two-minute clock. AI's, Neuro-Pet Trainer: the learner teaches a real little
+neural network, trained in a worker, to tell ripe fruit from unripe, and the boss is overfitting.
+Backend's, Server Dispatcher: the learner writes the JavaScript a small server room runs on
+(routing, a cache, a load balancer), traffic runs through it in a worker, and the boss is a DDoS
+wave. Game Dev's, Physics Lab: the learner tunes gravity and friction with sliders, then writes the
+code that moves a robot frame by frame, and the boss is a broken engine; the course is the only 3D
+of the four. Their design is in
 `docs/superpowers/specs/2026-12-07-island-games-design.md`; it replaced the Code Islands platformer
 (`docs/superpowers/specs/2026-12-07-code-islands-design.md`), whose stage ids it keeps. The lobby
 is "Choose your island": a carousel of the four islands as live 3D previews on one canvas, a panel
@@ -389,8 +394,8 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
 - `app/[locale]/game/[island]/page.tsx` is prerendered for each of them, with `instant = false`.
   The server renders the opening stage's briefing (`components/games/stage-briefing.tsx`), the
   game's still picture and the list of its stages, so without JavaScript the page reads as the
-  game's syllabus. The page hands `Game`, `Blocks`, `Hints` and `Lesson` to the browser
-  (`islandNamespaces`).
+  game's syllabus. The page hands `Game`, `Blocks`, `Hints`, `Lesson` and `Sandbox` to the
+  browser (`islandNamespaces`).
 - `components/games/game-host.tsx` owns what every game shares: the stage (`?stage=N`, else the
   first not won), the HUD (`game-hud.tsx`: stages, crown on the boss, reward after paid hints, the
   boss's clock, the progress bar), Check and its verdict, the hints (`HintLadder`,
@@ -419,6 +424,45 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   8 steps of colour of tolerance). Each difference becomes a sentence of `Game.web.problems`. The
   same comparison, debounced, feeds the HUD's bar. `tests/e2e/web-game.spec.ts` plays every stage
   in every language and the same check at four densities and widths in both themes.
+- Neuro-Pet Trainer (`components/games/ai/`, `lib/games/ai/`): the same 480 by 270 units, an SVG in
+  the theme's tokens (`pet-world.tsx`): the plot of fruit over the pet's opinion, its brain (a line
+  per weight) and the pet. `network.ts` is the network, without imports: 0 to 16 `tanh` hidden
+  neurons, a sigmoid output, cross-entropy, full-batch gradient descent from seeded weights, so a
+  training is the same everywhere. It trains in `train.worker.ts`, one worker per run, stopped
+  after 5 s (`trainer.ts`). A stage's draft is its settings as JSON (`source.ts` reads back only
+  what the stage's controls offer); stage 1 is judged as it is, the others train in the check and
+  show that training. `judge.ts` measures the goal and the HUD's bar; `trendOf` tells a loss still
+  falling from one that bounced, for the verdict. The stages' data and their measured numbers are
+  in `content/games/ai.ts` and the design document; `tests/lib/games/ai/stages.test.ts` trains
+  every starter and solution, `tests/e2e/ai-game.spec.ts` plays every stage in every language.
+- Server Dispatcher (`components/games/backend/`, `lib/games/backend/`): the same 480 by 270 units,
+  an SVG in the theme's tokens (`server-room.tsx`): clients, the stage's router, cache and database,
+  balancer or limiter, servers with their queues, and requests as dots that travel tick by tick;
+  lost ones pile in a bin of three rows and the rest are counted. `simulate.ts` is the room, pure
+  and deterministic: seeded traffic (`traffic.ts`, a tick is 100 ms), and the learner's functions
+  (`route`, `handle`, `pick`, `allow`) compiled once per run in strict mode and given copies. It
+  runs in `dispatch.worker.ts` after the sandbox's `lockDown` (`lib/sandbox/lock-down.ts`), one
+  worker per run, stopped after 5 s (`dispatcher.ts`); an error is explained with the `Sandbox`
+  messages, which the game's page hands over too. The check shows its run in the room; `judge.ts`
+  turns a run into the verdict's problems and the HUD's bar. The stages' measured numbers are in
+  the design document; `tests/lib/games/backend/stages.test.ts` runs every starter, solution and
+  likely half-fix, `tests/e2e/backend-game.spec.ts` plays every stage in every language.
+- Physics Lab (`components/games/game-dev/`, `lib/games/game-dev/`): a robot runs a course of
+  platforms and a beam, seen from the side and a little above. `physics.ts` is the engine, without
+  imports: the stage's rules or the learner's code change the robot's speeds and position, then the
+  course's own rules land it, stop it at walls and bump it on beams; a run is the same everywhere.
+  `view.ts` is one orthographic camera as plain numbers, which the SVG picture (`lab.tsx`) and the
+  3D scene (`components/three/physics-lab-scene.tsx`) share, so the scene takes over without a
+  jump; `lab-view.tsx` starts it with `useDeferredScene`, and leaves the picture without WebGL 2
+  and under reduced motion. The verdict comes from the run, never the scene. Stages 1 and 2 are
+  sliders (the draft is their settings as JSON, `source.ts`) and run on the page; stages 3 and 4
+  are code (`move`, then the boss's whole `update`), compiled by `lib/games/compile.ts` as Server
+  Dispatcher's is, and run in `lab.worker.ts` after `lockDown`, one worker per run, stopped after
+  5 s (`runner.ts`). Stage 3 runs at 30, 60 and 120 steps a second and must land at the same
+  moment at each. `judge.ts` turns runs into the verdict and the HUD's bar, and
+  `components/games/game-dev/sentences.ts` into words. `tests/lib/games/game-dev/stages.test.ts`
+  runs every starter, solution and half-fix; `tests/e2e/game-dev-game.spec.ts` plays every stage in
+  every language.
 - A new kind of fact needs a migration: the database checks `kind`, and its view repeats the XP
   rules. Apply the migration to a hosted database before deploying the code that sends the kind.
   `supabase/migrations/20261208000000_game_hints.sql` charges game stages for paid hints; its undo
@@ -542,7 +586,7 @@ components/theme-*.tsx The theme provider, the header's sun/moon button, its ico
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: layout, SVG illustration, call to action
 components/game/    The islands' lobby: carousel, pictures, info panel, stage picker, dialogs
-components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/)
+components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/, ai/, backend/, game-dev/)
 components/challenge/ What the worlds and the games share: the blocks board, the hint ladder
 components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
 components/three/   3D scenes (React Three Fiber); code-islands/ holds the carousel's island parts
@@ -550,7 +594,7 @@ hooks/              React hooks shared by components (use-theme-mode.ts reads th
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
 lib/game/           The lobby as data and pure functions: islands, ids, carousel, badges, sky
-lib/games/          The games: their contract, registry, hints rule, clock, and each game (web/)
+lib/games/          The games: their contract, registry, hints rule, clock, and each game (web/, ai/, backend/, game-dev/)
 lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       XP, levels, streaks and the facts model (pure functions)
