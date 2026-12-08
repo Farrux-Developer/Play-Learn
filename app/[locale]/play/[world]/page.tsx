@@ -59,46 +59,47 @@ export default async function WorldPage({ params }: PageProps<"/[locale]/play/[w
       </PageHeader>
       <LazyWorldMap levelIds={levelIds} />
       {/* The levels as stations on a path: a numbered stop in the world's colour each. */}
-      <ol
-        aria-label={t("mapLabel")}
-        className={cn(
-          directionLook(world.id).dir,
-          "relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-8 before:w-0.5 before:-translate-x-1/2 before:bg-linear-to-b before:from-dir before:to-transparent sm:before:left-10",
-        )}
-      >
-        {world.levels.map((level, index) => (
-          <li
-            key={level.id}
-            className={cn(
-              cardVariants({ padding: "compact", interactive: true }),
-              "group reveal flex items-start gap-3 sm:gap-4",
-            )}
-          >
-            <span
-              aria-hidden="true"
-              className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-dir font-heading text-sm font-bold text-dir-ink shadow-soft sm:size-10 sm:text-base"
+      <div className={cn(directionLook(world.id).dir, "relative")}>
+        <span
+          aria-hidden="true"
+          data-decoration
+          className="absolute top-8 bottom-8 left-8 w-0.5 -translate-x-1/2 bg-linear-to-b from-dir to-transparent sm:left-10"
+        />
+        <ol aria-label={t("mapLabel")} className="relative flex flex-col gap-3">
+          {world.levels.map((level, index) => (
+            <li
+              key={level.id}
+              className={cn(
+                cardVariants({ padding: "compact", interactive: true }),
+                "group reveal flex items-start gap-3 sm:gap-4",
+              )}
             >
-              {index + 1}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                <h2 className="text-lg">
-                  <CourseLink
-                    href={levelPath(world, level)}
-                    className="after:absolute after:inset-0"
-                  >
-                    {level.title}
-                  </CourseLink>
-                </h2>
-                <MapLevelState levelIds={levelIds} index={index} labels={labels} />
+              <span
+                aria-hidden="true"
+                className="relative flex size-8 shrink-0 items-center justify-center rounded-full bg-dir font-heading text-sm font-bold text-dir-ink shadow-soft sm:size-10 sm:text-base"
+              >
+                {index + 1}
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <h2 className="text-lg">
+                    <CourseLink
+                      href={levelPath(world, level)}
+                      className="after:absolute after:inset-0"
+                    >
+                      {level.title}
+                    </CourseLink>
+                  </h2>
+                  <MapLevelState levelIds={levelIds} index={index} labels={labels} />
+                </div>
+                <p className="text-sm leading-6 text-muted-foreground">
+                  <RichLine text={level.goal} />
+                </p>
               </div>
-              <p className="text-sm leading-6 text-muted-foreground">
-                <RichLine text={level.goal} />
-              </p>
-            </div>
-          </li>
-        ))}
-      </ol>
+            </li>
+          ))}
+        </ol>
+      </div>
     </PageShell>
   );
 }

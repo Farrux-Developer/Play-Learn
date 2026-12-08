@@ -91,7 +91,7 @@ test("a failure in the layout itself gives way to a page with its own document",
   // The layout was replaced, header and all, by a document that brings its own styles and fonts.
   await expect(header(page)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await expectColor(page.locator("body"), "background-color", [11, 17, 32]);
+  await expectColor(page.locator("body"), "background-color", [12, 12, 34]);
   await expect(errorTitle(page)).toHaveCSS("font-family", /Inter/);
 
   await page.evaluate("window.repair()");

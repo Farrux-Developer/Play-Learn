@@ -178,7 +178,10 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
             </p>
             <CourseLink
               href={island.track.href}
-              className={buttonVariants({ variant: "outline", size: "touch" })}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "touch" }),
+                "h-auto max-w-full py-2.5 whitespace-normal",
+              )}
             >
               <BookOpen aria-hidden="true" className="size-4" />
               {t("toTrack", { track: island.track.title })}

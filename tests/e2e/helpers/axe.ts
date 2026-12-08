@@ -12,9 +12,25 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // day's sky with its pastel clouds, so for the scan the body takes the colour of it that is worst
 // for text, which app/globals.css names --backdrop-worst: the glows' brightest overlap at night
 // (light text on it), the sky's darker end by day (dark text on it). The grain over the page is
-// 4% noise and is hidden for the scan.
-const glowAsSolid =
-  "body { background: var(--backdrop-worst) !important; } body::before { display: none; }";
+// 4% noise and is hidden for the scan, and so are the soft clouds and dots behind a heading
+// (`data-decoration`): axe does not see that their container clips them, takes them for a layer over
+// the header, and judges nothing there. The text over them is checked by hand below
+// ([data-aurora-copy]), and tests/app/theme-contrast.test.ts works out their brightest overlap.
+//
+// A card washed with a direction's colour (`bg-dir-wash`) is two gradients, which axe cannot judge;
+// for the scan it is filled whole with its strongest corner (its tint with the corner's glow over
+// it), the worst case for the text on it. Its gradient edge (`border-gradient::after`, 1 px wide
+// and masked to the border) and its hover glow (`lift::before`, a shadow behind the card) never lie
+// under text, and are hidden too, so that axe does not stop at them; so is the light that runs round
+// the hero's button, which lies behind the button.
+const glowAsSolid = [
+  "body { background: var(--backdrop-worst) !important; }",
+  "body::before, [data-decoration], .border-gradient::after, .lift::before { display: none !important; }",
+  // A section that rises into view as it is scrolled to is half faded until then; a person sees
+  // it whole, so the scan does too.
+  ".reveal, .reveal-word { animation: none !important; }",
+  ".bg-dir-wash { background: color-mix(in oklab, var(--dir) var(--wash-glow), var(--dir-soft)) !important; }",
+].join(" ");
 const skyAsSolid = glowAsSolid;
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst

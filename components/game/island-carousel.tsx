@@ -319,7 +319,7 @@ export function IslandCarousel({
         size="icon-touch"
         aria-label={t("previous")}
         disabled={isFlying}
-        className="absolute top-1/2 left-1 z-20 -translate-y-1/2"
+        className="absolute inset-y-0 left-1 z-20 my-auto"
         onClick={() => {
           go(-1);
         }}
@@ -332,7 +332,7 @@ export function IslandCarousel({
         size="icon-touch"
         aria-label={t("next")}
         disabled={isFlying}
-        className="absolute top-1/2 right-1 z-20 -translate-y-1/2"
+        className="absolute inset-y-0 right-1 z-20 my-auto"
         onClick={() => {
           go(1);
         }}

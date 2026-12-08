@@ -724,12 +724,12 @@ html.lenis body {
 }
 
 /* Page transitions (components/fx/page-transition.tsx): the old page fades and sinks a little, the
-   new one rises into its place. The header keeps its own name, so it stays still. */
-::view-transition-old(page) {
+   new one rises into its place. React names the two by the classes `page-out` and `page-in`. */
+::view-transition-old(.page-out) {
   animation: 0.18s ease-in both page-out;
 }
 
-::view-transition-new(page) {
+::view-transition-new(.page-in) {
   animation: 0.32s cubic-bezier(0.22, 1, 0.36, 1) both page-in;
 }
 
