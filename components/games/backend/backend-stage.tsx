@@ -166,7 +166,7 @@ export function BackendStage({
       <figure className="flex flex-col gap-2">
         <div
           data-testid="server-room"
-          className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border"
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
         >
           <ServerRoom kind={stage.kind} traffic={stage.traffic} run={run} time={shownTime} />
         </div>

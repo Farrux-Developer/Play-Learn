@@ -18,7 +18,7 @@ const MEASURE_DELAY_MS = 300;
 
 function Fixed({ label, code }: { label: string; code: string }) {
   return (
-    <details className="rounded-lg border bg-background p-3">
+    <details className="rounded-2xl border bg-background p-4">
       <summary className="cursor-pointer text-sm font-medium">{label}</summary>
       <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
         <code>{code}</code>

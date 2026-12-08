@@ -81,7 +81,7 @@ export function WorldView({
     <div
       ref={box}
       data-testid="web-world"
-      className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border"
+      className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border"
     >
       <WorldBackdrop />
       {sketchDocument !== "" && (

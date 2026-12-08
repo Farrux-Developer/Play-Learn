@@ -33,7 +33,7 @@ export function LossChart({ train, check = [], goal }: LossChartProps) {
     <svg
       viewBox={`0 0 ${String(WIDTH)} ${String(HEIGHT)}`}
       aria-hidden="true"
-      className="h-auto w-full rounded-lg border bg-background"
+      className="h-auto w-full rounded-2xl border bg-background"
     >
       {goalY !== null && (
         <line

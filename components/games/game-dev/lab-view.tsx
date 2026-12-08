@@ -32,7 +32,7 @@ export function LabView({ course, runs, time }: LabProps) {
       data-testid="lab"
       data-scene={isReady ? "ready" : "static"}
       data-ending={runs.map((run) => run.ending).join(" ") || undefined}
-      className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border bg-muted"
+      className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border bg-muted"
     >
       {!isReady && <Lab course={course} runs={runs} time={time} />}
       {showScene && (

@@ -17,7 +17,7 @@ export function GamePicture({ island }: { island: GameIsland }) {
   const Picture = pictures[island];
 
   return (
-    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-lg border">
+    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border">
       <Picture />
     </div>
   );
