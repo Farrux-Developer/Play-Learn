@@ -69,7 +69,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
       <PageHeader folio={t("folio.level")} index={number}>
         <Breadcrumbs
           items={[
-            { label: t("hubTitle"), href: PLAY_PATH },
+            { label: t("folio.hub"), href: PLAY_PATH },
             { label: world.title, href: worldPath(world) },
             { label: t("levelNumber", { number }) },
           ]}

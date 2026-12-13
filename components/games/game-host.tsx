@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { GameWords } from "@/content/game-schema";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Link } from "@/i18n/navigation";
-import { firstUnfinishedStage } from "@/lib/game/carousel";
+import { firstUnfinishedStage } from "@/lib/game/stages";
 import { BOSS_LEVEL, GAME_LEVELS, gameLevelId } from "@/lib/game/ids";
 import { ANNOUNCED_SECONDS, openingStage } from "@/lib/games/clock";
 import { type Evaluation, type GameModule, type MountContext, draftKey } from "@/lib/games/module";
@@ -332,7 +332,7 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
                   </Button>
                 ) : (
                   <Link
-                    href="/game"
+                    href="/play"
                     className={cn(
                       buttonVariants({ variant: "outline", size: "touch" }),
                       "self-start",

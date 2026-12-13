@@ -23,9 +23,9 @@ describe("languageAddresses", () => {
 
 describe("pageAlternates", () => {
   it("names the page's own address in its own language", () => {
-    expect(pageAlternates("ru", "/game")).toEqual({
-      canonical: "/ru/game",
-      languages: { uz: "/uz/game", ru: "/ru/game", en: "/en/game", "x-default": "/uz/game" },
+    expect(pageAlternates("ru", "/play")).toEqual({
+      canonical: "/ru/play",
+      languages: { uz: "/uz/play", ru: "/ru/play", en: "/en/play", "x-default": "/uz/play" },
     });
   });
 });

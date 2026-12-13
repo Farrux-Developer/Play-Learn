@@ -275,8 +275,6 @@
     "webDoctype": "The first line must be {doctype}."
   },
   "Game": {
-    "description": "Games for review: each island has its own game where you learn by doing: build pages, train a neural network, route requests and tune physics.",
-    "lead": "Each island is a field of learning with a game of its own, and a boss at its end. You don’t pick answers here, you build.",
     "islands": {
       "web": {
         "name": "Web Island",
@@ -302,57 +300,6 @@
         "game": "Physics Lab",
         "description": "The Game Dev island’s game: tune gravity, friction and the jump, and repair a broken engine."
       }
-    },
-    "lobby": {
-      "boss": "The island’s boss: {boss}",
-      "stageNumber": "Stage {number, number}",
-      "missionNumber": "Mission {number, number}",
-      "bossStage": "Boss",
-      "effects": "Effects: the islands’ glow and flight",
-      "effectsHint": "Turn them off if the game stutters or motion on screen bothers you.",
-      "play": "Play",
-      "loading": "Flying to the island…",
-      "soon": "This island’s game is still being built and opens soon.",
-      "toTrack": "Meanwhile: the lessons of {track}"
-    },
-    "carousel": {
-      "title": "Choose your island",
-      "roledescription": "carousel",
-      "hint": "Swipe through the islands, or use the arrow keys or the buttons at the sides.",
-      "previous": "Previous island",
-      "next": "Next island",
-      "position": "{name}: island {index, number} of {count, number}",
-      "difficulty": "Difficulty: {level}",
-      "level": {
-        "easy": "easy",
-        "medium": "medium",
-        "hard": "hard"
-      },
-      "stages": "{count, plural, one {# stage} other {# stages}}",
-      "time": "≈ {minutes, number} min",
-      "progressLabel": "Island progress",
-      "progress": "{won, number} of {total, number} stages",
-      "lessons": "Lessons of this track: {done, number} of {total, number}",
-      "learnLabel": "What you will learn:",
-      "learn": {
-        "web": "how web pages are made, with HTML, CSS and JavaScript.",
-        "ai": "how machines learn from data: models, training and neural networks.",
-        "backend": "how servers work: APIs, databases and requests.",
-        "game-dev": "how games are made: the game loop, scenes and physics."
-      },
-      "recommended": "Recommended",
-      "beaten": "Boss beaten",
-      "lockedBy": "Opens once the boss of {island} is beaten",
-      "startsAt": "Starts stage {stage, number}",
-      "allWon": "Every stage is done: choose one to play again.",
-      "picker": {
-        "title": "Which stage do you want to play?",
-        "text": "Everything on this island is done.",
-        "cancel": "Cancel"
-      },
-      "missions": "{count, plural, one {# mission} other {# missions}}",
-      "missionsProgress": "{won, number} of {total, number} missions",
-      "startsAtMission": "Starts mission {stage, number}"
     },
     "host": {
       "islands": "Islands",
@@ -1199,18 +1146,9 @@
     }
   },
   "World": {
-    "hubTitle": "Learn by playing",
-    "hubLead": "Each direction is a world of islands. A mentor explains briefly, and you solve the task by doing: put tags together, write a couple of lines of code, and watch a bridge to the next island being built.",
-    "hubDescription": "Learn IT in a game: short explanations from a mentor and tasks that are solved by doing.",
     "worlds": "Worlds",
     "levels": "{count, plural, one {# level} other {# levels}}",
-    "comingSoon": "Coming soon",
-    "comingSoonText": "This world is still being built. Its lessons are in the reference for now.",
-    "toReference": "Open in the reference",
     "games": "Games",
-    "reviewTitle": "The island games",
-    "reviewText": "Four islands, one for each direction, and a game on each. There you learn by doing, not by picking an answer: you build, you train, you run.",
-    "review": "Choose an island",
     "mapLabel": "Levels of the world",
     "map": {
       "won": "Completed",
@@ -1336,5 +1274,148 @@
   },
   "Footer": {
     "tagline": "Learn IT the way you play."
+  },
+  "Play": {
+    "hall": {
+      "title": "The play hall",
+      "description": "Four 3D games by Play-Learn: a city of HTML and CSS, a neural pet, a server room and a physics lab. Learn by playing, right in the browser.",
+      "lead": "Pick a game and start. In each one you learn by doing: you build, you tune, and you see at once what came of it.",
+      "folio": "Games",
+      "time": "≈ {minutes, number} min",
+      "play": "Play",
+      "playGame": "Play: {game}",
+      "games": {
+        "web": "Build a grey city anew: houses of HTML, paint of CSS, life from JavaScript.",
+        "ai": "Teach a pet to tell ripe fruit from unripe: a real little neural network.",
+        "backend": "Lead requests through a server room: routes, a cache and balancing on your code.",
+        "game-dev": "Tune gravity and friction, then write the code that moves a robot."
+      },
+      "state": {
+        "empty": "Not started",
+        "begun": "Started",
+        "raised": "Finished"
+      },
+      "islandTitle": "Your island",
+      "islandFolio": "The shared island",
+      "islandText": "Every game has a quarter here. Start a game and its foundation is laid; finish it and a building rises.",
+      "islandParts": {
+        "empty": "{game}: the plot is still empty",
+        "begun": "{game}: the foundation is laid",
+        "raised": "{game}: the building stands"
+      },
+      "itemsTitle": "Collection",
+      "itemsText": "A game you finish gives you a keepsake.",
+      "items": {
+        "web": "Key to the city",
+        "ai": "The pet’s bell",
+        "backend": "The dispatcher’s lamp",
+        "game-dev": "The robot’s gear"
+      },
+      "itemLocked": "Waits in “{game}”",
+      "itemFound": "Yours",
+      "labFolio": "The engine",
+      "labTitle": "Try the engine",
+      "labText": "A small yard where you can run, jump and push crates. It is where the engine of the new 3D games is tested.",
+      "labLink": "Open the yard"
+    },
+    "shell": {
+      "start": "Play",
+      "startLevel": "Play: {level}",
+      "levels": "Levels",
+      "needsScript": "To play, turn on JavaScript.",
+      "loading": "Loading the world…",
+      "loadingLabel": "The game is loading",
+      "failed": "The game could not be loaded. Check your connection and try again.",
+      "noWebgl": "This browser does not show 3D. Try another browser, or turn on hardware acceleration.",
+      "lost": "The graphics card dropped the picture. Start the level again.",
+      "retry": "Try again",
+      "pause": "Pause",
+      "settings": "Settings",
+      "resume": "Continue",
+      "restart": "Restart the level",
+      "exit": "Leave for the hall",
+      "paused": "Paused",
+      "pausedText": "The world stands still and waits for you.",
+      "hud": "Game panel",
+      "stage": "Game: {title}",
+      "done": "Level complete",
+      "allDone": "Every level is complete",
+      "next": "Next level",
+      "again": "Play again",
+      "hint": "Hint",
+      "joystick": "Joystick: walk",
+      "jump": "Jump",
+      "keys": {
+        "wasd": {
+          "move": "W A S D",
+          "look": "the arrow keys"
+        },
+        "arrows": {
+          "move": "the arrow keys",
+          "look": "W A S D"
+        }
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "close": "Done",
+      "reset": "Put it back as it was",
+      "graphics": "Graphics",
+      "quality": "Quality",
+      "qualities": {
+        "auto": "Auto",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "autoNote": "Auto lowers sharpness, shadows and shading by itself when the game runs slowly.",
+      "shadows": "Shadows",
+      "antialias": "Smooth edges",
+      "effects": "Soft shading, depth of field and grain",
+      "drawDistance": "Draw distance",
+      "distances": {
+        "near": "Near",
+        "medium": "Middle",
+        "far": "Far"
+      },
+      "dpr": "Sharpness limit",
+      "dprValue": "{value}×",
+      "controls": "Controls",
+      "mouse": "Mouse sensitivity",
+      "touch": "Touch sensitivity",
+      "invert": "Turn the camera’s up and down round",
+      "layout": "Keys to move",
+      "layouts": {
+        "wasd": "W A S D",
+        "arrows": "Arrows"
+      },
+      "layoutNote": "The other group of keys turns the camera. Space jumps, P or Esc pauses.",
+      "shake": "The camera shakes on hard landings",
+      "interface": "Interface",
+      "uiScale": "Interface size",
+      "percent": "{value}%",
+      "motion": "Motion",
+      "motions": {
+        "system": "As the system",
+        "full": "Full",
+        "less": "Less motion"
+      },
+      "colours": "Colours of the signs",
+      "schemes": {
+        "standard": "Standard",
+        "redGreen": "Red and green",
+        "blueYellow": "Blue and yellow"
+      },
+      "coloursNote": "The last two schemes keep apart colours that are hard to tell with colour blindness.",
+      "language": "Language",
+      "physics": "Physics",
+      "gravity": "Gravity",
+      "gravityValue": "{value} m/s²",
+      "jumpHeight": "Jump height",
+      "jumpValue": "{value} m",
+      "bounce": "Bounce of the crates",
+      "physicsFixed": "In this game the level sets the physics: gravity {gravity}, jump {jump}.",
+      "physicsNote": "The world is computed 60 times a second, so physics is the same on every device."
+    }
   }
 }

@@ -75,8 +75,8 @@ test.describe("the language switcher", () => {
     // The next visit that names no language opens in the remembered one.
     await page.goto("/");
     await expect(page).toHaveURL(/\/ru$/);
-    await page.goto("/game");
-    await expect(page).toHaveURL(/\/ru\/game$/);
+    await page.goto("/play");
+    await expect(page).toHaveURL(/\/ru\/play$/);
   });
 
   test("works from the keyboard: Tab reaches a language, Enter opens it", async ({ page }) => {
@@ -175,7 +175,14 @@ for (const locale of languages.filter((language) => language !== "ru")) {
 
 // What only the browser shows: the texts of Client Components, after the page has come alive.
 for (const locale of languages) {
-  for (const path of ["/", "/tracks", "/tracks/web", "/tracks/web/first-page", "/game"]) {
+  for (const path of [
+    "/",
+    "/tracks",
+    "/tracks/web",
+    "/tracks/web/first-page",
+    "/play",
+    "/play/lab",
+  ]) {
     const address = inLanguage(locale, path);
 
     test(`${address} comes alive without a missing message`, async ({ page }) => {

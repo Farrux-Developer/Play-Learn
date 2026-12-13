@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BOSS_MISSION, cityMissionIds } from "@/content/games/city";
-import { islandOrder } from "@/lib/game/islands";
+import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 import {
   bossIdOf,
+  firstUnfinishedStage,
   isIslandBeaten,
   islandStages,
   missionStores,
@@ -75,5 +76,37 @@ describe("each island's stages", () => {
 
   it("list each mission store once", () => {
     expect(missionStores).toEqual([useCityStore]);
+  });
+});
+
+// Stages won, by island and number (Coder City's missions on the Web island), or the island's boss.
+const won = (...entries: [island: IslandSlug, stage: number | "boss", day: number][]) =>
+  Object.fromEntries(
+    entries.map(([island, stage, day]) => [
+      stage === "boss" ? bossIdOf(island) : stageIdsOf(island)[stage - 1],
+      `2026-12-${String(day).padStart(2, "0")}T10:00:00.000Z`,
+    ]),
+  );
+
+describe("the stage that Play starts", () => {
+  it("is the first unfinished one, and none when all are won", () => {
+    expect(firstUnfinishedStage({}, "ai")).toBe(1);
+    expect(firstUnfinishedStage(won(["ai", 1, 1]), "ai")).toBe(2);
+    expect(firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1]), "ai")).toBe(4);
+    expect(
+      firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1], ["ai", "boss", 1]), "ai"),
+    ).toBe(undefined);
+  });
+
+  it("is a mission of Coder City on the Web island", () => {
+    expect(firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1]), "web")).toBe(3);
+    const all = won(
+      ...Array.from({ length: 16 }, (_, index): [IslandSlug, number, number] => [
+        "web",
+        index + 1,
+        1,
+      ]),
+    );
+    expect(firstUnfinishedStage(all, "web")).toBe(undefined);
   });
 });

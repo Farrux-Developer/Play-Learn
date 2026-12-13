@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 // A swatch: a 6 px square of the direction's colour, a square and never a dot. It takes the
 // colour of the `dir-*` element around it. Decorative: the words beside it name the direction.
-export function Swatch({ className }: { className?: string }) {
+function Swatch({ className }: { className?: string }) {
   return (
     <span aria-hidden="true" data-swatch className={cn("size-1.5 shrink-0 bg-dir", className)} />
   );

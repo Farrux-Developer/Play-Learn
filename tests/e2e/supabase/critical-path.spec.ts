@@ -99,8 +99,7 @@ test("a stage of the game won before signing in reaches the account, and is coun
   await other.goto(new URL("/ru/tracks", page.url()).href);
   await signIn(other, email);
   await expect(progressFigure(other, "Пройдено этапов игр")).toContainText(`1 из ${stages}`);
-  await other.goto(new URL("/ru/game", page.url()).href);
-  await expect(other.getByTestId("island-info").getByText("1 из 4 этапов")).toBeVisible();
-  await expect(other.getByText("Начнётся этап 2")).toBeVisible();
+  await other.goto(new URL("/ru/play", page.url()).href);
+  await expect(other.getByTestId("game-ai")).toHaveAttribute("data-state", "begun");
   await context.close();
 });

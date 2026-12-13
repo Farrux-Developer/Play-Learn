@@ -471,7 +471,7 @@ export function MissionPlay({
                 </Button>
               ) : (
                 <Link
-                  href="/game"
+                  href="/play"
                   className={cn(
                     buttonVariants({ variant: "outline", size: "touch" }),
                     "self-start",

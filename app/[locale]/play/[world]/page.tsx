@@ -56,7 +56,7 @@ export default async function WorldPage({ params }: PageProps<"/[locale]/play/[w
   return (
     <PageShell className={directionLook(direction).dir}>
       <PageHeader folio={t("folio.world")}>
-        <Breadcrumbs items={[{ label: t("hubTitle"), href: PLAY_PATH }, { label: world.title }]} />
+        <Breadcrumbs items={[{ label: t("folio.hub"), href: PLAY_PATH }, { label: world.title }]} />
         <PageTitle>{world.title}</PageTitle>
         <PageLead>{world.description}</PageLead>
       </PageHeader>

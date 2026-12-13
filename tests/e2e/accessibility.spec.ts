@@ -66,9 +66,15 @@ const dayPages = [
   ...languages
     .filter((locale) => locale !== "uz")
     .flatMap((locale) =>
-      ["/", "/tracks", "/game", "/tracks/web", "/tracks/web/first-page", "/no-such-page"].map(
-        (path) => inLanguage(locale, path),
-      ),
+      [
+        "/",
+        "/tracks",
+        "/play",
+        "/play/lab",
+        "/tracks/web",
+        "/tracks/web/first-page",
+        "/no-such-page",
+      ].map((path) => inLanguage(locale, path)),
     ),
 ];
 

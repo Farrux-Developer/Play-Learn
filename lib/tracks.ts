@@ -5,6 +5,7 @@ import type { Lesson, Module, Track } from "@/content/schema";
 import type { World } from "@/content/world-schema";
 import { gameIslands, gamePath } from "@/lib/games/islands";
 import type { LessonRef } from "@/lib/progress/rules";
+import { LAB_PATH } from "@/lib/play/lab";
 import { worldPaths } from "@/lib/worlds";
 
 export function findTrack(tracks: readonly Track[], slug: string): Track | undefined {
@@ -65,15 +66,15 @@ export function lessonPath(track: Pick<Track, "slug">, lesson: Pick<Lesson, "slu
   return `${trackPath(track)}/${lesson.slug}`;
 }
 
-// Every page of the site: the home page, the worlds (the hub, each map and its levels), the
-// reference (the catalog), the game, then each track followed by its lessons. The sitemap lists
+// Every page of the site: the home page, the hall of the games, the worlds (each map and
+// its levels), the engine's test scene, the reference (the catalog), the games, then each track followed by its lessons. The sitemap lists
 // them, and the Lighthouse gate in CI measures them.
 export function sitePaths(tracks: readonly Track[], worlds: readonly World[]): string[] {
   return [
     "/",
     ...worldPaths(worlds),
+    LAB_PATH,
     "/tracks",
-    "/game",
     ...gameIslands.map((island) => gamePath(island)),
     ...tracks.flatMap((track) => [
       trackPath(track),

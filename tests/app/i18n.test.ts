@@ -2,10 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  gameNamespaces,
+  hallNamespaces,
   islandNamespaces,
   layoutNamespaces,
   lessonNamespaces,
+  shellNamespaces,
   worldNamespaces,
 } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
@@ -61,8 +62,8 @@ describe("the messages a browser gets", () => {
       folders: ["components/lesson/", "components/world/", "components/games/"],
     },
     {
-      namespaces: gameNamespaces as readonly string[],
-      folders: ["components/game/", "components/games/"],
+      namespaces: hallNamespaces as readonly string[],
+      folders: ["components/play/"],
     },
     {
       namespaces: worldNamespaces as readonly string[],
@@ -75,7 +76,7 @@ describe("the messages a browser gets", () => {
   ];
   const pages = [
     lessonNamespaces,
-    gameNamespaces,
+    hallNamespaces,
     worldNamespaces,
     islandNamespaces,
   ] as readonly (readonly string[])[];
@@ -120,6 +121,19 @@ describe("the messages a browser gets", () => {
       .map(({ file, namespace }) => `${file}: ${namespace}`);
 
     expect(astray).toEqual([]);
+  });
+
+  // The 3D games' shell has a provider of its own, with every language in it, and nothing of the
+  // layout's reaches inside.
+  it("include, for the 3D games' shell, all that its components read", () => {
+    const provided = new Set<string>(shellNamespaces);
+    const missing = uses
+      .filter(
+        ({ file, namespace }) => file.startsWith("components/play/") && !provided.has(namespace),
+      )
+      .map(({ file, namespace }) => `${file}: ${namespace}`);
+
+    expect(missing).toEqual([]);
   });
 
   it("are each handed over once on a page", () => {

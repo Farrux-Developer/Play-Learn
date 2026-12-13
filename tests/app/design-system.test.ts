@@ -82,7 +82,8 @@ describe("the design system", () => {
 
   it("gives depth with the two shadows of the tokens, and nothing else", () => {
     // `shadow-clay`, a resting tile; `shadow-lifted`, a popover or a callout.
-    const allowed = new Set(["shadow-clay", "shadow-lifted", "shadow-none"]);
+    // `shadow-camera` is not a class: it is where Three.js keeps the camera of a light's shadow.
+    const allowed = new Set(["shadow-clay", "shadow-lifted", "shadow-none", "shadow-camera"]);
     const shadows = where((name) => /^(drop-|inset-|text-)?shadow(-|$)/.test(name));
 
     expect(shadows.length).toBeGreaterThan(5);

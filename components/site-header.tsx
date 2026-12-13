@@ -29,7 +29,7 @@ export function SiteHeader() {
         </Link>
         <nav aria-label={t("navigation")} className="flex min-w-0 items-center gap-3 sm:gap-6">
           <HeaderLink href="/">{t("home")}</HeaderLink>
-          <HeaderLink href="/game">{t("learn")}</HeaderLink>
+          <HeaderLink href="/play">{t("learn")}</HeaderLink>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
           <LocaleSwitcher />

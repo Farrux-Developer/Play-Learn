@@ -15,7 +15,7 @@ test("an address that no route matches answers 404, under the site's header", as
   await expect(header(page)).toBeVisible();
 
   await page.getByRole("link", { name: "К играм" }).click();
-  await expect(page).toHaveURL(/\/ru\/game$/);
+  await expect(page).toHaveURL(/\/ru\/play$/);
 });
 
 // Cache Components sends the page's shell before the page can say that it does not exist, so the

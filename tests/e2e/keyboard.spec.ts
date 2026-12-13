@@ -21,7 +21,7 @@ const firstWebTask = firstPage?.tasks.find((task) => task.type === "web");
 const pages = [
   "/ru",
   "/ru/tracks",
-  "/ru/game",
+  "/ru/play",
   "/ru/game/web",
   "/ru/tracks/web",
   "/ru/tracks/web/first-page",
@@ -92,7 +92,7 @@ test("the home page's button leads to the choice of a game", async ({ page }) =>
   await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/ru\/game$/);
+  await expect(page).toHaveURL(/\/ru\/play$/);
 });
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
@@ -106,7 +106,7 @@ for (const path of ["/ru", "/ru/tracks/web/first-page", "/ru/no-such-page"]) {
     const home = header.getByRole("link", { name: "Главная" });
     await tabTo(page, games);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/game$/);
+    await expect(page).toHaveURL(/\/ru\/play$/);
     // The link to the part of the site that is open says so, by more than its colour.
     await expect(games).toHaveAttribute("aria-current", "page");
 

@@ -29,7 +29,7 @@ describe("the proxy", () => {
 
   it("does not take the browser's language for the visitor's choice", () => {
     expect(sentTo("/", { "accept-language": "ru-RU,ru;q=0.9,en;q=0.8" })).toBe("307 /uz");
-    expect(sentTo("/game", { "accept-language": "en-US,en;q=0.9" })).toBe("307 /uz/game");
+    expect(sentTo("/play", { "accept-language": "en-US,en;q=0.9" })).toBe("307 /uz/play");
   });
 
   it("opens the language that the visitor read last", () => {

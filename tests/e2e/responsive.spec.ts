@@ -28,7 +28,8 @@ const pages = [
   "/ru/tracks/web",
   "/ru/tracks/web/first-page",
   ...(sqlLesson ? [`/ru/tracks/${sqlLesson.track.slug}/${sqlLesson.lesson.slug}`] : []),
-  "/ru/game",
+  "/ru/play",
+  "/ru/play/lab",
   "/ru/game/web",
   "/ru/no-such-page",
 ];

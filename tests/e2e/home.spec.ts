@@ -92,7 +92,7 @@ test("keeps working without WebGL 2, with the picture in place of the scene", as
   await expect(page.locator("canvas")).toHaveCount(0);
 
   await page.getByRole("link", { name: "Начать обучение" }).click();
-  await expect(page).toHaveURL(/\/ru\/game$/);
+  await expect(page).toHaveURL(/\/ru\/play$/);
   expect(errors).toEqual([]);
 });
 

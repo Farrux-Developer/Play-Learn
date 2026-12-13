@@ -87,7 +87,7 @@ async function expectStaticHero(page: Page) {
 // mounted but hidden, so a test that still needs the hero afterwards must do this step last.
 async function expectGamesCanBeOpened(page: Page) {
   await page.getByRole("link", { name: "Начать обучение" }).click();
-  await expect(page).toHaveURL(/\/ru\/game$/);
+  await expect(page).toHaveURL(/\/ru\/play$/);
 }
 
 async function expectStaticHeroAndWorkingGames(page: Page) {

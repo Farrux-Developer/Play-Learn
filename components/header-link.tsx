@@ -5,7 +5,7 @@ import { useSyncExternalStore } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type HeaderLinkProps = {
-  href: "/" | "/game";
+  href: "/" | "/play";
   children: ReactNode;
 };
 
@@ -16,7 +16,10 @@ const className =
 // the site that is open: its wood line stays drawn and its words take the text's own colour.
 function CurrentAwareLink({ href, children }: HeaderLinkProps) {
   const pathname = usePathname();
-  const isCurrent = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const isCurrent =
+    pathname === href ||
+    // The games of the hall have addresses of their own (/game/web).
+    (href !== "/" && (pathname.startsWith(`${href}/`) || pathname.startsWith("/game/")));
 
   return (
     <Link href={href} aria-current={isCurrent ? "page" : undefined} className={className}>

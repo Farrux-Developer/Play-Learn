@@ -60,3 +60,10 @@ export function bossIdOf(island: IslandSlug): string {
 export function isIslandBeaten(won: Completions, island: IslandSlug): boolean {
   return Object.hasOwn(won, bossIdOf(island));
 }
+
+// The stage that "Play" starts: the first one not won. None when all are: the learner picks.
+export function firstUnfinishedStage(won: Completions, island: IslandSlug): number | undefined {
+  const index = islandStages[island].ids.findIndex((id) => !Object.hasOwn(won, id));
+
+  return index === -1 ? undefined : index + 1;
+}

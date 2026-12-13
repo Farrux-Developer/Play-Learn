@@ -275,8 +275,6 @@
     "webDoctype": "Birinchi qator {doctype} boʻlishi kerak."
   },
   "Game": {
-    "description": "Takrorlash uchun oʻyinlar: har bir orolda oʻz oʻyini bor, unda amalda oʻrganasiz — sahifa yigʻasiz, neyron tarmoqni oʻrgatasiz, soʻrovlarni taqsimlaysiz va fizikani sozlaysiz.",
-    "lead": "Har bir orol — taʼlim yoʻnalishi va oxirida boshligʻi bor oʻz oʻyini. Bu yerda javob tanlanmaydi, balki quriladi.",
     "islands": {
       "web": {
         "name": "Veb oroli",
@@ -302,57 +300,6 @@
         "game": "Fizika laboratoriyasi",
         "description": "Geymdev orolining oʻyini: tortishish, ishqalanish va sakrashni sozlang hamda buzilgan dvijokni tuzating."
       }
-    },
-    "lobby": {
-      "boss": "Orol boshligʻi: {boss}",
-      "stageNumber": "{number}-bosqich",
-      "missionNumber": "{number}-missiya",
-      "bossStage": "Boshliq",
-      "effects": "Effektlar: orollarning yorugʻligi va parvozi",
-      "effectsHint": "Oʻyin sekinlashsa yoki ekrandagi harakat xalaqit bersa, oʻchirib qoʻying.",
-      "play": "Oʻynash",
-      "loading": "Orolga uchyapmiz…",
-      "soon": "Bu orolning oʻyini hali qurilmoqda — tez orada ochiladi.",
-      "toTrack": "Hozircha — “{track}” yoʻnalishi darslari"
-    },
-    "carousel": {
-      "title": "Orolni tanlang",
-      "roledescription": "karusel",
-      "hint": "Orollarni barmoq bilan suring yoki klaviatura strelkalari va yondagi tugmalardan foydalaning.",
-      "previous": "Oldingi orol",
-      "next": "Keyingi orol",
-      "position": "{name}: {count} ta oroldan {index}-si",
-      "difficulty": "Qiyinlik: {level}",
-      "level": {
-        "easy": "oson",
-        "medium": "oʻrtacha",
-        "hard": "yuqori"
-      },
-      "stages": "{count} ta bosqich",
-      "time": "≈ {minutes} daqiqa",
-      "progressLabel": "Orol boʻyicha natija",
-      "progress": "{total} bosqichdan {won} tasi oʻtildi",
-      "lessons": "Shu yoʻnalish darslari: {total} tadan {done} tasi",
-      "learnLabel": "Nimani oʻrganasiz:",
-      "learn": {
-        "web": "veb-sahifalar qanday tuzilgani — HTML, CSS va JavaScript.",
-        "ai": "mashinalar maʼlumotlardan qanday oʻrganishi — modellar, oʻqitish va neyron tarmoqlar.",
-        "backend": "serverlar qanday ishlashi — API, maʼlumotlar bazasi va soʻrovlar.",
-        "game-dev": "oʻyinlar qanday yaratilishi — oʻyin sikli, sahnalar va fizika."
-      },
-      "recommended": "Tavsiya etiladi",
-      "beaten": "Orol boshligʻi yengildi",
-      "lockedBy": "“{island}” orolining boshligʻi yengilgach ochiladi",
-      "startsAt": "{stage}-bosqich boshlanadi",
-      "allWon": "Barcha bosqichlar oʻtildi — qaysi birini qayta oʻynashni tanlang.",
-      "picker": {
-        "title": "Qaysi bosqichni oʻynaysiz?",
-        "text": "Bu oroldagi hamma narsa oʻtilgan.",
-        "cancel": "Bekor qilish"
-      },
-      "missions": "{count} ta missiya",
-      "missionsProgress": "{total} missiyadan {won} tasi bajarildi",
-      "startsAtMission": "{stage}-missiyadan boshlanadi"
     },
     "host": {
       "islands": "Orollar",
@@ -1199,18 +1146,9 @@
     }
   },
   "World": {
-    "hubTitle": "Oʻynab oʻrganing",
-    "hubLead": "Har bir yoʻnalish — orollardan iborat dunyo. Ustoz qisqa tushuntiradi, siz esa vazifani amalda yechasiz: teglarni yigʻasiz, bir-ikki qator kod yozasiz va keyingi orolga koʻprik qanday qurilayotganini koʻrasiz.",
-    "hubDescription": "IT ni oʻyinda oʻrganing: ustozning qisqa tushuntirishlari va amalda yechiladigan vazifalar.",
     "worlds": "Dunyolar",
     "levels": "{count} ta bosqich",
-    "comingSoon": "Tez orada",
-    "comingSoonText": "Bu dunyo hali qurilmoqda. Hozircha bu yoʻnalish darslari qoʻllanmada.",
-    "toReference": "Qoʻllanmada ochish",
     "games": "Oʻyinlar",
-    "reviewTitle": "Orollar oʻyinlari",
-    "reviewText": "Toʻrtta orol, har bir yoʻnalishga bittadan, va har birida oʻz oʻyini. U yerda javob tanlab emas, amalda oʻrganasiz: qurasiz, oʻrgatasiz, ishga tushirasiz.",
-    "review": "Orolni tanlash",
     "mapLabel": "Dunyo bosqichlari",
     "map": {
       "won": "Oʻtilgan",
@@ -1336,5 +1274,148 @@
   },
   "Footer": {
     "tagline": "IT oʻrganishni oʻyindek boshlang."
+  },
+  "Play": {
+    "hall": {
+      "title": "Oʻyin zali",
+      "description": "Play-Learnʼning toʻrtta 3D oʻyini: HTML va CSS shahri, neyrotarmoqli uy hayvoni, serverxona va fizika laboratoriyasi. Brauzerning oʻzida oʻynab oʻrganing.",
+      "lead": "Oʻyinni tanlang va boshlang. Har birida ish qilib oʻrganasiz: qurasiz, sozlaysiz va natijani darhol koʻrasiz.",
+      "folio": "Oʻyinlar",
+      "time": "≈ {minutes} daqiqa",
+      "play": "Oʻynash",
+      "playGame": "Oʻynash: {game}",
+      "games": {
+        "web": "Kulrang shaharni qaytadan quring: uylar HTMLdan, boʻyoqlar CSSdan, hayot JavaScriptdan.",
+        "ai": "Uy hayvonini pishgan mevani xomidan ajratishga oʻrgating: haqiqiy kichik neyrotarmoq.",
+        "backend": "Soʻrovlarni serverxonadan olib oʻting: yoʻnalishlar, kesh va yuklamani taqsimlash sizning kodingizda.",
+        "game-dev": "Gravitatsiya va ishqalanishni sozlang, keyin robotni yurgizadigan kodni yozing."
+      },
+      "state": {
+        "empty": "Hali boshlanmagan",
+        "begun": "Boshlangan",
+        "raised": "Tugatilgan"
+      },
+      "islandTitle": "Sizning orolingiz",
+      "islandFolio": "Umumiy orol",
+      "islandText": "Har bir oʻyinning bu yerda oʻz mahallasi bor. Oʻyinni boshlasangiz, poydevor quyiladi, tugatsangiz, ustida bino koʻtariladi.",
+      "islandParts": {
+        "empty": "{game}: joyi hozircha boʻsh",
+        "begun": "{game}: poydevor quyilgan",
+        "raised": "{game}: bino qurilgan"
+      },
+      "itemsTitle": "Toʻplam",
+      "itemsText": "Tugatilgan har bir oʻyin uchun esdalik buyum olasiz.",
+      "items": {
+        "web": "Shahar kaliti",
+        "ai": "Uy hayvonining qoʻngʻirogʻi",
+        "backend": "Dispetcher chirogʻi",
+        "game-dev": "Robotning tishli gʻildiragi"
+      },
+      "itemLocked": "“{game}” oʻyinida kutmoqda",
+      "itemFound": "Sizda",
+      "labFolio": "Dvigatel",
+      "labTitle": "Dvigatelni sinab koʻring",
+      "labText": "Yugurish, sakrash va qutilarni surish mumkin boʻlgan kichik maydon. Yangi 3D oʻyinlarning dvigateli shu yerda sinaladi.",
+      "labLink": "Maydonni ochish"
+    },
+    "shell": {
+      "start": "Oʻynash",
+      "startLevel": "Oʻynash: {level}",
+      "levels": "Bosqichlar",
+      "needsScript": "Oʻynash uchun JavaScriptni yoqing.",
+      "loading": "Dunyo yuklanmoqda…",
+      "loadingLabel": "Oʻyin yuklanmoqda",
+      "failed": "Oʻyin yuklanmadi. Aloqani tekshirib, yana urinib koʻring.",
+      "noWebgl": "Bu brauzer 3D koʻrsatmaydi. Boshqa brauzerni sinab koʻring yoki apparat tezlatishni yoqing.",
+      "lost": "Videokarta tasvirni uzib qoʻydi. Bosqichni qaytadan boshlang.",
+      "retry": "Yana urinib koʻrish",
+      "pause": "Pauza",
+      "settings": "Sozlamalar",
+      "resume": "Davom etish",
+      "restart": "Bosqichni qayta boshlash",
+      "exit": "Zalga chiqish",
+      "paused": "Pauza",
+      "pausedText": "Dunyo toʻxtab, sizni kutib turibdi.",
+      "hud": "Oʻyin paneli",
+      "stage": "Oʻyin: {title}",
+      "done": "Bosqich oʻtildi",
+      "allDone": "Hamma bosqichlar oʻtildi",
+      "next": "Keyingi bosqich",
+      "again": "Yana oʻynash",
+      "hint": "Maslahat",
+      "joystick": "Joystik: yurish",
+      "jump": "Sakrash",
+      "keys": {
+        "wasd": {
+          "move": "W A S D",
+          "look": "strelka"
+        },
+        "arrows": {
+          "move": "strelka",
+          "look": "W A S D"
+        }
+      }
+    },
+    "settings": {
+      "title": "Sozlamalar",
+      "close": "Tayyor",
+      "reset": "Avvalgi holiga qaytarish",
+      "graphics": "Grafika",
+      "quality": "Sifat",
+      "qualities": {
+        "auto": "Avto",
+        "low": "Past",
+        "medium": "Oʻrta",
+        "high": "Yuqori"
+      },
+      "autoNote": "Oʻyin sekinlashsa, Avto aniqlik, soyalar va soyalanishni oʻzi pasaytiradi.",
+      "shadows": "Soyalar",
+      "antialias": "Qirralarni silliqlash",
+      "effects": "Yumshoq soyalanish, fokus chuqurligi va donadorlik",
+      "drawDistance": "Koʻrish masofasi",
+      "distances": {
+        "near": "Yaqin",
+        "medium": "Oʻrtacha",
+        "far": "Uzoq"
+      },
+      "dpr": "Aniqlik chegarasi",
+      "dprValue": "{value}×",
+      "controls": "Boshqaruv",
+      "mouse": "Sichqoncha sezgirligi",
+      "touch": "Barmoq sezgirligi",
+      "invert": "Kamerani tik yoʻnalishda teskari qilish",
+      "layout": "Yurish tugmalari",
+      "layouts": {
+        "wasd": "W A S D",
+        "arrows": "Strelkalar"
+      },
+      "layoutNote": "Ikkinchi guruh tugmalari kamerani buradi. Probel: sakrash, P yoki Esc: pauza.",
+      "shake": "Qattiq zarbada kamera titrashi",
+      "interface": "Interfeys",
+      "uiScale": "Interfeys oʻlchami",
+      "percent": "{value}%",
+      "motion": "Harakat",
+      "motions": {
+        "system": "Tizimdagidek",
+        "full": "Toʻliq",
+        "less": "Kamroq harakat"
+      },
+      "colours": "Belgilar ranglari",
+      "schemes": {
+        "standard": "Oddiy",
+        "redGreen": "Qizil va yashil",
+        "blueYellow": "Koʻk va sariq"
+      },
+      "coloursNote": "Oxirgi ikki sxema rang ajratish qiyin boʻlganda adashtiradigan ranglarni bir-biridan ajratadi.",
+      "language": "Til",
+      "physics": "Fizika",
+      "gravity": "Gravitatsiya",
+      "gravityValue": "{value} m/s²",
+      "jumpHeight": "Sakrash balandligi",
+      "jumpValue": "{value} m",
+      "bounce": "Qutilarning qayishqoqligi",
+      "physicsFixed": "Bu oʻyinda fizikani bosqich belgilaydi: gravitatsiya {gravity}, sakrash {jump}.",
+      "physicsNote": "Dunyo sekundiga 60 marta hisoblanadi, shuning uchun fizika har qanday qurilmada bir xil."
+    }
   }
 }

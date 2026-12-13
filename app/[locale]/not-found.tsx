@@ -16,7 +16,7 @@ export default function NotFound() {
       title={t("title")}
       actions={
         <>
-          <Link href="/game" className={buttonVariants({ size: "touch" })}>
+          <Link href="/play" className={buttonVariants({ size: "touch" })}>
             {t("toLearn")}
           </Link>
           <Link href="/" className={buttonVariants({ variant: "outline", size: "touch" })}>

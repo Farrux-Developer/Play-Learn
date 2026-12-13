@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   env: { GLOBAL_ERROR_MESSAGES: globalErrorMessages() },
+  // The games' old lobby: its place is the hall now. The games' own addresses stay (/game/web).
+  redirects: () =>
+    Promise.resolve([
+      { source: "/:locale(uz|ru|en)/game", destination: "/:locale/play", permanent: true },
+    ]),
 };
 
 export default withBundleAnalyzer(withNextIntl(withMDX(nextConfig)));

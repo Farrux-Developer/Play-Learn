@@ -15,25 +15,23 @@ are in `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`. The site h
 XP, no learner's level, no stars, no streaks, no reward badges and no sound, and every hint is free
 (`docs/superpowers/specs/2026-12-11-no-points-design.md`).
 
-The game is the way in. The header leads to "Games" (`/game`) and "Reference" (`/tracks`); the
-worlds (`/play`) are reached from each lesson's level link; the redesign's spec also wants a way
-to them from `/tracks`, which the catalog does not have yet. The hero's button leads to `/game`. `/play` is the hub of the learning worlds: a world is a track
-played as a game, with a map of levels, and a level teaches what one reference lesson teaches,
-by doing. A mentor, the lantern robot, gives the theory in short beats, then the learner solves
+The game is the way in. The header and the hero's button lead to the hall of the games (`/play`),
+which also leads to the learning worlds (`/play/<world>`) and to the engine's test scene
+(`/play/lab`); each lesson's level link leads to its world as well. A world is a track played as
+a game, with a map of levels, and a level teaches what one reference lesson teaches, by doing. A mentor, the lantern robot, gives the theory in short beats, then the learner solves
 challenges whose result shows in a 3D diorama: building a bridge of HTML blocks, shaping a
 platform with CSS, placing planks with JavaScript. Each challenge has three Socratic hints, all
-free. Only the Web world exists, with five levels; the others say "coming soon"
-and lead to their reference track. The lessons stay as the reference: prerendered, readable
+free. Only the Web world exists, with five levels. The lessons stay as the reference: prerendered, readable
 without JavaScript, and indexed. The design is in
 `docs/superpowers/specs/2026-12-06-learning-worlds-design.md`.
 
 The home page opens with a full-bleed hero: four floating islands, one per learning direction
 (Web, AI, Backend, Game Dev), each an Uzbek landmark, turning on a gilt astrolabe ring (the
-rete); their names beneath them; and one button, "Start learning", to `/game`. The server draws
+rete); their names beneath them; and one button, "Start learning", to `/play`. The server draws
 them as an SVG at once, and a procedural React Three Fiber scene takes over once the visitor shows
 interest. Its design is section 3 of `docs/superpowers/specs/2026-12-11-redesign-design.md`.
 
-`/game` is where each direction is played as a game of its own: four islands, one per direction
+Each direction is played as a game of its own: four islands, one per direction
 (Web, AI, Backend, Game Dev), learned by doing, never by choosing an answer. A game lives at
 `/game/<island>`. All four exist. Web's, Coder City: a grey low-poly city on a floating island that
 the learner builds and brings to life with real HTML, CSS and JavaScript, in sixteen missions over
@@ -49,11 +47,15 @@ wave. Game Dev's, Physics Lab: the learner tunes gravity and friction with slide
 code that moves a robot frame by frame, and the boss is a broken engine; the course is the only 3D
 of the four. Their design is in
 `docs/superpowers/specs/2026-12-07-island-games-design.md`; it replaced the Code Islands platformer
-(`docs/superpowers/specs/2026-12-07-code-islands-design.md`), whose stage ids it keeps. The lobby
-is "Choose your island": a carousel of the four islands as live 3D previews on one canvas, a panel
-about the island in the centre, and "Play", which flies into the island and opens its game on its
-first unfinished stage. Its design is in
-`docs/superpowers/specs/2026-12-07-island-carousel-design.md`.
+(`docs/superpowers/specs/2026-12-07-code-islands-design.md`), whose stage ids it keeps.
+
+`/play` is the hall: four cards, each with a live 3D preview, the time a game takes and "Play"; an
+island of the learner's own, where each game has a quarter that stays a marked plot until the game
+is begun, then a foundation, then its landmark once the game is finished; and a collection of four
+keepsakes, one per game. It replaced the lobby of the islands, and `/game` redirects to it. The hall
+also brings the engine that the new 3D games are built on: one shell, one physics setup, one camera,
+one settings panel. No game uses it yet but the test scene. The design of both is in
+`docs/superpowers/specs/2026-12-13-play-hall-engine-design.md`.
 
 How the three languages are built, and why, is in
 `docs/superpowers/specs/2026-12-05-i18n-design.md`.
@@ -227,7 +229,7 @@ Pages:
   Next.js that they have no such shell on purpose; without it `next dev` reports an error on every
   visit. Build the addresses with `trackPath` and `lessonPath` (`lib/tracks.ts`).
 - What the browser itself waits for keeps its place as a `Skeleton` (`components/ui/skeleton.tsx`):
-  the figures of saved progress before it is read, the game lobby's choices, the account's numbers.
+  the figures of saved progress before it is read, the account's numbers.
 
 Content and routes:
 
@@ -438,7 +440,7 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   are `content/games/city.ts` (code, rules, the same in every language) and
   `content/<language>/games/city.ts` (words, through `cityWordsIn`), with ids `city-<slug>`; its
   interface words are `Game.city`. A mission done is kept in `store/city-store.ts`
-  (`play-learn:city`, this browser only, never synced), and every hint is free. The lobby
+  (`play-learn:city`, this browser only, never synced), and every hint is free. The hall
   reads Web's stages as these missions through `lib/game/stages.ts` (`stageIdsOf`, `bossIdOf`,
   `isIslandBeaten`), so the panel says "7 of 16 missions", Play opens `?stage=N` on mission N, and the
   Chaos Troll earns the Web island's crown.
@@ -498,25 +500,41 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   hosted database before deploying the code that sends the kind. Never edit an applied migration:
   `supabase/migrations/20261208000000_game_hints.sql` once charged game stages for paid hints in
   the now unused view, and its undo is in `supabase/rollbacks/`.
-- The lobby (`components/game/game-lobby.tsx`) is "Choose your island", a carousel
-  (`island-carousel.tsx`). Its layout, spring, snap, the panel's summary, the recommended island
-  and `LOCK_ISLANDS` (false: every island is open; true locks each behind the boss of the one
-  before) are `lib/game/carousel.ts`, without React or Three.js. One number, the position, moves;
-  the pictures and the scene read it every frame, and React renders only when the island in the
-  centre changes. Still SVG pictures (`island-picture.tsx`) show first;
-  `components/three/island-carousel-scene.tsx` takes over with `useDeferredScene`: one
-  orthographic canvas for all four islands, in the pictures' own units so the cross-fade does not
-  jump, each island a full preview in the centre and a low one at the sides
-  (`code-islands/previews.tsx`, with the toon material of `toon.tsx`), the sides darkened through
-  the material's `dim` uniform. The panel is `island-info.tsx`; when all of an island's stages are
-  won, "Play" opens `stage-picker.tsx`. The bloom (`postprocessing`, `code-islands/bloom.tsx`) is
-  a lazy chunk of the scene; the effects switch (off by default under `prefers-reduced-motion`)
-  turns it off.
-- The pointer reaching "Play", or focus on it, starts loading the island's game chunk and
-  prefetches its page; pressing it flies the carousel's camera into the island, then opens the
-  game. A browser test keeps Three.js out of the lobby until the start rule and the game's chunk
-  out until "Play" is reached for.
 - `lib/game/sky.ts` places a dome of stars and clouds round a camera; the worlds' scenes use it.
+
+The hall and the 3D games' engine:
+
+- The hall is `components/play/play-hall.tsx`; what it shows is worked out in `lib/play/hall.ts`
+  (`PartState`: `empty`, `begun`, `raised`) from three places: the stages won
+  (`lib/game/stages.ts`), Coder City's missions, and `store/play-progress-store.ts`, where the games
+  on the engine record their levels (`play-learn:play-progress`, this browser only). The previews and
+  the shared island (`components/three/play/game-preview.tsx`, `shared-island.tsx`) are the hero's
+  landmarks, start with `useDeferredScene`, and stand over the still picture
+  (`components/game/island-picture.tsx`).
+- `GameModule` (`lib/play/module.ts`) is what a game gives the engine: `id`, `title(locale)`,
+  `levels`, `Scene`, `Hud`, `onLevelComplete`. `GameShell` (`components/play/game-shell.tsx`) owns
+  the rest: the full-screen dialog, the canvas, the physics world, the HUD, the tutorial, the pause,
+  the settings, the finish. A new game is a module, a line in `lib/play/registry.ts`, its words in
+  `content/<language>/play/`, and a page that renders `GameShell`. The test scene is the example:
+  `lib/play/lab.ts` (its levels as data), `components/three/play/lab-scene.tsx`,
+  `components/play/lab-module.tsx`.
+- The physics is Rapier, at a fixed step of 1/60 with interpolation. Every number of it is in
+  `lib/play/physics.ts`: the tuning that the settings panel shows, the surfaces, the collision groups,
+  the cap on bodies. The character is `lib/play/character.ts` (coyote time, jump buffer, variable
+  height; no Rapier in it) driven by `character-driver.ts`. Build a scene from the parts of
+  `components/three/play/parts.tsx`: dynamic bodies have simple colliders, never a trimesh. Never
+  hand Rapier a JavaScript filter that asks a collider anything: Rapier holds its colliders while it
+  calls the filter, and the world can then never be freed. Use its filter flags.
+- The camera is a spring arm (`lib/play/spring-arm.ts`, `components/three/play/camera-rig.tsx`). The
+  look is `studio.tsx` (ACES filmic, sRGB, a warm studio environment built in code, soft shadows, the
+  contact shadow) and `play-effects.tsx` (N8AO, a slight depth of field, grain). No bloom.
+- The settings are `lib/play/settings.ts` and `store/play-settings-store.ts`: quality low, medium,
+  high or auto (`PerformanceMonitor`), and the rest of the panel
+  (`components/play/settings-panel.tsx`). Read them through `hooks/use-play-settings.ts`.
+- A shell gets its messages in every language (`shellNamespaces`) and has a provider of its own, so
+  the language changes while the game runs; leaving the game opens the hall in the language chosen.
+- `tests/lib/play/` walks the test levels in a real Rapier world in Node; `tests/e2e/play-hall.spec.ts`
+  and `tests/e2e/play-lab.spec.ts` cover the hall and the shell in a browser.
 
 ### Styling
 
@@ -528,7 +546,7 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   (`bg-card`, `text-muted-foreground`), never a colour of its own. Code that cannot read CSS (the
   3D scenes) mirrors the few values it needs in `lib/design-tokens.ts` (hex), and a test fails
   when a mirror drifts. The four islands' colours (`--island-<slug>`, `-side`, `-rock`) are the
-  same in both themes, in `:root`; the game's biomes, the carousel and the robot's island paints
+  same in both themes, in `:root`; the game's biomes, the hall and the robot's island paints
   take them. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
   text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
 - The root layout puts `dark` on `<html>`. A first visit is dark (`defaultTheme="dark"`); the
@@ -644,15 +662,17 @@ components/progress/ The catalog's progress card, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
 components/hero/    The home-page hero: the stage, its still, the names, the button
-components/game/    The islands' lobby: carousel, pictures, info panel, stage picker, dialogs
+components/play/    The hall of the games, and the 3D games' shell: HUD, pause, settings, touch controls
+components/game/    What the hall and the games share: the islands' still pictures, dialogs
 components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/, ai/, backend/, game-dev/)
 components/challenge/ What the worlds and the games share: the blocks board, the hint ladder
 components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
-components/three/   3D scenes (React Three Fiber); code-islands/ holds the carousel's island parts
+components/three/   3D scenes (React Three Fiber); play/ holds the 3D games' engine and the hall's previews
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
-lib/game/           The lobby as data and pure functions: islands, ids, stages, carousel, sky
+lib/game/           The islands as data and pure functions: islands, ids, stages, sky
+lib/play/           The 3D games' engine without Three.js: module, physics, character, camera, input, settings
 lib/games/          The games: their contract, registry, hint count, clock, and each game (web/, ai/, backend/, game-dev/)
 lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
@@ -662,7 +682,8 @@ lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>,
                     and the worlds: world-schema.ts, worlds.ts, <language>/worlds/<world>/<level>,
-                    and the games: game-schema.ts, games.ts, games/<island>.ts, <language>/games/
+                    and the games: game-schema.ts, games.ts, games/<island>.ts, <language>/games/,
+                    and the words of the 3D engine's games: play.ts, <language>/play/
 i18n/               The languages: routing, navigation, request config, which messages a browser gets
 messages/           The words of the interface: uz.json, ru.json, en.json
 proxy.ts            Sends an address without a language to the right one
@@ -876,14 +897,19 @@ One browser warning comes from inside a library, not from project code:
 Never add a dependency without explaining why. State in the PR description what it solves, why
 existing code or dependencies are not enough, and how it affects the client bundle.
 
-Rapier went with the platformer and does not come back: Game Dev's physics lab uses a small physics
-of its own, or a tiny library loaded only on its route, whose size and licence the user approves
-first (`docs/superpowers/specs/2026-12-07-island-games-design.md`).
+`@react-three/rapier` (MIT) and `@dimforge/rapier3d-compat` (Apache-2.0; the same version as the
+binding's own, named so that the tests can run it in Node) are the physics of the 3D games' engine,
+about 844 KB gzipped with the WebAssembly inside. `n8ao` (ISC, about 107 KB) is its ambient
+occlusion. Both load only on an engine's page, with the first reach for a level; `n8ao` only at
+medium and high quality. They are justified in
+`docs/superpowers/specs/2026-12-13-play-hall-engine-design.md`, and a browser test keeps the physics
+out of the hall and of a page on which nobody plays. Physics Lab (`/game/game-dev`) keeps its small
+physics of its own.
 
-`postprocessing` (the carousel's bloom: an effect composer that merges bloom and tone mapping into
-one pass) is justified in `docs/superpowers/specs/2026-12-07-code-islands-design.md`. It loads
-only with the carousel's scene; `@react-three/postprocessing` is not needed, the scene drives the
-composer itself (`components/three/code-islands/bloom.tsx`).
+`postprocessing` (an effect composer that merges the effects into one pass) is justified in
+`docs/superpowers/specs/2026-12-07-code-islands-design.md`. It loads only with a scene that has
+effects (`components/three/kit/lazy-effects.tsx`, `components/three/play/play-effects.tsx`);
+`@react-three/postprocessing` is not needed, the scenes drive the composer themselves.
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,
 `@mdx-js/loader`, `@types/mdx`, `remark-gfm`) are justified, with their bundle impact, in the

@@ -47,7 +47,7 @@ test.describe("hero section", () => {
   test("leads to the choice of a game from the button", async ({ page }) => {
     await page.getByRole("link", { name: "Начать обучение" }).click();
 
-    await expect(page).toHaveURL(/\/ru\/game$/);
+    await expect(page).toHaveURL(/\/ru\/play$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
@@ -56,7 +56,7 @@ test.describe("hero section", () => {
     await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/game$/);
+    await expect(page).toHaveURL(/\/ru\/play$/);
   });
 
   for (const viewport of [

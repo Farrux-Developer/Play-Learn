@@ -9,7 +9,7 @@ They arrange HTML blocks into a bridge, shape a platform with CSS, or place plan
 JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
 reference: theory, tasks the browser checks on the spot, and a quiz. There are no points: no XP,
 no levels of the learner, no streaks and no sound; the site keeps what is done. Each direction
-also has an island with a game of its own, chosen in a carousel of live 3D previews: on the Web island, Coder City, the learner builds a grey low-poly city and brings
+also has a game of its own, chosen in a hall with live 3D previews: on the Web island, Coder City, the learner builds a grey low-poly city and brings
 it to life with real HTML, CSS and JavaScript over sixteen missions, and the boss, the Chaos Troll,
 breaks the layout every 20 seconds until the CSS holds; on
 the AI island, Neuro-Pet Trainer, they teach a real little neural network to tell ripe fruit from
@@ -189,11 +189,13 @@ wait, such as the figures of saved progress before they are read.
 **3D is an enhancement.** The hero's islands are described once, as data and pure functions
 (`lib/hero/`). The server projects them into an SVG; React Three Fiber draws the same data in the
 same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with reduced motion, or
-after a lost context, the picture simply stays. The islands' lobby shows the four islands as
-pictures first, then as live previews on a single canvas under the same start rule as the hero.
-Each island's game is a chunk of its own, behind one small contract (`lib/games/module.ts`); it
-starts loading when the pointer reaches "Play", and its page is readable as a syllabus without
-JavaScript. Coder City judges the learner's own page, never a copy of the solution: it draws the page
+after a lost context, the picture simply stays. The hall of the games shows the four landmarks as
+pictures first, then as live previews under the same start rule as the hero, and an island of the
+learner's own that grows a landmark for each game finished.
+Each island's game is a chunk of its own, behind one small contract (`lib/games/module.ts`), and its
+page is readable as a syllabus without JavaScript. The next games stand on a shared 3D engine
+(`lib/play/`, `components/three/play/`): Rapier at a fixed step, a character controller, a spring-arm
+camera, warm studio light and one settings panel. `/play/lab` is its test scene. Coder City judges the learner's own page, never a copy of the solution: it draws the page
 in a sandboxed frame without scripts, measures it, and checks rules (what stands where, in which
 order, painted how, in a row, a grid or a narrower plot), so different solutions pass. The same
 measurements become the city: an SVG picture first, then one canvas of instanced low-poly pieces
@@ -283,12 +285,12 @@ CI adds two jobs that need more than a laptop usually has ready:
 ## Project layout
 
 ```
-app/          Routes, under [locale]/: home, /play (the worlds), /tracks (the reference), /game, errors
-components/   UI: world/, lesson/, game/, hero/, progress/, tracks/, three/ (3D scenes), ui/ (shadcn/ui)
+app/          Routes, under [locale]/: home, /play (the hall, the worlds), /tracks (the reference), /game, errors
+components/   UI: world/, lesson/, play/, games/, hero/, progress/, tracks/, three/ (3D scenes), ui/ (shadcn/ui)
 content/      The course: <language>/<track>/<module>/<lesson>.{ts,mdx} and <language>/worlds/
 messages/     The words of the interface: uz.json, ru.json, en.json
 i18n/         The languages: routing, links, which messages reach the browser
-lib/          Logic without UI: progress/, sandbox/, checks/, sync/, world/, game/, hero/
+lib/          Logic without UI: progress/, sandbox/, checks/, sync/, world/, play/, games/, hero/
 store/        Zustand stores: progress, drafts, sync status, the level being played, the game
 supabase/     Migrations, and the configuration of the local Supabase for tests
 tests/        Unit tests by folder, content rules, and e2e/ for the browser

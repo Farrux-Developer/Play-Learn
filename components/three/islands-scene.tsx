@@ -3,21 +3,17 @@
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type DirectionalLight, type HemisphereLight, PerspectiveCamera } from "three";
-import { DayEasing, useDayRef, useLook } from "@/components/three/atmosphere";
+import { PerspectiveCamera } from "three";
+import { DayEasing, useDayRef } from "@/components/three/atmosphere";
 import { HeroRete, ShadowDiscs } from "@/components/three/hero-rete";
 import { type HeroClock, Island } from "@/components/three/island";
+import { HeroLights } from "@/components/three/hero-lights";
+import { Lifecycle } from "@/components/three/lifecycle";
 import { SceneKit } from "@/components/three/kit/scene-kit";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { type Arrangement, arrangements, GRID_QUERY } from "@/lib/hero/layout";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
-import {
-  type HeroCamera,
-  heroCamera,
-  heroLights,
-  type PageBox,
-  stageViewOffset,
-} from "@/lib/hero/view";
+import { type HeroCamera, heroCamera, type PageBox, stageViewOffset } from "@/lib/hero/view";
 import type { LandmarkId } from "@/lib/landmarks/tones";
 import { cn } from "@/lib/utils";
 
@@ -75,40 +71,6 @@ function MotionClock({
     clock.seconds += seconds;
     clock.step = seconds;
   }, -2);
-
-  return null;
-}
-
-// Reports the first frame on screen with every island built, and the loss of the WebGL context.
-function Lifecycle({
-  isComplete,
-  onReady,
-  onFail,
-}: Pick<IslandsSceneProps, "onReady" | "onFail"> & { isComplete: boolean }) {
-  const canvas = useThree((state) => state.gl.domElement);
-  const invalidate = useThree((state) => state.invalidate);
-  const framesRef = useRef(0);
-
-  // A paused scene draws only when asked: ask for the frames that report it ready.
-  useEffect(() => {
-    if (isComplete) invalidate();
-  }, [isComplete, invalidate]);
-
-  useEffect(() => {
-    canvas.addEventListener("webglcontextlost", onFail);
-
-    return () => {
-      canvas.removeEventListener("webglcontextlost", onFail);
-    };
-  }, [canvas, onFail]);
-
-  useFrame(() => {
-    if (!isComplete) return;
-    framesRef.current += 1;
-    // When the second frame starts, the first one is on screen.
-    if (framesRef.current === 1) invalidate();
-    if (framesRef.current === 2) onReady();
-  });
 
   return null;
 }
@@ -180,37 +142,6 @@ function CameraRig({
   }, [camera, canvas, size, stageRef, arrangement, invalidate]);
 
   return null;
-}
-
-function lightUp(hemisphere: HemisphereLight | null, key: DirectionalLight | null, day: number) {
-  const lights = heroLights(day);
-  // Intensity 1: the colours already carry it, in linear light.
-  if (hemisphere) {
-    hemisphere.color.setRGB(...lights.sky);
-    hemisphere.groundColor.setRGB(...lights.ground);
-  }
-  if (key) {
-    key.color.setRGB(...lights.key);
-    key.position.set(...lights.from);
-  }
-}
-
-// A hemisphere light and one key light, following the Koshin looks. No real-time shadows: the
-// soft discs under the islands are their shadows.
-function HeroLights({ dayRef }: { dayRef: RefObject<number> }) {
-  const hemisphereRef = useRef<HemisphereLight>(null);
-  const keyRef = useRef<DirectionalLight>(null);
-
-  useLook(dayRef, (_, day) => {
-    lightUp(hemisphereRef.current, keyRef.current, day);
-  });
-
-  return (
-    <>
-      <hemisphereLight ref={hemisphereRef} intensity={1} />
-      <directionalLight ref={keyRef} intensity={1} />
-    </>
-  );
 }
 
 const nobody: RefObject<LandmarkId | null> = { current: null };

@@ -17,7 +17,7 @@ test("the header leads home and to the games", async ({ page }) => {
   );
   await expect(header.getByRole("link", { name: "Учиться", exact: true })).toHaveAttribute(
     "href",
-    "/ru/game",
+    "/ru/play",
   );
   // The reference stays on the site, but the header no longer leads to it.
   await expect(header.getByRole("link", { name: "Справочник", exact: true })).toHaveCount(0);
@@ -29,20 +29,12 @@ test("the hero's button starts the games", async ({ page }) => {
   // The choice of an island (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3).
   await expect(page.getByRole("link", { name: "Начать обучение" })).toHaveAttribute(
     "href",
-    "/ru/game",
+    "/ru/play",
   );
 });
 
-test("the hub opens the Web world, and the others lead to their reference", async ({ page }) => {
+test("the hall opens the Web world", async ({ page }) => {
   await page.goto(ru("/play"));
-
-  // Its sections open with the section rule and their folios.
-  await expect(page.getByText("Миры", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Игры", { exact: true }).last()).toBeVisible();
-  // A world still being built says so with a shape and a word.
-  await expect(
-    page.getByRole("listitem").filter({ has: page.locator('a[href="/ru/tracks/ai"]') }),
-  ).toContainText("Скоро");
 
   await page.getByRole("link", { name: web.title }).click();
   await expect(page).toHaveURL(/\/ru\/play\/web$/);
@@ -50,13 +42,6 @@ test("the hub opens the Web world, and the others lead to their reference", asyn
   for (const level of web.levels) {
     await expect(page.getByRole("link", { name: new RegExp(level.title) })).toBeVisible();
   }
-
-  await page.goto(ru("/play"));
-  await expect(page.getByRole("link", { name: "Выбрать остров" })).toHaveAttribute(
-    "href",
-    "/ru/game",
-  );
-  await expect(page.locator('a[href="/ru/tracks/ai"]')).toBeVisible();
 });
 
 test.describe("without JavaScript", () => {

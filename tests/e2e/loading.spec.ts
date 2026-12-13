@@ -2,7 +2,6 @@ import { type Page, expect, test } from "@playwright/test";
 import { lessonPath, trackLessons, trackPath } from "@/lib/tracks";
 import { ru, sitePages, tracks } from "@/tests/e2e/helpers/site";
 
-const skeletons = (page: Page) => page.locator('main [data-slot="skeleton"]');
 const lastTrack = tracks.at(-1);
 const firstTrack = tracks.at(0);
 const lessons = firstTrack ? trackLessons(firstTrack) : [];
@@ -95,15 +94,10 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Тест" })).toBeVisible();
   });
 
-  // What is not known until the browser reads saved progress keeps its place as a skeleton, so
-  // that nothing shows a zero first and nothing jumps when the figures come.
-  test("the game's lobby keeps the places of its choices, and offers no game yet", async ({
-    page,
-  }) => {
-    await page.goto("/ru/game");
+  test("the hall says what each game is and leads to it", async ({ page }) => {
+    await page.goto("/ru/play");
 
-    // The island's progress: how far the learner is, is not known yet.
-    await expect(skeletons(page)).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "Играть" })).toBeDisabled();
+    await expect(page.locator('a[href="/ru/game/web"]')).toBeVisible();
+    await expect(page.locator('a[href="/ru/game/game-dev"]')).toBeVisible();
   });
 });

@@ -30,10 +30,6 @@ export const worldNamespaces = [
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
-// The lobby of the game: the islands to choose from, and the words of the games' shared parts
-// (components/games/: the tile row with its records, the girih star), which its panel shows.
-export const gameNamespaces = ["Game", "GameKit"] as const satisfies readonly (keyof Messages)[];
-
 // An island's game: its host and HUD, the words of the parts every game shares (GameKit: the
 // briefing, the checklist, the tile row, the girih star, the annotation), and what a game reuses
 // of the board, the hints, the lesson's editor and the sandbox's explanations of errors. A game's
@@ -45,6 +41,16 @@ export const islandNamespaces = [
   "Hints",
   "Lesson",
   "Sandbox",
+] as const satisfies readonly (keyof Messages)[];
+
+// The hall of the 3D games.
+export const hallNamespaces = ["Play"] as const satisfies readonly (keyof Messages)[];
+
+// The 3D games' engine (components/play/game-shell.tsx). A game's page brings these in every
+// language, so that the language changes while the game runs.
+export const shellNamespaces = [
+  "Play",
+  "LocaleSwitcher",
 ] as const satisfies readonly (keyof Messages)[];
 
 export function pickMessages<Key extends keyof Messages>(
