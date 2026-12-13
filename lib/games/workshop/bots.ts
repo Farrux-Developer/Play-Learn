@@ -13,7 +13,6 @@
 //
 // Pure and deterministic: the same seed plays the same game everywhere.
 
-import type { botSkills } from "@/content/workshop-schema";
 import {
   type BotTeam,
   type Keys,
@@ -21,6 +20,7 @@ import {
   type Settings,
   type Solid,
   type WorkshopLevel,
+  botSkills,
 } from "@/content/workshop-schema";
 import {
   type Death,
@@ -100,7 +100,7 @@ export type Human = {
 
 export const HUMAN_REACTION = [0.08, 0.14] as const;
 export const HUMAN_ANTICIPATION = [0, 0.12] as const;
-export const HUMAN_ERROR = 0.02;
+const HUMAN_ERROR = 0.02;
 
 export function humansOf(seed: number, count: number): Human[] {
   const next = mulberry32(seed);
@@ -180,13 +180,11 @@ export function pitWalker(edge: number, rules: Rules): Drive {
   };
 }
 
-// Whether the walker gets over the cheat pit: it lands on solid `far`.
-export function crossesPit(
-  level: WorkshopLevel,
-  rules: Rules,
-  pit: { start: { x: number; y: number }; edge: number; far: number },
-): boolean {
-  const run = simulate(
+type Pit = { start: { x: number; y: number }; edge: number; far: number };
+
+// The walker's run at the cheat pit: it gets over when it lands on solid `far`.
+export function walkPit(level: WorkshopLevel, rules: Rules, pit: Pit, frames = false): Run {
+  return simulate(
     {
       ...level,
       start: pit.start,
@@ -194,11 +192,12 @@ export function crossesPit(
     },
     rules,
     pitWalker(pit.edge, rules),
-    { frames: false, maxSeconds: 5 },
+    { frames, maxSeconds: 5 },
   );
-
-  return run.ending === "reached";
 }
+
+export const crossesPit = (level: WorkshopLevel, rules: Rules, pit: Pit): boolean =>
+  walkPit(level, rules, pit).ending === "reached";
 
 // ---------------------------------------------------------------------------------------------
 // The skilled bots of workshop-difficulty.
@@ -215,7 +214,7 @@ export const SKILLS: Readonly<
 
 // How far ahead a bot sees an enemy coming, in metres, and how far ahead it looks for a meeting,
 // in seconds.
-export const SIGHT = 4;
+const SIGHT = 4;
 const LOOK_AHEAD = 2;
 // How high above an enemy the hero's feet must pass.
 const CLEARANCE = 0.1;
@@ -266,12 +265,7 @@ function meetingOf(enemy: Enemy, speed: number, x: number, t: number, run: numbe
 // jump lands, off by its error. An enemy coming at it, it jumps so that its feet are above the
 // enemy for the whole meeting, from the middle of the moments that do so, but never sooner than its
 // reaction after it saw the enemy; off by its error too.
-export function skilled(
-  bot: Skilled,
-  level: WorkshopLevel,
-  rules: Rules,
-  enemySpeed: number,
-): Drive {
+function skilled(bot: Skilled, level: WorkshopLevel, rules: Rules, enemySpeed: number): Drive {
   const points = jumpPointsOf(level);
   const aims = points.map((point) => {
     const landing = landingAfter(level, point.edge);
@@ -379,6 +373,35 @@ export function sweep(
   });
 }
 
+// The bots of a sweep that the Game view shows, every moment of them kept: the first few of each
+// skill. Playing them again costs a fraction of the sweep.
+const CROWD: Readonly<Record<BotSkill, number>> = { novice: 3, player: 2, expert: 1 };
+
+export function crowdOf(
+  level: WorkshopLevel,
+  rules: Rules,
+  team: BotTeam,
+  options: Pick<Options, "lives" | "checkpoints" | "enemySpeed" | "maxSeconds"> = {},
+): BotRun[] {
+  const bots = teamOf(team);
+
+  return botSkills.flatMap((skill) =>
+    bots
+      .filter((bot) => bot.skill === skill)
+      .slice(0, CROWD[skill])
+      .map((bot) => {
+        const run = simulate(
+          level,
+          rules,
+          skilled(bot, level, rules, options.enemySpeed ?? 1),
+          options,
+        );
+
+        return { skill, finished: reachedGoal(level, run), deaths: run.deaths, run };
+      }),
+  );
+}
+
 // The share of the bots of `skill` that finished, in per cent.
 export function finishedShare(runs: readonly BotRun[], skill: BotSkill): number {
   const own = runs.filter((run) => run.skill === skill);
@@ -412,8 +435,8 @@ export function deathsBySection(runs: readonly BotRun[], sections: number): numb
 // (`sections`), where its checkpoint stands. Each enemy is turning back at the far end of its walk
 // when a hero that has run without stopping reaches its section, so every section’s first meeting
 // is the same, and the gaps make the difference.
-export const SECTION_PLATFORM = 8;
-export const SECTION_STEP = 3;
+const SECTION_PLATFORM = 8;
+const SECTION_STEP = 3;
 const PATROL = { from: 3.5, to: 5.5 };
 
 export function curveLevel(settings: Settings, rules: Rules): WorkshopLevel {

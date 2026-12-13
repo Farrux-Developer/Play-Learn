@@ -7,13 +7,11 @@ export const BOB_HEIGHT = 0.06;
 // Longer frames, such as the first one after a pause, are cut short so that nothing jumps.
 export const MAX_FRAME_SECONDS = 0.1;
 
-// The Koshin hero: each landmark turns on its own axis at a constant speed and bobs gently; the
-// positions never move, so the names under them never do. Motion is a turning astrolabe:
-// measured and constant, no bounce, no overshoot.
+// Each landmark turns on its own axis at a constant speed and bobs gently about its place on the
+// carousel, which lib/hero/carousel.ts turns. Measured and constant: no bounce, no overshoot.
 
-// A full turn of an island, and of the rete under them all.
+// A full turn of an island.
 export const TURN_SECONDS = 48;
-export const RETE_TURN_SECONDS = 120;
 // While a fine pointer rests on an island's name, the island above it turns this fast instead.
 export const QUICK_TURN_SECONDS = 6;
 // One rise and fall.
@@ -46,9 +44,6 @@ export const yawAt = (index: number, seconds: number) => restYaw(index) + turnRa
 export function landmarkPose(index: number, seconds: number) {
   return { y: bobAt(index, seconds), yaw: yawAt(index, seconds) };
 }
-
-// The rete's turn after `seconds`, in radians.
-export const reteAngle = (seconds: number) => (2 * Math.PI * seconds) / RETE_TURN_SECONDS;
 
 // An island's turn as the scene keeps it frame by frame, so that hovering its name can quicken
 // it: the angle, and the speed in radians per second. The scene changes it in place.

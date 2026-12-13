@@ -101,7 +101,7 @@ export function playShift(
 }
 
 // A shift run once more with one node down, for a `survives` rule.
-export type Survival = { node: string; fromTick: number; run: Run };
+type Survival = { node: string; fromTick: number; run: Run };
 
 export type Trial = ShiftPlay & { survivals: Survival[] };
 

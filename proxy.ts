@@ -17,6 +17,6 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: nothing of Next.js or Vercel, and no file (icon.svg, sitemap.xml).
-  matcher: "/((?!_next|_vercel|.*\\..*).*)",
+  // Pages only: nothing of the API, Next.js or Vercel, and no file (icon.svg, sitemap.xml).
+  matcher: "/((?!api/|_next|_vercel|.*\\..*).*)",
 };

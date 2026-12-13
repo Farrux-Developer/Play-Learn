@@ -11,13 +11,13 @@ export const frameClass =
 // The frame's shape, for `frameClass`: its width over its height.
 export const frameStyle = (aspect: number) => ({ "--frame": aspect }) as CSSProperties;
 
-// Which arrangement's layer shows: the grid's under GRID_QUERY, `(max-aspect-ratio: 4/3)`
-// (lib/hero/layout.ts), the arc's otherwise. The scene asks the same question, so the two never
+// Which arrangement's layer shows: the tall one's under TALL_QUERY, `(max-aspect-ratio: 4/3)`
+// (lib/hero/layout.ts), the wide one's otherwise. The scene asks the same question, so the two never
 // disagree. Written out whole, so that Tailwind finds the classes; a unit test holds them to
-// GRID_QUERY.
+// TALL_QUERY.
 export const shownOn: Record<Arrangement, string> = {
-  arc: "[@media(max-aspect-ratio:4/3)]:hidden",
-  grid: "hidden [@media(max-aspect-ratio:4/3)]:block",
+  wide: "[@media(max-aspect-ratio:4/3)]:hidden",
+  tall: "hidden [@media(max-aspect-ratio:4/3)]:block",
 };
 
-export const arrangementList: readonly Arrangement[] = ["arc", "grid"];
+export const arrangementList: readonly Arrangement[] = ["wide", "tall"];

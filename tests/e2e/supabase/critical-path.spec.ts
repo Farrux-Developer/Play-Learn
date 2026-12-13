@@ -1,9 +1,7 @@
-import { expect, test } from "@playwright/test";
-import { gameLevelId } from "@/lib/game/ids";
+import { type Page, expect, test } from "@playwright/test";
 import { emptyProgress } from "@/lib/progress/data";
 import { trackLessons } from "@/lib/tracks";
 import { passQuiz, solveTasks } from "@/tests/e2e/helpers/lesson";
-import { progressFigure } from "@/tests/e2e/helpers/progress";
 import {
   expectSaved,
   needSupabase,
@@ -15,12 +13,17 @@ import { tracks } from "@/tests/e2e/helpers/site";
 
 needSupabase();
 
+// The ids of one kind of fact, as a browser saved them.
+const savedIds = (page: Page, kind: "completedLessons" | "completedWorldLevels") =>
+  page.evaluate((name) => {
+    const text = window.localStorage.getItem("play-learn:progress") ?? "{}";
+    const { state } = JSON.parse(text) as { state?: Record<string, Record<string, string>> };
+
+    return Object.keys(state?.[name] ?? {});
+  }, kind);
+
 const web = tracks.find((track) => track.slug === "web");
 const firstPage = web && trackLessons(web).find((lesson) => lesson.slug === "first-page");
-// What the catalog's progress card counts out of: every lesson, and the three stages and the boss
-// of each island but Web, whose missions stay in the browser.
-const lessons = String(tracks.flatMap(trackLessons).length);
-const stages = String(3 * 4);
 
 test("a new learner registers, picks a track, completes a lesson and keeps it", async ({
   page,
@@ -30,10 +33,7 @@ test("a new learner registers, picks a track, completes a lesson and keeps it", 
   if (!firstPage) throw new Error("The Web track should start with first-page.");
   const email = newAddress();
 
-  // From the home page to the catalog ("Start learning" leads to the worlds, at /play).
-  await page.goto("/ru");
-  await page.getByRole("link", { name: "Открыть справочник" }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks$/);
+  await page.goto("/ru/tracks");
 
   // Registration: the first magic link creates the account.
   await signIn(page, email);
@@ -53,31 +53,30 @@ test("a new learner registers, picks a track, completes a lesson and keeps it", 
   await page.goto("/ru/tracks");
   await page.reload();
   await expectSaved(page, email);
-  await expect(progressFigure(page, "Уроков пройдено")).toContainText(`1 из ${lessons}`);
   // The account holds the same lesson, by the database's own count of its rows.
-  await expect(
-    syncCard(page).getByText("В аккаунте: 1 урок, 0 этапов игр, 0 уровней миров."),
-  ).toBeVisible();
+  await expect(syncCard(page).getByText("В аккаунте: 1 урок, 0 уровней миров.")).toBeVisible();
 
   // Another browser: the same account brings the same lesson.
   const context = await browser.newContext();
   const other = await context.newPage();
   await other.goto(new URL("/ru/tracks", page.url()).href);
   await signIn(other, email);
-  await expect(progressFigure(other, "Уроков пройдено")).toContainText(`1 из ${lessons}`);
+  await expect(syncCard(other).getByText("В аккаунте: 1 урок, 0 уровней миров.")).toBeVisible();
+  await expect.poll(() => savedIds(other, "completedLessons")).toEqual([firstPage.id]);
   await context.close();
 });
 
-test("a stage of the game won before signing in reaches the account, and is counted there", async ({
+test("a level of a world won before signing in reaches the account, and is counted there", async ({
   page,
   browser,
 }) => {
   const email = newAddress();
-  // What winning the first stage of the AI island leaves in this browser.
+  // What winning the first level of the Web world leaves in this browser.
+  const level = "world-web-skeleton";
   const saved = {
     state: {
       ...emptyProgress(),
-      completedGameLevels: { [gameLevelId("ai", 1)]: "2026-12-05T10:00:00.000Z" },
+      completedWorldLevels: { [level]: "2026-12-05T10:00:00.000Z" },
       ownerId: null,
     },
     version: 1,
@@ -86,20 +85,15 @@ test("a stage of the game won before signing in reaches the account, and is coun
     window.localStorage.setItem("play-learn:progress", value);
   }, JSON.stringify(saved));
   await page.goto("/ru/tracks");
-  await expect(progressFigure(page, "Пройдено этапов игр")).toContainText(`1 из ${stages}`);
 
   await signIn(page, email);
-  await expect(
-    syncCard(page).getByText("В аккаунте: 0 уроков, 1 этап игры, 0 уровней миров."),
-  ).toBeVisible();
+  await expect(syncCard(page).getByText("В аккаунте: 0 уроков, 1 уровень мира.")).toBeVisible();
 
-  // Another browser: the account brings the stage with it, and the next one is open.
+  // Another browser: the account brings the level with it.
   const context = await browser.newContext();
   const other = await context.newPage();
   await other.goto(new URL("/ru/tracks", page.url()).href);
   await signIn(other, email);
-  await expect(progressFigure(other, "Пройдено этапов игр")).toContainText(`1 из ${stages}`);
-  await other.goto(new URL("/ru/play", page.url()).href);
-  await expect(other.getByTestId("game-ai")).toHaveAttribute("data-state", "begun");
+  await expect.poll(() => savedIds(other, "completedWorldLevels")).toEqual([level]);
   await context.close();
 });

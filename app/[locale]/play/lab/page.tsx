@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { cardVariants } from "@/components/card";
+import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { GameShell } from "@/components/play/game-shell";
 import { labWordsIn } from "@/content/play";
@@ -49,6 +50,7 @@ export default async function LabPage() {
             </li>
           ))}
         </ol>
+        <HiddenSeed id="lab" className="self-end" />
         <GameShell
           game="lab"
           levels={labLevels.map(({ id }) => ({

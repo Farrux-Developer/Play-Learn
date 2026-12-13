@@ -21,6 +21,9 @@ export type HeroClock = { seconds: number; step: number };
 const TRIM_BOOST = 0.6;
 const TRIM_EASE_SECONDS = 0.2;
 
+// How long an island that is told to stand still takes to stop turning (a time constant).
+const STOP_EASE_SECONDS = 0.3;
+
 const ignoreRays = () => undefined;
 
 // One frame of an island, changing `turn` and `trim` in place and allocating nothing: the turn
@@ -34,9 +37,17 @@ function moveIsland(
   trim: Uniform,
   clock: HeroClock,
   quick: boolean,
+  isStill: boolean,
   delta: number,
 ): boolean {
-  if (clock.step > 0) stepTurn(turn, clock.step, quick, yawAt(slot.index, clock.seconds));
+  if (clock.step > 0) {
+    if (isStill) {
+      turn.rate *= Math.exp(-clock.step / STOP_EASE_SECONDS);
+      turn.yaw += turn.rate * clock.step;
+    } else {
+      stepTurn(turn, clock.step, quick, yawAt(slot.index, clock.seconds));
+    }
+  }
   const target = quick ? TRIM_BOOST : 0;
   const boost =
     target + (trim.value - target) * Math.exp(-Math.min(delta, 0.1) / TRIM_EASE_SECONDS);
@@ -109,12 +120,14 @@ type IslandProps = {
   clockRef: RefObject<HeroClock>;
   // The island whose name the pointer rests on, if any.
   hoveredRef: RefObject<LandmarkId | null>;
+  // The island that stands still, if any: the one a visitor has chosen on the home page.
+  stillRef?: RefObject<LandmarkId | null>;
 };
 
 // One landmark on its cut-away island: the merged body that never moves (one draw call) and each
 // moving part (one instanced draw call each). It turns about its own axis once per TURN_SECONDS,
-// a quarter turn from its neighbours, and bobs; its place never changes, so its name never moves.
-export function Island({ slot, clockRef, hoveredRef }: IslandProps) {
+// a quarter turn from its neighbours, and bobs about its place.
+export function Island({ slot, clockRef, hoveredRef, stillRef }: IslandProps) {
   const kit = useKit();
   const groupRef = useRef<Group>(null);
   const model = buildLandmark(slot.id, "scene");
@@ -135,7 +148,8 @@ export function Island({ slot, clockRef, hoveredRef }: IslandProps) {
     const group = groupRef.current;
     if (!group) return;
     const quick = hoveredRef.current === slot.id;
-    if (moveIsland(group, slot, turn, trim, clockRef.current, quick, delta)) invalidate();
+    const isStill = stillRef?.current === slot.id;
+    if (moveIsland(group, slot, turn, trim, clockRef.current, quick, isStill, delta)) invalidate();
   });
 
   return (

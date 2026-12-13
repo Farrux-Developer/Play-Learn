@@ -8,13 +8,16 @@ import { HintLadder } from "@/components/challenge/hint-ladder";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { CityView } from "@/components/games/city/city-view";
 import { Checklist } from "@/components/games/checklist";
+import { CodeHood } from "@/components/games/mission/code-hood";
 import { MissionBriefing } from "@/components/games/mission-briefing";
 import { CodeEditor } from "@/components/lesson/code-editor";
 import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { CityMission, CityMissionWords } from "@/content/city-schema";
+import { useGuideNews } from "@/hooks/use-guide-news";
 import { Link } from "@/i18n/navigation";
 import { ATTACKS, levelAt, secondsToNext } from "@/lib/games/city/chaos";
+import { hoodOfCity } from "@/lib/games/city/hood";
 import { measureForRules } from "@/lib/games/city/measure";
 import { type CityModel, cityOf } from "@/lib/games/city/model";
 import { NARROW_WIDTH, PLOT_WIDTH } from "@/lib/games/city/plot";
@@ -93,6 +96,7 @@ export function MissionPlay({
   const [elapsed, setElapsed] = useState(0);
   const [isPaused, setPaused] = useState(false);
   const isWon = verdict.state === "won";
+  useGuideNews(words.hints, verdict.state, mission.kind === "page" && mission.isBoss === true);
 
   const partOf = (part: Part, starter: string) =>
     editedParts(mission).includes(part)
@@ -406,6 +410,10 @@ export function MissionPlay({
             </pre>
           </details>
         ))}
+        <CodeHood
+          isAround
+          code={hoodOfCity(mission.kind === "page" ? { html, css } : { ...mission.page, code })}
+        />
         <Checklist checks={words.checks} met={met} testId="city-checklist" />
         <div className="flex flex-wrap gap-2">
           <Button

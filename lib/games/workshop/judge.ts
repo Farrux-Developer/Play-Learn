@@ -2,7 +2,7 @@
 // section 4): what a check measured, one verdict per goal (the checklist's lines, each with the
 // measured value and the goal's threshold), whether the mission is won, how far along it is for the
 // HUD's bar, and what each run of the ghost did, worst first, for the verdict's sentences (Physics
-// Lab's outcomes, lib/games/game-dev/judge.ts). The measure functions turn what the engines return
+// Lab's outcomes). The measure functions turn what the engines return
 // into the numbers the goals read, so the worker, the page and the tests judge alike.
 //
 // Pure: it imports the engines' types and a few of their pure functions, never React or Three.js.

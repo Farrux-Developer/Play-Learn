@@ -2,12 +2,12 @@ import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { RiseLines } from "@/components/fx/rise-lines";
 import { HeroIllustration } from "@/components/hero/hero-illustration";
-import type { HeroName, HeroNamesFrame } from "@/components/hero/hero-names";
+import type { HeroDirection, HeroNamesFrame } from "@/components/hero/hero-names";
 import { HeroStage } from "@/components/hero/hero-stage";
-import { StartLearningButton } from "@/components/hero/start-learning-button";
+import { gamePath } from "@/lib/games/islands";
 import { buildIllustration } from "@/lib/hero/illustration";
 import type { Arrangement } from "@/lib/hero/layout";
-import { frameAspect, type NamePlace, namePlaces } from "@/lib/hero/view";
+import { frameAspect, namePlaces } from "@/lib/hero/view";
 import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
 import { siteName } from "@/lib/site";
 
@@ -22,23 +22,16 @@ async function drawHero() {
   return Promise.resolve(buildIllustration());
 }
 
-// How wide a name's column may be: up to its neighbours in the row and to the frame's edges, as
-// if the columns were laid side by side, less a little air between them.
-function columnWidth(place: NamePlace, places: readonly NamePlace[]): number {
-  const row = places.filter((other) => other.top === place.top && other.id !== place.id);
-  const room = Math.min(
-    2 * place.x,
-    2 * (1 - place.x),
-    ...row.map((other) => Math.abs(other.x - place.x)),
-  );
+const frameOf = (arrangement: Arrangement): HeroNamesFrame => ({
+  aspect: frameAspect(arrangement),
+  places: namePlaces(arrangement).map(({ x, top }) => ({ x, top })),
+});
 
-  return room * 0.96;
-}
-
-// The home page's opening: the name, one line about the site, the button, and under them the four
-// landmarks with their names.
+// The home page's opening: the name, one line about the site, and the carousel of the four
+// directions with the way into their games.
 export async function HeroSection() {
   const t = await getTranslations("Hero");
+  const tGame = await getTranslations("Game.islands");
   const art = await drawHero();
   // Not typed by annotation: a contextual type makes next-intl's `t` ask for arguments.
   const names = {
@@ -48,41 +41,47 @@ export async function HeroSection() {
     "game-dev": t("directions.gameDev"),
   };
   const nameOf = (id: LandmarkId): string => names[id];
-  const frameOf = (arrangement: Arrangement): HeroNamesFrame => {
-    const places = namePlaces(arrangement);
-    const plates = places.map((place): HeroName => ({
-      id: place.id,
-      name: nameOf(place.id),
-      index: String(landmarkIds.indexOf(place.id) + 1).padStart(2, "0"),
-      x: place.x,
-      width: columnWidth(place, places),
-      tip: place.tip,
-      top: place.top,
-    }));
+  const directions = landmarkIds.map((id): HeroDirection => {
+    const name = nameOf(id);
+    const game = tGame(`${id}.game`);
 
-    return { aspect: frameAspect(arrangement), names: plates };
-  };
+    return {
+      id,
+      name,
+      game,
+      text: t(`games.${id}`, { game }),
+      href: gamePath(id),
+      learnLabel: t("learnLabel", { direction: name, game }),
+    };
+  });
 
   return (
     // It reaches the window's edges: the page's column holds what follows it.
     <section aria-labelledby="hero-title">
       <HeroStage
         title={
-          <header className="flex shrink-0 flex-col items-center gap-2 px-4 text-center">
+          <header className="flex shrink-0 flex-col items-center gap-1 px-4 text-center">
             <h1 id="hero-title" className="text-display">
               <RiseLines lines={[siteName]} />
             </h1>
             <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
-              <RiseLines index={1} lines={[t("subtitle"), t("more")]} />
+              <RiseLines index={1} lines={[t("subtitle")]} />
             </p>
           </header>
         }
         illustration={<HeroIllustration art={art} />}
-        frames={{ arc: frameOf("arc"), grid: frameOf("grid") }}
+        frames={{ wide: frameOf("wide"), tall: frameOf("tall") }}
+        directions={directions}
+        words={{
+          start: t("start"),
+          hint: t("hint"),
+          learn: t("learn"),
+          back: t("back"),
+          pause: t("pause"),
+          resume: t("resume"),
+        }}
         description={t("islands", { titles: landmarkIds.map(nameOf).join(", ") })}
-      >
-        <StartLearningButton>{t("start")}</StartLearningButton>
-      </HeroStage>
+      />
     </section>
   );
 }

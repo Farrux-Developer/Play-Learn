@@ -37,7 +37,7 @@ type Floor = { top: number; bottom: number };
 
 // Runs `ticks` ticks of the pipeline in `order`. The hero starts at rest at `start`; `held` says
 // whether the key is held at a tick.
-export function runPipeline(
+function runPipeline(
   order: readonly PipelineStage[],
   start: { x: number; y: number },
   floor: Floor,
@@ -148,7 +148,7 @@ const RUNAWAY_STEPS = 1000;
 // How much longer than the others a spike frame is.
 const SPIKE = 4;
 
-export type LoopState = { acc: number; step: () => void };
+type LoopState = { acc: number; step: () => void };
 export type FrameFunction = (state: LoopState, elapsed: number) => void;
 
 // The frames of a trace, in seconds; they add up to `spec.seconds`.

@@ -1,7 +1,7 @@
 // What a shift, a rack's SQL or a race means for a mission of Warehouse-Server: the checklist (one
 // boolean per rule), the problems the verdict puts into words, and how close the floor is to the
 // goal. It grows Server Dispatcher's summarize, problemsOf and progressOf
-// (lib/games/backend/judge.ts): examples with "more", the drop analysis, p95, stale answers,
+// (the game before this one): examples with "more", the drop analysis, p95, stale answers,
 // oversold stock, double charges, and surviving each failure. Pure, so the worker and the page
 // judge alike, and Node tests it.
 
@@ -42,7 +42,7 @@ export function percentile(values: readonly number[], p: number): number {
 }
 
 // Where parcels were lost, by machine and why, most first.
-export type Drop = { node: string; cause: "full" | "down"; count: number };
+type Drop = { node: string; cause: "full" | "down"; count: number };
 
 function dropsOf(packets: readonly Packet[]): Drop[] {
   const counted = new Map<string, Drop>();

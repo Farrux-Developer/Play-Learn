@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { ProblemPage } from "@/components/problem-page";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -22,6 +23,7 @@ export default function NotFound() {
           <Link href="/" className={buttonVariants({ variant: "outline", size: "touch" })}>
             {t("toHome")}
           </Link>
+          <HiddenSeed id="lost" />
         </>
       }
     >

@@ -1,4 +1,4 @@
-// The Koshin hero's camera, as plain numbers: a narrow perspective (fov 24°) about 22° above the
+// The hero's camera, as plain numbers: a narrow perspective (fov 24°) some way above the
 // islands, so they read as miniatures. It never follows the pointer. This module imports no
 // Three.js code, so Client Components (the names, the stage) may import it.
 //
@@ -8,29 +8,31 @@
 // one shows it at its full width, the field opening to match. So the still (drawn in the frame),
 // the names (placed in shares of the frame) and the scene (`heroCamera`) agree at every shape.
 import { islandColors, palette } from "@/lib/design-tokens";
-import { type Arrangement, arrangements, NAME_ROW, nameAnchor, type Slot } from "@/lib/hero/layout";
+import { type Arrangement, arrangements, nameAnchor, type Slot } from "@/lib/hero/layout";
 import { BOB_HEIGHT } from "@/lib/hero/motion";
 import { hexToRgb, type RGB, toLinear } from "@/lib/landmarks/colour";
 import { ISLAND } from "@/lib/landmarks/strata";
 import { lanternGlowAt, TOON_STEPS, toonTintAt } from "@/lib/scene-kit/look";
 import { blendLook } from "@/lib/theme/atmosphere";
+import { type HourLight, NOON, turned } from "@/lib/theme/daylight";
 import { add, cross, dot, normalize, sub, type Vec3 } from "@/lib/landmarks/vec";
 
-export const HERO_CAMERA = { fov: 24, elevation: 22, near: 1, far: 120 } as const;
+export const HERO_CAMERA = { fov: 24, near: 1, far: 120 } as const;
 
-// Per arrangement: how far the camera stands from the point it looks at, that point, and the
-// frame's shape (its width over its height).
-const VIEWS: Record<Arrangement, { distance: number; target: Vec3; aspect: number }> = {
-  // A desktop stage, under the header and over the button, is about 2 to 2.4 wide for 1 tall.
-  arc: { distance: 16, target: [0, 0.15, 0], aspect: 2.2 },
-  // A phone's is about 3 wide for 4 tall.
-  grid: { distance: 30, target: [0, 2.2, 0], aspect: 3 / 4 },
+// Per arrangement: how far the camera stands from the point it looks at, how many degrees above the
+// islands, that point, and the frame's shape (its width over its height).
+const VIEWS: Record<
+  Arrangement,
+  { distance: number; elevation: number; target: Vec3; aspect: number }
+> = {
+  wide: { distance: 17.6, elevation: 15, target: [0, -0.7, 0.2], aspect: 1.9 },
+  tall: { distance: 22.6, elevation: 38, target: [0, -0.5, 0.2], aspect: 0.9 },
 };
 
 export const frameAspect = (arrangement: Arrangement) => VIEWS[arrangement].aspect;
 
 // What the frame keeps clear inside each of its edges, as a share of its width or height.
-export const FRAME_MARGIN = 0.04;
+export const FRAME_MARGIN = 0.01;
 
 export type HeroCamera = {
   // Vertical field of view in degrees, as PerspectiveCamera takes it.
@@ -45,8 +47,8 @@ export type HeroCamera = {
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 function eyeOf(arrangement: Arrangement): Vec3 {
-  const { distance, target } = VIEWS[arrangement];
-  const elevation = radians(HERO_CAMERA.elevation);
+  const { distance, target, elevation: degrees } = VIEWS[arrangement];
+  const elevation = radians(degrees);
 
   return add(target, [0, Math.sin(elevation) * distance, Math.cos(elevation) * distance]);
 }
@@ -146,27 +148,26 @@ export function islandBox(arrangement: Arrangement, slot: Slot): FrameBox {
 
 export type NamePlace = {
   readonly id: Slot["id"];
-  // The centre of the name's column, as a share of the frame's width.
+  // The centre of the name, as a share of the frame's width.
   readonly x: number;
-  // Where the leader line ends, at the tip of the island's root at rest, and where the island's
-  // row of names starts; as shares of the frame's height.
-  readonly tip: number;
+  // Where the name starts, as a share of the frame's height.
   readonly top: number;
 };
 
-// Where each island's name sits in its arrangement's frame, for the HTML names and their leader
-// lines. A row of names starts just below the lowest root tip of its row.
+// A name starts this far below its island's root tip, and is at most this tall, in shares of the
+// frame's height.
+export const NAME_GAP = 0.024;
+export const NAME_HEIGHT = 0.12;
+
+// Where each island's name sits in its arrangement's frame at rest: just below its own root. Once
+// the carousel turns, the scene moves the names with their islands (lib/hero/carousel.ts).
 export function namePlaces(arrangement: Arrangement): NamePlace[] {
-  const { slots } = arrangements[arrangement];
   const camera = frameCamera(arrangement);
-  const tips = slots.map((slot) => projectPoint(camera, nameAnchor(slot)));
 
-  return slots.map((slot, index) => {
-    const row = slots.filter((other) => other.row === slot.row);
-    const lowest = Math.max(...row.map((other) => tips[other.index]?.y ?? 0));
-    const tip = tips[index] ?? { x: 0.5, y: 0.5 };
+  return arrangements[arrangement].slots.map((slot) => {
+    const tip = projectPoint(camera, nameAnchor(slot));
 
-    return { id: slot.id, x: tip.x, tip: tip.y, top: lowest + NAME_ROW.gap };
+    return { id: slot.id, x: tip.x, top: tip.y + NAME_GAP };
   });
 }
 
@@ -230,21 +231,25 @@ type HeroLights = {
   readonly from: Vec3;
 };
 
-// The lights at `day` (0 the night, 1 the day).
-export function heroLights(day: number): HeroLights {
+// The lights at `day` (0 the night, 1 the day), at the visitor's hour: noon, unless a scene says.
+export function heroLights(day: number, hour: HourLight = NOON): HeroLights {
   const t = Math.min(1, Math.max(0, day));
   const look = blendLook(t);
-  const times = (rgb: RGB, k: number): RGB => [rgb[0] * k, rgb[1] * k, rgb[2] * k];
+  const times = (rgb: RGB, k: number, by: HourLight["key"] = NOON.key): RGB => [
+    rgb[0] * k * by[0],
+    rgb[1] * k * by[1],
+    rgb[2] * k * by[2],
+  ];
   const hemisphere = HERO_LIGHT.hemisphere * look.ambient.scale;
 
   return {
-    sky: times(linearOf(look.ambient.color), hemisphere),
+    sky: times(linearOf(look.ambient.color), hemisphere, hour.sky),
     ground: times(
       mixRgb(linearOf(HERO_LIGHT.ground.night), linearOf(HERO_LIGHT.ground.day), t),
       hemisphere,
     ),
-    key: times(linearOf(look.sun.color), HERO_LIGHT.key * look.sun.scale),
-    from: mixRgb(HERO_LIGHT.from.night, HERO_LIGHT.from.day, t),
+    key: times(linearOf(look.sun.color), HERO_LIGHT.key * look.sun.scale, hour.key),
+    from: turned(mixRgb(HERO_LIGHT.from.night, HERO_LIGHT.from.day, t), hour.turn),
   };
 }
 

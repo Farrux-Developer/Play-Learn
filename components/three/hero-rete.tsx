@@ -20,9 +20,8 @@ import {
   createShadowMaterial,
 } from "@/components/three/hero-materials";
 import { useKit } from "@/components/three/kit/scene-kit";
-import type { HeroClock } from "@/components/three/island";
-import { type Arrangement, type Rete } from "@/lib/hero/layout";
-import { reteAngle } from "@/lib/hero/motion";
+import { type Carousel, placeAt } from "@/lib/hero/carousel";
+import { type Arrangement, arrangements, REST_ANGLE } from "@/lib/hero/layout";
 import { girihDisc, RETE, reteMesh, SHADOW_INK, shadowDiscs } from "@/lib/hero/rete";
 
 // The disc lies a hair under the ring's band, and the shadows between the two, so that nothing
@@ -32,13 +31,19 @@ const SHADOW_Y = -0.004;
 
 const ignoreRays = () => undefined;
 
-function turnRete(group: Group | null, seconds: number) {
-  if (group) group.rotation.y = reteAngle(seconds);
+function turnRete(group: Group | null, { angle }: Carousel) {
+  if (group) group.rotation.y = angle - REST_ANGLE;
 }
 
-// One wood astrolabe ring with its scale, and the faint girih disc inside it, turning together
-// once per RETE_TURN_SECONDS about the ring's centre.
-export function HeroRete({ rete, clockRef }: { rete: Rete; clockRef: RefObject<HeroClock> }) {
+type RingProps = {
+  arrangement: Arrangement;
+  carouselRef: RefObject<Carousel>;
+};
+
+// The carousel's wooden ring with its scale, and the faint girih disc inside it, turning with the
+// islands that stand on it.
+export function HeroRete({ arrangement, carouselRef }: RingProps) {
+  const { rete } = arrangements[arrangement];
   const kit = useKit();
   const groupRef = useRef<Group>(null);
   const ring = useMemo(() => landmarkGeometry(reteMesh(rete.radius)), [rete.radius]);
@@ -70,7 +75,7 @@ export function HeroRete({ rete, clockRef }: { rete: Rete; clockRef: RefObject<H
   );
 
   useFrame(() => {
-    turnRete(groupRef.current, clockRef.current.seconds);
+    turnRete(groupRef.current, carouselRef.current);
   });
 
   return (
@@ -87,13 +92,19 @@ export function HeroRete({ rete, clockRef }: { rete: Rete; clockRef: RefObject<H
   );
 }
 
-function placeShadows(mesh: InstancedMesh | null, arrangement: Arrangement) {
+// Each disc under its island, as large as the island is now.
+function placeShadows(
+  mesh: InstancedMesh | null,
+  matrix: Matrix4,
+  arrangement: Arrangement,
+  carousel: Carousel,
+) {
   if (!mesh) return;
-  const matrix = new Matrix4();
   shadowDiscs(arrangement).forEach(({ centre, radius }, index) => {
+    const { position, scale } = placeAt(arrangement, carousel, index);
     matrix
-      .makeScale(radius * 2, 1, radius * 2)
-      .setPosition(centre[0], centre[1] + SHADOW_Y, centre[2]);
+      .makeScale(radius * 2 * scale, 1, radius * 2 * scale)
+      .setPosition(position[0], centre[1] + SHADOW_Y, position[2]);
     mesh.setMatrixAt(index, matrix);
   });
   mesh.instanceMatrix.needsUpdate = true;
@@ -108,11 +119,9 @@ function inkShadows(material: ShaderMaterial, inks: { night: Color; day: Color }
 // quad, so all four are one draw call.
 export function ShadowDiscs({
   arrangement,
+  carouselRef,
   dayRef,
-}: {
-  arrangement: Arrangement;
-  dayRef: RefObject<number>;
-}) {
+}: RingProps & { dayRef: RefObject<number> }) {
   const meshRef = useRef<InstancedMesh>(null);
   const count = shadowDiscs(arrangement).length;
   const geometry = useMemo(() => new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), []);
@@ -121,13 +130,18 @@ export function ShadowDiscs({
     () => ({ night: new Color(SHADOW_INK.night), day: new Color(SHADOW_INK.day) }),
     [],
   );
+  const matrix = useMemo(() => new Matrix4(), []);
   const invalidate = useThree((state) => state.invalidate);
 
   // Before the first frame draws them, so that no disc ever shows at the origin.
   useLayoutEffect(() => {
-    placeShadows(meshRef.current, arrangement);
+    placeShadows(meshRef.current, matrix, arrangement, carouselRef.current);
     invalidate();
-  }, [arrangement, count, invalidate]);
+  }, [arrangement, carouselRef, matrix, count, invalidate]);
+
+  useFrame(() => {
+    placeShadows(meshRef.current, matrix, arrangement, carouselRef.current);
+  });
 
   useEffect(
     () => () => {

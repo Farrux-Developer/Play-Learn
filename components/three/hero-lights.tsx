@@ -2,11 +2,14 @@
 
 import { type RefObject, useRef } from "react";
 import type { DirectionalLight, HemisphereLight } from "three";
-import { useLook } from "@/components/three/atmosphere";
+import { useDaylight } from "@/components/three/atmosphere";
 import { heroLights } from "@/lib/hero/view";
 
-function lightUp(hemisphere: HemisphereLight | null, key: DirectionalLight | null, day: number) {
-  const lights = heroLights(day);
+function lightUp(
+  hemisphere: HemisphereLight | null,
+  key: DirectionalLight | null,
+  lights: ReturnType<typeof heroLights>,
+) {
   // Intensity 1: the colours already carry it, in linear light.
   if (hemisphere) {
     hemisphere.color.setRGB(...lights.sky);
@@ -18,14 +21,14 @@ function lightUp(hemisphere: HemisphereLight | null, key: DirectionalLight | nul
   }
 }
 
-// A hemisphere light and one key light, following the Koshin looks. No real-time shadows: the
+// A hemisphere light and one key light, following the theme and the visitor's hour. No real-time shadows: the
 // soft discs under the islands are their shadows.
 export function HeroLights({ dayRef }: { dayRef: RefObject<number> }) {
   const hemisphereRef = useRef<HemisphereLight>(null);
   const keyRef = useRef<DirectionalLight>(null);
 
-  useLook(dayRef, (_, day) => {
-    lightUp(hemisphereRef.current, keyRef.current, day);
+  useDaylight(dayRef, (_, day, light) => {
+    lightUp(hemisphereRef.current, keyRef.current, heroLights(day, light));
   });
 
   return (

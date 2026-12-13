@@ -30,7 +30,7 @@ export type Pose = {
 };
 
 // The Game view is 16 by 9, like every game's stage.
-export const ASPECT = 16 / 9;
+const ASPECT = 16 / 9;
 const NEAR = 0.1;
 const FAR = 200;
 const UP: Vec3 = [0, 1, 0];
@@ -91,7 +91,7 @@ export const LOOK_AHEAD = 3;
 // The four sliders of mission 12, and what a mission without them uses: Physics Lab's view, fov 28
 // at 16 m, a little above the hero, following gently.
 export type Chase = { fov: number; height: number; distance: number; smoothing: number };
-export const GAME_CHASE: Chase = { fov: 28, height: 2, distance: 16, smoothing: 0.15 };
+const GAME_CHASE: Chase = { fov: 28, height: 2, distance: 16, smoothing: 0.15 };
 
 export function chaseOf(settings: Settings, fallback: Chase = GAME_CHASE): Chase {
   return {
@@ -135,7 +135,7 @@ export function chase(frames: readonly Frame[], camera: Chase, aspect = ASPECT):
 }
 
 // The goal's flag: a pole of FLAG_HEIGHT in the middle of the goal's stretch, on its solid.
-export const FLAG_HEIGHT = 1.2;
+const FLAG_HEIGHT = 1.2;
 
 export function flagOf(level: WorkshopLevel): { x: number; bottom: number; top: number } {
   const { goal } = level;
@@ -148,7 +148,7 @@ export function flagOf(level: WorkshopLevel): { x: number; bottom: number; top: 
 }
 
 // How far inside the view's edges the hero and the flag must stay, as a share of the screen.
-export const FRAME_MARGIN = 0.05;
+const FRAME_MARGIN = 0.05;
 
 export type Framing = {
   // The frames that show the hero and the flag inside the margin, of how many.

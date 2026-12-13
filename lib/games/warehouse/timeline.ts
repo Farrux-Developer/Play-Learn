@@ -41,7 +41,7 @@ export type Timeline = {
   stopAt: Uint32Array;
   stopStart: Uint32Array;
   stopEnd: Uint32Array;
-  meters: Record<string, Meter>;
+  meters: Readonly<Partial<Record<string, Meter>>>;
   end: number;
 };
 

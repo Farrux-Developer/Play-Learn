@@ -5,7 +5,6 @@ import {
   lessonStatus,
   solveTask,
   submitQuiz,
-  winGameLevel,
   winWorldLevel,
 } from "@/lib/progress/rules";
 
@@ -91,26 +90,15 @@ describe("lesson completion", () => {
   });
 });
 
-describe("winGameLevel", () => {
-  it("records the level, its time", () => {
-    const data = winGameLevel(emptyProgress(), "quest-web-1", monday);
-
-    expect(data.completedGameLevels).toEqual({ "quest-web-1": monday.toISOString() });
-  });
-
-  it("records a level once, however often it is won", () => {
-    const once = winGameLevel(emptyProgress(), "quest-web-1", monday);
-
-    expect(winGameLevel(once, "quest-web-1", tuesday)).toBe(once);
-  });
-
-  it("merges with another device's levels by union", () => {
-    const phone = winGameLevel(emptyProgress(), "quest-web-1", monday);
-    const laptop = winGameLevel(emptyProgress(), "quest-web-2", tuesday);
+describe("the old games' stages", () => {
+  it("stay in saved progress, and merge with another device's by union", () => {
+    const at = monday.toISOString();
+    const phone = { ...emptyProgress(), completedGameLevels: { "quest-ai-1": at } };
+    const laptop = { ...emptyProgress(), completedGameLevels: { "quest-ai-2": at } };
 
     expect(Object.keys(mergeProgress(phone, laptop).completedGameLevels).sort()).toEqual([
-      "quest-web-1",
-      "quest-web-2",
+      "quest-ai-1",
+      "quest-ai-2",
     ]);
     expect(sameProgress(mergeProgress(phone, laptop), mergeProgress(laptop, phone))).toBe(true);
   });

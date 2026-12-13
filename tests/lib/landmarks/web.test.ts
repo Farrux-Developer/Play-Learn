@@ -44,7 +44,7 @@ const hasColour = (mesh: typeof scene.body, colour: readonly number[]) => {
   return false;
 };
 
-describe.each(["arc", "grid"] as const)("the Firuza dome in the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the Firuza dome in the %s", (arrangement) => {
   const share = landmarkShare(arrangement);
   const index = arrangements[arrangement].slots.findIndex(({ id }) => id === "web");
 

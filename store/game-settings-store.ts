@@ -25,8 +25,8 @@ export function parseGameSettings(value: unknown): GameSettings {
   };
 }
 
-// A preference of this browser, not progress: it is not synced. The game page reads it after its
-// first render (components/game/game-lobby.tsx). A module singleton, like every store here: call
+// A preference of this browser, not progress: it is not synced. The game pages read it after
+// their first render (components/games/mission/mission-game.tsx). A module singleton, like every store here: call
 // its actions only from the browser.
 export const useGameSettings = create<GameSettingsState>()(
   persist(

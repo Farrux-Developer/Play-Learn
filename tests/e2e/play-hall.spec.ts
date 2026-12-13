@@ -1,7 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 import { cityMissionIds } from "@/content/games/city";
+import { forestMissionIds } from "@/content/games/forest";
+import { warehouseMissionIds } from "@/content/games/warehouse";
 import ru from "@/messages/ru.json" with { type: "json" };
-import { saveCityProgress, saveGameProgress } from "@/tests/e2e/helpers/progress";
+import { saveMissions } from "@/tests/e2e/helpers/progress";
 
 // The hall of the games (/play): its cards, the island they build, the keepsakes and the gear.
 
@@ -32,6 +34,16 @@ test("four games, each with its time and a way in", async ({ page }) => {
   }
 });
 
+test("a card flies into its game", async ({ page }) => {
+  await page.goto("/ru/play");
+  await card(page, "ai").getByRole("link").click();
+
+  await expect(page.getByTestId("fly-in")).toBeVisible();
+  await expect(page).toHaveURL(/\/ru\/game\/ai$/, { timeout: 20_000 });
+  await expect(page.getByTestId("fly-in")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
 test("the old address of the lobby leads to the hall", async ({ page }) => {
   await page.goto("/ru/game");
 
@@ -53,9 +65,9 @@ test("the 3D waits for the visitor, and comes without the physics", async ({ pag
 });
 
 test("a game begun and a game finished show in the island and the collection", async ({ page }) => {
-  await saveGameProgress(page, ["quest-ai-1", "quest-backend-4"]);
-  // Coder City keeps its missions in a store of its own.
-  await saveCityProgress(page, cityMissionIds.slice(0, 1));
+  await saveMissions(page, "city", cityMissionIds.slice(0, 1));
+  await saveMissions(page, "forest", forestMissionIds.slice(0, 1));
+  await saveMissions(page, "warehouse", warehouseMissionIds);
   await page.goto("/ru/play");
 
   await expect(card(page, "web")).toHaveAttribute("data-state", "begun");

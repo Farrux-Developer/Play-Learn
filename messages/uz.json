@@ -29,7 +29,18 @@
       "gameDev": "Oʻyin dasturlash"
     },
     "subtitle": "IT kasbini oʻyin orqali oʻrganing.",
-    "more": "Toʻrt yoʻnalish, oʻz tilingizda."
+    "hint": "Karuselni aylantiring va orolni bosing.",
+    "learn": "Oʻrganish",
+    "learnLabel": "Oʻrganish: {direction}, “{game}” oʻyini",
+    "back": "Orolni karuselga qaytarish",
+    "pause": "Karuselni toʻxtatish",
+    "resume": "Karuselni yurgizish",
+    "games": {
+      "web": "“{game}” oʻyini: kulrang shaharni HTML, CSS va JavaScript bilan qaytadan quring.",
+      "ai": "“{game}” oʻyini: oʻrmon jonivorlariga yeyish mumkin boʻlgan mevani zaharlisidan ajratishni oʻrgating.",
+      "backend": "“{game}” oʻyini: robotlari sizning kodingiz bilan ishlaydigan omborni ishga tushiring.",
+      "game-dev": "“{game}” oʻyini: hamma narsa sizning qoidalaringiz bilan harakatlanadigan olam yarating."
+    }
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -60,7 +71,7 @@
     "signOut": "Chiqish",
     "signOutFailed": "Chiqib boʻlmadi: server bilan aloqa yoʻq. Birozdan soʻng qayta urinib koʻring.",
     "statsFailed": "Akkauntda nima saqlanganini oʻqib boʻlmadi. Natijalaringizning oʻzi joyida.",
-    "stats": "Akkauntda: {lessons} ta dars, {stages} ta oʻyin bosqichi, {levels} ta dunyo bosqichi."
+    "stats": "Akkauntda: {lessons} ta dars, {levels} ta dunyo bosqichi."
   },
   "Tracks": {
     "title": "Qoʻllanma",
@@ -284,58 +295,26 @@
       },
       "ai": {
         "name": "Sunʼiy intellekt oroli",
-        "boss": "Ortiqcha moslashish",
-        "game": "Neyro-jonivor murabbiyi",
-        "description": "Sunʼiy intellekt orolining oʻyini: haqiqiy kichik neyron tarmoqni oʻrgating va uni ortiqcha moslashishdan saqlang."
+        "boss": "Bashoratchi daraxt",
+        "game": "Neyro-Oʻrmon",
+        "description": "Sunʼiy intellekt orolining oʻyini: sehrli oʻrmon jonivorlariga yeyiladigan mevalarni zaharlisidan ajratishni oʻrgating. Ichida koʻz oldingizda oʻrganadigan haqiqiy neyron tarmoqlar bor."
       },
       "backend": {
         "name": "Bekend oroli",
-        "boss": "DDoS toʻlqini",
-        "game": "Serverlar dispetcheri",
-        "description": "Bekend orolining oʻyini: soʻrovlarni serverlar, kesh va maʼlumotlar bazasi boʻylab taqsimlang va DDoS toʻlqiniga bardosh bering."
+        "boss": "Qora juma",
+        "game": "Ombor-Server",
+        "description": "Bekend orolining oʻyini: soʻrovlar posilkaga, server esa omborga aylandi. Unda haqiqiy kod va SQL bilan tartib oʻrnating va Qora jumaga bardosh bering."
       },
       "game-dev": {
         "name": "Geymdev oroli",
-        "boss": "Buzilgan dvijok",
-        "game": "Fizika laboratoriyasi",
-        "description": "Geymdev orolining oʻyini: tortishish, ishqalanish va sakrashni sozlang hamda buzilgan dvijokni tuzating."
+        "boss": "Lag",
+        "game": "Olamlar ustaxonasi",
+        "description": "Geymdev orolining oʻyini: kichik olamlardan platformer yigʻing. Siklni, sakrashni, dushmanlarni, kamera va yorugʻlikni siz yozasiz, qahramon esa darhol koʻrsatadi."
       }
     },
     "host": {
-      "islands": "Orollar",
       "notFound": "Oʻyin topilmadi",
-      "stagesLabel": "Orol bosqichlari",
-      "stage": "{number}-bosqich",
-      "boss": "Boshliq",
-      "bossLabel": "Orol boshligʻi",
-      "wonMark": "oʻtildi",
-      "timeLeft": "Qolgan vaqt:",
-      "progress": "Maqsadga mosligi: {total} tadan {done} ta",
-      "progressLabel": "Ish maqsadga qanchalik mos",
-      "mentor": "Ustoz",
-      "success": "Natijani qanday bilish mumkin: {success}",
-      "noClock": "Vaqt cheklovisiz",
-      "noClockHint": "Taymer — sinovning bir qismi, lekin uni oʻchirish mumkin: gʻalaba baribir hisoblanadi.",
-      "checkRegion": "Tekshirish va maslahatlar",
-      "check": "Tekshirish",
-      "checking": "Tekshirilmoqda…",
-      "startOver": "Bosqichni qaytadan boshlash",
-      "notYet": "Hali mos emas:",
-      "checkFailed": "Tekshirib boʻlmadi. Qayta urinib koʻring.",
-      "bossBeaten": "Boshliq yengildi: {boss}! Oroldan oʻtildi.",
-      "stageWon": "{number}-bosqichdan oʻtildi!",
-      "nextStage": "Keyingi bosqich",
-      "toBoss": "Boshliq tomon",
-      "backToIslands": "Orollarga qaytish",
-      "timeUp": "Vaqt tugadi!",
-      "timeUpText": "Kod yana buzilgan holiga qaytdi. Qayta urinib koʻring.",
-      "tryAgain": "Yana bir bor",
-      "secondsLeft": "{seconds} soniya qoldi",
-      "failed": "Oʻyinni yuklab boʻlmadi. Aloqani tekshirib, sahifani yangilang.",
-      "allStages": "Bu oʻyinning bosqichlari",
-      "stageTitle": "{number}-bosqich. {title}",
-      "bossTitle": "Boshliq. {title}",
-      "noScript": "Oʻynash uchun JavaScriptni yoqing. Har bir bosqich nimani oʻrgatishi yuqorida yozilgan."
+      "islands": "Orollar"
     },
     "city": {
       "worlds": {
@@ -373,7 +352,6 @@
       "next": "Keyingi missiya",
       "toIslands": "Orollarga qaytish",
       "allDone": "Koderlar shahrining barcha missiyalari bajarildi.",
-      "cityTitle": "Kodingiz quradigan shahar",
       "width": "Uchastka kengligi",
       "widthValue": "{px} px",
       "status": "Shaharda {count} ta bino turibdi.",
@@ -425,7 +403,6 @@
       "missionsTitle": "Barcha missiyalar",
       "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
       "workLabel": "Sozlamalaringiz va ularning tekshiruvi",
-      "pictureTitle": "Jonivorlaringiz oʻrganadigan oʻrmon",
       "baskets": {
         "edible": "Yeyiladigan",
         "poisonous": "Zaharli",
@@ -451,18 +428,14 @@
       "slope": "Qiyalik (w)",
       "intercept": "Boshlangʻich balandlik (b)",
       "rate": "Oʻrganish tezligi",
-      "roll": "Sharni dumalatish",
       "hidden": "Yashirin neyronlar",
       "epochs": "Oʻrganish qadamlari",
       "train": "Galani oʻrgatish",
       "training": "Oʻrgatilmoqda…",
-      "release": "Galani qoʻyib yuborish",
       "weightHue": "Rang vazni",
       "weightSpots": "Dogʻlar vazni",
       "bias": "Siljish",
-      "grove": "{number}-bogʻ",
       "collect": "{number}-bogʻdan yigʻish",
-      "collected": "Yigʻildi",
       "sample": "Tanlanmadagi qizil mox rezavorlari",
       "sampleValue": "Qizil moxdan {red} ta, koʻk moxdan {blue} ta",
       "intents": {
@@ -498,7 +471,6 @@
       },
       "peek": "Jonivorning ichiga qarash",
       "peekTitle": "Jonivorning tarmogʻi",
-      "peekClose": "Yopish",
       "case": "{number}-tekshiruv: {expected} kutilgan edi, {got} chiqdi",
       "stopped": "Kod toʻxtadi: {message}",
       "floorLegend": "Yerning rangi — jonivorlarning fikri: ular yeydigan joyda iliq, yemaydigan joyda sovuq.",
@@ -532,7 +504,6 @@
       "missionsTitle": "Barcha missiyalar",
       "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
       "workLabel": "Omboringiz, kodingiz va uning tekshiruvi",
-      "pictureTitle": "Kodingiz boshqaradigan ombor",
       "machines": {
         "dock": "Qabul maydoni",
         "gate": "Darvoza",
@@ -557,12 +528,6 @@
         "replica": "Serverning ishini oʻz zimmasiga ola oladigan nusxasi.",
         "rack": "Maʼlumotlar bazasi: ombor saqlaydigan narsalar."
       },
-      "methods": {
-        "get": "GET: oʻqish",
-        "post": "POST: yangi narsa yuborish",
-        "put": "PUT: almashtirish",
-        "delete": "DELETE: oʻchirish"
-      },
       "lampsLabel": "Status chiroqlari",
       "lamps": {
         "ok": "● 2xx: muvaffaqiyat",
@@ -574,28 +539,19 @@
         "clientError": "▲ 4xx: {count}",
         "serverError": "■ 5xx: {count}"
       },
-      "parcel": "{method} {path}: {status}",
       "floor": {
         "title": "Ombor maydoni",
-        "keys": "Patnisdan mashina tanlang, keyin uni qoʻyish uchun maydonchani bosing. Maydonchada R mashinani buradi, Delete esa olib tashlaydi.",
-        "fixture": "{place}: {machine}, joyiga mahkamlangan",
+        "keys": "Patnisdan mashina tanlang, keyin uni qoʻyish uchun maydonchani bosing. Delete mashinani maydonchadan olib tashlaydi.",
         "pad": "{place}: {machine}",
         "empty": "{place}: boʻsh, bu yerga {machines} qoʻyish mumkin",
-        "named": "{place}, nomi {name}",
         "load": "Yuklama {percent} %",
         "down": "Ishlamayapti",
         "remove": "“{place}”dan mashinani olib tashlash",
-        "rotate": "“{place}”dagi mashinani burish",
         "tray": "Qoʻyish mumkin boʻlgan mashinalar",
-        "trayEmpty": "Bu missiyada mashina qoʻyilmaydi: hammasi oʻz joyida turibdi.",
         "budget": "{machine}: {placed} ta qoʻyilgan, koʻpi bilan {allowed} ta mumkin",
         "needs": "{machine}: kamida {count} ta kerak",
-        "picked": "Tanlandi: {machine}. Qoʻyish uchun maydonchani bosing.",
         "placed": "{machine} “{place}”ga qoʻyildi.",
-        "removed": "{machine} “{place}”dan olib tashlandi.",
-        "rotated": "“{place}”dagi {machine} burildi.",
-        "refused": "{machine} “{place}”ga qoʻyilmaydi.",
-        "taken": "“{place}”da allaqachon mashina turibdi."
+        "removed": "{machine} “{place}”dan olib tashlandi."
       },
       "inspector": {
         "title": "Inspektor",
@@ -609,7 +565,6 @@
           "capacity": "Navbatdagi oʻrinlar",
           "ttl": "Necha taktdan keyin unutadi (1 takt — 100 ms)"
         },
-        "limits": "{min} dan {max} gacha",
         "routeRow": "{number}-yoʻnalish",
         "routeMethod": "Metod",
         "routePath": "Yoʻl",
@@ -636,9 +591,6 @@
         "time": "{seconds} s",
         "speed": "Tezlik",
         "speedValue": "{speed}×",
-        "follow": "Joʻnatmani kuzatish",
-        "following": "{id}-joʻnatma kuzatilmoqda: {method} {path}",
-        "stopFollowing": "Kuzatishni toʻxtatish",
         "load": "Soniyasiga soʻrovlar",
         "loadValue": "Soniyasiga {rps} ta",
         "loadChecked": "Tekshiruv smenani soniyasiga {rates} ta soʻrovda oʻtkazadi.",
@@ -655,8 +607,7 @@
         "users": "2xx javob olgan xaridor soʻrovlari: {total} tadan {ok} tasi.",
         "times": "Oʻrtacha javob: {mean} ms; 100 tadan 95 tasi {p95} ms ichida.",
         "queries": "Javonlarga savollar: {count} ta.",
-        "stale": "Keshning eskirgan javoblari: {count} ta.",
-        "load": "“{place}”: yuklama {percent} %."
+        "stale": "Keshning eskirgan javoblari: {count} ta."
       },
       "causes": {
         "answered": "javob berildi",
@@ -738,7 +689,6 @@
       "race": {
         "run": "Robotlarni qoʻyib yuborish",
         "running": "Robotlar ishlamoqda…",
-        "robot": "{number}-robot",
         "step": "{number}-qadam: {robot}-robot",
         "inTurn": "Navbat bilan",
         "shown": "Qoidani buzadigan tartib",
@@ -749,7 +699,9 @@
           "empty": "Bu yerda bajariladigan SQL yoʻq.",
           "unclosed": "`BEGIN` ning `COMMIT` i yoʻq: tranzaksiyani yoping.",
           "tooManySteps": "Robot koʻpi bilan {limit} ta qadam qila oladi, sizniki esa {steps} ta qadam qiladi."
-        }
+        },
+        "back": "Oldingi qadam",
+        "forward": "Keyingi qadam"
       }
     },
     "workshop": {
@@ -773,21 +725,18 @@
       "missionsTitle": "Barcha missiyalar",
       "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
       "workLabel": "Sozlamalaringiz, kodingiz va ularning tekshiruvi",
-      "pictureTitle": "Ustaxona va ishingizdan yasalgan daraja",
       "views": {
         "label": "Koʻrinish",
         "scene": "Sahna koʻrinishi",
-        "game": "Oʻyin koʻrinishi",
-        "sceneAbout": "Muharrir: belgilar, xitbokslar va hisoblagichlar bilan ustaxona.",
-        "gameAbout": "Ishingiz yasagan darajani oʻynang."
+        "game": "Oʻyin koʻrinishi"
       },
       "debug": {
         "toggle": "Debug",
         "on": "Debug yoqilgan: xitbokslar, soniyadagi kadrlar va chizish chaqiruvlari koʻrinadi.",
         "off": "Debug oʻchirilgan.",
         "fps": "Soniyadagi kadrlar: {fps}",
+        "frameTime": "Kadr: {ms} ms",
         "drawCalls": "Chizish chaqiruvlari: {count}",
-        "particles": "Zarrachalar: {count}",
         "allocations": "Bir tikdagi yangi obyektlar: {count}"
       },
       "play": {
@@ -913,7 +862,9 @@
         "turned": "{piece}: burildi.",
         "taken": "Bu katakda allaqachon turibdi: {piece}.",
         "limit": "Koʻpi bilan {limit} ta: avval bittasini olib tashlang.",
-        "count": "{limit} tadan {placed} tasi qoʻyildi"
+        "count": "{limit} tadan {placed} tasi qoʻyildi",
+        "turn": "Buyumni burish",
+        "remove": "Kursor ostidagi buyumni olib tashlash"
       },
       "colliders": {
         "title": "Kollayderlar",
@@ -986,7 +937,7 @@
       "publish": {
         "name": "Oʻyiningiz nomi",
         "nameLimit": "Koʻpi bilan {max} ta belgi.",
-        "settingsFrom": "U stansiyalar saqlagan sozlamalar boʻyicha oʻynaydi; hali bajarilmagan missiya oʻzining boshlangʻich sozlamalarini beradi.",
+        "settingsFrom": "U stansiyalaringiz saqlagan sozlamalar boʻyicha oʻynaydi; hali bajarilmagan missiya oʻrniga Yernikilar olinadi.",
         "publish": "Portalga eʼlon qilish",
         "published": "Eʼlon qilindi: {name}",
         "notBeatable": "Hali eʼlon qilinmadi: na yugurishingiz, na yechuvchi dastur bayroqqa yetadi. Avval bayroqqacha oʻzingiz yetib boring.",
@@ -1005,143 +956,28 @@
           "cells": "Start yoki bayroq palubadan tashqarida.",
           "tooLong": "Oʻyin havola uchun juda katta: bir nechta narsani olib tashlang."
         }
-      }
-    },
-    "ai": {
-      "worldTitle": "Uy hayvoni va uning mevalari",
-      "legend": "Har bir nuqta — misol meva: qahrabo rangdagisi pishgan, yashili pishmagan. Boʻyoq — uy hayvonining fikri: u “pishgan” deydigan joy qahrabo rangda, rang qanchalik toʻq boʻlsa, u shunchalik ishonchli.",
-      "axes": "Gorizontal boʻyicha — rang, yashildan qizilgacha. Vertikal boʻyicha — yumshoqlik, qattiqdan yumshoqqacha.",
-      "wrongKey": "Aylana bilan oʻralgan mevani uy hayvoni notoʻgʻri baholaydi.",
-      "checkKey": "Kichik boʻsh doirachalar — uy hayvoni oʻrganmagan yangi mevalar.",
-      "brainKey": "Oʻngda — uy hayvonining miyasi: har bir chiziq — vazn; qalinrogʻi kuchliroq, yaxlit chiziq qoʻshadi, uzuq chiziq ayiradi.",
-      "colour": "Rang vazni",
-      "softness": "Yumshoqlik vazni",
-      "bias": "Siljish",
-      "rate": "Oʻrganish tezligi",
-      "hidden": "Yashirin neyronlar",
-      "fewer": "Yashirin neyronlarni kamaytirish",
-      "more": "Yashirin neyronlarni koʻpaytirish",
-      "epochs": "Oʻrganish qadamlari",
-      "train": "Uy hayvonini oʻrgatish",
-      "training": "Oʻrganmoqda…",
-      "tooLong": "Oʻrganish juda uzoq choʻzildi va toʻxtatildi.",
-      "untrained": "Uy hayvoni hali oʻrganmagan: “Uy hayvonini oʻrgatish” tugmasini bosing.",
-      "correct": "Toʻgʻri baholangan misollar: {total} tadan {correct} ta",
-      "loss": "Misollardagi xato: {loss}",
-      "checkCorrect": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta",
-      "chartTitle": "Oʻrganish davomidagi xato",
-      "chartTrain": "Yaxlit chiziq — misollardagi xato.",
-      "chartCheck": "Uzuq chiziq — yangi mevalardagi xato.",
-      "chartGoal": "Yashil uzuq chiziq — maqsad, {goal}.",
-      "trained": "Oʻrganish tugadi. Toʻgʻri baholangan misollar: {total} tadan {correct} ta. Xato: {loss}.",
-      "problems": {
-        "wrong": "{count} ta meva hali ham notoʻgʻri baholangan: ular grafikda aylana bilan oʻralgan.",
-        "loss": "Misollardagi xato — {loss}, u esa {goal} yoki undan pastga tushishi kerak.",
-        "falling": "Oxirgi qadamda ham xato hali kamayayotgan edi: shuncha qadamda uy hayvoni maqsadga yetib bormaydi.",
-        "bouncing": "Xato tinchlanish oʻrniga yuqoriga va pastga sakradi: har bir qadam moʻljaldan oshib ketadi.",
-        "check": "Toʻgʻri baholangan yangi mevalar: {total} tadan {correct} ta, maqsad esa — {goal} ta.",
-        "byHeart": "Oʻz misollarida uy hayvoni deyarli xatosiz, {total} tadan {correct} ta: u ularni yodlab olgan."
-      }
-    },
-    "backend": {
-      "legendPackets": "Har bir nuqta — yoʻldagi soʻrov. Halqadagi nuqta notoʻgʻri javob olgan; qizili yoʻqolgan yoki oʻtkazilmagan.",
-      "legendClients": "Chapda — soʻrov yuboradigan foydalanuvchilar.",
-      "legendBots": "Ikkita binafsha rangdagisi — botlar: ular har qanday foydalanuvchidan ancha koʻp yuboradi.",
-      "legend": {
-        "route": "Oʻrtada — marshrutizator; oʻngda — u soʻrovni yubora oladigan servislar.",
-        "cache": "Oʻrtada — server. Oʻngda yuqorida kesh, pastda sekin maʼlumotlar bazasi, yonida esa uni kutayotgan soʻrovlar.",
-        "balance": "Oʻrtada — yuklama balansirovkachisi. Oʻngda 0, 1 va 2 raqamli uchta server, har birida toʻrtta soʻrovga joy bor; punktirlisi eski va sekin. Yoʻqolgan soʻrov balansirovkachi ostiga tushadi.",
-        "ddos": "Avval cheklovchi, keyin balansirovkachi, undan keyin uchta server turadi. Cheklovchi oʻtkazmagan soʻrov uning ostiga 429 belgisi bilan tushadi."
       },
-      "apiTitle": "Kodingiz nima bilan ishlaydi",
-      "api": {
-        "route": "`route(request)` har bir soʻrov uchun chaqiriladi. `request.method` — `\"GET\"` yoki `\"POST\"`, `request.path` — `\"/menu/tea\"` kabi manzil. Servis nomini qaytaring: `\"menu\"`, `\"orders\"` yoki `\"notFound\"`.",
-        "cache": "`handle(request, cache, db)` soʻrovga javob beradi. `db.query(path)` javobni maʼlumotlar bazasidan sekin olib beradi. `cache` — bu `Map`: `cache.has(key)`, `cache.get(key)`, `cache.set(key, value)`.",
-        "balance": "`pick(servers, request)` server raqamini qaytaradi: 0, 1 yoki 2. Har bir serverda `waiting` — hozir undagi soʻrovlar soni, va `speed` — bitta soʻrovga ketadigan taktlar soni bor.",
-        "ddos": "`allow(request, counts)` soʻrovni oʻtkazish uchun `true`, rad etish uchun `false` qaytaradi. `request.client` — yuboruvchining manzili, `request.time` — millisekundlardagi vaqt; `counts` — butun yurgizish davomida saqlanadigan `Map`. `pick` — oldingi bosqichdagi balansirovkachi."
+      "stage": {
+        "pause": "Pauza",
+        "resume": "Tomoshani davom ettirish"
       },
-      "editor": "Sizning kodingiz",
-      "run": "Trafikni yurgizish",
-      "running": "Trafik ketmoqda…",
-      "tooLong": "Kod juda uzoq ishladi va toʻxtatildi. Unda hech qachon tugamaydigan sikl yoʻqmi?",
-      "notRun": "Bu kod orqali hali trafik oʻtmagan: “Trafikni yurgizish”ni bosing.",
-      "finished": "Trafik oʻtdi.",
-      "stopped": "Kod toʻxtadi: {reason}",
-      "stats": {
-        "routed": "Toʻgʻri yoʻnaltirilgan: {total} tadan {served} ta",
-        "answered": "Toʻgʻri javob berilgan: {total} tadan {served} ta",
-        "average": "Oʻrtacha javob: {ms} ms",
-        "queries": "Maʼlumotlar bazasiga murojaatlar: {count}",
-        "served": "Xizmat koʻrsatilgan: {total} tadan {served} ta",
-        "dropped": "Toʻlgan serverlarda yoʻqolgan: {count}",
-        "users": "Foydalanuvchilar soʻrovlariga xizmat: {total} tadan {served} ta",
-        "rejected": "Cheklovchi oʻtkazmagan: {count}"
+      "portal": {
+        "target": "Namuna",
+        "yours": "Sizning portalingiz",
+        "title": "Portal: namuna va kodingiz chizayotgan rasm"
       },
-      "problems": {
-        "missing": "`{name}` funksiyasini eʼlon qiling: server uni har bir soʻrov uchun chaqiradi.",
-        "thrown": "Kod xato bilan toʻxtadi: {reason}",
-        "misrouted": "`{request}` `{answer}`ga ketdi, lekin u `{expected}`ga tegishli.",
-        "wrongAnswer": "`{request}` `{answer}` oldi, lekin maʼlumotlar bazasida `{expected}`.",
-        "more": "…va yana shunday {count} ta soʻrov.",
-        "slow": "Oʻrtacha javob {ms} ms oldi, maqsad esa {goal} ms dan koʻp emas. {requests} ta soʻrov uchun maʼlumotlar bazasiga {queries} marta murojaat qilindi.",
-        "noServer": "`pick` {count} marta `{value}` qaytardi, bunday server yoʻq: serverlar 0, 1 va 2.",
-        "full": "{server}-server toʻlib ketdi: u yerda {count} ta soʻrov yoʻqoldi.",
-        "users": "Foydalanuvchilar soʻrovlariga xizmat: {total} tadan {served} ta, maqsad esa {goal} ta.",
-        "usersRejected": "Cheklovchi haqiqiy foydalanuvchilarning {count} ta soʻrovini oʻtkazmadi.",
-        "usersDropped": "Haqiqiy foydalanuvchilarning {count} ta soʻrovi toʻlgan serverlarda yoʻqoldi."
-      }
-    },
-    "physics": {
-      "legend": {
-        "lab": "Robot chapdan yuguradi. Uning yoʻli punktir bilan chizilgan; bayroq ostidagi yashil chiziq — u toʻxtashi kerak boʻlgan joy.",
-        "marks": "Birinchi punktir chiziqda u sakraydi; qoʻngandan keyingi chiziqda “yugurish”ni qoʻyib yuboradi.",
-        "beam": "Tepadagi binafsha toʻsinga tegish mumkin emas.",
-        "rates": "Bitta kodni uchta robot ishlatadi: binafsha soniyasiga 30 kadrda, koʻk 60 da, yashil 120 da."
+      "runners": {
+        "rate": "{rate} kadr/s",
+        "press": "Tugma bosildi",
+        "fall": "Qulash"
       },
-      "knobs": {
-        "gravity": "Gravitatsiya",
-        "jump": "Sakrash tezligi",
-        "grip": "Yerga ilashish",
-        "speed": "Yugurish tezligi"
-      },
-      "planets": {
-        "moon": "Oy",
-        "mars": "Mars",
-        "earth": "Yer",
-        "jupiter": "Yupiter"
-      },
-      "gravityValue": "{planet}, {value} m/s²",
-      "speedValue": "{value} m/s",
-      "gripValue": "{value}",
-      "apiTitle": "Kodingiz nima bilan ishlaydi",
-      "api": {
-        "move": "`move(body, dt)` har bir kadrdan oldin chaqiriladi. `body.x` va `body.y` — robotning metrdagi joylashuvi, `body.vx` va `body.vy` — uning metr/soniyadagi tezliklari; tezliklarni dvijok belgilaydi. `dt` — bitta kadrning soniyadagi vaqti. `body` ni joyida oʻzgartiring.",
-        "update": "`update(body, input, dt)` har bir kadrdan oldin chaqiriladi. “Yugurish” bosib turilganda `input.right` rost, sakrash bosilgan oʻsha bitta kadrda esa `input.jump` rost. Robot platformada turganda `body.onGround` rost. `body.vx`, `body.vy`, `body.x` va `body.y` ni joyida oʻzgartiring."
-      },
-      "editor": "Kodingiz",
-      "run": "Robotni ishga tushirish",
-      "running": "Ishga tushmoqda…",
-      "tooLong": "Kod juda uzoq ishladi va toʻxtatildi. Hech qachon tugamaydigan sikl yoʻqmi?",
-      "notRun": "Robot hali ishga tushmagan: “Robotni ishga tushirish”ni bosing.",
-      "finished": "Robot yugurib boʻldi.",
-      "stopped": "Kod toʻxtadi: {reason}",
-      "atRate": "Soniyasiga {rate} kadrda: {outcome}",
-      "outcomes": {
-        "goal": "Robot bayroq yonida toʻxtadi.",
-        "bonked": "Robot boshini toʻsinga urib oldi.",
-        "fellShort": "Robot bayroqqa {by} m yetmay tushib ketdi.",
-        "fellLong": "Robot bayroqdan {by} m oʻtib tushib ketdi.",
-        "short": "Robot bayroqqa {by} m yetmay toʻxtadi.",
-        "long": "Robot bayroqdan {by} m oʻtib toʻxtadi.",
-        "flew": "Robot uchib ketdi va qaytib kelmadi.",
-        "timeout": "Oʻn soniyadan keyin ham robot harakatlanayotgan edi.",
-        "broken": "Kod son boʻlmagan son hosil qildi va robot yoʻqoldi.",
-        "late": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi.",
-        "early": "Robot {at} s da qoʻndi, toʻgʻri dvijok bilan esa {expected} s da qoʻnadi."
-      },
-      "problems": {
-        "missing": "`{name}` funksiyasini eʼlon qiling: dvijok uni har bir kadrdan oldin chaqiradi.",
-        "thrown": "Kod xato bilan toʻxtadi: {reason}"
+      "deck": {
+        "title": "Paluba",
+        "example": "Tayyor darajani olish",
+        "clear": "Palubani tozalash",
+        "rules": "Oʻyin qoidalari",
+        "own": "Stansiyalarimning sozlamalari",
+        "earth": "Yer qoidalari"
       }
     }
   },
@@ -1270,15 +1106,26 @@
       "oct": "oktyabr",
       "nov": "noyabr",
       "dec": "dekabr"
-    }
+    },
+    "hood": "Kapot ostidagi kod",
+    "hoodHint": "Bu kod siz qoʻlda sozlagan narsani bajaradi. U sozlamalaringiz bilan birga oʻzgaradi.",
+    "hoodAround": "Bu yerda kodingiz haqiqiy loyihada qayerda turishi va uni kim chaqirishi koʻrinadi.",
+    "beat": "{number} / {total}",
+    "beatNext": "Davomi",
+    "beatBack": "Orqaga"
   },
   "Footer": {
-    "tagline": "IT oʻrganishni oʻyindek boshlang."
+    "tagline": "IT oʻrganishni oʻyindek boshlang.",
+    "credits": {
+      "summary": "Sayt nimalardan yasalgan",
+      "models": "Barcha 3D modellar, orollar, qahramonlar va rasmlar shu loyihaning kodi bilan chizilgan. Saytda begona model va teksturalar yoʻq.",
+      "libraries": "Saytni chizadigan ochiq kutubxonalar, belgilar va shriftlar hamda ularning litsenziyalari:"
+    }
   },
   "Play": {
     "hall": {
       "title": "Oʻyin zali",
-      "description": "Play-Learnʼning toʻrtta 3D oʻyini: HTML va CSS shahri, neyrotarmoqli uy hayvoni, serverxona va fizika laboratoriyasi. Brauzerning oʻzida oʻynab oʻrganing.",
+      "description": "Play-Learnʼning toʻrtta 3D oʻyini: HTML va CSS shahri, neyron tarmoqli oʻrmon, ombor-server va olamlar ustaxonasi. Brauzerning oʻzida oʻynab oʻrganing.",
       "lead": "Oʻyinni tanlang va boshlang. Har birida ish qilib oʻrganasiz: qurasiz, sozlaysiz va natijani darhol koʻrasiz.",
       "folio": "Oʻyinlar",
       "time": "≈ {minutes} daqiqa",
@@ -1286,9 +1133,9 @@
       "playGame": "Oʻynash: {game}",
       "games": {
         "web": "Kulrang shaharni qaytadan quring: uylar HTMLdan, boʻyoqlar CSSdan, hayot JavaScriptdan.",
-        "ai": "Uy hayvonini pishgan mevani xomidan ajratishga oʻrgating: haqiqiy kichik neyrotarmoq.",
-        "backend": "Soʻrovlarni serverxonadan olib oʻting: yoʻnalishlar, kesh va yuklamani taqsimlash sizning kodingizda.",
-        "game-dev": "Gravitatsiya va ishqalanishni sozlang, keyin robotni yurgizadigan kodni yozing."
+        "ai": "Oʻrmon jonivorlariga yaxshi mevani yeyishni, zaharlisini chetlab oʻtishni oʻrgating: haqiqiy neyron tarmoqlar.",
+        "backend": "Posilka soʻrov, ombor esa server. Kod va SQL bilan tartib oʻrnating.",
+        "game-dev": "Platformerni qismlab yigʻing: sikl, sakrash, dushmanlar, kamera va yorugʻlik sizning kodingizda."
       },
       "state": {
         "empty": "Hali boshlanmagan",
@@ -1297,7 +1144,7 @@
       },
       "islandTitle": "Sizning orolingiz",
       "islandFolio": "Umumiy orol",
-      "islandText": "Har bir oʻyinning bu yerda oʻz mahallasi bor. Oʻyinni boshlasangiz, poydevor quyiladi, tugatsangiz, ustida bino koʻtariladi.",
+      "islandText": "Har bir oʻyinning bu yerda oʻz mahallasi bor. Oʻyinni boshlang — mahalla ortida orolcha koʻtariladi. Har bir missiya unga koʻprik taxtasi, daraxt, uy yoki chiroq qoʻshadi, tugatilgan oʻyin esa bino quradi.",
       "islandParts": {
         "empty": "{game}: joyi hozircha boʻsh",
         "begun": "{game}: poydevor quyilgan",
@@ -1307,16 +1154,20 @@
       "itemsText": "Tugatilgan har bir oʻyin uchun esdalik buyum olasiz.",
       "items": {
         "web": "Shahar kaliti",
-        "ai": "Uy hayvonining qoʻngʻirogʻi",
-        "backend": "Dispetcher chirogʻi",
-        "game-dev": "Robotning tishli gʻildiragi"
+        "ai": "Bashoratchi daraxt urugʻi",
+        "backend": "Omborchi chirogʻi",
+        "game-dev": "Ustaxona gʻildiragi"
       },
       "itemLocked": "“{game}” oʻyinida kutmoqda",
       "itemFound": "Sizda",
       "labFolio": "Dvigatel",
       "labTitle": "Dvigatelni sinab koʻring",
       "labText": "Yugurish, sakrash va qutilarni surish mumkin boʻlgan kichik maydon. Yangi 3D oʻyinlarning dvigateli shu yerda sinaladi.",
-      "labLink": "Maydonni ochish"
+      "labLink": "Maydonni ochish",
+      "turnHint": "Orol oʻzi aylanadi. Burish uchun uni torting.",
+      "islandShare": "{done} / {total}",
+      "seeds": "Yashirilgan urugʻlar: {found} / {total}",
+      "seedsDone": "Barcha urugʻlar topildi: orolda oltin daraxt oʻsmoqda"
     },
     "shell": {
       "start": "Oʻynash",
@@ -1417,5 +1268,149 @@
       "physicsFixed": "Bu oʻyinda fizikani bosqich belgilaydi: gravitatsiya {gravity}, sakrash {jump}.",
       "physicsNote": "Dunyo sekundiga 60 marta hisoblanadi, shuning uchun fizika har qanday qurilmada bir xil."
     }
+  },
+  "Guide": {
+    "label": "Yoʻlboshlovchi",
+    "ask": "Chiroqchadan soʻrash",
+    "call": "Chiroqchani chaqirish",
+    "close": "Yopish",
+    "more": "Yana",
+    "hide": "Meni yashirish",
+    "seed": "Yashirilgan urugʻ",
+    "hello": {
+      "morning": "Xayrli tong! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "day": "Xayrli kun! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "evening": "Xayrli kech! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "night": "Uyqu kelmayaptimi? Men Chiroqchaman, tuni bilan yonaman. Maslahat kerak boʻlsa, meni bosing."
+    },
+    "news": {
+      "won": "Uddaladingiz! Zaldagi orolingizda hayot biroz koʻpaydi.",
+      "boss": "Boss yengildi! Zalga qarang: u yerda yangi bino qad rostladi.",
+      "wrong": "Ozgina qoldi. Meni bosing, yoʻl koʻrsatuvchi savol beraman.",
+      "seed": "Urugʻ topdingiz! Ular beshta, har biri boshqa sahifada yashiringan.",
+      "allSeeds": "Beshala urugʻ ham topildi! Zaldagi orolingiz oʻrtasida oltin daraxt oʻsib chiqdi.",
+      "konami": "Eski kod hali ham ishlaydi! Chiroqlar bayrami: oʻn soniyada butun bir kun oʻtadi.",
+      "knocks": "Taq-taq! Logotip siri: undagi toʻrt shakl toʻrt oʻyinni bildiradi. Saytda yana beshta urugʻ yashiringan.",
+      "tour": "Bemalol oʻtiring, hozir hammasini koʻrsataman!"
+    },
+    "tips": {
+      "home": {
+        "one": "Istalgan orolni bosing: u toʻxtaydi va nimani oʻrgatishini aytadi.",
+        "two": "Orollardagi yorugʻlik derazangiz ortidagi bilan bir xil: ertalab pushti, kechqurun tillarang.",
+        "three": "Vaqt kammi? Yuqoridagi “60 soniya” tugmasi barcha oʻyinlarni oʻzi koʻrsatadi."
+      },
+      "hall": {
+        "one": "Toʻrtala oʻyin ham noldan boshlanadi. Qaysi biridan boshlashni bilmasangiz, shaharni sinab koʻring.",
+        "two": "Pastdagi orolni sichqoncha bilan aylantirish mumkin. Har bir missiyadan keyin unda yangi narsa paydo boʻladi.",
+        "three": "Oʻyinlarni istalgan tartibda oʻynang va yarmida toʻxtating: hammasi saqlanadi."
+      },
+      "lab": {
+        "one": "Yugurish: W A S D. Sakrash: boʻsh joy tugmasi. Kamera sichqoncha bilan buriladi.",
+        "two": "Boʻsh joy tugmasini bosib tursangiz, sakrash uzunroq boʻladi.",
+        "three": "Sekin ishlayaptimi? Sozlamalarda past sifat bor."
+      },
+      "web": {
+        "one": "Siz yozgan har bir teg binoga aylanadi.",
+        "two": "Muharrir ostidagi roʻyxat nima toʻgʻri ekanini oʻzi belgilab boradi.",
+        "three": "Shaharni sichqoncha bilan aylantirib, har tomondan koʻrish mumkin."
+      },
+      "ai": {
+        "one": "Neyrotarmoq misollardan oʻrganadi. Misol yomon boʻlsa, oʻquvchi ham yomon.",
+        "two": "“Kapot ostidagi kod”ni oching: slayderlaringiz aynan shuni bajaradi.",
+        "three": "Tarmoq xato qildimi? Misollarida nima yetishmaganiga qarang."
+      },
+      "backend": {
+        "one": "Posilka — bu soʻrov, ombor esa — server.",
+        "two": "Navbat oʻsayotgan boʻlsa, eng sekin joyni qidiring.",
+        "three": "Haqiqiy server kodini koʻrish uchun “Kapot ostidagi kod”ni oching."
+      },
+      "game-dev": {
+        "one": "Har safar bitta sonni oʻzgartiring, shunda uning taʼsiri koʻrinadi.",
+        "two": "Debug tugmasi jismlar chegarasini va sakrash yoʻlini koʻrsatadi.",
+        "three": "Yaxshi sakrash qoʻl bilan his qilinadi: botsiz, oʻzingiz oʻynab koʻring."
+      },
+      "worlds": {
+        "one": "Avval ustozni tinglang, keyin yeching: kerakli hamma narsa oʻsha yerda.",
+        "two": "Maslahatlar bepul. Bemalol oching.",
+        "three": "Topshiriq ostidagi dars havolasi shu mavzuni batafsilroq tushuntiradi."
+      },
+      "lessons": {
+        "one": "Dars — oʻyinlar uchun maʼlumotnoma. Bir boʻlagini oʻqing va oʻyinda sinab koʻring.",
+        "two": "Topshiriqlardagi kod brauzerning oʻzida tekshiriladi, hech narsa buzilmaydi.",
+        "three": "Natijalar shu brauzerda saqlanadi. Pochta faqat boshqa qurilmada davom ettirish uchun kerak."
+      }
+    }
+  },
+  "Tour": {
+    "open": "60 soniya",
+    "openLabel": "Sayt bilan 60 soniyada tanishuv",
+    "pause": "Namoyishni toʻxtatish",
+    "resume": "Namoyishni davom ettirish",
+    "next": "Keyingisi",
+    "close": "Namoyishni yopish",
+    "slides": {
+      "carousel": {
+        "kicker": "Play-Learn",
+        "title": "Oʻynab oʻrganiladigan IT",
+        "text": "Toʻrt yoʻnalish, toʻrt orol. Ulardagi yorugʻlik derazangiz ortidagi vaqt bilan birga oʻzgaradi."
+      },
+      "web": {
+        "kicker": "Veb-dasturlash",
+        "title": "Koddan qurilgan shahar",
+        "text": "Teg bino quradi, CSS uni boʻyab, koʻchani tekislaydi, JavaScript esa chiroqlarni yoqadi."
+      },
+      "ai": {
+        "kicker": "Sunʼiy intellekt",
+        "title": "Neyro-Oʻrmon",
+        "text": "Haqiqiy neyrotarmoq brauzerning oʻzida oʻrganadi, jonivorlar esa uni mevalarda sinab koʻradi."
+      },
+      "backend": {
+        "kicker": "Backend",
+        "title": "Ombor-Server",
+        "text": "Posilkalar — bu soʻrovlar. Marshrutlar, kesh va balanslagich Qora jumaga dosh beradi."
+      },
+      "game-dev": {
+        "kicker": "Oʻyin dasturlash",
+        "title": "Dunyolar ustaxonasi",
+        "text": "Gravitatsiya, sakrash va toʻqnashuvlar sizning kodingizda, oxirida esa havolali oʻz oʻyiningiz."
+      },
+      "island": {
+        "kicker": "Umumiy orol",
+        "title": "Koʻzga koʻrinadigan natija",
+        "text": "Har bir missiya daraxt, uy yoki chiroq qoʻshadi. Toʻrt oʻyin butun bir shahar quradi."
+      }
+    },
+    "end": {
+      "title": "Endi navbat sizniki",
+      "text": "Oʻrnatish ham, roʻyxatdan oʻtish ham shart emas. Birinchi missiya bir necha daqiqa oladi.",
+      "play": "Oʻyin tanlash",
+      "again": "Yana koʻrsatish"
+    }
+  },
+  "Leaders": {
+    "title": "Oʻyin jadvali",
+    "hallTitle": "Kim eng uzoqqa yetdi",
+    "lead": "Koʻproq missiya bajargan yuqorida turadi, teng boʻlsa, kamroq vaqt oʻynagan. Roʻyxatdan oʻtish shart emas, taxallus kifoya.",
+    "choose": "Oʻyinni tanlash",
+    "place": "Oʻrin",
+    "name": "Taxallus",
+    "missions": "Missiyalar",
+    "time": "Vaqt",
+    "of": "{total} dan {done}",
+    "minutes": "{minutes} daq",
+    "moment": "< 1 daq",
+    "you": "bu siz",
+    "empty": "Hozircha bu yerda hech kim yoʻq. Birinchi qatorni egallang!",
+    "local": "Bu saytda umumiy jadval hali ulanmagan, shuning uchun faqat shu brauzerdagi natija koʻrinadi.",
+    "failed": "Jadval hozir javob bermayapti. Oʻyindagi yutuqlaringiz baribir saqlanadi.",
+    "retry": "Qayta urinish",
+    "playFirst": "Birinchi missiyani bajaring, shunda bu yerga taxallusingizni yozishingiz mumkin boʻladi.",
+    "nameLabel": "Taxallusingiz",
+    "join": "Jadvalga qoʻshilish",
+    "rename": "Taxallusni saqlash",
+    "leave": "Meni olib tashlash",
+    "badName": "Taxallus 2–16 belgidan iborat: harflar, raqamlar, boʻsh joy, chiziqcha. Qoʻpol soʻzlarsiz.",
+    "joined": "Tayyor, {name}! Endi jadval oʻzi yangilanadi.",
+    "left": "Siz endi jadvalda yoʻqsiz."
   }
 }

@@ -219,7 +219,7 @@ export type ForestMission =
 export type OraclePhrase = { text: string; intent: OracleIntent };
 
 // The Oracle Tree's words in one language.
-export type OracleWords = {
+type OracleWords = {
   // The cards the learner sorts; `intent` is the truth the hints and the replay lean on.
   phrases: readonly OraclePhrase[];
   // The twelve questions the creatures ask, never trained on.

@@ -1,12 +1,22 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { type ReactNode, type RefObject, useCallback, useMemo, useRef, useState } from "react";
+import {
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import type { Spin } from "@/components/three/play/shared-island";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { usePlaySettingsReady } from "@/hooks/use-play-settings";
 import type { IslandSlug } from "@/lib/game/islands";
 import type { HallParts } from "@/lib/play/hall";
+import type { HallShares } from "@/lib/play/town";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 
@@ -92,12 +102,58 @@ export function PreviewScene({ island, hoveredRef, picture }: PreviewProps) {
   );
 }
 
-export function SharedIslandScene({ parts, picture }: { parts: HallParts; picture: ReactNode }) {
+// Radians the island turns for a pixel of drag.
+const DRAG = 0.008;
+
+type SharedIslandSceneProps = {
+  parts: HallParts;
+  shares: HallShares;
+  hasTree: boolean;
+  picture: ReactNode;
+};
+
+// The shared island, which turns by itself and follows a drag; a page still scrolls under a finger
+// that moves up or down.
+export function SharedIslandScene({ parts, shares, hasTree, picture }: SharedIslandSceneProps) {
+  const spinRef = useRef<Spin>({ angle: -0.35, speed: 0, isHeld: false });
+  const held = useRef({ x: 0, at: 0 });
+  const release = () => {
+    spinRef.current.isHeld = false;
+  };
+
   return (
-    <HallScene name="shared-island" className="aspect-4/3 w-full" picture={picture}>
-      {({ isStill, onReady, onFail }) => (
-        <SharedIsland parts={parts} isStill={isStill} onReady={onReady} onFail={onFail} />
-      )}
-    </HallScene>
+    <div
+      data-cursor-object
+      className="cursor-grab touch-pan-y active:cursor-grabbing"
+      onPointerDown={(event: PointerEvent<HTMLDivElement>) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        held.current = { x: event.clientX, at: event.timeStamp };
+        spinRef.current.isHeld = true;
+        spinRef.current.speed = 0;
+      }}
+      onPointerMove={(event: PointerEvent<HTMLDivElement>) => {
+        const spin = spinRef.current;
+        if (!spin.isHeld) return;
+        const turn = (event.clientX - held.current.x) * DRAG;
+        const seconds = Math.max(0.008, (event.timeStamp - held.current.at) / 1000);
+        spin.angle += turn;
+        spin.speed = Math.max(-4, Math.min(4, turn / seconds));
+        held.current = { x: event.clientX, at: event.timeStamp };
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+    >
+      <HallScene name="shared-island" className="aspect-4/3 w-full" picture={picture}>
+        {(state) => (
+          <SharedIsland
+            parts={parts}
+            shares={shares}
+            hasTree={hasTree}
+            spinRef={spinRef}
+            {...state}
+          />
+        )}
+      </HallScene>
+    </div>
   );
 }

@@ -1,18 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // The games' shared kit (step G0 of docs/superpowers/specs/2026-12-11-redesign-design.md), its
-  // 3D parts and the tile row, the girih star and the annotation, lands before the games that use
-  // it (steps L1, C1, F5 to F8, W6 to W9 and K9 to K12). Until one of them imports a part, the part
-  // is an entry of its own; take each out of this list once it has a user.
-  "entry": [
-    "components/three/kit/*.tsx",
-    "components/games/annotation.tsx",
-    "components/games/girih-star.tsx",
-    "components/games/tile-row.tsx",
-    // World Workshop's runner (lib/games/workshop/runner.ts, with its worker and the sandbox's
-    // compileSource) lands before the Workshop's stage imports it (step K8); take it out then.
-    "lib/games/workshop/runner.ts",
-  ],
   // The lesson page imports each lesson's theory by a path it builds from the address
   // (app/[locale]/tracks/[slug]/[lesson]/page.tsx), which static analysis cannot follow.
   "ignore": ["content/*/**/*.mdx"],

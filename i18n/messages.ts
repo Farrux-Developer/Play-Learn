@@ -7,10 +7,12 @@ import type { Messages } from "next-intl";
 // of the lesson page and of the game are most of all there is, so each of those pages adds its
 // own (components/page-messages.tsx), and no other page carries them.
 export const layoutNamespaces = [
+  "Guide",
   "LocaleSwitcher",
   "RouteError",
   "Sync",
   "Theme",
+  "Tour",
   "Tracks",
 ] as const satisfies readonly (keyof Messages)[];
 
@@ -39,12 +41,13 @@ export const islandNamespaces = [
   "GameKit",
   "Blocks",
   "Hints",
+  "Leaders",
   "Lesson",
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
 // The hall of the 3D games.
-export const hallNamespaces = ["Play"] as const satisfies readonly (keyof Messages)[];
+export const hallNamespaces = ["Play", "Leaders"] as const satisfies readonly (keyof Messages)[];
 
 // The 3D games' engine (components/play/game-shell.tsx). A game's page brings these in every
 // language, so that the language changes while the game runs.

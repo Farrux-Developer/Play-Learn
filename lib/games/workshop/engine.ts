@@ -1,6 +1,6 @@
 // The engine of World Workshop (docs/superpowers/specs/2026-12-11-world-workshop-design.md,
 // section 4): the hero, the lantern robot, on a level of solids, seen from the side, stepped at a
-// fixed rate. It grew out of Physics Lab's physics (lib/games/game-dev/physics.ts, copied, not
+// fixed rate. It grew out of Physics Lab's physics (the game before this one, copied, not
 // moved), whose courses it plays the same, number for number. Plain arithmetic without imports but
 // the level format, so a worker runs it with the learner's code and Node runs it in the tests; the
 // same level, rules and input give the same run everywhere.
@@ -31,12 +31,12 @@ export type Input = { left: boolean; right: boolean; jump: boolean };
 export type Move = (body: Body, input: Input, dt: number) => void;
 
 // What a driver sees at the start of a tick.
-export type View = Readonly<Body> & { tick: number; t: number; deaths: number };
+type View = Readonly<Body> & { tick: number; t: number; deaths: number };
 
 // Who holds the keys: a recorded run, Physics Lab's ghost, a bot. `idle` says, after a tick,
 // whether the driver will press nothing more, so the run may end at rest; without it, a tick
 // without keys is idle.
-export type Driver = { keys: (view: View) => Keys; idle?: (tick: number) => boolean };
+type Driver = { keys: (view: View) => Keys; idle?: (tick: number) => boolean };
 
 // Makes a fresh driver for each run, at the run's steps a second, so one `Drive` plays any number
 // of runs.
@@ -47,7 +47,7 @@ export const HALF_WIDTH = 0.3;
 export const HEIGHT = 0.8;
 // A jump that peaks with the feet within this of the top of a solid the hero presses against climbs
 // onto it (the mantle).
-export const LEDGE_GRAB = 0.1;
+const LEDGE_GRAB = 0.1;
 // An enemy's size, round the middle of its feet.
 export const ENEMY_HALF_WIDTH = 0.3;
 export const ENEMY_HEIGHT = 0.6;
@@ -70,7 +70,7 @@ const EPSILON = 1e-6;
 const NO_KEYS: Keys = { left: false, right: false, jump: false };
 
 // A crate as it moves: its left side, its bottom and its speeds.
-export type CrateState = { x: number; y: number; vx: number; vy: number; onGround: boolean };
+type CrateState = { x: number; y: number; vx: number; vy: number; onGround: boolean };
 
 // One moment of a run, for drawing it and judging it. `crates` only on a level that has them.
 export type Frame = {
@@ -155,6 +155,16 @@ export type Options = {
   push?: { mass: number; force: number };
   // Whether to keep every frame; a sweep of many runs keeps none.
   frames?: boolean;
+};
+
+// A run as it stands between two ticks, for a page that plays it live: the engine's own objects,
+// the same ones every time, to be read and never changed.
+export type Live = {
+  readonly body: Readonly<Body>;
+  readonly crates: readonly Readonly<CrateState>[];
+  // The coins taken, by their index in the level.
+  readonly taken: ReadonlySet<number>;
+  readonly deaths: readonly Death[];
 };
 
 export const colliderOf = (solid: Solid): Box => solid.collider ?? solid.mesh;
@@ -268,16 +278,31 @@ function respawnOf(level: WorkshopLevel, checkpoint: number | null): { x: number
 const sameKeys = (a: Keys, b: Keys) =>
   a.left === b.left && a.right === b.right && a.jump === b.jump;
 
-// Plays `level` at `options.rate` steps a second: `drive` holds the keys, `rules` (or the learner's
-// `options.move`) moves the hero, and the engine collides it with the solids and the crates, takes
-// coins, kills on spikes, enemies and falls, and ends the run. A move that throws stops the run
-// with its error, which the caller reports.
+// Plays `level` at `options.rate` steps a second, to its end: see `play`.
 export function simulate(
   level: WorkshopLevel,
   rules: Rules,
   drive: Drive,
   options: Options = {},
 ): Run {
+  const run = play(level, rules, drive, options);
+  for (;;) {
+    const step = run.next();
+    if (step.done) return step.value;
+  }
+}
+
+// Plays `level` one tick at a time: `drive` holds the keys, `rules` (or the learner's
+// `options.move`) moves the hero, and the engine collides it with the solids and the crates, takes
+// coins, kills on spikes, enemies and falls, and ends the run. It stops before each tick and goes on
+// when it is asked for the next, so a person can hold the keys too. A move that throws stops the run
+// with its error, which the caller reports.
+export function* play(
+  level: WorkshopLevel,
+  rules: Rules,
+  drive: Drive,
+  options: Options = {},
+): Generator<Live, Run, undefined> {
   const rate = options.rate ?? TICK_RATE;
   const dt = 1 / rate;
   const move = options.move ?? movement(rules);
@@ -325,7 +350,9 @@ export function simulate(
   let ending: Ending = "timeout";
   const steps = Math.round((options.maxSeconds ?? MAX_SECONDS) * rate);
   let ticks = 0;
+  const live: Live = { body, crates, taken, deaths };
   for (let tick = 0; tick < steps; tick++) {
+    yield live;
     ticks = tick + 1;
     const t = ticks * dt;
     const keys = driver.keys({ ...body, tick, t: tick * dt, deaths: deaths.length });
@@ -636,7 +663,7 @@ export function replay(script: InputScript, scriptRate = TICK_RATE): Drive {
 // fills its cell; a coin sits in its middle; a spike is its bottom half, so it stands on a
 // platform's top. Lamps and cameras are scenery, with nothing to collide with.
 export const PLATFORM_LENGTH = 2;
-export const PLATFORM_THICKNESS = 0.5;
+const PLATFORM_THICKNESS = 0.5;
 
 export function boxOfPiece(piece: Piece): Box | null {
   const { column: left, row: bottom } = piece;
