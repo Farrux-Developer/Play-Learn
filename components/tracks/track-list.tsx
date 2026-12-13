@@ -25,7 +25,7 @@ function TrackCard({ track, number, headingLevel }: TrackCardProps) {
 
   return (
     // A tile with its direction's band across the top. The whole tile is the link to the track:
-    // its border turns gilt and it rises by 2 px, and nothing else moves.
+    // its border turns wood and it rises by 2 px, and nothing else moves.
     <li
       className={cn(
         cardVariants({ surface: "band", interactive: true }),
@@ -33,7 +33,7 @@ function TrackCard({ track, number, headingLevel }: TrackCardProps) {
         dir,
       )}
     >
-      {/* The folio, the direction's glyph, and the arrow that turns gilt with the border. */}
+      {/* The folio, the direction's glyph, and the arrow that turns wood with the border. */}
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className="text-label text-muted-foreground tabular-nums">
           {String(number).padStart(2, "0")}
@@ -42,7 +42,7 @@ function TrackCard({ track, number, headingLevel }: TrackCardProps) {
         <Icon aria-hidden="true" className="size-6 text-dir-ink" />
         <ArrowUpRight
           aria-hidden="true"
-          className="size-5 text-muted-foreground group-hover:text-gilt"
+          className="size-5 text-muted-foreground group-hover:text-wood"
         />
       </div>
       <div className="flex flex-col gap-2">

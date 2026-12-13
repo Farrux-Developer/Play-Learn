@@ -42,7 +42,7 @@ export function TrackTiles({ title, modules }: TrackTilesProps) {
                 data-done={isDone(id)}
                 className={cn(
                   "size-3.5 rounded-xs border",
-                  isDone(id) ? "border-dir-ink bg-dir shadow-glaze" : "border-muted-foreground",
+                  isDone(id) ? "border-dir-ink bg-dir shadow-clay" : "border-muted-foreground",
                 )}
               />
             ))}

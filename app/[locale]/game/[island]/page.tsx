@@ -56,7 +56,7 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
 
   return (
     <PageShell>
-      <PageHeader folio={tHeader("games")}>
+      <PageHeader folio={tHeader("learn")}>
         <Breadcrumbs
           items={[
             { label: t("host.islands"), href: "/game" },

@@ -7,22 +7,20 @@ import { ru } from "@/tests/e2e/helpers/site";
 
 const web = worldsIn("ru")[0];
 
-test("the header leads to the games and to the reference", async ({ page }) => {
+test("the header leads home and to the games", async ({ page }) => {
   await page.goto(ru("/"));
   const header = page.getByRole("navigation", { name: "Основная навигация" });
 
-  await expect(header.getByRole("link", { name: "Игры", exact: true })).toHaveAttribute(
+  await expect(header.getByRole("link", { name: "Главная", exact: true })).toHaveAttribute(
+    "href",
+    "/ru",
+  );
+  await expect(header.getByRole("link", { name: "Учиться", exact: true })).toHaveAttribute(
     "href",
     "/ru/game",
   );
-  await expect(header.getByRole("link", { name: "Справочник", exact: true })).toHaveAttribute(
-    "href",
-    "/ru/tracks",
-  );
-  // The worlds are reached from the reference and from each lesson, not from the header.
-  await expect(header.getByRole("link", { name: "Учиться", exact: true })).toHaveCount(0);
-  await expect(header.getByRole("link", { name: "Игра", exact: true })).toHaveCount(0);
-  await expect(header.getByRole("link", { name: "Треки", exact: true })).toHaveCount(0);
+  // The reference stays on the site, but the header no longer leads to it.
+  await expect(header.getByRole("link", { name: "Справочник", exact: true })).toHaveCount(0);
 });
 
 test("the hero's button starts the games", async ({ page }) => {

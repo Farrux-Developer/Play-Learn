@@ -7,6 +7,7 @@ import { worldsIn } from "@/content/worlds";
 import type { WebChallenge } from "@/content/world-schema";
 import { meanColorAt } from "@/tests/e2e/helpers/color";
 import { ru } from "@/tests/e2e/helpers/site";
+import { startIn } from "@/tests/e2e/helpers/theme";
 
 const [, styles] = worldsIn("ru")[0].levels;
 const box = (page: Page) => page.getByTestId("level-scene");
@@ -40,6 +41,7 @@ test("the scene takes over from the picture, and the box keeps its size", async 
 });
 
 test("the theme changes the sky on the same canvas", async ({ page }) => {
+  await startIn(page, "dark");
   await page.goto(ru(`/play/web/${styles.slug}`));
   await startScene(page);
   const handle = await canvas(page).elementHandle();

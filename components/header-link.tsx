@@ -5,18 +5,18 @@ import { useSyncExternalStore } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type HeaderLinkProps = {
-  href: "/game" | "/tracks";
+  href: "/" | "/game";
   children: ReactNode;
 };
 
 const className =
-  "link-underline flex min-h-11 min-w-11 items-center justify-center text-sm whitespace-nowrap text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground";
+  "link-underline flex min-h-11 min-w-11 items-center justify-center text-sm font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground";
 
 // A link of the header that says, once the page is in the browser, whether it leads to the part of
-// the site that is open: its gilt line stays drawn and its words take the text's own colour.
+// the site that is open: its wood line stays drawn and its words take the text's own colour.
 function CurrentAwareLink({ href, children }: HeaderLinkProps) {
   const pathname = usePathname();
-  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+  const isCurrent = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 
   return (
     <Link href={href} aria-current={isCurrent ? "page" : undefined} className={className}>

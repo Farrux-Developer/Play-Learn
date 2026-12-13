@@ -125,7 +125,7 @@ export function GirihStar({
             y={-INNER * 0.8}
             width={INNER * 1.6}
             height={INNER * 1.6}
-            className={cn("text-gilt", isClosing && "star-segment")}
+            className={cn("text-wood", isClosing && "star-segment")}
             style={isClosing ? delay(count) : undefined}
           />
         ) : (

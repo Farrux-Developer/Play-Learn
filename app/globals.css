@@ -7,143 +7,145 @@
    class on <html> before the page paints; the variant matches the root itself and everything in it. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens, in oklch, once for each theme: Koshin, the glazed tile. `:root` is the day, ganch
-   (the white plaster of a courtyard) with lapis ink; `.dark` is the night, lapis with bone text.
-   The night is the default. The language behind them is section 2 of
-   docs/superpowers/specs/2026-12-11-redesign-design.md. tests/app/theme-contrast.test.ts holds every
-   text pair to 4.5:1 in both themes, and the focus ring to 3:1.
+/* Design tokens, in oklch, once for each theme: a warm diorama, like a well-made board game under
+   soft daylight. Matte clay, wood and plastic; rounded forms; soft shadows; nothing glows. `:root`
+   is the day, sand and cream with graphite ink, and the default; `.dark` is the evening, warm
+   graphite with cream text. See docs/superpowers/specs/2026-12-13-diorama-design-system.md.
+   tests/app/theme-contrast.test.ts holds every text pair to 4.5:1 in both themes, and the focus
+   ring to 3:1.
 
-   Colour has a strict job list. The four directions own the chromatic colour (their islands, tile
-   bands and swatches). Gilt is the one accent: keylines, the focus ring, the active state, the
-   khatam mark, and never a fill behind text. The status colours mean status and nothing else, and
-   always come with a shape and a word. Everything else is neutral. */
+   Colour has a strict job list. The four directions own the chromatic colour: coral (Web), deep
+   teal (AI), amber (Backend), moss (Game Dev). Wood is the one accent: keylines, the focus ring,
+   the active state. The status colours mean status and always come with a shape and a word.
+   Everything else is warm neutral. */
 :root {
   color-scheme: light;
 
-  /* Neutrals: ganch, and the lapis ink written on it. */
-  --background: oklch(0.97 0.012 85);
-  --foreground: oklch(0.24 0.035 262);
-  --card: oklch(0.995 0.004 85);
+  /* Neutrals: cream paper, sand, and graphite ink. */
+  --background: oklch(0.955 0.02 82);
+  --foreground: oklch(0.28 0.014 60);
+  --card: oklch(0.983 0.012 85);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.93 0.016 82);
-  --muted-foreground: oklch(0.46 0.03 262);
+  --muted: oklch(0.918 0.028 80);
+  --muted-foreground: oklch(0.45 0.025 60);
   /* A surface under the pointer. */
-  --accent: oklch(0.945 0.014 82);
+  --accent: oklch(0.93 0.026 80);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.24 0.035 262 / 14%);
-  --input: oklch(0.24 0.035 262 / 22%);
+  --border: oklch(0.28 0.014 60 / 13%);
+  --input: oklch(0.28 0.014 60 / 24%);
 
-  /* The glazed key: a neutral tile that no direction owns, lapis ink by day. Its base is the static
-     block the face sits on and presses into; it carries no text. */
-  --primary: oklch(0.26 0.04 262);
-  --primary-foreground: oklch(0.98 0.008 85);
-  --primary-base: oklch(0.14 0.03 262);
-  /* A neutral second button. */
-  --secondary: oklch(0.93 0.016 82);
+  /* The clay key: graphite matte plastic by day. Its base is the static block the face sits on
+     and presses into; it carries no text. */
+  --primary: oklch(0.31 0.015 60);
+  --primary-foreground: oklch(0.97 0.014 85);
+  --primary-base: oklch(0.19 0.012 60);
+  --secondary: oklch(0.915 0.032 78);
   --secondary-foreground: var(--foreground);
 
-  /* Gilt, the site's one accent, and the focus ring drawn in it. */
-  --gilt: oklch(0.5 0.1 75);
-  --ring: var(--gilt);
+  /* Wood, the site's one accent, and the focus ring drawn in it. */
+  --wood: oklch(0.49 0.085 58);
+  --ring: var(--wood);
 
-  /* Status: pistachio, citron, pomegranate; darker by day, so that they read as text. lib/design-
-     tokens.ts mirrors the night's for the 3D scenes, and a test keeps the two in step. */
-  --success: oklch(0.47 0.11 150);
-  --warning: oklch(0.5 0.12 55);
-  --destructive: oklch(0.48 0.18 22);
-  --success-foreground: oklch(0.98 0.008 85);
-  --warning-foreground: oklch(0.98 0.008 85);
+  /* Status: leaf, honey, brick. lib/design-tokens.ts mirrors the evening's for the 3D scenes,
+     and a test keeps the two in step. */
+  --success: oklch(0.47 0.095 145);
+  --warning: oklch(0.5 0.1 62);
+  --destructive: oklch(0.47 0.15 27);
+  --success-foreground: oklch(0.98 0.01 85);
+  --warning-foreground: oklch(0.98 0.01 85);
 
-  /* The glaze of a resting tile: light caught on its top edge, a hairline of shade under it. */
-  --glaze-light: oklch(1 0 0 / 60%);
-  --glaze-dark: oklch(0.24 0.035 262 / 16%);
-  /* The girih pattern, where it is structural: behind the hero's stage, cut into the tile bands. */
-  --girih-opacity: 0.04;
+  /* Studio light on matte clay: caught on the top edge, shade gathered under the belly, and a
+     soft shadow in warm brown on the table below. */
+  --clay-light: oklch(1 0 0 / 70%);
+  --clay-dark: oklch(0.45 0.05 65 / 16%);
+  --clay-cast: oklch(0.42 0.06 60 / 26%);
+  --girih-opacity: 0.03;
 
   /* The four directions, the same in both themes: the top of an island, its side, and the rock
-     under it. Web is Samarkand turquoise, AI lapis, Backend Bukhara terracotta, Game Dev marigold.
-     lib/design-tokens.ts mirrors them for the 3D scenes, and a test keeps the two in step. */
-  --island-web: oklch(0.72 0.11 200);
-  --island-web-side: oklch(0.5 0.09 212);
-  --island-web-rock: oklch(0.34 0.05 228);
-  --island-ai: oklch(0.56 0.16 266);
-  --island-ai-side: oklch(0.4 0.14 267);
-  --island-ai-rock: oklch(0.27 0.07 268);
-  --island-backend: oklch(0.62 0.13 42);
-  --island-backend-side: oklch(0.46 0.11 38);
-  --island-backend-rock: oklch(0.32 0.06 36);
-  --island-game-dev: oklch(0.8 0.14 72);
-  --island-game-dev-side: oklch(0.58 0.13 55);
-  --island-game-dev-rock: oklch(0.4 0.08 48);
+     under it. lib/design-tokens.ts mirrors them for the 3D scenes, and a test keeps the two in
+     step. */
+  --island-web: oklch(0.72 0.12 35);
+  --island-web-side: oklch(0.56 0.11 32);
+  --island-web-rock: oklch(0.38 0.055 35);
+  --island-ai: oklch(0.55 0.08 205);
+  --island-ai-side: oklch(0.42 0.065 210);
+  --island-ai-rock: oklch(0.3 0.04 215);
+  --island-backend: oklch(0.8 0.125 80);
+  --island-backend-side: oklch(0.63 0.11 68);
+  --island-backend-rock: oklch(0.42 0.065 60);
+  --island-game-dev: oklch(0.63 0.085 130);
+  --island-game-dev-side: oklch(0.49 0.075 132);
+  --island-game-dev-rock: oklch(0.33 0.04 125);
   /* A direction as text: the one step of its colour that reads at 4.5:1 in this theme. */
-  --island-web-ink: oklch(0.45 0.09 210);
-  --island-ai-ink: oklch(0.45 0.15 266);
-  --island-backend-ink: oklch(0.47 0.12 40);
-  --island-game-dev-ink: oklch(0.48 0.11 60);
+  --island-web-ink: oklch(0.48 0.12 32);
+  --island-ai-ink: oklch(0.43 0.07 210);
+  --island-backend-ink: oklch(0.47 0.09 68);
+  --island-game-dev-ink: oklch(0.44 0.08 133);
 
-  /* The sky of the worlds' pictures and scenes: a misty dawn over the plaster, whose horizon is the
-     page, so that far things melt into it. */
-  --sky-top: oklch(0.92 0.02 240);
+  /* The sky of the worlds' pictures and scenes: a warm morning, whose horizon is the page. */
+  --sky-top: oklch(0.9 0.035 75);
   --sky-horizon: var(--background);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Lapis ink, not indigo: low chroma, with bone text. */
-  --background: oklch(0.18 0.025 262);
-  --foreground: oklch(0.95 0.015 85);
-  --card: oklch(0.215 0.028 262);
+  /* Warm graphite, the table in the evening, with cream text. */
+  --background: oklch(0.215 0.009 60);
+  --foreground: oklch(0.945 0.018 82);
+  --card: oklch(0.255 0.012 60);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.26 0.03 262);
-  --muted-foreground: oklch(0.8 0.025 85);
-  --accent: oklch(0.28 0.032 262);
+  --muted: oklch(0.292 0.014 60);
+  --muted-foreground: oklch(0.79 0.024 76);
+  --accent: oklch(0.31 0.016 60);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.95 0.015 85 / 12%);
-  --input: oklch(0.95 0.015 85 / 18%);
+  --border: oklch(0.945 0.018 82 / 12%);
+  --input: oklch(0.945 0.018 82 / 20%);
 
-  /* The glazed key in bone by night. */
-  --primary: oklch(0.93 0.02 85);
-  --primary-foreground: oklch(0.2 0.03 262);
-  --primary-base: oklch(0.7 0.025 85);
-  --secondary: oklch(0.28 0.03 262);
+  --primary: oklch(0.93 0.03 82);
+  --primary-foreground: oklch(0.24 0.012 60);
+  --primary-base: oklch(0.69 0.04 75);
+  --secondary: oklch(0.31 0.016 60);
   --secondary-foreground: var(--foreground);
 
-  --gilt: oklch(0.82 0.09 85);
-  --ring: var(--gilt);
+  --wood: oklch(0.79 0.08 68);
+  --ring: var(--wood);
 
-  --success: oklch(0.78 0.13 150);
-  --warning: oklch(0.86 0.13 95);
-  --destructive: oklch(0.74 0.16 15);
+  --success: oklch(0.79 0.1 145);
+  --warning: oklch(0.84 0.11 85);
+  --destructive: oklch(0.75 0.12 27);
   --success-foreground: var(--background);
   --warning-foreground: var(--background);
 
-  --glaze-light: oklch(0.95 0.015 85 / 6%);
-  --glaze-dark: oklch(0.08 0.02 262 / 40%);
-  --girih-opacity: 0.035;
+  --clay-light: oklch(0.95 0.018 82 / 8%);
+  --clay-dark: oklch(0.1 0.005 60 / 35%);
+  --clay-cast: oklch(0.08 0.005 60 / 55%);
+  --girih-opacity: 0.025;
 
-  --island-web-ink: oklch(0.8 0.1 200);
-  --island-ai-ink: oklch(0.78 0.1 266);
-  --island-backend-ink: oklch(0.78 0.1 42);
-  --island-game-dev-ink: oklch(0.84 0.12 75);
+  --island-web-ink: oklch(0.79 0.1 35);
+  --island-ai-ink: oklch(0.8 0.075 200);
+  --island-backend-ink: oklch(0.83 0.11 82);
+  --island-game-dev-ink: oklch(0.8 0.085 128);
 
-  /* A lapis night, deepening upward from the page's own colour at the horizon. */
-  --sky-top: oklch(0.13 0.03 262);
+  --sky-top: oklch(0.17 0.01 60);
   --sky-horizon: var(--background);
 }
 
-/* Expose the tokens as Tailwind utilities: bg-primary, text-gilt, font-heading, shadow-glaze... */
+/* Expose the tokens as Tailwind utilities: bg-primary, text-wood, font-heading, shadow-clay... */
 @theme inline {
-  /* next/font sets --font-inter and --font-unbounded in the root layout (app/fonts.ts). Unbounded,
-     at weight 500, sets the headings: its Latin has the Uzbek signs ʻ and ʼ, and it has Cyrillic.
-     Inter sets the text, and its tabular figures (`tabular-nums`) the counts and clocks. Code takes
-     the system's monospace, which covers Cyrillic comments. */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-unbounded), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* next/font sets --font-onest and --font-comfortaa in the root layout (app/fonts.ts). Comfortaa,
+     round as a moulded piece, sets the headings at weight 700; Onest sets the text, and its
+     tabular figures (`tabular-nums`) the counts and clocks. Both have the Uzbek signs ʻ and ʼ and
+     Cyrillic. Code takes the system's monospace, which covers Cyrillic comments. */
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-comfortaa), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+
+  /* One spacing scale, in steps of 4 px: `p-1` is one step. */
+  --spacing: 0.25rem;
 
   /* A major third on a 16 px base, fluid from a phone to a desktop without a breakpoint. */
   --text-display: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
@@ -159,9 +161,12 @@
   --text-label--line-height: 1.4;
   --text-label--letter-spacing: 0.12em;
 
-  /* Motion is a turning astrolabe: measured, with no bounce and no overshoot. Hover takes 120 ms,
-     an entrance 200 ms, both on this curve. */
-  --ease-astrolabe: cubic-bezier(0.2, 0, 0, 1);
+  /* Two curves, neither overshooting: `soft` settles like a piece set down (entrances, hover),
+     `press` for what answers a finger. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
+  /* The turn of a 3D camera or model (lib/scene-kit/ease.ts draws the same curve). */
+  --ease-turn: cubic-bezier(0.2, 0, 0, 1);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -174,7 +179,7 @@
   --color-primary-base: var(--primary-base);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
-  --color-gilt: var(--gilt);
+  --color-wood: var(--wood);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -208,12 +213,13 @@
   --color-island-game-dev-side: var(--island-game-dev-side);
   --color-island-game-dev-rock: var(--island-game-dev-rock);
 
-  /* Two shadows, and Tailwind's own scale cleared. A resting surface is glazed: light on its top
-     edge, a hairline of shade under it. A popover, a menu or a callout is lifted: one soft drop in
-     the ink's hue. */
+  /* Two shadows, and Tailwind's own scale cleared. `clay`, a resting piece: lit from above,
+     shaded below, casting softly on the table. `lifted`, a piece picked up: a popover, a modal. */
   --shadow-*: initial;
-  --shadow-glaze: inset 0 1px 0 var(--glaze-light), 0 1px 0 var(--glaze-dark);
-  --shadow-lifted: 0 1px 0 var(--glaze-dark), 0 16px 32px -12px var(--glaze-dark);
+  --shadow-clay:
+    inset 0 1px 0 var(--clay-light), inset 0 -2px 0 var(--clay-dark),
+    0 10px 22px -14px var(--clay-cast);
+  --shadow-lifted: inset 0 1px 0 var(--clay-light), 0 28px 48px -20px var(--clay-cast);
 
   /* Two widths for the whole site. The header and every page share `max-w-page`, so their edges
      line up; text that is read at length, lesson theory, stays within `max-w-reading`. */
@@ -222,10 +228,10 @@
 
   /* Radii: `rounded-xs` inline code, `rounded-sm` chips, fields and swatches, `rounded-tile` (a
      utility below) cards, panels, editors, buttons and HUDs, `rounded-none` rules and bands. No
-     other step exists: Tailwind's own scale is cleared, so `rounded-lg` and the rest make nothing. */
+     other step exists: Tailwind's own scale is cleared. */
   --radius-*: initial;
-  --radius-xs: 2px;
-  --radius-sm: 6px;
+  --radius-xs: 5px;
+  --radius-sm: 10px;
 }
 
 @layer base {
@@ -233,7 +239,7 @@
     @apply border-border;
   }
 
-  /* One focus indicator for everything that takes focus from the keyboard: a 2 px gilt outline,
+  /* One focus indicator for everything that takes focus from the keyboard: a 2 px wood outline,
      2 px out, at 3:1 or more on the background, the card and muted in both themes. An outline
      follows the element's radius and corner shape, so a bevelled tile gets a bevelled ring. A
      task's preview gets it while focus is inside the frame, which no selector can see
@@ -248,13 +254,11 @@
     @apply font-sans;
   }
 
-  /* Lucide's icons in the Koshin stroke: 1.5 wide, square caps, mitred joins, as the direction
-     glyphs and the khatam are drawn. CSS outranks the presentation attributes Lucide writes, so
-     every icon follows without a prop. */
+  /* Lucide's icons, as rounded as the pieces around them. */
   .lucide {
-    stroke-width: 1.5;
-    stroke-linecap: square;
-    stroke-linejoin: miter;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   body {
@@ -304,15 +308,15 @@
   h4,
   h5,
   h6 {
-    @apply font-heading font-medium;
+    @apply font-heading font-bold;
     letter-spacing: -0.01em;
     text-wrap: balance;
     /* A long Uzbek word breaks rather than widens its box. */
     overflow-wrap: anywhere;
   }
 
-  /* app/fonts.ts loads Unbounded at weight 500 alone. A heading that still asks for a heavier
-     weight keeps 500 rather than a bold the browser would smear out of it. */
+  /* app/fonts.ts loads Comfortaa at weight 700 alone. A heading that asks for another weight keeps
+     700 rather than one the browser would fake. */
   h1,
   h2,
   h3,
@@ -352,36 +356,13 @@
   --dir-ink: var(--island-game-dev-ink);
 }
 
-/* The tile: 12 px corners cut straight (`corner-shape: bevel`) where the browser can, a quieter
-   6 px round elsewhere, on purpose. Borders and focus rings follow the corner shape, which a
-   clip-path would cut off. */
+/* The piece: the generous round of a moulded game tile. */
 @utility rounded-tile {
-  border-radius: 6px;
-  @supports (corner-shape: bevel) {
-    border-radius: 12px;
-    corner-shape: bevel;
-  }
+  border-radius: 20px;
 }
 
-/* The thread: 3 px of the four islands' colours in equal, hard-stopped bands, across the very top
-   of the page. The site's signature line; it needs no script. */
-@utility thread {
-  block-size: 3px;
-  background-image: linear-gradient(
-    to right,
-    var(--island-web) 0 25%,
-    var(--island-ai) 25% 50%,
-    var(--island-backend) 50% 75%,
-    var(--island-game-dev) 75% 100%
-  );
-}
-
-/* The tile band (components/card.ts, `surface: "band"`): 6 px of the direction's colour across the
-   top of a card, with the girih cut into it: hairlines at 45° on a 12 px tile, crossing at the
-   band's middle, leave a row of elongated hexagons and small triangles, the border of a tile panel.
-   It is the top border of a layer laid over the card's own border box, so its ends follow the
-   card's corner shape and nothing needs clipping. It has no background, which axe would take for a
-   layer over the card's text. */
+/* A card's direction: a solid strip of its colour along the top edge, as a painted rim on a wooden
+   piece. It follows the card's round corners and lies over no text. */
 @utility tile-band {
   position: relative;
   &::before {
@@ -389,102 +370,80 @@
     position: absolute;
     inset: -1px;
     border-radius: inherit;
-    corner-shape: inherit;
-    border-top: 6px solid var(--dir, var(--gilt));
+    border-top: 7px solid var(--dir, var(--wood));
     pointer-events: none;
-    mask-image:
-      linear-gradient(45deg, #000 calc(50% - 0.6px), transparent 0 calc(50% + 0.6px), #000 0),
-      linear-gradient(-45deg, #000 calc(50% - 0.6px), transparent 0 calc(50% + 0.6px), #000 0);
-    mask-size: 12px 12px;
-    mask-position: 0 -3px;
-    mask-composite: intersect;
   }
 }
 
 /* A card that is a link as a whole rises by 2 px on hover and while focus is inside it; its border
-   turns gilt (components/card.ts). `transform`, not `translate`, which `.reveal` animates. It is the
+   turns wood (components/card.ts). `transform`, not `translate`, which `.reveal` animates. It is the
    box of the link stretched over the whole card (`after:absolute after:inset-0`). */
 @utility tile-rise {
   position: relative;
   @media (prefers-reduced-motion: no-preference) {
-    transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
     &:hover,
     &:focus-within {
-      transform: translateY(-2px);
+      transform: translateY(-4px);
     }
   }
 }
 
-/* The glazed key (components/ui/button.tsx, the primary button): a tile with a gilt keyline inside
-   its edge and light caught on its top, set on a static base 3 px below its face. Pressed, the face
-   travels 3 px onto the base, which stays where it is (it moves back by as much) and disappears
-   under the face; hovered, the keyline brightens. The face is the element's own background, so the
-   label's contrast is judged on it; the base and the bright keyline are drawn by shadows of empty
-   layers, which lie over no text. Under reduced motion the states change without travel. */
-@utility glazed-key {
+/* The clay key (components/ui/button.tsx, the primary button): a matte piece lit from above, set on
+   a static base 4 px below its face. Pressed, the face travels onto the base, which stays where it
+   is. The face is the element's own background, so the label's contrast is judged on it; the base
+   is drawn by a shadow of an empty layer, which lies over no text. `--mx` and `--my` are the pull
+   of the pointer (components/fx/pointer.tsx), 0 without it. */
+@utility clay-key {
   position: relative;
+  translate: var(--mx, 0px) var(--my, 0px);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--gilt) 45%, transparent),
-    inset 0 1px 0 var(--glaze-light);
-  &::before,
-  &::after {
+    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
+    inset 0 -3px 0 color-mix(in oklab, black 14%, transparent);
+  &::before {
     content: "";
     position: absolute;
+    inset: -1px;
     border-radius: inherit;
-    corner-shape: inherit;
+    box-shadow:
+      0 4px 0 var(--primary-base),
+      0 12px 20px -8px var(--clay-cast);
     pointer-events: none;
   }
-  &::before {
-    inset: -1px;
-    box-shadow: 0 3px 0 var(--primary-base);
-  }
-  &::after {
-    inset: 0;
-    box-shadow: inset 0 0 0 1px var(--gilt);
-    opacity: 0;
-  }
-  &:hover::after {
-    opacity: 1;
+  &:hover {
+    filter: brightness(1.08);
   }
   &:active {
-    translate: 0 3px;
+    translate: var(--mx, 0px) calc(var(--my, 0px) + 4px);
   }
   &:active::before {
-    translate: 0 -3px;
+    translate: 0 -4px;
     opacity: 0;
   }
   @media (prefers-reduced-motion: no-preference) {
-    /* The face travels onto its base in the same 120 ms that the base, which moves with the face,
-       travels back: the two cancel, and the base stays where it is. */
     & {
-      transition: translate 120ms cubic-bezier(0.2, 0, 0, 1);
+      transition: translate 140ms cubic-bezier(0.3, 0, 0.2, 1);
     }
     &::before {
       transition:
-        translate 120ms cubic-bezier(0.2, 0, 0, 1),
-        opacity 120ms cubic-bezier(0.2, 0, 0, 1);
-    }
-    &::after {
-      transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+        translate 140ms cubic-bezier(0.3, 0, 0.2, 1),
+        opacity 140ms cubic-bezier(0.3, 0, 0.2, 1);
     }
   }
 }
 
-/* What a skeleton is made of (components/ui/skeleton.tsx): ikat, a static stripe of soft-edged
-   bands in `muted`, feathered the way dyed warp threads are. */
+/* What a skeleton is made of (components/ui/skeleton.tsx): a matte block with soft ribs. */
 @utility ikat {
   background-color: var(--muted);
   background-image: repeating-linear-gradient(
     90deg,
-    transparent 0 12px,
-    color-mix(in oklab, var(--foreground) 5%, transparent) 16px 22px,
-    transparent 26px 30px,
-    color-mix(in oklab, var(--foreground) 3%, transparent) 31px 33px,
-    transparent 34px 40px
+    transparent 0 14px,
+    color-mix(in oklab, var(--foreground) 4%, transparent) 20px 26px,
+    transparent 32px 40px
   );
 }
 
-/* A gilt hairline under a link, drawn from the left on hover and focus, and kept drawn under the
+/* A wood hairline under a link, drawn from the left on hover and focus, and kept drawn under the
    link to the part of the site that is open: a scaled line, so nothing reflows. It sits 10 px
    under the middle of the box, below the descenders of a 14 px line. */
 @utility link-underline {
@@ -495,8 +454,9 @@
     left: 0;
     right: 0;
     top: calc(50% + 10px);
-    height: 1px;
-    background: var(--gilt);
+    height: 2px;
+    border-radius: 2px;
+    background: var(--wood);
     transform: scaleX(0);
     transform-origin: left;
   }
@@ -540,6 +500,18 @@
   .star-segment {
     animation: star-segment 200ms cubic-bezier(0.2, 0, 0, 1) both;
     animation-delay: calc(var(--i, 0) * 60ms);
+  }
+
+  /* A headline's lines rise one after another out of their own clip (components/fx/rise-lines.tsx;
+     `--i` is the line's place). */
+  .rise-line {
+    animation: rise-line 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms + 60ms);
+  }
+
+  /* The preloader's piece turns over while the page arrives. */
+  .piece-turn {
+    animation: piece-turn 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
   /* An entrance. Not `.fade-in`, which is tw-animate-css's own utility. */
@@ -589,33 +561,53 @@
   }
 }
 
+@keyframes rise-line {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes piece-turn {
+  from {
+    transform: rotateX(-24deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-24deg) rotateY(360deg);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
   }
 }
 
-/* Page transitions (components/fx/page-transition.tsx): a 160 ms cross-fade on the astrolabe's
-   curve, and nothing moves. React names the two pages by the classes `page-out` and `page-in`. */
+/* Page transitions (components/fx/page-transition.tsx): the old page fades, the new one settles
+   into place from a little below. React names the two by the classes `page-out` and `page-in`. */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(.page-out) {
-    animation: 160ms cubic-bezier(0.2, 0, 0, 1) both page-out;
+    animation: 180ms cubic-bezier(0.3, 0, 0.2, 1) both page-out;
   }
 
   ::view-transition-new(.page-in) {
-    animation: 160ms cubic-bezier(0.2, 0, 0, 1) both page-in;
+    animation: 360ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both page-in;
   }
 }
 
 @keyframes page-out {
   to {
     opacity: 0;
+    transform: translateY(-8px);
   }
 }
 
 @keyframes page-in {
   from {
     opacity: 0;
+    transform: translateY(16px);
   }
 }
 
@@ -624,5 +616,205 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* A modal settles onto the table (components/game/game-dialog.tsx and any <dialog>). */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+/* The custom cursor (lib/pointer.ts). The native one is hidden only while it is on, and never over
+   what needs it: a field, an editor, a frame or a modal. */
+html[data-cursor="on"],
+html[data-cursor="on"]
+  *:not(input, textarea, select, iframe, dialog, dialog *, [contenteditable="true"], .cm-editor *) {
+  cursor: none !important;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: none;
+  pointer-events: none;
+}
+
+html[data-cursor="on"] .cursor-dot,
+html[data-cursor="on"] .cursor-ring {
+  display: block;
+}
+
+.cursor-dot::before,
+.cursor-ring::before {
+  content: "";
+  position: absolute;
+  border-radius: 999px;
+  translate: -50% -50%;
+}
+
+.cursor-dot::before {
+  width: 10px;
+  height: 10px;
+  background: var(--foreground);
+  border: 2px solid var(--card);
+}
+
+.cursor-ring::before {
+  width: 34px;
+  height: 34px;
+  border: 2px solid color-mix(in oklab, var(--wood) 70%, transparent);
+}
+
+.cursor-ring[data-state="button"]::before {
+  scale: 1.45;
+  background: color-mix(in oklab, var(--wood) 18%, transparent);
+}
+
+.cursor-ring[data-state="card"]::before {
+  scale: 2;
+  border-color: color-mix(in oklab, var(--wood) 45%, transparent);
+}
+
+/* A 3D object: a dashed ring that says it can be turned. */
+.cursor-ring[data-state="object"]::before {
+  scale: 1.7;
+  border-style: dashed;
+  border-color: var(--wood);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-ring::before {
+    transition: scale 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* The preloader of the home page (components/preloader.tsx, lib/preloader.ts). */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  background: var(--background);
+  pointer-events: none;
+}
+
+html[data-preload] .preloader {
+  display: flex;
+}
+
+html[data-preload="leaving"] .preloader {
+  opacity: 0;
+}
+
+.preloader-stage {
+  perspective: 600px;
+}
+
+.piece {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-30deg);
+}
+
+.piece-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: var(--island-web);
+  box-shadow: inset 0 0 14px var(--island-web-side);
+}
+
+.piece-front {
+  transform: translateZ(36px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.piece-front i {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #2e2722;
+  border: 3px solid #fdf9f1;
+  box-sizing: content-box;
+}
+
+.piece-back {
+  transform: rotateY(180deg) translateZ(36px);
+  background: var(--island-ai);
+}
+
+.piece-right {
+  transform: rotateY(90deg) translateZ(36px);
+  background: var(--island-backend);
+}
+
+.piece-left {
+  transform: rotateY(-90deg) translateZ(36px);
+  background: var(--island-game-dev);
+}
+
+.piece-top {
+  transform: rotateX(90deg) translateZ(36px);
+}
+
+.piece-bottom {
+  transform: rotateX(-90deg) translateZ(36px);
+  background: var(--island-web-rock);
+}
+
+.preloader-bar {
+  width: 10rem;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--muted);
+}
+
+.preloader-bar span {
+  display: block;
+  height: 100%;
+  background: var(--wood);
+  transform: scaleX(var(--preload, 0));
+  transform-origin: left;
+}
+
+.preloader-count {
+  counter-reset: preload calc(var(--preload, 0) * 100);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.preloader-count::after {
+  content: counter(preload) "%";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preloader {
+    transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .preloader-bar span {
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

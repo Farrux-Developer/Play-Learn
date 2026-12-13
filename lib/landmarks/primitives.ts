@@ -415,7 +415,7 @@ export function pointedArch(width: number, spring: number, rise: number, steps =
   return [[-half, 0], [half, 0], ...right, [0, spring + rise], ...left];
 }
 
-// A rod of `sides` faces from one point to another: a strut, a spoke, a gilt rod of the tree.
+// A rod of `sides` faces from one point to another: a strut, a spoke, a wood rod of the tree.
 export function rod(from: Vec3, to: Vec3, radius: number, sides: number, paint: Paint): Mesh {
   const builder = new MeshBuilder();
   const axis = normalize(sub(to, from));

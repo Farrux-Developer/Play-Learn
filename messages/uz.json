@@ -4,8 +4,8 @@
   },
   "Header": {
     "navigation": "Asosiy menyu",
-    "games": "Oʻyinlar",
-    "reference": "Qoʻllanma"
+    "home": "Bosh sahifa",
+    "learn": "Oʻrganish"
   },
   "Theme": {
     "toggle": "Tungi rejim",
@@ -19,10 +19,6 @@
       "en": "EN — English"
     }
   },
-  "Home": {
-    "tracks": "Oʻquv yoʻnalishlari",
-    "folio": "Yoʻnalishlar"
-  },
   "Hero": {
     "start": "Oʻqishni boshlash",
     "islands": "Yoʻnalishlarning muallaq orollari: {titles}",
@@ -31,16 +27,9 @@
       "ai": "Sunʼiy intellekt",
       "backend": "Backend",
       "gameDev": "Oʻyin dasturlash"
-    }
-  },
-  "Progress": {
-    "title": "Natijalaringiz",
-    "lessonsLabel": "Oʻtilgan darslar",
-    "levelsLabel": "Oʻtilgan dunyo bosqichlari",
-    "stagesLabel": "Oʻtilgan oʻyin bosqichlari",
-    "ofTotal": "{total} tadan {done} ta",
-    "lessonsBar": "Kursning oʻtilgan darslari",
-    "empty": "Hali boshlanmagan: istalgan dars, dunyo yoki oroldan boshlang."
+    },
+    "subtitle": "IT kasbini oʻyin orqali oʻrganing.",
+    "more": "Toʻrt yoʻnalish, oʻz tilingizda."
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -97,14 +86,14 @@
     "notStarted": "Boshlanmagan",
     "sections": {
       "tracks": "Yoʻnalishlar",
-      "progress": "Sizning yoʻlingiz"
+      "progress": "Qurilmalar aro"
     }
   },
   "NotFound": {
     "metaTitle": "Sahifa topilmadi",
     "title": "Bunday sahifa yoʻq",
     "text": "Ehtimol, manzilda xato bor yoki dars boshqa joyga koʻchirilgan.",
-    "toTracks": "Qoʻllanmaga",
+    "toLearn": "Oʻrganish",
     "toHome": "Bosh sahifaga"
   },
   "RouteError": {
@@ -1344,5 +1333,8 @@
       "nov": "noyabr",
       "dec": "dekabr"
     }
+  },
+  "Footer": {
+    "tagline": "IT oʻrganishni oʻyindek boshlang."
   }
 }

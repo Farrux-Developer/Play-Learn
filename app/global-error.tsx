@@ -28,16 +28,11 @@ function addressLocale(): Locale {
   return routing.locales.find((locale) => locale === first) ?? routing.defaultLocale;
 }
 
-// The site's two buttons, written out: the glazed key and the plain tile (components/ui/button.tsx).
-// Focus is the gilt outline of app/globals.css, as everywhere. The key's face travels onto its
-// base in the `glazed-key` utility itself.
+// The site's two buttons, written out: the clay key and the plain tile (components/ui/button.tsx).
+// Focus is the wood outline of app/globals.css, as everywhere. The key's face travels onto its
+// base in the `clay-key` utility itself.
 const button =
   "inline-flex min-h-11 items-center justify-center rounded-tile border px-4 text-sm font-medium";
-
-// The khatam's solid star, its middle open (components/khatam.tsx, variant "solid"), written out
-// as one path so that the section rule needs no import.
-const KHATAM =
-  "M12 2L14.929 4.929L19.071 4.929L19.071 9.071L22 12L19.071 14.929L19.071 19.071L14.929 19.071L12 22L9.071 19.071L4.929 19.071L4.929 14.929L2 12L4.929 9.071L4.929 4.929L9.071 4.929ZM13.611 8.111L15.889 10.389L15.889 13.611L13.611 15.889L10.389 15.889L8.111 13.611L8.111 10.389L10.389 8.111Z";
 
 // Shown when the root layout itself fails, the header for one. It replaces the layout, so it
 // brings its own document, styles and fonts. It is built from plain elements, with no component
@@ -56,20 +51,15 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
   }, [error]);
 
   return (
-    <html lang={locale} className={`${fontVariables} dark`}>
+    <html lang={locale} className={fontVariables}>
       <body className="antialiased">
         {/* An error boundary cannot export `metadata`; React lifts <title> into <head>. */}
         <title>{`${t?.metaTitle ?? ""} — ${siteName}`}</title>
-        {/* The thread of the four directions, as the header draws it across the top of every page. */}
-        <div aria-hidden="true" className="thread" />
         <main className="mx-auto flex min-h-[60vh] w-full max-w-page flex-col justify-center gap-6 px-4 py-8">
           <div className="flex flex-col gap-3">
-            {/* The section rule, as components/page.tsx lays it out: a small gilt khatam, then the
-                hairline. */}
+            {/* The section rule, as components/page.tsx draws it: a wooden peg, then the hairline. */}
             <div aria-hidden="true" className="flex items-center gap-2">
-              <svg viewBox="0 0 24 24" className="size-2 shrink-0 text-gilt" focusable="false">
-                <path d={KHATAM} fill="currentColor" fillRule="evenodd" />
-              </svg>
+              <span className="h-1.5 w-6 shrink-0 rounded-sm bg-wood" />
               <span className="h-px flex-1 bg-border" />
             </div>
             <h1 className="text-display">{t?.title}</h1>
@@ -83,7 +73,7 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className={`${button} glazed-key border-transparent bg-primary font-heading text-primary-foreground`}
+              className={`${button} clay-key border-transparent bg-primary font-heading text-primary-foreground`}
               onClick={() => {
                 retry();
               }}

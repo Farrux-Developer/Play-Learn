@@ -21,7 +21,7 @@ function Shape({ paint: { d, fill, day } }: { paint: Paint }) {
 }
 
 // One arrangement's still, drawn in its frame: per rete, far to near, the faint girih disc, the
-// soft shadows, the gilt band, its inner ring and its scale, then the islands standing on it.
+// soft shadows, the wood band, its inner ring and its scale, then the islands standing on it.
 function Still({ still }: { still: StillArrangement }) {
   const { arrangement, width, height, retes } = still;
   // Each picture keeps its own gradients: one that is not displayed cannot lend them to the other.

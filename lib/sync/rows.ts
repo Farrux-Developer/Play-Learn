@@ -15,7 +15,6 @@ export const completionKinds = [
   "quiz_perfect",
   "game_level",
   "world_level",
-  "hint_opened",
 ] as const;
 
 type CompletionKind = (typeof completionKinds)[number];
@@ -27,7 +26,6 @@ const kindByKey: Record<CompletionKey, CompletionKind> = {
   perfectQuizzes: "quiz_perfect",
   completedGameLevels: "game_level",
   completedWorldLevels: "world_level",
-  openedHints: "hint_opened",
 };
 
 type CompletionRow = {
@@ -38,7 +36,6 @@ type CompletionRow = {
 
 export type ProgressRows = {
   completions: CompletionRow[];
-  days: string[];
 };
 
 export function toRows(data: ProgressData): ProgressRows {
@@ -50,16 +47,15 @@ export function toRows(data: ProgressData): ProgressRows {
         completed_at,
       })),
     ),
-    days: [...data.activeDays],
   };
 }
 
 type StoredRows = {
   completions: readonly { kind: string; item_id: string; completed_at: string }[];
-  days: readonly string[];
 };
 
-export function fromRows({ completions, days }: StoredRows): ProgressData {
+// Rows of a kind the app no longer has are left out.
+export function fromRows({ completions }: StoredRows): ProgressData {
   const factsOfKind = (kind: CompletionKind) =>
     Object.fromEntries(
       completions
@@ -75,15 +71,12 @@ export function fromRows({ completions, days }: StoredRows): ProgressData {
     perfectQuizzes: factsOfKind("quiz_perfect"),
     completedGameLevels: factsOfKind("game_level"),
     completedWorldLevels: factsOfKind("world_level"),
-    openedHints: factsOfKind("hint_opened"),
-    activeDays: days,
   });
 }
 
 // The facts of `local` that `remote` does not have.
 export function missingRows(remote: ProgressData, local: ProgressData): ProgressRows {
   const rows = toRows(local);
-  const knownDays = new Set(remote.activeDays);
 
   return {
     completions: completionKeys.flatMap((key) =>
@@ -91,6 +84,5 @@ export function missingRows(remote: ProgressData, local: ProgressData): Progress
         (row) => row.kind === kindByKey[key] && !Object.hasOwn(remote[key], row.item_id),
       ),
     ),
-    days: rows.days.filter((day) => !knownDays.has(day)),
   };
 }

@@ -1,5 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
-import { neutrals } from "@/lib/design-tokens";
+import { sky } from "@/lib/design-tokens";
 import { expectColor, rgbOfHex } from "@/tests/e2e/helpers/color";
 
 const header = (page: Page) => page.getByRole("navigation", { name: "Основная навигация" });
@@ -14,8 +14,8 @@ test("an address that no route matches answers 404, under the site's header", as
   await expect(page).toHaveTitle("Страница не найдена — Play-Learn");
   await expect(header(page)).toBeVisible();
 
-  await page.getByRole("link", { name: "В справочник" }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks$/);
+  await page.getByRole("link", { name: "К играм" }).click();
+  await expect(page).toHaveURL(/\/ru\/game$/);
 });
 
 // Cache Components sends the page's shell before the page can say that it does not exist, so the
@@ -102,9 +102,9 @@ test("a failure in the layout itself gives way to a page with its own document",
   // The layout was replaced, header and all, by a document that brings its own styles and fonts.
   await expect(header(page)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  // The night's page, as the root layout would paint it.
-  await expectColor(page.locator("body"), "background-color", rgbOfHex(neutrals.background));
-  await expect(errorTitle(page)).toHaveCSS("font-family", /Inter/);
+  // The day's page, the theme of a first visit.
+  await expectColor(page.locator("body"), "background-color", rgbOfHex(sky.day.horizon));
+  await expect(errorTitle(page)).toHaveCSS("font-family", /Comfortaa/);
 
   await page.evaluate("window.repair()");
   await page.getByRole("button", { name: "Попробовать снова" }).click();

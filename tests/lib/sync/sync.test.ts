@@ -16,8 +16,6 @@ describe("rows", () => {
     perfectQuizzes: { q: late },
     completedGameLevels: { "quest-web-1": late },
     completedWorldLevels: { "world-web-skeleton": late },
-    openedHints: { "world-web-styles-1": early },
-    activeDays: ["2026-12-01", "2026-12-02"],
   });
 
   it("turns facts into rows and back without losing any", () => {
@@ -25,7 +23,6 @@ describe("rows", () => {
 
     expect(rows.completions.map((row) => row.kind).sort()).toEqual([
       "game_level",
-      "hint_opened",
       "lesson",
       "quiz_passed",
       "quiz_perfect",
@@ -41,26 +38,19 @@ describe("rows", () => {
         { kind: "task", item_id: "t", completed_at: "2026-12-01T15:00:00.123456+05:00" },
         { kind: "badge", item_id: "b", completed_at: early },
       ],
-      days: ["2026-12-01"],
     });
 
-    expect(read).toEqual(
-      progress({
-        completedTasks: { t: "2026-12-01T10:00:00.123Z" },
-        activeDays: ["2026-12-01"],
-      }),
-    );
+    expect(read).toEqual(progress({ completedTasks: { t: "2026-12-01T10:00:00.123Z" } }));
   });
 
   it("finds only the facts the other side does not have", () => {
-    const remote = progress({ completedTasks: { t: late }, activeDays: ["2026-12-01"] });
+    const remote = progress({ completedTasks: { t: late } });
 
     const rows = missingRows(remote, data);
 
     // The task is known remotely, even though its time differs.
     expect(rows.completions.map((row) => row.kind)).not.toContain("task");
-    expect(rows.completions).toHaveLength(6);
-    expect(rows.days).toEqual(["2026-12-02"]);
+    expect(rows.completions).toHaveLength(5);
   });
 });
 
@@ -100,8 +90,8 @@ function fakeLocal(initial: ProgressData, ownerId: string | null) {
 }
 
 describe("syncProgress", () => {
-  const onServer = progress({ completedTasks: { server: early }, activeDays: ["2026-12-01"] });
-  const onDevice = progress({ completedTasks: { device: late }, activeDays: ["2026-12-02"] });
+  const onServer = progress({ completedTasks: { server: early } });
+  const onDevice = progress({ completedTasks: { device: late } });
 
   it("leaves both sides with every fact", async () => {
     const account = fakeRemote(onServer);
@@ -111,7 +101,6 @@ describe("syncProgress", () => {
 
     expect(Object.keys(account.stored().completedTasks).sort()).toEqual(["device", "server"]);
     expect(Object.keys(device.state().completedTasks).sort()).toEqual(["device", "server"]);
-    expect(account.stored().activeDays).toEqual(["2026-12-01", "2026-12-02"]);
     expect(device.state().ownerId).toBe("ann");
   });
 

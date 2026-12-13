@@ -84,7 +84,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
           <p>
             <CourseLink
               href={lessonPath(lesson.track, lesson.lesson)}
-              className="inline-flex min-h-11 items-center gap-2 text-sm underline decoration-gilt underline-offset-4"
+              className="inline-flex min-h-11 items-center gap-2 text-sm underline decoration-wood underline-offset-4"
             >
               <BookOpen aria-hidden="true" className="size-4" />
               {t("reference", { title: lesson.lesson.title })}

@@ -72,7 +72,7 @@ describe.each(landmarkIds)("the %s landmark's geometry", (id) => {
     }
   });
 
-  it("marks the gilt trim, corner by corner", () => {
+  it("marks the wood trim, corner by corner", () => {
     expect(Array.from(geometry.getAttribute("trim").array)).toEqual(trimMask(model.body));
   });
 
@@ -80,7 +80,7 @@ describe.each(landmarkIds)("the %s landmark's geometry", (id) => {
     expect(Array.from(geometry.getAttribute("lamp").array)).toEqual(lampMask(model.body));
   });
 
-  it("marks each moving part's trim too, so its gilt brightens with the body's", () => {
+  it("marks each moving part's trim too, so its wood brightens with the body's", () => {
     for (const part of model.parts) {
       const marked = landmarkGeometry(part.mesh, { marks: true });
 

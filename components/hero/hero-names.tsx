@@ -40,8 +40,8 @@ type HeroNamesProps = {
 // The four names beneath their islands, as HTML: they arrive with the document, never move, and
 // never shift the layout. A hairline leader rises from each to the root of its island at rest.
 // Each name is a plain label, neither a link nor a stop of the keyboard: the hero has one button.
-// A mouse resting on one quickens its island's turn and brightens its gilt trim, and the leader
-// turns gilt. Each name sits on a plate of the page's own colour, so the rete and the shadows
+// A mouse resting on one quickens its island's turn and brightens its wood trim, and the leader
+// turns wood. Each name sits on a plate of the page's own colour, so the rete and the shadows
 // never pass under its letters.
 export function HeroNames({ arrangement, frame, onHover }: HeroNamesProps) {
   const enter = (id: LandmarkId) => (event: PointerEvent) => {
@@ -60,7 +60,7 @@ export function HeroNames({ arrangement, frame, onHover }: HeroNamesProps) {
         <div key={id} className="group/name contents">
           <span
             aria-hidden="true"
-            className="absolute w-px -translate-x-1/2 bg-border group-hover/name:bg-gilt"
+            className="absolute w-px -translate-x-1/2 bg-border group-hover/name:bg-wood"
             style={{ left: share(x), top: share(tip), height: share(top - tip) }}
           />
           <p
@@ -82,7 +82,7 @@ export function HeroNames({ arrangement, frame, onHover }: HeroNamesProps) {
               {/* A glazed tile in the island's colour, with its landmark in the island's side. */}
               <span
                 aria-hidden="true"
-                className="grid size-5 shrink-0 place-items-center rounded-sm bg-dir shadow-glaze sm:size-6"
+                className="grid size-5 shrink-0 place-items-center rounded-sm bg-dir shadow-clay sm:size-6"
               >
                 <DirectionGlyph direction={id} className="size-4 text-dir-deep sm:size-5" />
               </span>

@@ -153,7 +153,7 @@ describe("girihDisc", () => {
 describe("reteMesh", () => {
   const mesh = reteMesh(5);
 
-  it("is a sound gilt ring with its scale", () => {
+  it("is a sound wood ring with its scale", () => {
     expect(problemsOf(mesh)).toEqual([]);
     expect(isClosed(mesh)).toBe(true);
     expect(signedVolume(mesh)).toBeGreaterThan(0);

@@ -36,9 +36,9 @@ describe("the colour helper", () => {
 });
 
 describe("the mirror of app/globals.css", () => {
-  it("has the night's palette: the glazed key, the second button, gilt and the status colours", () => {
+  it("has the night's palette: the glazed key, the second button, wood and the status colours", () => {
     expect(Object.keys(palette).sort()).toEqual(
-      ["destructive", "gilt", "primary", "secondary", "success", "warning"].sort(),
+      ["destructive", "wood", "primary", "secondary", "success", "warning"].sort(),
     );
     expect(drifted(night, Object.keys(palette), palette)).toEqual([]);
   });

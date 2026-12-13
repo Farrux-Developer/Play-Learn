@@ -2,10 +2,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Koshin, the glazed tile (docs/superpowers/specs/2026-12-11-redesign-design.md, section 2): one
-// radius scale, two shadows, one card, no glass, and two widths. This reads the source of every
-// file that sets the look of a page, components/ui/ included: a shadcn component added later comes
-// with `rounded-md` and `shadow-xs`, which the cleared scales would draw square and flat without a
+// The warm diorama (docs/superpowers/specs/2026-12-13-diorama-design-system.md): one radius scale,
+// two shadows, one card, no glass, and two widths. This reads the source of every file that sets
+// the look of a page, components/ui/ included: a shadcn component added later comes with
+// `rounded-md` and `shadow-xs`, which the cleared scales would draw square and flat without a
 // word. Its one exception is the theme button's round hit area in components/ui/button.tsx.
 const files = ["app", "components"]
   .flatMap((root) =>
@@ -77,12 +77,12 @@ describe("the design system", () => {
     const radii = [...css.matchAll(/--radius-([\w-]+):/g)].map((match) => match[1]).sort();
     expect(radii).toEqual(["sm", "xs"]);
     const shadows = [...css.matchAll(/--shadow-([\w-]+):/g)].map((match) => match[1]).sort();
-    expect(shadows).toEqual(["glaze", "lifted"]);
+    expect(shadows).toEqual(["clay", "lifted"]);
   });
 
   it("gives depth with the two shadows of the tokens, and nothing else", () => {
-    // `shadow-glaze`, a resting tile; `shadow-lifted`, a popover or a callout.
-    const allowed = new Set(["shadow-glaze", "shadow-lifted", "shadow-none"]);
+    // `shadow-clay`, a resting tile; `shadow-lifted`, a popover or a callout.
+    const allowed = new Set(["shadow-clay", "shadow-lifted", "shadow-none"]);
     const shadows = where((name) => /^(drop-|inset-|text-)?shadow(-|$)/.test(name));
 
     expect(shadows.length).toBeGreaterThan(5);
@@ -134,6 +134,7 @@ describe("the design system", () => {
     expect(where((name) => name === "max-w-page").sort()).toEqual([
       "app/global-error.tsx: max-w-page",
       "components/page.tsx: max-w-page",
+      "components/site-footer.tsx: max-w-page",
       "components/site-header.tsx: max-w-page",
     ]);
     // Anything as wide as a page goes through the two tokens of app/globals.css.

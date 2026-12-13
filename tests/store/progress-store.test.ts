@@ -51,7 +51,6 @@ describe("useProgressStore", () => {
       ...emptyProgress(),
       completedTasks: { t1: monday.toISOString() },
       completedLessons: {},
-      activeDays: ["2026-12-07"],
       ownerId: null,
     });
   });
@@ -135,7 +134,6 @@ describe("useProgressStore", () => {
       store().adoptAccount("bob", remote);
 
       expect(Object.keys(store().completedTasks)).toEqual(["remote"]);
-      expect(store().activeDays).toEqual([]);
       expect(store().ownerId).toBe("bob");
     });
 

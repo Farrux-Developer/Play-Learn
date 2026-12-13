@@ -1,8 +1,7 @@
 // How facts are added to a learner's progress. Every function is pure, and returns the same
 // object when nothing is new, so that callers can tell.
 
-import { type CompletionKey, type ProgressData, sortedDays } from "@/lib/progress/data";
-import { dayKey } from "@/lib/progress/days";
+import type { CompletionKey, ProgressData } from "@/lib/progress/data";
 
 // The share of right answers that passes a quiz: four of five.
 export const QUIZ_PASS_SCORE = 0.8;
@@ -26,15 +25,11 @@ function has(data: ProgressData, key: CompletionKey, id: string): boolean {
   return Object.hasOwn(data[key], id);
 }
 
-// Adds one fact and marks the day as active.
+// Adds one fact.
 function record(data: ProgressData, key: CompletionKey, id: string, now: Date): ProgressData {
   if (has(data, key, id)) return data;
 
-  return {
-    ...data,
-    [key]: { ...data[key], [id]: now.toISOString() },
-    activeDays: sortedDays([...data.activeDays, dayKey(now)]),
-  };
+  return { ...data, [key]: { ...data[key], [id]: now.toISOString() } };
 }
 
 // A lesson completes by itself once every task is solved and the quiz is passed.

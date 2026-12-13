@@ -29,7 +29,7 @@ type ChallengePanelProps = {
 
 // One challenge: its goal, what success looks like (○, and ● once it holds), the editor or
 // blocks, and its hints. The last challenge solved wins the level: the character crosses, the
-// level counts, and its tile is laid with the gilt khatam, the win moment.
+// level counts, and its tile is laid with the wood khatam, the win moment.
 export function ChallengePanel({ level, challenge, number, onward }: ChallengePanelProps) {
   const t = useTranslations("World");
   const isSolved = useWorldStore((state) => state.solved[challenge.id] === true);
@@ -77,7 +77,7 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
           </Button>
         </div>
       )}
-      {/* The win moment: a tile with the world's band and the khatam in gilt, one of the three
+      {/* The win moment: a tile with the world's band and the khatam in wood, one of the three
           places the mark appears. The shape and the word say the level is won. */}
       {isSolved && isLast && (
         <div
@@ -86,7 +86,7 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
             "tile-lay flex flex-col gap-4 sm:flex-row sm:items-center",
           )}
         >
-          <Khatam variant="solid" className="size-12 shrink-0 text-gilt" />
+          <Khatam variant="solid" className="size-12 shrink-0 text-wood" />
           <div className="flex min-w-0 flex-col items-start gap-3">
             <p className="flex items-center gap-2 font-heading text-heading">
               <StatusShape status="ok" className="size-3.5" />

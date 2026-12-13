@@ -16,7 +16,7 @@ type MentorPanelProps = {
 
 const place = (value: number) => String(value).padStart(2, "0");
 
-// The mentor's short theory, one beat at a time: the lantern robot's gilt lamp in a neutral tile,
+// The mentor's short theory, one beat at a time: the lantern robot's wood lamp in a neutral tile,
 // and the beat on a muted inset with its place, "02 / 04", as a label. A `try` beat has a button
 // that shows its idea in the scene. "Skip to the task" is always there for a learner who knows
 // this already.
@@ -30,7 +30,7 @@ export function MentorPanel({ beat, number, total }: MentorPanelProps) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="flex items-center gap-3 text-heading">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-tile border bg-background text-gilt">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-tile border bg-background text-wood">
           <Lamp aria-hidden="true" className="size-5" />
         </span>
         {t("mentor")}

@@ -109,7 +109,7 @@ function Edge({
       y1={from[1]}
       x2={to[0]}
       y2={to[1]}
-      className={weight >= 0 ? "stroke-primary" : "stroke-gilt"}
+      className={weight >= 0 ? "stroke-primary" : "stroke-wood"}
       strokeWidth={0.6 + Math.min(4, Math.abs(weight) * 1.1)}
       strokeDasharray={weight >= 0 ? undefined : "4 3"}
       strokeLinecap="round"

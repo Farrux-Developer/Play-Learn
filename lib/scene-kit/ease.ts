@@ -1,5 +1,5 @@
 // The site's one motion curve, the astrolabe: `cubic-bezier(0.2, 0, 0, 1)`, which app/globals.css
-// names `--ease-astrolabe`. Measured, with no bounce and no overshoot (docs/superpowers/specs/
+// names `--ease-soft`. Measured, with no bounce and no overshoot (docs/superpowers/specs/
 // 2026-12-11-redesign-design.md, section 2, "Motion"). The 3D scenes ease their cameras with the
 // same curve as the page eases its buttons, so the two move alike.
 

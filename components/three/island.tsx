@@ -16,7 +16,7 @@ import type { LandmarkId } from "@/lib/landmarks/tones";
 // this frame moved them (0 while the scene is still, fading in or paused).
 export type HeroClock = { seconds: number; step: number };
 
-// How much the gilt trim brightens while the pointer rests on the island's name, and how quickly
+// How much the wood trim brightens while the pointer rests on the island's name, and how quickly
 // (a time constant) it gets there and back.
 const TRIM_BOOST = 0.6;
 const TRIM_EASE_SECONDS = 0.2;
@@ -52,7 +52,7 @@ function moveIsland(
 type LandmarkPartProps = {
   part: MovingPart;
   clockRef: RefObject<HeroClock>;
-  // The island's trim brightness, which its parts' gilt (the node tree's) shares with its body.
+  // The island's trim brightness, which its parts' wood (the node tree's) shares with its body.
   trim: Uniform;
 };
 

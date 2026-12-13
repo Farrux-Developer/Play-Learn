@@ -198,7 +198,7 @@ export const HERO_LIGHT = {
   hemisphere: 1.4,
   key: 1.8,
   // What the undersides catch: a lapis bounce at night, the ganch and sand's warmth by day.
-  ground: { night: islandColors.ai.rock, day: palette.gilt },
+  ground: { night: islandColors.ai.rock, day: palette.wood },
   // Where the key light comes from: high and to the right at night, a low golden sun by day.
   from: { night: [4, 7, 5], day: [7, 3, 3.5] },
 } as const satisfies {

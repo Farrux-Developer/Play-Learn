@@ -30,7 +30,7 @@ export async function syncProgress(
   // Progress that belongs to another account is never uploaded into this one.
   if (here.ownerId === null || here.ownerId === userId) {
     const upload = missingRows(known, mergeProgress(known, here));
-    if (upload.completions.length > 0 || upload.days.length > 0) await remote.save(upload);
+    if (upload.completions.length > 0) await remote.save(upload);
     if (!isCurrent()) return;
   }
 

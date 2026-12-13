@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
+import { RiseLines } from "@/components/fx/rise-lines";
 import { HeroIllustration } from "@/components/hero/hero-illustration";
 import type { HeroName, HeroNamesFrame } from "@/components/hero/hero-names";
 import { HeroStage } from "@/components/hero/hero-stage";
@@ -34,9 +35,8 @@ function columnWidth(place: NamePlace, places: readonly NamePlace[]): number {
   return room * 0.96;
 }
 
-// The hero (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3): four landmarks on a
-// gilt rete, their names beneath, one button. Nothing else is visible: the site's name is the
-// page's <h1>, which the header shows from 640 px and which stands above the stage below that.
+// The home page's opening: the name, one line about the site, the button, and under them the four
+// landmarks with their names.
 export async function HeroSection() {
   const t = await getTranslations("Hero");
   const art = await drawHero();
@@ -68,9 +68,14 @@ export async function HeroSection() {
     <section aria-labelledby="hero-title">
       <HeroStage
         title={
-          <h1 id="hero-title" className="shrink-0 text-base text-muted-foreground sm:sr-only">
-            {siteName}
-          </h1>
+          <header className="flex shrink-0 flex-col items-center gap-2 px-4 text-center">
+            <h1 id="hero-title" className="text-display">
+              <RiseLines lines={[siteName]} />
+            </h1>
+            <p className="max-w-xl text-base text-muted-foreground sm:text-lg">
+              <RiseLines index={1} lines={[t("subtitle"), t("more")]} />
+            </p>
+          </header>
         }
         illustration={<HeroIllustration art={art} />}
         frames={{ arc: frameOf("arc"), grid: frameOf("grid") }}

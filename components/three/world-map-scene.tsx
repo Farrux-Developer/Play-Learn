@@ -27,10 +27,10 @@ const DIM = "#9b968b";
 // World units per second that the dashes of a path travel.
 const FLOW_SPEED = 0.25;
 
-// Gilt once won (the active state is gilt), the glazed key's bone for the level to take next, as
+// Gilt once won (the active state is wood), the glazed key's bone for the level to take next, as
 // the still picture draws them (components/world/world-map-picture.tsx).
 const beaconColor: Record<LevelState, string> = {
-  won: palette.gilt,
+  won: palette.wood,
   next: palette.primary,
   open: DIM,
 };
@@ -122,7 +122,7 @@ function MapPath({ points, isLit }: { points: Vec3[]; isLit: boolean }) {
     <Line
       ref={dashes}
       points={points}
-      color={isLit ? palette.gilt : DIM}
+      color={isLit ? palette.wood : DIM}
       lineWidth={isLit ? 2.5 : 1.5}
       transparent
       opacity={isLit ? 1 : 0.6}

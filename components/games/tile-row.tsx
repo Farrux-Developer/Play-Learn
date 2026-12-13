@@ -169,7 +169,7 @@ export function TileRow({
                 }}
                 className={cn(
                   "relative grid size-11 place-items-center rounded-sm",
-                  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:bg-gilt after:opacity-0",
+                  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:bg-wood after:opacity-0",
                   isCurrent && "after:opacity-100",
                 )}
               >
@@ -179,7 +179,7 @@ export function TileRow({
                     "block border",
                     isBoss ? "size-4 rotate-45" : "size-5 rounded-xs",
                     isDone
-                      ? "border-dir-ink bg-dir shadow-glaze"
+                      ? "border-dir-ink bg-dir shadow-clay"
                       : "border-muted-foreground bg-transparent",
                     isLaid && "tile-lay",
                   )}

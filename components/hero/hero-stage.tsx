@@ -13,8 +13,7 @@ import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 
 type HeroStageProps = {
-  // The page's <h1>: a quiet wordmark above the stage on a phone, whose header has no room for
-  // one, and visually hidden from 640 px, where the header shows it.
+  // The page's <h1> and the line under it.
   title: ReactNode;
   // The flat picture of both arrangements, drawn on the server.
   illustration: ReactNode;
@@ -72,11 +71,11 @@ export function HeroStage({ title, illustration, frames, description, children }
       ref={rootRef}
       data-testid="hero"
       data-scene={isSceneVisible ? "ready" : "static"}
-      // As tall as the first screen under the header (68 px: the thread, the bar and its
-      // hairline), up to 64rem on a very tall one.
+      // As tall as the first screen under the header (65 px: the bar and its hairline), up to 64rem on a very tall one.
       className="flex min-h-[min(calc(100svh-4.25rem),64rem)] flex-col items-center gap-3 pt-3 pb-8 sm:gap-6 sm:pt-6 sm:pb-12"
     >
       {title}
+      {children}
       {/* The stage is a size container: each arrangement's frame stands whole and centred in it
           (components/hero/hero-frame.ts), and the scene's camera frames the same box. It cuts
           what reaches past it, in the still and in the scene alike. */}
@@ -84,7 +83,7 @@ export function HeroStage({ title, illustration, frames, description, children }
         ref={stageRef}
         role="img"
         aria-label={description}
-        className="[container-type:size] relative min-h-64 w-full flex-1 overflow-clip"
+        className="[container-type:size] relative min-h-80 w-full flex-1 overflow-clip"
       >
         <div
           data-testid="hero-illustration"
@@ -108,16 +107,19 @@ export function HeroStage({ title, illustration, frames, description, children }
             />
           </SceneErrorBoundary>
         )}
-        {arrangementList.map((arrangement) => (
-          <HeroNames
-            key={arrangement}
-            arrangement={arrangement}
-            frame={frames[arrangement]}
-            onHover={setHovered}
-          />
-        ))}
+        {/* The names' frames are sized in the units of this box. It is absolutely placed, so its
+            height is definite: asked of the stage, a stretched flex item, `cqh` came out as 0. */}
+        <div className="[container-type:size] pointer-events-none absolute inset-0">
+          {arrangementList.map((arrangement) => (
+            <HeroNames
+              key={arrangement}
+              arrangement={arrangement}
+              frame={frames[arrangement]}
+              onHover={setHovered}
+            />
+          ))}
+        </div>
       </div>
-      {children}
     </div>
   );
 }

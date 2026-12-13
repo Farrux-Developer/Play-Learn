@@ -31,10 +31,10 @@ function LocaleLink({
       aria-label={t(`names.${locale}`)}
       aria-current={locale === current ? "true" : undefined}
       className={cn(
-        "relative flex min-h-11 min-w-11 items-center text-sm font-medium",
-        // The current language is gilt and underlined, so it is told by more than its colour.
+        "flex min-h-11 min-w-11 items-center rounded-tile text-sm font-semibold",
+        // The language in use is a raised piece of the tray, so it is told by more than colour.
         locale === current
-          ? "text-gilt underline decoration-gilt decoration-1 underline-offset-8"
+          ? "bg-background text-foreground shadow-clay"
           : "text-muted-foreground hover:text-foreground",
         className,
       )}
@@ -44,24 +44,18 @@ function LocaleLink({
   );
 }
 
-// From 640 px: a segmented row, UZ · RU · EN, each code a 44 px square. A dot between two codes
-// sits on the edge of their boxes and takes no width.
+// From 640 px: a segmented tray, UZ RU EN, each code a 44 px square.
 function LocaleRow({ pathname }: { pathname: string }) {
   const t = useTranslations("LocaleSwitcher");
 
   return (
-    <div role="group" aria-label={t("label")} className="hidden items-center sm:flex">
-      {routing.locales.map((locale, index) => (
-        <LocaleLink
-          key={locale}
-          locale={locale}
-          pathname={pathname}
-          className={cn(
-            "justify-center",
-            index > 0 &&
-              "before:absolute before:left-0 before:-translate-x-1/2 before:text-muted-foreground before:content-['·']",
-          )}
-        />
+    <div
+      role="group"
+      aria-label={t("label")}
+      className="hidden items-center gap-1 rounded-tile bg-muted p-1 sm:flex"
+    >
+      {routing.locales.map((locale) => (
+        <LocaleLink key={locale} locale={locale} pathname={pathname} className="justify-center" />
       ))}
     </div>
   );
@@ -103,8 +97,8 @@ function LocaleMenu({ pathname }: { pathname: string }) {
 
   return (
     <details ref={menu} aria-label={t("label")} className="relative sm:hidden">
-      <summary className="flex size-11 cursor-pointer list-none items-center justify-center text-sm font-medium text-gilt [&::-webkit-details-marker]:hidden">
-        <span className="underline decoration-gilt decoration-1 underline-offset-8">
+      <summary className="flex size-11 cursor-pointer list-none items-center justify-center text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <span className="flex size-9 items-center justify-center rounded-tile bg-muted">
           {current.toUpperCase()}
         </span>
       </summary>

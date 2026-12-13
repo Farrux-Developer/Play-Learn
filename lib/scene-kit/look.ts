@@ -29,8 +29,8 @@ export function toonTintAt(day: number): number {
 export const BLOOM_THRESHOLD = 0.9;
 
 export const LANTERN = {
-  // Oiled paper lit from inside: the marigold of the workshop, warm and never neon.
-  paper: islandColors["game-dev"].top,
+  // Oiled paper lit from inside: the amber of the Backend island, warm and never neon.
+  paper: islandColors.backend.top,
   // How many times brighter than its colour a lantern's heart is at night: enough to pass the bloom's
   // threshold. By day the scene's glow (lib/theme/atmosphere.ts) dims it below.
   strength: 2.2,

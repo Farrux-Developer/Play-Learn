@@ -78,7 +78,6 @@ test("a stage of the game won before signing in reaches the account, and is coun
     state: {
       ...emptyProgress(),
       completedGameLevels: { [gameLevelId("ai", 1)]: "2026-12-05T10:00:00.000Z" },
-      activeDays: ["2026-12-05"],
       ownerId: null,
     },
     version: 1,

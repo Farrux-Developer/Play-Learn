@@ -71,14 +71,14 @@ for (const theme of themes) {
       expect(ratio("primary-base", "background")).toBeGreaterThan(NON_TEXT);
     });
 
-    it("reads gilt as text at 4.5:1 on the background, the card and muted", () => {
+    it("reads wood as text at 4.5:1 on the background, the card and muted", () => {
       for (const surface of ["background", "card", "muted"]) {
-        expect(ratio("gilt", surface), `gilt on ${surface}`).toBeGreaterThan(TEXT);
+        expect(ratio("wood", surface), `wood on ${surface}`).toBeGreaterThan(TEXT);
       }
     });
 
-    it("draws the focus ring in gilt, at 3:1 or more on every surface it can lie on", () => {
-      expect(token("ring")).toEqual(token("gilt"));
+    it("draws the focus ring in wood, at 3:1 or more on every surface it can lie on", () => {
+      expect(token("ring")).toEqual(token("wood"));
       for (const surface of ["background", "card", "muted", "accent", "secondary"]) {
         expect(ratio("ring", surface), `ring on ${surface}`).toBeGreaterThan(NON_TEXT);
       }
@@ -118,11 +118,11 @@ for (const theme of themes) {
 
     it("reads text on the hero's girih disc, at its strongest", () => {
       // The disc is a line pattern at --girih-opacity over the page. Where its lines cross, the
-      // whole of a glyph could lie on them; in foreground or in gilt, text still reads.
+      // whole of a glyph could lie on them; in foreground or in wood, text still reads.
       const opacity = number("girih-opacity");
       expect(opacity).toBeGreaterThan(0);
       expect(opacity).toBeLessThanOrEqual(0.04);
-      for (const line of ["foreground", "gilt"]) {
+      for (const line of ["foreground", "wood"]) {
         const disc = flatten({ rgb: token(line).rgb, alpha: opacity }, solid("background"));
         for (const text of ["foreground", "muted-foreground"]) {
           expect(ratio(text, disc), `${text} on the disc in ${line}`).toBeGreaterThan(TEXT);
@@ -134,7 +134,7 @@ for (const theme of themes) {
       // The worlds' pictures draw the sky behind their text; the horizon is the page itself.
       expect(token("sky-horizon")).toEqual(token("background"));
       for (const end of ["sky-top", "sky-horizon"]) {
-        for (const text of ["foreground", "muted-foreground", "gilt", ...statuses]) {
+        for (const text of ["foreground", "muted-foreground", "wood", ...statuses]) {
           expect(ratio(text, end), `${text} on ${end}`).toBeGreaterThan(TEXT);
         }
       }

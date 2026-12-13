@@ -173,7 +173,7 @@ describe.each(both)("the still in the $arrangement", (still) => {
     expect(paints.some(({ fill, day }) => fill !== day)).toBe(true);
   });
 
-  it("shades the gilt band as the scene does, by night and by day", () => {
+  it("shades the wood band as the scene does, by night and by day", () => {
     for (const rete of still.retes) {
       expect(rete.band.fill).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 0)));
       expect(rete.band.day).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 1)));

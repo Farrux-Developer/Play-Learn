@@ -26,7 +26,7 @@ export function ProgressBar({ value, max, label, tone = "done", className }: Pro
       {/* The fill is as wide as the track and scaled to its share: it grows by transform. */}
       <div
         className={cn(
-          "h-full origin-left motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-astrolabe",
+          "h-full origin-left motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-soft",
           tone === "done" ? "bg-success" : "bg-dir",
         )}
         style={{ transform: `scaleX(${String(share)})` }}

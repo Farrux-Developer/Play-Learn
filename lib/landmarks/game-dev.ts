@@ -59,7 +59,7 @@ type Detail = {
   readonly smallParts: boolean;
   readonly sprite: boolean;
   // The brass: the loom's finials and the wheel's hub caps.
-  readonly gilt: boolean;
+  readonly wood: boolean;
   readonly crown: readonly [number, number];
 };
 
@@ -73,7 +73,7 @@ const DETAIL: Record<Lod, Detail> = {
     rodSides: 4,
     smallParts: true,
     sprite: true,
-    gilt: true,
+    wood: true,
     crown: [7, 4],
   },
   still: {
@@ -85,7 +85,7 @@ const DETAIL: Record<Lod, Detail> = {
     rodSides: 3,
     smallParts: false,
     sprite: false,
-    gilt: false,
+    wood: false,
     crown: [5, 2],
   },
 };
@@ -326,8 +326,8 @@ function house(builder: MeshBuilder, detail: Detail) {
   }
 }
 
-// The workshop's gilt: brass, a step lighter where it faces up.
-const brass: Paint = (surface) => (surface === "top" ? shade(tones.gilt, 0.12) : tones.gilt);
+// The workshop's wood: brass, a step lighter where it faces up.
+const brass: Paint = (surface) => (surface === "top" ? shade(tones.wood, 0.12) : tones.wood);
 
 // A turned brass finial: a collar, an onion and a point.
 const finial = lathe(
@@ -343,10 +343,10 @@ const finial = lathe(
   {
     paint: (surface, segment) =>
       surface === "top"
-        ? shade(tones.gilt, 0.12)
+        ? shade(tones.wood, 0.12)
         : segment % 2 === 0
-          ? tones.gilt
-          : shade(tones.gilt, -0.1),
+          ? tones.wood
+          : shade(tones.wood, -0.1),
   },
 );
 
@@ -376,8 +376,8 @@ function loom(builder: MeshBuilder, detail: Detail) {
     ),
   );
   builder.add(rod([lx - half, 0.1, lz], [lx + half, 0.1, lz], 0.022, 6, WOOD_LIGHT));
-  // A brass finial on each upright, the master's mark: the workshop's gilt trim.
-  if (detail.gilt) {
+  // A brass finial on each upright, the master's mark: the workshop's wood trim.
+  if (detail.wood) {
     for (const side of [-1, 1]) builder.add(finial, { position: [lx + side * half, height, lz] });
   }
   // The warp, a plane of ganch threads between the beams, behind the sprite.
@@ -476,7 +476,7 @@ function wheelMesh(detail: Detail): Mesh {
     rotation: [Math.PI / 2, 0, 0],
     position: [0, 0, -hubHalf],
   });
-  if (detail.gilt) {
+  if (detail.wood) {
     const cap = cylinder(0.034, HUB_CAP, 8, brass);
     for (const side of [-1, 1]) {
       builder.add(cap, {

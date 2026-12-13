@@ -14,11 +14,10 @@ const monday = new Date(2026, 11, 7, 12, 0);
 const tuesday = new Date(2026, 11, 8, 12, 0);
 
 describe("solveTask", () => {
-  it("records the task, its time and the day", () => {
+  it("records the task, its time", () => {
     const data = solveTask(emptyProgress(), lesson, "t1", monday);
 
     expect(data.completedTasks).toEqual({ t1: monday.toISOString() });
-    expect(data.activeDays).toEqual(["2026-12-07"]);
   });
 
   it("records a task once, and keeps the first time", () => {
@@ -49,10 +48,9 @@ describe("submitQuiz", () => {
 
     expect(Object.keys(data.passedQuizzes)).toEqual(["lesson"]);
     expect(data.perfectQuizzes).toEqual({});
-    expect(data.activeDays).toEqual(["2026-12-07"]);
   });
 
-  it("records nothing for a failed attempt, not even the day", () => {
+  it("records nothing for a failed attempt", () => {
     const data = emptyProgress();
 
     expect(submitQuiz(data, lesson, { correct: 3, total: 5 }, monday)).toBe(data);
@@ -65,7 +63,6 @@ describe("submitQuiz", () => {
 
     expect(perfect.perfectQuizzes.lesson).toBe(tuesday.toISOString());
     expect(perfect.passedQuizzes.lesson).toBe(monday.toISOString());
-    expect(perfect.activeDays).toEqual(["2026-12-07", "2026-12-08"]);
     expect(again).toBe(perfect);
   });
 });
@@ -95,11 +92,10 @@ describe("lesson completion", () => {
 });
 
 describe("winGameLevel", () => {
-  it("records the level, its time and the day", () => {
+  it("records the level, its time", () => {
     const data = winGameLevel(emptyProgress(), "quest-web-1", monday);
 
     expect(data.completedGameLevels).toEqual({ "quest-web-1": monday.toISOString() });
-    expect(data.activeDays).toEqual(["2026-12-07"]);
   });
 
   it("records a level once, however often it is won", () => {
@@ -149,13 +145,11 @@ describe("mergeProgress", () => {
   const phone = {
     ...emptyProgress(),
     completedTasks: { t1: "2026-12-07T09:00:00.000Z", t2: "2026-12-08T09:00:00.000Z" },
-    activeDays: ["2026-12-07", "2026-12-08"],
   };
   const laptop = {
     ...emptyProgress(),
     completedTasks: { t1: "2026-12-06T09:00:00.000Z" },
     completedLessons: { lesson: "2026-12-09T09:00:00.000Z" },
-    activeDays: ["2026-12-06", "2026-12-08"],
   };
 
   it("is the union of both, keeping the earliest time of each fact", () => {
@@ -166,7 +160,6 @@ describe("mergeProgress", () => {
       t2: "2026-12-08T09:00:00.000Z",
     });
     expect(Object.keys(merged.completedLessons)).toEqual(["lesson"]);
-    expect(merged.activeDays).toEqual(["2026-12-06", "2026-12-07", "2026-12-08"]);
   });
 
   it("gives the same result in either order", () => {
@@ -192,55 +185,43 @@ describe("parseProgress", () => {
   it("keeps the valid facts and drops the broken ones", () => {
     const parsed = parseProgress({
       completedTasks: { good: "2026-12-07T09:00:00.000Z", bad: 5, worse: "yesterday" },
-      activeDays: ["2026-12-07", "2026-12-07", "nonsense", 3],
       extra: true,
     });
 
     expect(parsed).toEqual({
       ...emptyProgress(),
       completedTasks: { good: "2026-12-07T09:00:00.000Z" },
-      activeDays: ["2026-12-07"],
     });
   });
 });
 
 describe("winWorldLevel", () => {
-  it("records the level once, with its first time, and marks the day", () => {
+  it("records the level once, with its first time", () => {
     const once = winWorldLevel(emptyProgress(), "world-web-skeleton", monday);
 
     expect(once.completedWorldLevels).toEqual({ "world-web-skeleton": monday.toISOString() });
-    expect(once.activeDays).toEqual(["2026-12-07"]);
     expect(winWorldLevel(once, "world-web-skeleton", tuesday)).toBe(once);
   });
 });
 
-// Hints are free now, but progress saved while the last one cost XP still holds the hints that
-// were opened: they are read and merged like any other fact.
 describe("world facts", () => {
   it("merge by union, keeping the earliest time", () => {
     const phone = {
       ...emptyProgress(),
       completedWorldLevels: { "world-web-skeleton": tuesday.toISOString() },
-      openedHints: { "world-web-styles-1": monday.toISOString() },
     };
     const laptop = {
       ...emptyProgress(),
       completedWorldLevels: { "world-web-skeleton": monday.toISOString() },
-      openedHints: { "world-web-loops-2": tuesday.toISOString() },
     };
     const merged = mergeProgress(phone, laptop);
 
     expect(merged.completedWorldLevels).toEqual({ "world-web-skeleton": monday.toISOString() });
-    expect(Object.keys(merged.openedHints).sort()).toEqual([
-      "world-web-loops-2",
-      "world-web-styles-1",
-    ]);
   });
 
   it("read as none from progress saved before they existed", () => {
     const parsed = parseProgress({ completedTasks: { t1: monday.toISOString() } });
 
     expect(parsed.completedWorldLevels).toEqual({});
-    expect(parsed.openedHints).toEqual({});
   });
 });

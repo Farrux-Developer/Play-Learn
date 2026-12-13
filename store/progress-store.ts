@@ -35,8 +35,6 @@ export function pickProgress(data: ProgressData): ProgressData {
     perfectQuizzes,
     completedGameLevels,
     completedWorldLevels,
-    openedHints,
-    activeDays,
   } = data;
 
   return {
@@ -46,8 +44,6 @@ export function pickProgress(data: ProgressData): ProgressData {
     perfectQuizzes,
     completedGameLevels,
     completedWorldLevels,
-    openedHints,
-    activeDays,
   };
 }
 

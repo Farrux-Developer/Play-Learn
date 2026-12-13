@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
+import { PointerEffects } from "@/components/fx/pointer-effects";
+import { Preloader } from "@/components/preloader";
 import { Providers } from "@/components/providers";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { layoutNamespaces, pickMessages } from "@/i18n/messages";
@@ -33,12 +36,14 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
 
   return (
-    // `dark` is the theme of a visitor without scripts, and of one who has not chosen: next-themes'
-    // script, the first thing in <body>, keeps it or swaps it for the saved theme before the page
+    // The day is the theme of a visitor without scripts, and of one who has not chosen.
+    // next-themes' script, the first thing in <body>, adds the saved theme's class before the page
     // paints, which is why React is told that the class may differ from what it rendered.
-    <html lang={locale} className={`${fontVariables} dark`} suppressHydrationWarning>
-      <body className="antialiased">
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <body className="flex min-h-svh flex-col antialiased">
         <ThemeProvider>
+          <Preloader />
+          <PointerEffects />
           {/* The messages that Client Components may use on any page. */}
           <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
             <Providers>
@@ -47,6 +52,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
               {/* The page cross-fades on navigation (app/[locale]/template.tsx); the header
                   stays still. */}
               {children}
+              <SiteFooter />
             </Providers>
           </NextIntlClientProvider>
         </ThemeProvider>

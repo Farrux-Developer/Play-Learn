@@ -104,9 +104,9 @@ describe("the Karvonsaroy", () => {
     expect(floor + niche.spring + niche.rise).toBeLessThan(gate.top - 0.15);
   });
 
-  it("is brick in the island's tokens, with turquoise tiles and a gilt finial", () => {
+  it("is brick in the island's tokens, with turquoise tiles and a wood finial", () => {
     const { body } = karvonsaroy("scene");
-    for (const colour of [tones.top, tones.topLight, tones.detail, tones.ganch, tones.gilt]) {
+    for (const colour of [tones.top, tones.topLight, tones.detail, tones.ganch, tones.wood]) {
       expect(hasColour(body, colour)).toBe(true);
     }
   });

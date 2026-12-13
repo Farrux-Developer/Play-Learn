@@ -1,4 +1,4 @@
-// The rete: the thin gilt ring of an astrolabe that the four islands stand on, with a scale of
+// The rete: the thin wood ring of an astrolabe that the four islands stand on, with a scale of
 // ticks, a faint disc of the girih pattern inside it, and a soft shadow disc under each island.
 // It replaces the glowing paths. As plain data, like the landmarks.
 import { type Arrangement, arrangements, reteUnder, type Vec3 } from "@/lib/hero/layout";

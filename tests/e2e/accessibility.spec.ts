@@ -48,9 +48,10 @@ test("the scan judges colours once their transitions have finished", async ({ pa
   expect(await findAccessibilityProblems(page)).toEqual([]);
 });
 
-// Every page of the site in every language, as a visitor first sees it.
+// Every page of the site in every language, at night.
 for (const path of sitePages) {
   test(`${path} has no accessibility problems`, async ({ page }) => {
+    await startIn(page, "dark");
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
@@ -161,7 +162,7 @@ for (const { theme, name } of themes) {
         await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
       }).toPass({ timeout: 60_000 });
       await expect(hero.locator("canvas")).toHaveCount(1);
-      // With the pointer resting on a name: its island turns quickly and its leader turns gilt.
+      // With the pointer resting on a name: its island turns quickly and its leader turns wood.
       await hero.locator('[data-hero-name="ai"] > span').filter({ visible: true }).hover();
       await expect(hero).toHaveAttribute("data-hovered", "ai");
 

@@ -4,8 +4,8 @@
   },
   "Header": {
     "navigation": "Main navigation",
-    "games": "Games",
-    "reference": "Reference"
+    "home": "Home",
+    "learn": "Learn"
   },
   "Theme": {
     "toggle": "Night mode",
@@ -19,10 +19,6 @@
       "en": "EN — English"
     }
   },
-  "Home": {
-    "tracks": "Learning tracks",
-    "folio": "Directions"
-  },
   "Hero": {
     "start": "Start learning",
     "islands": "Floating islands of the learning directions: {titles}",
@@ -31,16 +27,9 @@
       "ai": "AI engineering",
       "backend": "Backend",
       "gameDev": "Game development"
-    }
-  },
-  "Progress": {
-    "title": "Your progress",
-    "lessonsLabel": "Lessons completed",
-    "levelsLabel": "World levels won",
-    "stagesLabel": "Game stages won",
-    "ofTotal": "{done, number} of {total, number}",
-    "lessonsBar": "Lessons of the course completed",
-    "empty": "Nothing yet: start with any lesson, world or island."
+    },
+    "subtitle": "Learn an IT craft by playing.",
+    "more": "Four directions, in your language."
   },
   "Sync": {
     "title": "Progress sync",
@@ -97,14 +86,14 @@
     "notStarted": "Not started",
     "sections": {
       "tracks": "Directions",
-      "progress": "Your path"
+      "progress": "Across devices"
     }
   },
   "NotFound": {
     "metaTitle": "Page not found",
     "title": "There is no such page",
     "text": "Perhaps there is a typo in the address, or the lesson has moved.",
-    "toTracks": "To the reference",
+    "toLearn": "Start learning",
     "toHome": "To the home page"
   },
   "RouteError": {
@@ -1344,5 +1333,8 @@
       "nov": "November",
       "dec": "December"
     }
+  },
+  "Footer": {
+    "tagline": "Learn IT the way you play."
   }
 }

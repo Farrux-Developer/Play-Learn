@@ -139,9 +139,8 @@ async function holdBack(page: Page, url: RegExp): Promise<() => void> {
   return release;
 }
 
-// The header is one row at every width: the thread of 3 px over a bar of 64 px, and the bar's
-// hairline under it.
-const HEADER_HEIGHT = 68;
+// The header is one row at every width: a bar of 64 px, and the bar's hairline under it.
+const HEADER_HEIGHT = 65;
 
 // Everything under the header jumps when the header changes its height, and it has reasons to:
 // its links are wider or narrower in the font that stands in until the real one arrives, and its
@@ -199,9 +198,9 @@ for (const locale of languages) {
     const header = page.getByRole("banner");
     const navigation = header.getByRole("navigation", { name: words.Header.navigation });
     const parts = [
-      navigation.getByRole("link", { name: siteName }),
-      navigation.getByRole("link", { name: words.Header.games }),
-      navigation.getByRole("link", { name: words.Header.reference }),
+      header.getByRole("link", { name: siteName }),
+      navigation.getByRole("link", { name: words.Header.home }),
+      navigation.getByRole("link", { name: words.Header.learn }),
       header.getByRole("group", { name: words.LocaleSwitcher.label }),
       header.getByRole("button", { name: words.Theme.toggle }),
     ];

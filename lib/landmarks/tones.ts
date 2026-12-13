@@ -15,11 +15,11 @@ export const landmarkIds = [
   "game-dev",
 ] as const satisfies readonly LandmarkId[];
 
-// The site's one accent, as the night's gilt token: the rete, the armillary rings, trim.
-export const GILT: RGB = oklch(0.82, 0.09, 85);
-// Whether a colour is the gilt or a shade of it (`shade(GILT, amount)`, lighter or darker): the
-// trim that brightens when the pointer rests on an island's name. Every gilt shade lies on the
-// line from the gilt to white or to black, and nothing else the landmarks paint does.
+// The site's one accent, as the night's wood token: the rete, the armillary rings, trim.
+export const GILT: RGB = oklch(0.79, 0.08, 68);
+// Whether a colour is the wood or a shade of it (`shade(GILT, amount)`, lighter or darker): the
+// trim that brightens when the pointer rests on an island's name. Every wood shade lies on the
+// line from the wood to white or to black, and nothing else the landmarks paint does.
 export function isGilt(colour: RGB): boolean {
   const toward = (end: number) => {
     // How far along the line toward `end` the colour lies, read from the channel that moves most.
@@ -48,7 +48,7 @@ export const isLamp = (colour: RGB): boolean =>
 
 // Ganch, the white plaster of the courtyards; and the dark of a doorway or a niche.
 const GANCH: RGB = oklch(0.95, 0.015, 85);
-const NICHE: RGB = oklch(0.24, 0.035, 262);
+const NICHE: RGB = oklch(0.27, 0.015, 60);
 
 const details: Record<LandmarkId, RGB> = {
   // Saffron windows.
@@ -72,7 +72,7 @@ export type LandmarkTones = {
   readonly sideLight: RGB;
   readonly sideShade: RGB;
   readonly rockShade: RGB;
-  readonly gilt: RGB;
+  readonly wood: RGB;
   readonly ganch: RGB;
   readonly niche: RGB;
 };
@@ -91,7 +91,7 @@ export function landmarkTones(id: LandmarkId): LandmarkTones {
     sideLight: mix(side, top, 0.18),
     sideShade: shade(side, -0.12),
     rockShade: shade(rock, -0.2),
-    gilt: GILT,
+    wood: GILT,
     ganch: GANCH,
     niche: NICHE,
   };

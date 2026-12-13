@@ -31,43 +31,25 @@ export function createSupabaseRemote(
 ): ProgressRemote {
   return {
     load: async () => {
-      // Row Level Security already limits both queries to the account; the filter helps the index.
-      const [completions, days] = await Promise.all([
-        readAll((from, to) =>
-          client
-            .from("progress_completions")
-            .select("kind, item_id, completed_at")
-            .eq("user_id", userId)
-            .order("kind")
-            .order("item_id")
-            .range(from, to),
-        ),
-        readAll((from, to) =>
-          client
-            .from("progress_activity_days")
-            .select("day")
-            .eq("user_id", userId)
-            .order("day")
-            .range(from, to),
-        ),
-      ]);
+      // Row Level Security already limits the query to the account; the filter helps the index.
+      const completions = await readAll((from, to) =>
+        client
+          .from("progress_completions")
+          .select("kind, item_id, completed_at")
+          .eq("user_id", userId)
+          .order("kind")
+          .order("item_id")
+          .range(from, to),
+      );
 
-      return fromRows({ completions, days: days.map((row) => row.day) });
+      return fromRows({ completions });
     },
-    save: async ({ completions, days }) => {
+    save: async ({ completions }) => {
       if (completions.length > 0) {
         check(
           await client.from("progress_completions").upsert(
             completions.map((row) => ({ user_id: userId, ...row })),
             { onConflict: "user_id,kind,item_id", ignoreDuplicates: true },
-          ),
-        );
-      }
-      if (days.length > 0) {
-        check(
-          await client.from("progress_activity_days").upsert(
-            days.map((day) => ({ user_id: userId, day })),
-            { onConflict: "user_id,day", ignoreDuplicates: true },
           ),
         );
       }

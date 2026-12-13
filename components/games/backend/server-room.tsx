@@ -166,7 +166,7 @@ function Client({ at, isBot }: { at: Point; isBot: boolean }) {
         width="22"
         height="14"
         rx="2"
-        className={isBot ? "fill-gilt" : "fill-island-backend"}
+        className={isBot ? "fill-wood" : "fill-island-backend"}
       />
       <rect x="-14" y="6" width="28" height="3" rx="1" className="fill-foreground/60" />
     </g>
@@ -368,7 +368,7 @@ export function ServerRoom({ kind, traffic, run, time }: ServerRoomProps) {
                 lost && settled
                   ? "fill-destructive"
                   : bots.includes(packet.client)
-                    ? "fill-gilt"
+                    ? "fill-wood"
                     : "fill-foreground"
               }
             />

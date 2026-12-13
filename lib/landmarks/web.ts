@@ -1,5 +1,5 @@
 // The Web landmark: Firuza, a turquoise dome city (it leads into Coder City). A madrasa hall
-// on a plinth carries a drum, a muqarnas cornice and a ribbed melon dome with its gilt finial;
+// on a plinth carries a drum, a muqarnas cornice and a ribbed melon dome with its wood finial;
 // a pishtaq portal faces the front with its pointed niche, a muqarnas hood, and a tile panel that
 // is a row of flex-like blocks between two guldasta turrets; a minaret with a stepped gallery
 // stands behind; a street of small flat-roofed houses runs down one side, one with a trading
@@ -189,7 +189,7 @@ function hall(builder: MeshBuilder, detail: Detail) {
 }
 
 // The drum with its tile band, the muqarnas cornice stepping out under the dome, the ribbed
-// melon dome that overhangs it, and the gilt finial.
+// melon dome that overhangs it, and the wood finial.
 function domeAndDrum(builder: MeshBuilder, detail: Detail) {
   const [cx, cz] = FIRUZA.hall.centre;
   const at = (y: number): Transform => ({ position: [cx, y, cz] });
@@ -238,10 +238,10 @@ function domeAndDrum(builder: MeshBuilder, detail: Detail) {
   );
 
   const crown = FIRUZA.cornice.top + FIRUZA.dome.height;
-  builder.add(rod([cx, crown - 0.02, cz], [cx, crown + 0.2, cz], 0.012, 4, tones.gilt));
+  builder.add(rod([cx, crown - 0.02, cz], [cx, crown + 0.2, cz], 0.012, 4, tones.wood));
   if (detail.smallParts) {
-    builder.add(ball(0.03, 6, 4, tones.gilt), at(crown + 0.08));
-    builder.add(ball(0.022, 6, 4, tones.gilt), at(crown + 0.15));
+    builder.add(ball(0.03, 6, 4, tones.wood), at(crown + 0.08));
+    builder.add(ball(0.022, 6, 4, tones.wood), at(crown + 0.15));
   }
 }
 
@@ -455,7 +455,7 @@ function minaret(builder: MeshBuilder, detail: Detail) {
       position: [mx, 1.45, mz],
     },
   );
-  builder.add(rod([mx, 1.56, mz], [mx, 1.66, mz], 0.008, 4, tones.gilt));
+  builder.add(rod([mx, 1.56, mz], [mx, 1.66, mz], 0.008, 4, tones.wood));
 }
 
 // The street: houses in a line, flat roofs on a thin slab, a door on the street, and a small

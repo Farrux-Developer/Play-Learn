@@ -27,9 +27,9 @@ describe("astrolabe", () => {
     expect(astrolabe(0.9)).toBeGreaterThan(0.995);
   });
 
-  it("is the curve the stylesheet names --ease-astrolabe", () => {
+  it("is the curve the stylesheet names --ease-turn", () => {
     expect(readFileSync("app/globals.css", "utf8")).toContain(
-      "--ease-astrolabe: cubic-bezier(0.2, 0, 0, 1);",
+      "--ease-turn: cubic-bezier(0.2, 0, 0, 1);",
     );
   });
 });

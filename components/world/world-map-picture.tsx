@@ -1,12 +1,12 @@
 import { cn } from "@/lib/utils";
 import { type LevelState, worldMap } from "@/lib/world/map";
 
-// A beacon by the level's state, as the scene draws it: gilt once won (the active state is gilt),
+// A beacon by the level's state, as the scene draws it: wood once won (the active state is wood),
 // the glazed key's colour and larger for the level to take next, quiet for the rest. Decoration:
 // the list of levels says the same in words, with a shape beside each.
 const beaconClass: Record<LevelState, string> = {
-  won: "fill-gilt",
-  next: "fill-primary stroke-gilt",
+  won: "fill-wood",
+  next: "fill-primary stroke-wood",
   open: "fill-muted-foreground/60",
 };
 
@@ -48,7 +48,7 @@ export function WorldMapPicture({ states }: { states: readonly LevelState[] }) {
           points={path.map((point) => project(point).join(",")).join(" ")}
           className={cn(
             "fill-none",
-            states[index] === "won" ? "stroke-gilt" : "stroke-foreground/30",
+            states[index] === "won" ? "stroke-wood" : "stroke-foreground/30",
           )}
           strokeWidth={states[index] === "won" ? 0.05 : 0.035}
           strokeDasharray="0.14 0.09"

@@ -282,7 +282,7 @@ function faceMask(mesh: Mesh, test: (colour: RGB) => boolean): number[] {
   return mask;
 }
 
-// Which corners of a mesh are gilt trim. The scene passes it as a vertex attribute that a
+// Which corners of a mesh are wood trim. The scene passes it as a vertex attribute that a
 // brightness uniform multiplies, so the trim of the island under the pointer brightens and nothing
 // else does.
 export const trimMask = (mesh: Mesh) => faceMask(mesh, isGilt);

@@ -1,6 +1,6 @@
 // The Koshin hero (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3) set out as
 // plain data, shared by the 3D scene, the server-drawn still and the names: four landmarks on a
-// gilt astrolabe ring, the rete. This module imports no Three.js code, so Client Components may
+// wood astrolabe ring, the rete. This module imports no Three.js code, so Client Components may
 // import it.
 import { ISLAND } from "@/lib/landmarks/strata";
 import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
@@ -43,7 +43,7 @@ export type Slot = {
   readonly row: number;
 };
 
-// A gilt ring the islands stand on, flat at `centre`'s height: the plane of the shadow discs
+// A wood ring the islands stand on, flat at `centre`'s height: the plane of the shadow discs
 // under its islands.
 export type Rete = { readonly centre: Vec3; readonly radius: number };
 

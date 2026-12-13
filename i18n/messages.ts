@@ -8,7 +8,6 @@ import type { Messages } from "next-intl";
 // own (components/page-messages.tsx), and no other page carries them.
 export const layoutNamespaces = [
   "LocaleSwitcher",
-  "Progress",
   "RouteError",
   "Sync",
   "Theme",

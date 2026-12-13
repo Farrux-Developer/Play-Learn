@@ -1,4 +1,4 @@
-// The hero drawn flat, on the server: the four landmarks (their still level of detail), the gilt
+// The hero drawn flat, on the server: the four landmarks (their still level of detail), the wood
 // rete under them, its girih disc and the soft shadow discs, seen through the hero's camera at rest
 // (lib/hero/view.ts) in both arrangements, the arc and the 2×2 grid. Every face has the night's
 // colour and the day's, shaded as the scene shades it at t = 0 (heroShade), so the canvas fades in
@@ -57,7 +57,7 @@ type StillRete = {
   readonly disc: string;
   // The soft shadow under each island that stands on this rete, in the order of the slots.
   readonly shadows: readonly StillShadow[];
-  // The gilt band and the thinner ring inside it (each a ring with a hole: the path's two loops
+  // The wood band and the thinner ring inside it (each a ring with a hole: the path's two loops
   // wind opposite ways, so the default fill rule leaves the hole), and the scale of ticks.
   readonly band: StillPaint;
   readonly inner: StillPaint;
@@ -81,10 +81,10 @@ export type StillArrangement = {
 
 export type Illustration = Record<Arrangement, StillArrangement>;
 
-// The girih disc as the still fills it: the gilt of the scene's pattern, at the strength of its
+// The girih disc as the still fills it: the wood of the scene's pattern, at the strength of its
 // ground between the lines (the lines themselves come with the scene).
 export const STILL_DISC = {
-  color: palette.gilt,
+  color: palette.wood,
   opacity: RETE.discOpacity * RETE.discFloor,
 } as const;
 
@@ -401,7 +401,7 @@ function stillIsland(projector: Projector, slot: Slot): StillIsland {
 
 const UP: Vec3 = [0, 1, 0];
 
-const gilt = (color: RGB) => paintOf(color, UP, undefined);
+const wood = (color: RGB) => paintOf(color, UP, undefined);
 
 // A ring round `centre` at `y` above it, as a loop of the scene's own corners.
 function ringLoop(projector: Projector, centre: Vec3, radius: number, y: number, segments: number) {
@@ -492,13 +492,13 @@ function stillRete(projector: Projector, arrangement: Arrangement, index: number
     })),
     band: {
       d: annulus(projector, rete.centre, rete.radius, band.width, band.height),
-      ...gilt(GILT),
+      ...wood(GILT),
     },
     inner: {
       d: annulus(projector, rete.centre, rete.radius - inner.gap, inner.width, inner.height),
-      ...gilt(shade(GILT, -0.1)),
+      ...wood(shade(GILT, -0.1)),
     },
-    scale: { d: scaleOf(projector, rete), ...gilt(shade(GILT, -0.18)) },
+    scale: { d: scaleOf(projector, rete), ...wood(shade(GILT, -0.18)) },
     islands: [...standing]
       .sort((one, other) => distance(other) - distance(one))
       .map((slot) => stillIsland(projector, slot)),

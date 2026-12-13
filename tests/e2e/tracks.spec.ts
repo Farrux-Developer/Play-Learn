@@ -15,7 +15,7 @@ test("the catalog opens each of its sections with the section rule's folio", asy
 
   const main = page.getByRole("main");
   await expect(main.getByText("Направления", { exact: true })).toBeVisible();
-  await expect(main.getByText("Ваш путь", { exact: true })).toBeVisible();
+  await expect(main.getByText("Между устройствами", { exact: true })).toBeVisible();
   // The four tracks, each a tile with its direction's glyph.
   await expect(main.locator("[data-direction-glyph]")).toHaveCount(4);
 });

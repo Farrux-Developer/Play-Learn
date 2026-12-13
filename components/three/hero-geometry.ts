@@ -30,7 +30,7 @@ import { isGilt, isLamp } from "@/lib/landmarks/tones";
 import type { Transform } from "@/lib/landmarks/vec";
 
 type GeometryOptions = {
-  // Two attributes that mark faces by their colour: `trim`, 1 on the corners of gilt faces (the
+  // Two attributes that mark faces by their colour: `trim`, 1 on the corners of wood faces (the
   // trim that brightens on hover, trimMask), and `lamp`, 1 on the corners of lamp glass (lit at
   // night, lampMask).
   marks?: boolean;
@@ -62,7 +62,7 @@ export function landmarkGeometry(mesh: Mesh, options: GeometryOptions = {}): Buf
     ? { trim: new Float32Array(positions.length / 3), lamp: new Float32Array(positions.length / 3) }
     : undefined;
   const linear = linearChannels();
-  // Each colour's marks, worked out once: [gilt, lamp].
+  // Each colour's marks, worked out once: [wood, lamp].
   const known = new Map<string, readonly [number, number]>();
   for (let at = 0; at < positions.length; at += 9) {
     // One normal per face, so the shading stays flat: the cross product of two edges.

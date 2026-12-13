@@ -15,7 +15,7 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
 
   return (
     <div
-      className="my-6 overflow-x-auto rounded-tile border shadow-glaze"
+      className="my-6 overflow-x-auto rounded-tile border shadow-clay"
       tabIndex={0}
       role="group"
       aria-label={t("table")}
@@ -55,9 +55,9 @@ const components: MDXComponents = {
   ),
   // A link to a page of this site, from theory most likely another lesson, fetches it ahead.
   a: ({ className, href, ...props }: ComponentProps<"a">) => {
-    // The words stay ink; the underline is the gilt hairline, which thickens under the pointer.
+    // The words stay ink; the underline is the wood hairline, which thickens under the pointer.
     const classes = cn(
-      "font-medium underline decoration-gilt decoration-1 underline-offset-4 hover:decoration-2",
+      "font-medium underline decoration-wood decoration-1 underline-offset-4 hover:decoration-2",
       className,
     );
 
@@ -69,7 +69,7 @@ const components: MDXComponents = {
   },
   blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
     <blockquote
-      className={cn("my-6 border-l-2 border-l-gilt py-1 pl-5 text-muted-foreground", className)}
+      className={cn("my-6 border-l-2 border-l-wood py-1 pl-5 text-muted-foreground", className)}
       {...props}
     />
   ),

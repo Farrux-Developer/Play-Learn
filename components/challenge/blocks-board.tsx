@@ -270,13 +270,13 @@ export function BlocksBoard({
     setOffset(null);
   };
 
-  // A block in hand is the active state, so it is edged in gilt: lifted while dragged, on the
+  // A block in hand is the active state, so it is edged in wood: lifted while dragged, on the
   // hover surface while held from the keyboard.
   const blockClass = (block: string) =>
     cn(
       "min-h-11 touch-none rounded-sm border bg-background px-3 py-2 text-left font-mono text-sm select-none",
-      offset?.block === block && "relative z-10 border-gilt shadow-lifted",
-      grab?.block === block && "border-gilt bg-accent",
+      offset?.block === block && "relative z-10 border-wood shadow-lifted",
+      grab?.block === block && "border-wood bg-accent",
     );
 
   const setButton = (block: string, element: HTMLButtonElement | null) => {

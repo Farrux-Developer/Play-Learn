@@ -1,5 +1,5 @@
 // The annotation hairline, shared by every game (docs/superpowers/specs/2026-12-11-redesign-design.md,
-// sections 5 and 8): clicking an object in a scene, or its row in the game's list, draws a gilt
+// sections 5 and 8): clicking an object in a scene, or its row in the game's list, draws a wood
 // leader from the object to a small callout that names it and shows the code or parameter that
 // drives it. This file is the pure part, without React or Three.js: what a callout says, and where
 // its leader runs. components/games/annotation.tsx draws it.

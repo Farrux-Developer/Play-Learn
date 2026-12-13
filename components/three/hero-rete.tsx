@@ -36,7 +36,7 @@ function turnRete(group: Group | null, seconds: number) {
   if (group) group.rotation.y = reteAngle(seconds);
 }
 
-// One gilt astrolabe ring with its scale, and the faint girih disc inside it, turning together
+// One wood astrolabe ring with its scale, and the faint girih disc inside it, turning together
 // once per RETE_TURN_SECONDS about the ring's centre.
 export function HeroRete({ rete, clockRef }: { rete: Rete; clockRef: RefObject<HeroClock> }) {
   const kit = useKit();

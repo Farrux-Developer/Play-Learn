@@ -1,6 +1,6 @@
 // The hero's materials. The landmarks, the rete and the moving parts are toon-shaded with the scene
 // kit's three-step ramp and day tint (components/three/kit/), on vertex colours; a few lines added
-// to three's own toon shader brighten gilt trim on hover, light the lamps at night and light the
+// to three's own toon shader brighten wood trim on hover, light the lamps at night and light the
 // lanterns as their motion says. The girih disc
 // and the shadow discs are small shaders of their own: a pattern and a radial fall-off, with no
 // texture and no blur.
@@ -19,7 +19,7 @@ import { RETE, SHADOW_INK } from "@/lib/hero/rete";
 export type Uniform = { value: number };
 
 type LandmarkMaterialOptions = {
-  // How much the gilt trim (the geometry's `trim` attribute) brightens: 0 at rest. With it, the
+  // How much the wood trim (the geometry's `trim` attribute) brightens: 0 at rest. With it, the
   // geometry carries its marks (landmarkGeometry's `marks`), and its lamps (`lamp`) glow too.
   trim?: Uniform;
   // The part is a lantern: its copies glow by their `glowLevel` attribute.
@@ -169,7 +169,7 @@ const girihFragment = /* glsl */ `
 export function createGirihMaterial(radius: number): ShaderMaterial {
   return new ShaderMaterial({
     uniforms: {
-      uColor: { value: new Color(palette.gilt) },
+      uColor: { value: new Color(palette.wood) },
       uOpacity: { value: RETE.discOpacity },
       uRadius: { value: radius * RETE.disc },
       uCell: { value: (radius * 2) / RETE.discCells },

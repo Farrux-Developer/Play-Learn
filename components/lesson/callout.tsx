@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 
 // The kinds of callout differ by their mark and their word, not by a wash of colour: status colours
 // mean status and nothing else, so only "Important" carries one, the citron ▲ of "check this".
-// A tip is a lamp, a comparison with everyday life a quotation mark, both in gilt, the site's
+// A tip is a lamp, a comparison with everyday life a quotation mark, both in wood, the site's
 // one accent.
 const marks = {
-  tip: <Lightbulb aria-hidden="true" className="size-4 shrink-0 text-gilt" />,
+  tip: <Lightbulb aria-hidden="true" className="size-4 shrink-0 text-wood" />,
   warning: <StatusShape status="check" />,
-  analogy: <Quote aria-hidden="true" className="size-4 shrink-0 text-gilt" />,
+  analogy: <Quote aria-hidden="true" className="size-4 shrink-0 text-wood" />,
 };
 
 type CalloutProps = {

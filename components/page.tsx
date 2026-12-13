@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Khatam } from "@/components/khatam";
+import { RiseLines } from "@/components/fx/rise-lines";
 import { cn } from "@/lib/utils";
 
 // The frame every page shares: one column as wide as the header, the same padding around it and
@@ -8,17 +8,6 @@ export function PageShell({ className, ...props }: ComponentProps<"main">) {
   return (
     <main
       className={cn("mx-auto flex w-full max-w-page flex-col gap-8 px-4 py-8", className)}
-      {...props}
-    />
-  );
-}
-
-// The page's column inside a PageShell that reaches the window's edges (`max-w-none px-0`), for
-// what follows a full-bleed section: the home page's hero is the one.
-export function PageColumn({ className, ...props }: ComponentProps<"div">) {
-  return (
-    <div
-      className={cn("mx-auto flex w-full max-w-page flex-col gap-8 px-4", className)}
       {...props}
     />
   );
@@ -33,15 +22,14 @@ type SectionRuleProps = {
   className?: string;
 };
 
-// The section rule, which opens every section of a page: a hairline with a small gilt khatam at its
-// start, then the folio, "01 — Yoʻnalishlar". It is one of the three places the khatam appears
-// (docs/superpowers/specs/2026-12-11-redesign-design.md, "Signature details"). The line and the
-// mark are decoration; the folio is read, and the heading after it names the section.
+// The section rule, which opens every section of a page: a hairline with a short wooden peg at its
+// start, then the folio, "01 — Yoʻnalishlar". The line and the peg are decoration; the folio is
+// read, and the heading after it names the section.
 export function SectionRule({ label, index, className }: SectionRuleProps) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div aria-hidden="true" className="flex items-center gap-2">
-        <Khatam variant="solid" className="size-2 shrink-0 text-gilt" />
+        <span className="h-1.5 w-6 shrink-0 rounded-sm bg-wood" />
         <span className="h-px flex-1 bg-border" />
       </div>
       {label !== undefined && (
@@ -79,8 +67,12 @@ export function PageHeader({
   );
 }
 
-export function PageTitle({ className, ...props }: ComponentProps<"h1">) {
-  return <h1 className={cn("text-title", className)} {...props} />;
+export function PageTitle({ className, children, ...props }: ComponentProps<"h1">) {
+  return (
+    <h1 className={cn("text-title", className)} {...props}>
+      <RiseLines lines={[children]} />
+    </h1>
+  );
 }
 
 export function PageLead({ className, ...props }: ComponentProps<"p">) {

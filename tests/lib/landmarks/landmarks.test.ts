@@ -82,13 +82,13 @@ describe.each(landmarkIds)("%s", (id) => {
   });
 });
 
-// Every island's body carries gilt trim, which brightens when the pointer rests on the island's
+// Every island's body carries wood trim, which brightens when the pointer rests on the island's
 // name: the workshop's is its brass, in the scene only. The lamps that never go out light the
 // caravanserai's gate (in the scene only) and the workshop's window.
 const lamps = { scene: ["backend", "game-dev"], still: ["game-dev"] } as const;
 
-describe.each(landmarkIds)("the gilt trim and the lamps of %s", (id) => {
-  it("marks every corner of a gilt face, and only those", () => {
+describe.each(landmarkIds)("the wood trim and the lamps of %s", (id) => {
+  it("marks every corner of a wood face, and only those", () => {
     const { body } = buildLandmark(id, "scene");
     const mask = trimMask(body);
 
@@ -116,7 +116,7 @@ describe.each(landmarkIds)("the gilt trim and the lamps of %s", (id) => {
     for (const part of parts) expect(lampMask(part.mesh), part.name).not.toContain(1);
   });
 
-  it("tells the gilt and its shades from every other colour of the island", () => {
+  it("tells the wood and its shades from every other colour of the island", () => {
     const tones = landmarkTones(id);
     for (const amount of [-0.18, -0.16, -0.1, 0, 0.2]) {
       expect(isGilt(shade(GILT, amount))).toBe(true);
@@ -126,7 +126,7 @@ describe.each(landmarkIds)("the gilt trim and the lamps of %s", (id) => {
     }
     expect(isGilt(tones.ganch)).toBe(false);
     expect(isGilt(tones.niche)).toBe(false);
-    // The lamp's glass is no shade of gilt, so a lamp never brightens on hover, and the gilt is
+    // The lamp's glass is no shade of wood, so a lamp never brightens on hover, and the wood is
     // no lamp.
     expect(isGilt(LAMP)).toBe(false);
     expect(isLamp(GILT)).toBe(false);

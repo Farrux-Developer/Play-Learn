@@ -18,7 +18,7 @@ export function LevelText({ level }: { level: Level }) {
     <div className="flex flex-col gap-8">
       <section aria-labelledby="mentor-title" className="flex flex-col gap-4">
         <h2 id="mentor-title" className="flex items-center gap-3 text-heading">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-tile border bg-background text-gilt">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-tile border bg-background text-wood">
             <Lamp aria-hidden="true" className="size-5" />
           </span>
           {t("mentor")}

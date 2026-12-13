@@ -11,10 +11,6 @@ const sql = readdirSync(folder)
 // What the latest migration that defines something says: later files replace earlier ones.
 const latest = (pattern: RegExp) => [...sql.matchAll(pattern)].at(-1)?.[0] ?? "";
 
-// The view `progress_stats` still repeats the XP rules that the app had before it dropped XP
-// (docs/superpowers/specs/2026-12-11-no-points-design.md). Nothing reads it any more, and an
-// applied migration is never edited, so it stays as it is and no test compares it with the app.
-
 describe("database migrations", () => {
   const tables = [...sql.matchAll(/create table public\.(\w+)/g)].map((match) => match[1]);
 
@@ -48,9 +44,15 @@ describe("database migrations", () => {
     expect(viewOf(rollback)).toContain("when 'game_level' then 40\n");
   });
 
-  it("accept exactly the kinds of facts the app sends", () => {
-    const list = completionKinds.map((kind) => `'${kind}'`).join(", ");
+  it("accept every kind of fact the app sends", () => {
+    const accepted = latest(/check \(kind in \([^)]*\)\)/g);
 
-    expect(latest(/check \(kind in \([^)]*\)\)/g)).toBe(`check (kind in (${list}))`);
+    for (const kind of completionKinds) expect(accepted).toContain(`'${kind}'`);
+  });
+
+  it("end without the view that counted points and streaks", () => {
+    expect(sql.lastIndexOf("drop view if exists public.progress_stats;")).toBeGreaterThan(
+      sql.lastIndexOf("view public.progress_stats\n"),
+    );
   });
 });

@@ -15,12 +15,12 @@ import {
 import { box, gem } from "@/lib/landmarks/primitives";
 import { applyTransform, type Vec3 } from "@/lib/landmarks/vec";
 
-const gilt: Vec3 = [0.9, 0.8, 0.5];
-const crate = box([0.1, 0.1, 0.1], gilt);
+const wood: Vec3 = [0.9, 0.8, 0.5];
+const crate = box([0.1, 0.1, 0.1], wood);
 
 const wheel: MovingPart = {
   name: "wheel",
-  mesh: box([0.05, 0.6, 0.6], gilt),
+  mesh: box([0.05, 0.6, 0.6], wood),
   pivot: [0.4, 0.5, 0],
   motion: { kind: "spin", axis: "x", turnSeconds: 8, steps: 8 },
 };
@@ -40,7 +40,7 @@ const crates: MovingPart = {
 };
 const nodes: MovingPart = {
   name: "nodes-2",
-  mesh: gem(0.05, gilt),
+  mesh: gem(0.05, wood),
   pivot: [0, 1.2, 0],
   instances: [{ position: [0.2, 0, 0] }, { position: [-0.2, 0, 0] }],
   glow: true,
@@ -48,7 +48,7 @@ const nodes: MovingPart = {
 };
 const windows: MovingPart = {
   name: "windows",
-  mesh: box([0.05, 0.08, 0.01], gilt),
+  mesh: box([0.05, 0.08, 0.01], wood),
   pivot: [0, 0.3, 0.5],
   instances: [0, 1, 2].map((index) => ({ position: [index * 0.1, 0, 0] })),
   glow: true,
@@ -70,7 +70,7 @@ const figure: MovingPart = {
 const model: LandmarkModel = {
   id: "game-dev",
   lod: "scene",
-  body: box([1, 0.2, 1], gilt),
+  body: box([1, 0.2, 1], wood),
   parts: [wheel, crates, nodes, windows, sprite, figure],
 };
 

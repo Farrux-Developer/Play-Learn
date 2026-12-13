@@ -40,7 +40,7 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
       {/* Saved progress is read after the first render. */}
       {status === undefined && <Skeleton className="h-24 rounded-tile" />}
       {status?.state === "completed" ? (
-        // The win moment: a tile with the direction's band, and the khatam in gilt, one of the
+        // The win moment: a tile with the direction's band, and the khatam in wood, one of the
         // three places the mark appears. The shape and the word say it is done.
         <div
           className={cn(
@@ -49,7 +49,7 @@ export function LessonCompletion({ lesson }: { lesson: LessonRef }) {
             isWonNow && "tile-lay",
           )}
         >
-          <Khatam variant="solid" className="size-12 shrink-0 text-gilt sm:size-14" />
+          <Khatam variant="solid" className="size-12 shrink-0 text-wood sm:size-14" />
           <div className="flex min-w-0 flex-col gap-1">
             <p className="flex items-center gap-2 text-label text-muted-foreground uppercase">
               <StatusShape status="ok" />

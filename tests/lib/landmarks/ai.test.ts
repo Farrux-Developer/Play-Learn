@@ -69,7 +69,7 @@ describe("the observatory", () => {
     });
   });
 
-  it("joins every node to the layer below it with gilt rods", () => {
+  it("joins every node to the layer below it with wood rods", () => {
     const layers = nodePositions();
     const trunk: Vec3 = [0, OBSERVATORY.trunkTop, 0];
     for (const links of [1, 2]) {
@@ -137,12 +137,12 @@ describe("the observatory", () => {
     expect(points[4].z).toBeLessThan(OBSERVATORY.drum.radius * Math.cos(Math.PI / 16));
   });
 
-  it("paints its forms in the island's tokens and its rings in gilt", () => {
+  it("paints its forms in the island's tokens and its rings in wood", () => {
     const colours = new Set<string>();
     for (let face = 0; face < triangleCount(scene.body); face += 1) {
       colours.add(scene.body.colors.slice(face * 9, face * 9 + 3).join());
     }
-    for (const colour of [tones.top, tones.side, tones.ganch, tones.gilt]) {
+    for (const colour of [tones.top, tones.side, tones.ganch, tones.wood]) {
       expect(colours.has(colour.join())).toBe(true);
     }
   });

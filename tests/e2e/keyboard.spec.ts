@@ -36,6 +36,7 @@ for (const path of pages) {
   test(`${path}: every stop of the Tab order shows a focus indicator with 3:1 contrast`, async ({
     page,
   }) => {
+    await startIn(page, "dark");
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
@@ -96,29 +97,24 @@ test("the home page's button leads to the choice of a game", async ({ page }) =>
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
 for (const path of ["/ru", "/ru/tracks/web/first-page", "/ru/no-such-page"]) {
-  test(`${path}: the header leads to the games and to the reference`, async ({ page }) => {
+  test(`${path}: the header leads to the games and back home`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
     const header = page.getByRole("navigation", { name: "Основная навигация" });
-    const games = header.getByRole("link", { name: "Игры" });
-    const reference = header.getByRole("link", { name: "Справочник" });
+    const games = header.getByRole("link", { name: "Учиться" });
+    const home = header.getByRole("link", { name: "Главная" });
     await tabTo(page, games);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/ru\/game$/);
     // The link to the part of the site that is open says so, by more than its colour.
     await expect(games).toHaveAttribute("aria-current", "page");
 
-    await tabTo(page, reference);
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/tracks$/);
-    await expect(reference).toHaveAttribute("aria-current", "page");
-    await expect(games).not.toHaveAttribute("aria-current", "page");
-
-    // The mark leads home.
-    await tabTo(page, header.getByRole("link", { name: "Play-Learn" }));
+    await tabTo(page, home);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/ru$/);
+    await expect(home).toHaveAttribute("aria-current", "page");
+    await expect(games).not.toHaveAttribute("aria-current", "page");
   });
 }
 

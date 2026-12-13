@@ -30,7 +30,7 @@ const MAX_LINES = 24;
 // night's tokens, and it sets their foreground itself, as the colour of the text around it is the
 // page's). A strip at its top names the code and its file; a rule in the direction's colour runs
 // down its gutter. The text area's focus ring is drawn inside it, on the panel's own colour, where
-// the night's gilt reads.
+// the night's wood reads.
 export function CodeEditor({
   id,
   label,

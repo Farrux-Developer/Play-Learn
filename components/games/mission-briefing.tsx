@@ -58,10 +58,10 @@ export function MissionBriefing({
           id={mentorId}
           className="flex items-center gap-2 text-label text-muted-foreground uppercase"
         >
-          <Lamp aria-hidden="true" strokeWidth={1.5} className="size-4 text-gilt" />
+          <Lamp aria-hidden="true" strokeWidth={1.5} className="size-4 text-wood" />
           {t("mentor")}
         </h3>
-        <ol className="flex flex-col gap-2 border-l border-gilt pl-4 text-sm leading-6">
+        <ol className="flex flex-col gap-2 border-l border-wood pl-4 text-sm leading-6">
           {words.beats.map((beat, index) => (
             <li key={index}>
               <RichText text={beat} />

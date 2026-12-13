@@ -8,7 +8,6 @@ export async function saveGameProgress(page: Page, won: string[]) {
     state: {
       ...emptyProgress(),
       completedGameLevels: Object.fromEntries(won.map((id) => [id, at])),
-      activeDays: ["2026-12-05"],
       ownerId: null,
     },
     version: 1,
@@ -25,7 +24,6 @@ export async function saveLessonProgress(page: Page, finished: string[]) {
     state: {
       ...emptyProgress(),
       completedLessons: Object.fromEntries(finished.map((id) => [id, at])),
-      activeDays: ["2026-12-05"],
       ownerId: null,
     },
     version: 1,

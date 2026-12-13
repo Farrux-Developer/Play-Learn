@@ -3,7 +3,7 @@ import { ISLAND_RADIUS, diorama } from "@/lib/world/diorama";
 
 // The diorama as a still picture, seen from the side: the sky, the two islands in their
 // direction's colours (the top and the side, as the scene paints them), the places of the bridge
-// still to be built as hairline outlines, and the mentor's gilt lantern. It holds the scene's place
+// still to be built as hairline outlines, and the mentor's wood lantern. It holds the scene's place
 // until the canvas takes over, and stays without WebGL. Its colours are the theme's tokens and the
 // `dir-*` class around it, so it follows the theme from the first paint.
 export function LevelPicture({ layout }: { layout: LevelScene }) {
@@ -66,8 +66,8 @@ export function LevelPicture({ layout }: { layout: LevelScene }) {
           strokeDasharray="0.12 0.08"
         />
       ))}
-      {/* The mentor: a lantern of gilt under a cap of the island's side. */}
-      <circle cx={mx} cy={my} r={0.24} className="fill-gilt" />
+      {/* The mentor: a lantern of wood under a cap of the island's side. */}
+      <circle cx={mx} cy={my} r={0.24} className="fill-wood" />
       <rect x={mx - 0.15} y={my - 0.33} width={0.3} height={0.1} className="fill-dir-deep" />
     </svg>
   );

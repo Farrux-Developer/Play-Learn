@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 // The one surface of the design system: a glazed tile. Its fill is the card colour, its edge a
 // hairline, its corners cut straight where the browser can (`rounded-tile`), and its depth the
-// glaze: light caught on its top edge and a hairline of shade under it (`shadow-glaze`).
+// glaze: light caught on its top edge and a hairline of shade under it (`shadow-clay`).
 export const cardVariants = cva("rounded-tile border text-card-foreground", {
   variants: {
     padding: {
@@ -15,16 +15,16 @@ export const cardVariants = cva("rounded-tile border text-card-foreground", {
     },
     surface: {
       // The plain tile.
-      solid: "bg-card shadow-glaze",
+      solid: "bg-card shadow-clay",
       // A tile with its direction's band across the top, the girih cut into it: the parent or the
       // card names the direction with a `dir-*` class. The band lies over the top 6 px, inside the
       // padding of a card that has any.
-      band: "tile-band bg-card shadow-glaze",
+      band: "tile-band bg-card shadow-clay",
     },
-    // A card that is a link as a whole: its border turns gilt on hover and while focus is inside
+    // A card that is a link as a whole: its border turns wood on hover and while focus is inside
     // it, and it rises by 2 px. No tilt, no glow.
     interactive: {
-      true: "tile-rise focus-within:border-gilt hover:border-gilt",
+      true: "tile-rise focus-within:border-wood hover:border-wood",
       false: "",
     },
   },

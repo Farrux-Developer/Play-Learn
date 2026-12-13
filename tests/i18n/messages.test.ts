@@ -4,11 +4,11 @@ import en from "@/messages/en.json";
 
 describe("pickMessages", () => {
   it("keeps the named namespaces, whole, and nothing else", () => {
-    const picked = pickMessages(en, ["Header", "Progress"]);
+    const picked = pickMessages(en, ["Header", "Footer"]);
 
-    expect(Object.keys(picked)).toEqual(["Header", "Progress"]);
+    expect(Object.keys(picked)).toEqual(["Header", "Footer"]);
     expect(picked.Header).toBe(en.Header);
-    expect(picked.Progress).toBe(en.Progress);
+    expect(picked.Footer).toBe(en.Footer);
   });
 
   it("gives nothing for no names", () => {

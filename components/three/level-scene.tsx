@@ -214,7 +214,7 @@ function Sign({ position, text }: { position: [number, number, number]; text: st
   );
 }
 
-// The mentor: a small floating lantern robot, gilt under a cap of the island's side, with a glow,
+// The mentor: a small floating lantern robot, wood under a cap of the island's side, with a glow,
 // bobbing above the near island.
 function Mentor({
   position,
@@ -244,8 +244,8 @@ function Mentor({
       <mesh>
         <sphereGeometry args={[0.24, 12, 10]} />
         <meshStandardMaterial
-          color={palette.gilt}
-          emissive={palette.gilt}
+          color={palette.wood}
+          emissive={palette.wood}
           emissiveIntensity={0.8}
           flatShading
         />
@@ -255,7 +255,7 @@ function Mentor({
         <meshStandardMaterial color={cap} flatShading />
       </mesh>
       <sprite ref={halo} scale={[1.4, 1.4, 1]}>
-        <spriteMaterial map={glow} color={palette.gilt} transparent depthWrite={false} />
+        <spriteMaterial map={glow} color={palette.wood} transparent depthWrite={false} />
       </sprite>
     </group>
   );

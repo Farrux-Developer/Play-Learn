@@ -73,8 +73,8 @@ describe("the Firuza dome", () => {
     expect(meshBounds(body).min[1]).toBeGreaterThanOrEqual(0);
   });
 
-  it("paints its forms in the island's tokens and its trim in gilt", () => {
-    for (const colour of [tones.top, tones.side, tones.ganch, tones.gilt]) {
+  it("paints its forms in the island's tokens and its trim in wood", () => {
+    for (const colour of [tones.top, tones.side, tones.ganch, tones.wood]) {
       expect(hasColour(scene.body, colour)).toBe(true);
     }
   });

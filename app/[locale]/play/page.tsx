@@ -67,7 +67,7 @@ export default async function PlayPage() {
                     <span aria-hidden="true" className="h-px flex-1 bg-border" />
                     <ArrowRight
                       aria-hidden="true"
-                      className="size-5 text-muted-foreground group-hover:text-gilt"
+                      className="size-5 text-muted-foreground group-hover:text-wood"
                     />
                   </div>
                   <h2 className="text-heading">

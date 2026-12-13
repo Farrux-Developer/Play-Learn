@@ -41,18 +41,7 @@ export type Database = {
         Relationships: [];
       };
     };
-    Views: {
-      progress_stats: {
-        Row: {
-          current_streak: number | null;
-          level: number | null;
-          longest_streak: number | null;
-          user_id: string | null;
-          xp: number | null;
-        };
-        Relationships: [];
-      };
-    };
+    Views: Record<never, never>;
     Functions: { [_ in never]: never };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

@@ -465,7 +465,7 @@ function farGate(builder: MeshBuilder, detail: Detail) {
 }
 
 // The sardoba: a brick drum round the cistern, a tall ribbed dome of turquoise tiles drawing to a
-// point, a ganch lantern with a gilt finial, and a small portal toward the road.
+// point, a ganch lantern with a wood finial, and a small portal toward the road.
 function sardoba(builder: MeshBuilder, detail: Detail) {
   const { at, radius, drum, dome: height } = KARVONSAROY.sardoba;
   const [sx, sz] = at;
@@ -514,9 +514,9 @@ function sardoba(builder: MeshBuilder, detail: Detail) {
   );
   const crown = drum + height;
   builder.add(cylinder(0.035, 0.05, 6, tones.ganch), { position: [sx, crown - 0.02, sz] });
-  builder.add(rod([sx, crown + 0.03, sz], [sx, crown + 0.14, sz], 0.01, 4, tones.gilt));
+  builder.add(rod([sx, crown + 0.03, sz], [sx, crown + 0.14, sz], 0.01, 4, tones.wood));
   if (detail.smallParts)
-    builder.add(ball(0.022, 6, 4, tones.gilt), { position: [sx, crown + 0.1, sz] });
+    builder.add(ball(0.022, 6, 4, tones.wood), { position: [sx, crown + 0.1, sz] });
 
   // The portal: a brick block on the drum, toward +z, with its dark pointed door.
   const face = sz + radius + 0.04;

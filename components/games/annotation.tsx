@@ -17,7 +17,7 @@ import {
 } from "@/lib/games/annotate";
 
 // The annotation hairline of every game (docs/superpowers/specs/2026-12-11-redesign-design.md,
-// sections 5 and 8): a gilt leader from an object of the scene to a small callout that names it
+// sections 5 and 8): a wood leader from an object of the scene to a small callout that names it
 // and shows the code or parameter that drives it. It is HTML over the canvas: put it in the
 // positioned box that holds the canvas, and give it the object's point in that box's pixels
 // (`screenPoint` in lib/games/annotate.ts turns a projected point into one). The callout moves by
@@ -112,11 +112,11 @@ export function Annotation({
       <svg aria-hidden="true" focusable="false" className="absolute inset-0 size-full">
         <path
           ref={leaderRef}
-          className="fill-none stroke-gilt"
+          className="fill-none stroke-wood"
           strokeWidth={1}
           strokeLinecap="square"
         />
-        <path ref={dotRef} className="fill-gilt" />
+        <path ref={dotRef} className="fill-wood" />
       </svg>
       {annotation !== undefined && (
         <div

@@ -18,7 +18,7 @@ const place = (value: number) => String(value).padStart(2, "0");
 // The figure over the scene: an opaque tile with the world's band (axe cannot judge text on a
 // translucent one over a canvas), the step as "02 / 06" in tabular figures, and the level's steps
 // as a row of tiles: a slim one for each of the mentor's beats, a square for each challenge, laid
-// in the direction's colour once passed, the one in play edged in gilt. The sentence a screen
+// in the direction's colour once passed, the one in play edged in wood. The sentence a screen
 // reader hears is the step in words; the figures and the row are its picture.
 export function WorldHud({ step, total, beats }: WorldHudProps) {
   const t = useTranslations("World");
@@ -48,7 +48,7 @@ export function WorldHud({ step, total, beats }: WorldHudProps) {
               // A little more room where the beats end and the challenges begin.
               index === beats && index > 0 && "ml-1.5",
               index < step - 1 && "border-dir bg-dir",
-              index === step - 1 && "border-gilt",
+              index === step - 1 && "border-wood",
               index > step - 1 && "border-muted-foreground/50",
             )}
           />

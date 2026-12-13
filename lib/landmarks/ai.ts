@@ -1,15 +1,16 @@
 // The AI landmark: the Ulugʻbek observatory grove (it leads into Neuro-Forest). A paved courtyard
-// inside a low parapet; the meridian arc of the great sextant rising out of its trench, with gilt
+// inside a low parapet; the meridian arc of the great sextant rising out of its trench, with wood
 // rails and stairs on both sides, into a lapis drum of three arcaded storeys; on the drum, a
-// stepped pedestal and an armillary sphere of three gilt rings (the horizon, the meridian, and
+// stepped pedestal and an armillary sphere of three wood rings (the horizon, the meridian, and
 // the equator tilted for Samarkand's latitude), which grow into a small tree of nodes in three
-// layers joined by thin gilt rods; round the courtyard, a ring of round lapis trees. A pulse runs
+// layers joined by thin wood rods; round the courtyard, a ring of round lapis trees. A pulse runs
 // through the node tree layer by layer every 4 s, like a forward pass. The same tree is
 // Neuro-Forest's Oracle Tree.
 //
 // The island's space: its top is flat at y = 0, the sextant runs along +z (the meridian), and
 // everything stays inside ISLAND_INNER_RADIUS of the axis.
-import { mix, type RGB, shade } from "@/lib/landmarks/colour";
+import { islandColors } from "@/lib/design-tokens";
+import { hexToRgb, mix, type RGB, shade } from "@/lib/landmarks/colour";
 import { type Mesh, MeshBuilder } from "@/lib/landmarks/mesh";
 import type { Lod, MovingPart } from "@/lib/landmarks/model";
 import {
@@ -33,11 +34,11 @@ const tones = landmarkTones("ai");
 
 // The arcade's openings: lapis in the shade of the niche.
 const ARCH = mix(tones.niche, tones.side, 0.35);
-const GILT_SHADE = shade(tones.gilt, -0.16);
-// The nodes are lanterns: a gilt a step brighter than the rings.
-const NODE = shade(tones.gilt, 0.2);
-// The lit top of a tree's crown.
-export const CROWN_TOP = tones.sideLight;
+const GILT_SHADE = shade(tones.wood, -0.16);
+// The nodes are lanterns: a wood a step brighter than the rings.
+const NODE = shade(tones.wood, 0.2);
+// The lit top of a tree's crown: sage, which stands apart from the teal ground.
+export const CROWN_TOP = shade(hexToRgb(islandColors["game-dev"].top), 0.3);
 
 // What each level of detail keeps. The still leaves out the nodes, joins each layer to the one
 // below by its nearest rods only, sets the drum's storeys flush (no ledges), and draws every round
@@ -129,7 +130,7 @@ function courtyard(builder: MeshBuilder, detail: Detail, lod: Lod) {
   const { parapet } = OBSERVATORY;
   builder.add(
     ring(parapet.radius, parapet.width, parapet.height, detail.parapet, (surface) =>
-      surface === "top" ? tones.gilt : tones.ganch,
+      surface === "top" ? tones.wood : tones.ganch,
     ),
     { position: [0, height + parapet.height / 2, 0] },
   );
@@ -146,7 +147,7 @@ export function arcPoint(share: number): { z: number; y: number } {
   };
 }
 
-// The sextant: a dark trench floor, the arc as a ganch rib built in courses, gilt rails along
+// The sextant: a dark trench floor, the arc as a ganch rib built in courses, wood rails along
 // it, and stairs on both sides that climb with it into the drum.
 function sextant(builder: MeshBuilder, detail: Detail) {
   const { halfWidth } = OBSERVATORY.arc;
@@ -180,7 +181,7 @@ function sextant(builder: MeshBuilder, detail: Detail) {
       });
     }
   }
-  // The rails: gilt, on the rib's top, a little in from its edges.
+  // The rails: wood, on the rib's top, a little in from its edges.
   for (const side of [-1, 1]) {
     for (let step = 0; step < steps; step += 1) {
       const [near, far] = [points[step], points[step + 1]];
@@ -191,7 +192,7 @@ function sextant(builder: MeshBuilder, detail: Detail) {
           [x, far.y + 0.008, far.z - 0.004],
           0.009,
           detail.rodSides,
-          tones.gilt,
+          tones.wood,
         ),
       );
     }
@@ -219,14 +220,14 @@ function steppedDrum(floor: number, radius: number, storey: number, top: number,
     [0, top],
   ];
   // Rows of the profile: 0 the plinth, then for each storey its ledge, its arcade, the
-  // cornice's underside and band; 12 the parapet's gilt keyline; 13 the roof.
+  // cornice's underside and band; 12 the parapet's wood keyline; 13 the roof.
   const arcades = new Set([2, 6, 10]);
   const cornices = new Set([4, 8]);
   const paint: Paint = (surface, segment, row) => {
     if (row < 0) return tones.side;
     if (arcades.has(row)) return segment % 2 === 0 ? ARCH : tones.top;
     if (cornices.has(row)) return tones.ganch;
-    if (row === 12) return tones.gilt;
+    if (row === 12) return tones.wood;
     if (row === 13) return tones.side;
     return surface === "bottom" ? tones.sideShade : tones.side;
   };
@@ -242,7 +243,7 @@ function flushDrum(floor: number, radius: number, top: number, segments: number)
   const paint: Paint = (_surface, segment, row) => {
     if (row === 1 || row === 3 || row === 5) return segment % 2 === 0 ? ARCH : tones.top;
     if (row === 2 || row === 4) return tones.ganch;
-    if (row === 6) return tones.gilt;
+    if (row === 6) return tones.wood;
 
     return tones.side;
   };
@@ -251,7 +252,7 @@ function flushDrum(floor: number, radius: number, top: number, segments: number)
 }
 
 // The drum: a plinth, then three storeys of arcades (lapis piers and dark openings, segment by
-// segment) under ganch cornices, and a gilt keyline at the parapet.
+// segment) under ganch cornices, and a wood keyline at the parapet.
 function drum(builder: MeshBuilder, detail: Detail) {
   const floor = OBSERVATORY.courtyard.height;
   const { radius, top } = OBSERVATORY.drum;
@@ -276,22 +277,22 @@ function drum(builder: MeshBuilder, detail: Detail) {
         ];
   builder.add(
     stepped(tiers, detail.drum / 2, (surface, _segment, row) =>
-      surface === "top" ? tones.gilt : row % 4 === 0 ? tones.ganch : tones.top,
+      surface === "top" ? tones.wood : row % 4 === 0 ? tones.ganch : tones.top,
     ),
     { position: [0, top, 0] },
   );
 }
 
 // The armillary sphere: the horizon ring level, the meridian ring standing in the sextant's
-// plane, and the equator leaning for the latitude; a gilt post holds it, and its axis rises on
+// plane, and the equator leaning for the latitude; a wood post holds it, and its axis rises on
 // as the tree's trunk.
 function armillary(builder: MeshBuilder, detail: Detail) {
   const { centre, rings } = OBSERVATORY.armillary;
   const [horizon, meridian, equator] = rings;
   const band = (radius: number, colour: RGB) => ring(radius, 0.024, 0.024, detail.ring, colour);
-  builder.add(band(horizon, tones.gilt), { position: [0, centre, 0] });
+  builder.add(band(horizon, tones.wood), { position: [0, centre, 0] });
   // Stood up about z: the ring turns into the (y, z) plane, the meridian's.
-  builder.add(band(meridian, tones.gilt), {
+  builder.add(band(meridian, tones.wood), {
     rotation: [0, 0, Math.PI / 2],
     position: [0, centre, 0],
   });
@@ -306,7 +307,7 @@ function armillary(builder: MeshBuilder, detail: Detail) {
       [0, OBSERVATORY.trunkTop, 0],
       0.016,
       detail.rodSides,
-      tones.gilt,
+      tones.wood,
     ),
   );
 }
@@ -343,7 +344,7 @@ export function treeLinks(links: number): [Vec3, Vec3][] {
 
 function tree(builder: MeshBuilder, detail: Detail) {
   for (const [from, to] of treeLinks(detail.links)) {
-    builder.add(rod(from, to, 0.008, detail.rodSides, tones.gilt));
+    builder.add(rod(from, to, 0.008, detail.rodSides, tones.wood));
   }
 }
 
@@ -399,7 +400,7 @@ export function observatory(lod: Lod): { body: Mesh; parts: MovingPart[] } {
   armillary(builder, detail);
   tree(builder, detail);
   grove(builder, detail);
-  // A gilt meridian mark on the parapet's far side, where the sextant points.
+  // A wood meridian mark on the parapet's far side, where the sextant points.
   builder.add(
     extrude(
       [
@@ -408,7 +409,7 @@ export function observatory(lod: Lod): { body: Mesh; parts: MovingPart[] } {
         [0, 0.05],
       ],
       0.02,
-      tones.gilt,
+      tones.wood,
     ),
     {
       position: [

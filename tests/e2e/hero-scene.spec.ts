@@ -83,16 +83,16 @@ async function expectStaticHero(page: Page) {
   await expect(illustration(page)).toHaveCSS("opacity", "1");
 }
 
-// The rest of the app still works: a track can be opened. Next.js keeps the page a visitor leaves
+// The rest of the app still works: the games can be opened. Next.js keeps the page a visitor leaves
 // mounted but hidden, so a test that still needs the hero afterwards must do this step last.
-async function expectTrackCanBeOpened(page: Page) {
-  await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
+async function expectGamesCanBeOpened(page: Page) {
+  await page.getByRole("link", { name: "Начать обучение" }).click();
+  await expect(page).toHaveURL(/\/ru\/game$/);
 }
 
-async function expectStaticHeroAndWorkingTracks(page: Page) {
+async function expectStaticHeroAndWorkingGames(page: Page) {
   await expectStaticHero(page);
-  await expectTrackCanBeOpened(page);
+  await expectGamesCanBeOpened(page);
 }
 
 // The test browser draws WebGL on the processor, which is slow. These tests therefore run one at a
@@ -148,7 +148,7 @@ test.describe("hero 3D scene", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await startScene(page);
 
-    await expectTrackCanBeOpened(page);
+    await expectGamesCanBeOpened(page);
   });
 
   test("brings the illustration back when the WebGL context is lost", async ({ page }) => {
@@ -159,7 +159,7 @@ test.describe("hero 3D scene", () => {
       canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext();
     });
 
-    await expectStaticHeroAndWorkingTracks(page);
+    await expectStaticHeroAndWorkingGames(page);
   });
 
   test("keeps the illustration when the scene's scripts cannot load", async ({ page }) => {
@@ -177,7 +177,7 @@ test.describe("hero 3D scene", () => {
 
     expect(blocked).toBeGreaterThan(0);
     await expect(page.getByTestId("scene-skeleton")).toHaveCount(0);
-    await expectStaticHeroAndWorkingTracks(page);
+    await expectStaticHeroAndWorkingGames(page);
   });
 
   test("stops rendering while it is scrolled out of view", async ({ page }) => {
@@ -327,6 +327,7 @@ test.describe("hero 3D scene", () => {
   });
 
   test("changes its look when the theme changes, and stays the same canvas", async ({ page }) => {
+    await startIn(page, "dark");
     await page.goto("/ru");
     await startScene(page);
     const canvas = heroCanvas(page);

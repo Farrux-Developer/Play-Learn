@@ -1,43 +1,42 @@
 import { expect, test } from "@playwright/test";
-import { tracksIn } from "@/content";
-import { worldsIn } from "@/content/worlds";
-import { trackLessons } from "@/lib/tracks";
-import { palette } from "@/lib/design-tokens";
 import { brightnessOf, colorOf, expectColor, rgbOfHex } from "@/tests/e2e/helpers/color";
-import { progressFigure as figure, saveGameProgress } from "@/tests/e2e/helpers/progress";
 
 test.describe("home page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/ru");
   });
 
-  test("shows the four tracks", async ({ page }) => {
+  test("holds the name, a line, the button and the footer, and no other section", async ({
+    page,
+  }) => {
     await expect(page.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeVisible();
-    for (const title of [
-      "Web-разработка с нуля",
-      "AI и машинное обучение",
-      "Backend-инженерия",
-      "Game Development",
-    ]) {
-      await expect(page.getByRole("link", { name: title })).toBeVisible();
-    }
+    await expect(page.getByText("Осваивайте IT-профессию в игре.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Начать обучение" })).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toContainText("PlayLearn");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(0);
   });
 
-  test("is dark by default", async ({ page }) => {
+  test("leads home and to learning from the header, and nowhere else", async ({ page }) => {
+    const navigation = page.getByRole("banner").getByRole("navigation");
+
+    await expect(navigation.getByRole("link")).toHaveText(["Главная", "Учиться"]);
+  });
+
+  test("is light by default", async ({ page }) => {
     const body = page.locator("body");
     const [background, text] = [
       await colorOf(body, "background-color"),
       await colorOf(body, "color"),
     ];
 
-    expect(brightnessOf(background)).toBeLessThan(brightnessOf(text));
+    expect(brightnessOf(background)).toBeGreaterThan(brightnessOf(text));
   });
 
-  test("sets body text in Inter", async ({ page }) => {
-    await expect(page.locator("body")).toHaveCSS("font-family", /Inter/);
+  test("sets body text in Onest", async ({ page }) => {
+    await expect(page.locator("body")).toHaveCSS("font-family", /Onest/);
   });
 
-  test("sets headings in Unbounded, which has the Cyrillic of the Russian ones", async ({
+  test("sets headings in Comfortaa, which has the Cyrillic of the Russian ones", async ({
     page,
   }) => {
     const families = await page.getByRole("heading", { level: 1 }).evaluate((heading) =>
@@ -49,21 +48,21 @@ test.describe("home page", () => {
       await document.fonts.ready;
 
       return [...document.fonts].some(
-        (face) => face.family.includes("Unbounded") && /U\+0?4[0-4]/i.test(face.unicodeRange),
+        (face) => face.family.includes("Comfortaa") && /U\+0?4[0-4]/i.test(face.unicodeRange),
       );
     });
 
-    // The first family is Unbounded itself, and it has a face for Cyrillic: a Russian heading is
+    // The first family is Comfortaa itself, and it has a face for Cyrillic: a Russian heading is
     // not handed to another font.
-    expect(families.at(0)).toContain("Unbounded");
+    expect(families.at(0)).toContain("Comfortaa");
     expect(cyrillic).toBe(true);
   });
 
-  test("paints the call to action as the glazed key", async ({ page }) => {
+  test("paints the call to action as the clay key", async ({ page }) => {
     await expectColor(
       page.getByRole("link", { name: "Начать обучение" }),
       "background-color",
-      rgbOfHex(palette.primary),
+      rgbOfHex("#362f29"),
     );
   });
 });
@@ -92,36 +91,17 @@ test("keeps working without WebGL 2, with the picture in place of the scene", as
   await expect(page.getByTestId("hero-illustration")).toHaveCSS("opacity", "1");
   await expect(page.locator("canvas")).toHaveCount(0);
 
-  await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
-  await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
+  await page.getByRole("link", { name: "Начать обучение" }).click();
+  await expect(page).toHaveURL(/\/ru\/game$/);
   expect(errors).toEqual([]);
 });
 
-test.describe("the catalog's progress card", () => {
-  const lessons = tracksIn("ru").flatMap(trackLessons).length;
-  const levels = worldsIn("ru").reduce((sum, world) => sum + world.levels.length, 0);
-  // Three stages and a boss on each island but Web, whose missions stay in the browser.
-  const stages = 3 * 4;
+test("welcomes a first visit with a preloader that leaves on its own", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto("/ru", { waitUntil: "commit" });
 
-  test("counts what is done out of all there is, and starts at nothing", async ({ page }) => {
-    await page.goto("/ru/tracks");
-    const progress = page.getByRole("region", { name: "Ваш прогресс" });
-
-    await expect(figure(page, "Уроков пройдено")).toContainText(`0 из ${String(lessons)}`);
-    await expect(figure(page, "Пройдено уровней миров")).toContainText(`0 из ${String(levels)}`);
-    await expect(figure(page, "Пройдено этапов игр")).toContainText(`0 из ${String(stages)}`);
-    await expect(
-      progress.getByText("Пока пусто: начните с любого урока, мира или острова."),
-    ).toBeVisible();
-    // Points, levels of the learner and streaks are gone.
-    await expect(progress).not.toContainText("XP");
-  });
-
-  test("counts a stage won in a game", async ({ page }) => {
-    await saveGameProgress(page, ["quest-ai-1"]);
-    await page.goto("/ru/tracks");
-
-    await expect(figure(page, "Пройдено этапов игр")).toContainText(`1 из ${String(stages)}`);
-    await expect(page.getByText("Пока пусто", { exact: false })).toHaveCount(0);
-  });
+  await expect(page.locator("html")).toHaveAttribute("data-preload", /shown|leaving/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-preload", /.*/);
+  await context.close();
 });

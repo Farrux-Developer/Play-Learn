@@ -55,7 +55,7 @@ export default async function GamePage() {
 
   return (
     <PageShell>
-      <PageHeader folio={tHeader("games")}>
+      <PageHeader folio={tHeader("learn")}>
         <PageTitle>{gameName}</PageTitle>
         <PageLead>{t("lead")}</PageLead>
       </PageHeader>
