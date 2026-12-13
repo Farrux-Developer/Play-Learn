@@ -138,6 +138,8 @@ const sampleIcon = (page: Page) =>
 // Motion arrives once the visitor has shown interest: the icon holds the variable inline from then.
 async function waitForAnimatedIcon(page: Page) {
   await page.mouse.move(100, 100);
+  // The icon holds the variable before the animation's features arrive, in a chunk of their own.
+  await page.waitForLoadState("networkidle");
   await page.waitForFunction(
     () =>
       document

@@ -83,7 +83,7 @@ export function HeroStage({ title, illustration, frames, description, children }
         ref={stageRef}
         role="img"
         aria-label={description}
-        className="[container-type:size] relative min-h-80 w-full flex-1 overflow-clip"
+        className="[container-type:size] relative min-h-72 w-full flex-1 overflow-clip"
       >
         <div
           data-testid="hero-illustration"
