@@ -7,18 +7,24 @@ import type { ThemeMode } from "@/lib/theme/mode";
 
 export type Look = {
   sky: { top: string; horizon: string };
-  // A light's colour, and what its intensity is multiplied by: the night's lights are white, as
-  // they were before there was a day, and their scale is 1.
+  // A light's colour, and what its intensity is multiplied by: the night's lights are white, and
+  // their scale is 1.
   ambient: { color: string; scale: number };
   sun: { color: string; scale: number };
   fog: { near: number; far: number };
-  // How much of the stars, the clouds and the islands' glow shows, from 0 to 1.
+  // How much of the stars, the clouds and the lanterns' glow shows, from 0 to 1.
   stars: number;
   clouds: number;
   glow: number;
 };
 
+// Koshin's two looks of the "lantern-lit miniature" (docs/superpowers/specs/2026-12-11-redesign-
+// design.md, section 5). The sky's horizon is the page's own background, so the fog melts far
+// things into the page; the glow is the lanterns', windows' and nodes', never neon.
 export const looks = {
+  // A lapis night: the sky and the fog are lapis, the lights stay white at scale 1 (the materials
+  // carry the palette, and the hero's picture is shaded by these very numbers), and the lanterns
+  // glow at full strength.
   night: {
     sky: sky.night,
     ambient: { color: "#ffffff", scale: 1 },
@@ -28,11 +34,12 @@ export const looks = {
     clouds: 0,
     glow: 1,
   },
-  // A warm evening: the light is low and golden, the sky pale, the glows soft.
+  // A misty dawn over ganch plaster: a warm fill, a low golden sun, the lanterns soft, and the mist
+  // nearer than the night's dark.
   day: {
     sky: sky.day,
-    ambient: { color: "#ffe9d6", scale: 1.15 },
-    sun: { color: "#ffcf99", scale: 0.95 },
+    ambient: { color: "#fff4e2", scale: 1.15 },
+    sun: { color: "#ffd9a6", scale: 0.95 },
     fog: { near: 24, far: 70 },
     stars: 0,
     clouds: 1,

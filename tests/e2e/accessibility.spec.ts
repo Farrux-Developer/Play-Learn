@@ -106,7 +106,7 @@ for (const { theme, name } of themes) {
           .check();
       }
       await page.getByRole("button", { name: /Проверить ответы/ }).click();
-      await expect(page.getByText("Без единой ошибки")).toBeVisible();
+      await expect(page.getByText("Без единой ошибки — отлично!")).toBeVisible();
 
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
@@ -161,6 +161,9 @@ for (const { theme, name } of themes) {
         await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
       }).toPass({ timeout: 60_000 });
       await expect(hero.locator("canvas")).toHaveCount(1);
+      // With the pointer resting on a name: its island turns quickly and its leader turns gilt.
+      await hero.locator('[data-hero-name="ai"] > span').filter({ visible: true }).hover();
+      await expect(hero).toHaveAttribute("data-hovered", "ai");
 
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });

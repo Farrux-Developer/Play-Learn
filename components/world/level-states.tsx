@@ -1,13 +1,15 @@
 "use client";
 
-import { CircleCheck, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { StatusShape } from "@/components/games/status-shape";
 import { useWorldLevelStates } from "@/hooks/use-learner";
 
 type Labels = { won: string; next: string };
 
-// A level's state on the map: won, or the one to take next. Nothing until saved progress has
-// been read, in a row of fixed height, so the card does not grow when it appears. The words come
-// from the page: the map hands no namespace to the browser.
+// A level's state on the map, as a shape and a word, never colour alone: ● won, or the one to
+// take next, the active state, edged in gilt with an arrow. Nothing until saved progress has been
+// read, in a row of fixed height, so the card does not grow when it appears. The words come from
+// the page: the map hands no namespace to the browser.
 export function MapLevelState({
   levelIds,
   index,
@@ -20,16 +22,16 @@ export function MapLevelState({
   const state = useWorldLevelStates(levelIds)?.[index];
 
   return (
-    <span className="flex min-h-6 shrink-0 items-center text-sm">
+    <span className="flex min-h-7 shrink-0 items-center text-sm" data-state={state}>
       {state === "won" && (
-        <span className="flex items-center gap-1 font-medium text-success">
-          <CircleCheck aria-hidden="true" className="size-4" />
+        <span className="flex items-center gap-1.5 font-medium">
+          <StatusShape status="ok" />
           {labels.won}
         </span>
       )}
       {state === "next" && (
-        <span className="flex items-center gap-1 rounded-full border border-primary px-2 font-medium">
-          <Sparkles aria-hidden="true" className="size-4" />
+        <span className="flex items-center gap-1.5 rounded-sm border border-gilt px-2 py-0.5 font-medium">
+          <ArrowRight aria-hidden="true" className="size-3.5 text-gilt" />
           {labels.next}
         </span>
       )}
@@ -42,8 +44,8 @@ export function LevelWonMark({ levelId, label }: { levelId: string; label: strin
   const isWon = useWorldLevelStates([levelId])?.[0] === "won";
 
   return isWon ? (
-    <span className="flex items-center gap-1 text-sm font-medium text-success">
-      <CircleCheck aria-hidden="true" className="size-4" />
+    <span className="flex items-center gap-1.5 text-sm font-medium">
+      <StatusShape status="ok" />
       {label}
     </span>
   ) : null;

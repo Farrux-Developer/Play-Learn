@@ -1,60 +1,22 @@
-import { useSyncExternalStore } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { type LessonRef, lessonStatus } from "@/lib/progress/rules";
-import { dayKey, streakInfo } from "@/lib/progress/streak";
-import { growthRatio, levelProgress, totalXp } from "@/lib/progress/xp";
 import { type LevelState, levelStates } from "@/lib/world/map";
 import { useProgressStore } from "@/store/progress-store";
 
-// Notices when the date changes while the page is open.
-function subscribeToClock(onChange: () => void) {
-  const timer = setInterval(onChange, 60_000);
-
-  return () => {
-    clearInterval(timer);
-  };
-}
-
-// Today in the learner's time zone. Empty on the server, which does not know it.
-function useToday(): string {
-  return useSyncExternalStore(
-    subscribeToClock,
-    () => dayKey(new Date()),
-    () => "",
-  );
-}
-
-// The learner's XP, level and streak. Undefined until saved progress has been read.
-export function useLearnerStats() {
+// What the learner has done, counted: lessons, levels of the worlds, and those of `stageIds`, the
+// stages of the islands' games, that are won. Undefined until saved progress has been read.
+export function useDoneCounts(stageIds: readonly string[]) {
   const isHydrated = useHydrated(useProgressStore);
-  const today = useToday();
-  const data = useProgressStore(
+  const counts = useProgressStore(
     useShallow((state) => ({
-      completedTasks: state.completedTasks,
-      completedLessons: state.completedLessons,
-      passedQuizzes: state.passedQuizzes,
-      perfectQuizzes: state.perfectQuizzes,
-      completedGameLevels: state.completedGameLevels,
-      completedWorldLevels: state.completedWorldLevels,
-      openedHints: state.openedHints,
-      activeDays: state.activeDays,
+      lessons: Object.keys(state.completedLessons).length,
+      levels: Object.keys(state.completedWorldLevels).length,
+      stages: stageIds.filter((id) => Object.hasOwn(state.completedGameLevels, id)).length,
     })),
   );
-  if (!isHydrated || today === "") return undefined;
-  const xp = totalXp(data);
 
-  return {
-    xp,
-    ...levelProgress(xp),
-    streak: streakInfo(data.activeDays, today),
-    completedLessons: Object.keys(data.completedLessons).length,
-  };
-}
-
-// How far the crystal has grown, from 0 to 1.
-export function useCrystalGrowth(courseXp: number): number {
-  return useProgressStore((state) => growthRatio(totalXp(state), courseXp));
+  return isHydrated ? counts : undefined;
 }
 
 // How far one lesson is. Undefined until saved progress has been read.

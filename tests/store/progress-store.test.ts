@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { emptyProgress } from "@/lib/progress/data";
-import { totalXp } from "@/lib/progress/xp";
 import { PROGRESS_STORAGE_KEY, pickProgress, useProgressStore } from "@/store/progress-store";
 
 // The tests run in Node, so a map stands in for the browser's localStorage.
@@ -42,7 +41,7 @@ describe("useProgressStore", () => {
     store().submitQuiz(lesson, { correct: 5, total: 5 }, monday);
 
     expect(Object.keys(store().completedLessons)).toEqual(["lesson"]);
-    expect(totalXp(store())).toBe(100);
+    expect(Object.keys(store().perfectQuizzes)).toEqual(["lesson"]);
   });
 
   it("saves the facts to localStorage, without the functions", () => {

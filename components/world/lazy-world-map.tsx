@@ -7,6 +7,7 @@ import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { WorldMapPicture } from "@/components/world/world-map-picture";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { useWorldLevelStates } from "@/hooks/use-learner";
+import type { IslandSlug } from "@/lib/game/islands";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 
@@ -18,8 +19,15 @@ const WorldMapScene = dynamic(
 
 // The map's scene in its reserved box: the still picture first, and the islands once the visitor
 // shows interest, if the browser can draw them. Decoration, hidden from assistive technology:
-// the list of levels says the same in words. The box never changes size.
-export function LazyWorldMap({ levelIds }: { levelIds: readonly string[] }) {
+// the list of levels says the same in words. The box never changes size. The picture takes the
+// direction's colours from the `dir-*` class around it, the scene from `direction`.
+export function LazyWorldMap({
+  levelIds,
+  direction,
+}: {
+  levelIds: readonly string[];
+  direction: IslandSlug;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const { hasStarted, isActive } = useDeferredScene(ref);
   const [outcome, setOutcome] = useState<"pending" | "ready" | "failed">("pending");
@@ -53,6 +61,7 @@ export function LazyWorldMap({ levelIds }: { levelIds: readonly string[] }) {
           <div className="absolute inset-0">
             <WorldMapScene
               states={states}
+              direction={direction}
               frameloop={isActive ? "always" : "demand"}
               onReady={() => {
                 setOutcome("ready");

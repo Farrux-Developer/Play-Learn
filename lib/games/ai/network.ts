@@ -1,7 +1,10 @@
 // The pet's brain: a real, small neural network, and the gradient descent that trains it. Two
 // inputs (a fruit's colour and softness, each from -1 to 1), an optional hidden layer of tanh
 // neurons, and one sigmoid neuron that says how sure the pet is that the fruit is ripe. Pure and
-// deterministic, with no imports: Node tests it, and the training worker runs it as it is.
+// deterministic, importing only the seeded generator: Node tests it, and the training worker runs it
+// as it is.
+
+import { mulberry32 } from "@/lib/random";
 
 // One example: where the fruit sits on the plot, and whether it is ripe (1) or not (0).
 export type Fruit = { x: number; y: number; ripe: 0 | 1 };
@@ -27,25 +30,12 @@ export type Settings = {
 export const MAX_HIDDEN = 16;
 export const MAX_EPOCHS = 5000;
 
-// A seeded random number generator (mulberry32): the same settings always train the same pet.
-function random(seed: number): () => number {
-  let state = seed >>> 0;
-
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const sigmoid = (value: number) => 1 / (1 + Math.exp(-value));
 
-// The starting weights: small, and the same for the same number of hidden neurons.
+// The starting weights: small, and the same for the same number of hidden neurons (the seeded
+// generator: the same settings always train the same pet).
 export function initialWeights(hidden: number, seed = 7): Weights {
-  const next = random(seed + hidden * 101);
+  const next = mulberry32(seed + hidden * 101);
   const small = (scale: number) => (next() * 2 - 1) * scale;
 
   return {

@@ -1,7 +1,7 @@
-// What a learner has done. Only facts are stored; XP, levels and streaks are derived from them.
+// What a learner has done. Only facts are stored, and what the site shows is derived from them.
 // Facts are only ever added, so two copies, such as two devices, merge without conflicts.
 
-import { isDayKey } from "@/lib/progress/streak";
+import { isDayKey } from "@/lib/progress/days";
 
 // Item id → the ISO time it first happened.
 export type Completions = Readonly<Record<string, string>>;
@@ -17,10 +17,12 @@ export type ProgressData = {
   readonly completedGameLevels: Completions;
   // Levels of the learning worlds won, as `world-<world>-<level slug>`.
   readonly completedWorldLevels: Completions;
-  // Challenges of the worlds whose last hint was opened, by challenge id. Not progress: opening
-  // one costs XP when its level is won (lib/progress/xp.ts), and marks no active day.
+  // Challenges whose last hint was opened while hints had a price, by challenge id. Hints are
+  // free now and nothing records or shows these; they are kept so that saved progress and the
+  // account's rows still read and merge as before.
   readonly openedHints: Completions;
-  // Local calendar days ("YYYY-MM-DD") on which something new was done, oldest first.
+  // Local calendar days ("YYYY-MM-DD") on which something new was done, oldest first. Nothing
+  // shows them; they are kept and synced as before.
   readonly activeDays: readonly string[];
 };
 

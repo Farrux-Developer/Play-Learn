@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { LazyCityGame } from "@/components/games/city/lazy-city-game";
+import { MissionList } from "@/components/games/city/mission-list";
 import { GameHost } from "@/components/games/game-host";
 import { GamePicture } from "@/components/games/game-picture";
 import { GameStages } from "@/components/games/game-stages";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
-import { gameWordsIn } from "@/content/games";
+import { cityWordsIn, gameWordsIn } from "@/content/games";
 import { islandNamespaces } from "@/i18n/messages";
 import { pageAlternates } from "@/lib/alternates";
-import { gameIslands, gamePath, hasGame } from "@/lib/games/islands";
+import { gameIslands, gamePath, hasGame, isHosted } from "@/lib/games/islands";
 
 export function generateStaticParams() {
   return gameIslands.map((island) => ({ island }));
@@ -24,7 +26,7 @@ async function find(params: PageProps<"/[locale]/game/[island]">["params"]) {
   if (!hasGame(island)) return undefined;
   const locale = await getLocale();
 
-  return { island, locale, words: gameWordsIn(locale, island) };
+  return { island, locale };
 }
 
 export async function generateMetadata({
@@ -41,18 +43,20 @@ export async function generateMetadata({
   };
 }
 
-// An island's game: three stages and a boss, learnt by acting. The page arrives with the first
-// stage's briefing and the still picture of its world; the game itself loads with the page's
-// script, as a chunk of its own.
+// An island's game, learnt by acting. The page arrives with the first stage's briefing and the still
+// picture of its world, and the list of every stage as text; the game itself runs in the browser.
+// Web's game is Coder City (components/games/city/); the others run in GameHost, each a chunk of
+// its own.
 export default async function IslandGamePage({ params }: PageProps<"/[locale]/game/[island]">) {
   const found = await find(params);
   if (!found) notFound();
-  const { island, words } = found;
+  const { island, locale } = found;
   const t = await getTranslations("Game");
+  const tHeader = await getTranslations("Header");
 
   return (
     <PageShell>
-      <PageHeader aurora>
+      <PageHeader folio={tHeader("games")}>
         <Breadcrumbs
           items={[
             { label: t("host.islands"), href: "/game" },
@@ -62,15 +66,26 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
         <PageTitle>{t(`islands.${island}.game`)}</PageTitle>
         <PageLead>{t(`islands.${island}.description`)}</PageLead>
       </PageHeader>
-      <PageMessages namespaces={islandNamespaces}>
-        <GameHost
-          island={island}
-          words={words}
-          bossName={t(`islands.${island}.boss`)}
-          picture={<GamePicture island={island} />}
-        />
-      </PageMessages>
-      <GameStages words={words} />
+      {isHosted(island) ? (
+        <>
+          <PageMessages namespaces={islandNamespaces}>
+            <GameHost
+              island={island}
+              words={gameWordsIn(locale, island)}
+              bossName={t(`islands.${island}.boss`)}
+              picture={<GamePicture island={island} />}
+            />
+          </PageMessages>
+          <GameStages words={gameWordsIn(locale, island)} />
+        </>
+      ) : (
+        <>
+          <PageMessages namespaces={islandNamespaces}>
+            <LazyCityGame words={cityWordsIn(locale)} />
+          </PageMessages>
+          <MissionList words={cityWordsIn(locale)} />
+        </>
+      )}
     </PageShell>
   );
 }

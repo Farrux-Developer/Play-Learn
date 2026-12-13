@@ -3,7 +3,7 @@ import { type Inline, parseInline, parseRichText } from "@/lib/rich-text";
 function Parts({ parts }: { parts: Inline[] }) {
   return parts.map((part, index) =>
     part.code ? (
-      <code key={index} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em]">
+      <code key={index} className="rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]">
         {part.text}
       </code>
     ) : (
@@ -31,7 +31,7 @@ export function RichText({ text }: { text: string }) {
             <pre
               key={index}
               tabIndex={0}
-              className="overflow-x-auto rounded-2xl border bg-background p-4 text-sm leading-6"
+              className="overflow-x-auto rounded-tile border bg-background p-4 text-sm leading-6"
             >
               <code>{block.code}</code>
             </pre>

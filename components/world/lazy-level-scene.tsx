@@ -8,6 +8,7 @@ import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { LevelPicture } from "@/components/world/level-picture";
 import type { LevelScene as Layout } from "@/content/world-schema";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
+import type { IslandSlug } from "@/lib/game/islands";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 import type { SceneState } from "@/lib/world/scene-state";
@@ -19,8 +20,17 @@ const LevelScene = dynamic(
 );
 
 // The level's scene in its reserved box: the still picture first, and the diorama once the
-// visitor shows interest, if the browser can draw it. The box never changes size.
-export function LazyLevelScene({ layout, state }: { layout: Layout; state: SceneState }) {
+// visitor shows interest, if the browser can draw it. The box never changes size. The picture takes
+// the direction's colours from the `dir-*` class around it, the scene from `direction`.
+export function LazyLevelScene({
+  layout,
+  state,
+  direction,
+}: {
+  layout: Layout;
+  state: SceneState;
+  direction: IslandSlug;
+}) {
   const t = useTranslations("World");
   const ref = useRef<HTMLDivElement>(null);
   const { hasStarted, isActive } = useDeferredScene(ref);
@@ -56,6 +66,7 @@ export function LazyLevelScene({ layout, state }: { layout: Layout; state: Scene
             <LevelScene
               layout={layout}
               state={state}
+              direction={direction}
               frameloop={isActive ? "always" : "demand"}
               onReady={() => {
                 setOutcome("ready");

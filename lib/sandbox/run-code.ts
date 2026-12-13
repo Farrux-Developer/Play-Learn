@@ -35,6 +35,9 @@ export type CodeRequest = {
   html?: string;
   // A level of a learning world: the code may call the world API (lib/world/commands.ts).
   world?: boolean;
+  // Coder City: after the code's first run, click these (the nth match of each selector), then
+  // report the page's HTML as `page` (lib/games/city/).
+  capture?: readonly { selector: string; nth: number }[];
 };
 
 const MAX_LINES = 200;
@@ -172,7 +175,7 @@ async function execute(
 }
 
 export async function runCodeTask(
-  { compiled, language, tests, html, world }: CodeRequest,
+  { compiled, language, tests, html, world, capture }: CodeRequest,
   loaders: ModuleLoaders,
   // The words of failed checks and of printed values, in the learner's language.
   messages: SandboxMessages,
@@ -221,6 +224,8 @@ export async function runCodeTask(
   let ownLogs: string[] = [];
   // What the code asked the world to do on its first run, for the scene to replay.
   let firstCommands: WorldCommand[] | undefined;
+  // What the page held after the code's first run and the clicks of `capture`.
+  let captured: string | undefined;
   // A task without tests still runs the code once, to show its output and errors.
   const cases: readonly (TestCase | undefined)[] = tests.length > 0 ? tests : [undefined];
 
@@ -262,6 +267,21 @@ export async function runCodeTask(
       if (index === 0) {
         ownLogs = lines.slice(0, before);
         firstCommands = recorder ? sanitizeCommands(recorder.commands) : undefined;
+        if (capture && page && dom) {
+          try {
+            // React renders a moment after the code asked it to.
+            await dom.settle();
+            for (const { selector, nth } of capture) {
+              const element = [...page.document.querySelectorAll(selector)].at(nth);
+              if (element) await page.actions.click(element);
+            }
+            await dom.settle();
+            page.takeError();
+          } catch (error) {
+            return failedOutcome(describeError(error, messages), lines);
+          }
+          captured = page.document.body.innerHTML;
+        }
       }
       if (!test) continue;
 
@@ -297,5 +317,9 @@ export async function runCodeTask(
 
   const outcome = tests.length > 0 ? outcomeOf(results, ownLogs) : outcomeOf([], ownLogs);
 
-  return firstCommands ? { ...outcome, commands: firstCommands } : outcome;
+  return {
+    ...outcome,
+    ...(firstCommands ? { commands: firstCommands } : {}),
+    ...(captured === undefined ? {} : { page: captured }),
+  };
 }

@@ -15,16 +15,17 @@ function sameColor(one: string, other: string) {
   return a.every((channel, index) => Math.abs(channel - (b[index] ?? 0)) <= 1);
 }
 
-function mirrored(
+// The names whose token and hex differ, so that a failure says which.
+function drifted(
   tokens: typeof night,
   names: readonly string[],
   hexes: Partial<Record<string, string>>,
 ) {
-  return names.every((name) => {
+  return names.filter((name) => {
     const token = tokens[name];
     const hex = hexes[name];
 
-    return token !== undefined && hex !== undefined && sameColor(toHex(token.rgb), hex);
+    return token === undefined || hex === undefined || !sameColor(toHex(token.rgb), hex);
   });
 }
 
@@ -34,31 +35,35 @@ describe("the colour helper", () => {
   });
 });
 
-describe("palette", () => {
-  it("matches the palette tokens of the night block, so 3D scenes use the colors of the UI", () => {
-    expect(mirrored(night, Object.keys(palette), palette)).toBe(true);
+describe("the mirror of app/globals.css", () => {
+  it("has the night's palette: the glazed key, the second button, gilt and the status colours", () => {
+    expect(Object.keys(palette).sort()).toEqual(
+      ["destructive", "gilt", "primary", "secondary", "success", "warning"].sort(),
+    );
+    expect(drifted(night, Object.keys(palette), palette)).toEqual([]);
   });
 
-  it("mirrors the neutral background and foreground that the scenes blend with", () => {
-    expect(mirrored(night, Object.keys(neutrals), neutrals)).toBe(true);
+  it("has the night's neutrals that the scenes shade and tint with", () => {
+    expect(drifted(night, Object.keys(neutrals), neutrals)).toEqual([]);
   });
 
-  it("mirrors the sky of both themes", () => {
-    expect(
-      mirrored(night, ["sky-top", "sky-horizon"], {
-        "sky-top": sky.night.top,
-        "sky-horizon": sky.night.horizon,
-      }),
-    ).toBe(true);
-    expect(
-      mirrored(day, ["sky-top", "sky-horizon"], {
-        "sky-top": sky.day.top,
-        "sky-horizon": sky.day.horizon,
-      }),
-    ).toBe(true);
+  it("has the sky of both themes, whose horizon is the page's own background", () => {
+    for (const [theme, tokens] of [
+      ["night", night],
+      ["day", day],
+    ] as const) {
+      expect(
+        drifted(tokens, ["sky-top", "sky-horizon", "background"], {
+          "sky-top": sky[theme].top,
+          "sky-horizon": sky[theme].horizon,
+          background: sky[theme].horizon,
+        }),
+        theme,
+      ).toEqual([]);
+    }
   });
 
-  it("mirrors the islands' colours, which both themes share", () => {
+  it("has the islands' colours, which both themes share", () => {
     const hexes = Object.fromEntries(
       Object.entries(islandColors).flatMap(([slug, { top, side, rock }]) => [
         [`island-${slug}`, top],
@@ -67,6 +72,8 @@ describe("palette", () => {
       ]),
     );
     expect(Object.keys(hexes)).toHaveLength(12);
-    expect(mirrored(day, Object.keys(hexes), hexes)).toBe(true);
+    expect(drifted(day, Object.keys(hexes), hexes)).toEqual([]);
+    // Only `:root` declares them, so the night cannot give them other values.
+    expect(Object.keys(hexes).filter((name) => name in night)).toEqual([]);
   });
 });

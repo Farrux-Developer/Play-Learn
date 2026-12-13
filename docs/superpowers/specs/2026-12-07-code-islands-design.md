@@ -34,7 +34,8 @@ it does not teach. A wrong attempt explains, and can be tried again at once.
 3. Stage 2 has a block to push onto a plate, which raises the bridge to the rest of the stage.
 4. The robot: rounded shapes, an idle bob and a blink, a lean into the run, dust at its feet, eyes
    that smile at a solved module and cross at a failed one, in the chosen paint.
-5. Rewards: the XP of the existing facts; a badge per island beaten, one for the first stage and
+5. (Superseded on 2026-12-11: XP and the badges were removed, `2026-12-11-no-points-design.md`.)
+   Rewards: the XP of the existing facts; a badge per island beaten, one for the first stage and
    one for all four; a paint per island beaten and a gold one for all four.
 6. A switch for the effects (bloom, particles, water motion). It starts off under
    `prefers-reduced-motion`, which also stops the camera easing.

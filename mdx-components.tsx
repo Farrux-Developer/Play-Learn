@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import type { ComponentProps } from "react";
 import { cardVariants } from "@/components/card";
 import { Callout } from "@/components/lesson/callout";
+import { SectionRule } from "@/components/page";
 import { CourseLink } from "@/components/tracks/course-link";
 import { isInternalHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
 
   return (
     <div
-      className="my-6 overflow-x-auto rounded-2xl border shadow-soft"
+      className="my-6 overflow-x-auto rounded-tile border shadow-glaze"
       tabIndex={0}
       role="group"
       aria-label={t("table")}
@@ -26,14 +27,13 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
 
 // How the elements of lesson theory look. Next.js requires this file for MDX.
 const components: MDXComponents = {
+  // A section of the theory opens as every section of the site does: the section rule, a
+  // hairline with the khatam at its start, then the heading.
   h2: ({ className, ...props }: ComponentProps<"h2">) => (
-    <h2
-      className={cn(
-        "mt-12 mb-4 flex items-center gap-3 text-heading before:h-6 before:w-1.5 before:shrink-0 before:rounded-full before:bg-linear-to-b before:from-primary before:to-secondary first:mt-0",
-        className,
-      )}
-      {...props}
-    />
+    <div className="mt-14 mb-4 flex flex-col gap-3 first:mt-0">
+      <SectionRule />
+      <h2 className={cn("text-heading", className)} {...props} />
+    </div>
   ),
   h3: ({ className, ...props }: ComponentProps<"h3">) => (
     <h3 className={cn("mt-8 mb-3 text-lg", className)} {...props} />
@@ -55,8 +55,9 @@ const components: MDXComponents = {
   ),
   // A link to a page of this site, from theory most likely another lesson, fetches it ahead.
   a: ({ className, href, ...props }: ComponentProps<"a">) => {
+    // The words stay ink; the underline is the gilt hairline, which thickens under the pointer.
     const classes = cn(
-      "text-ring underline decoration-ring/40 decoration-2 underline-offset-4 hover:decoration-ring",
+      "font-medium underline decoration-gilt decoration-1 underline-offset-4 hover:decoration-2",
       className,
     );
 
@@ -68,16 +69,13 @@ const components: MDXComponents = {
   },
   blockquote: ({ className, ...props }: ComponentProps<"blockquote">) => (
     <blockquote
-      className={cn(
-        "my-6 rounded-2xl border border-l-4 border-l-primary bg-muted/50 px-5 py-3 text-muted-foreground",
-        className,
-      )}
+      className={cn("my-6 border-l-2 border-l-gilt py-1 pl-5 text-muted-foreground", className)}
       {...props}
     />
   ),
   code: ({ className, ...props }: ComponentProps<"code">) => (
     <code
-      className={cn("rounded bg-muted px-1.5 py-0.5 font-mono text-[0.875em]", className)}
+      className={cn("rounded-xs bg-muted px-1.5 py-0.5 font-mono text-[0.875em]", className)}
       {...props}
     />
   ),
@@ -88,7 +86,7 @@ const components: MDXComponents = {
       tabIndex={0}
       className={cn(
         cardVariants({ padding: "compact" }),
-        "my-6 overflow-x-auto rounded-2xl text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
+        "my-6 overflow-x-auto rounded-tile text-sm leading-6 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]",
         className,
       )}
       {...props}

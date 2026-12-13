@@ -20,7 +20,7 @@ choice itself shows what the island is. An info panel under it says what the lea
   crystals. Procedural, low-poly and toon, soft glow, bloom.
 - One shared canvas, not four WebGL contexts. Islands away from the centre render at low detail.
 - The info panel, in uz, ru and en: name, difficulty, number of stages, estimated time, a progress
-  bar ("2 of 3 stages"), XP earned, one line of what the island teaches, and, as a small second
+  bar ("2 of 3 stages"), XP earned (removed on 2026-12-11, `2026-12-11-no-points-design.md`), one line of what the island teaches, and, as a small second
   line, the matching track's lessons done (it is one count over data the page has).
 - "Play" starts the first unfinished stage; on an island whose stages are all won it opens a
   stage picker.

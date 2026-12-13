@@ -1,0 +1,166 @@
+// Coder City, the Web island's game: every mission is done in every language by writing its
+// solution, no starter is accepted, a mission done is kept and counted, the city's
+// scene waits for the visitor, and the page reads as the game's syllabus without JavaScript.
+
+import { expect, type Page, test } from "@playwright/test";
+import type { Locale } from "next-intl";
+import type { CityMission } from "@/content/city-schema";
+import { cityMissions } from "@/content/games/city";
+import en from "@/messages/en.json";
+import ru from "@/messages/ru.json";
+import uz from "@/messages/uz.json";
+import { findAccessibilityProblems } from "@/tests/e2e/helpers/axe";
+import { languages } from "@/tests/e2e/helpers/site";
+import { startIn } from "@/tests/e2e/helpers/theme";
+
+const words = { uz, ru, en };
+
+const verdict = (page: Page) => page.getByTestId("city-verdict");
+
+async function open(page: Page, locale: Locale, number: number) {
+  await page.goto(`/${locale}/game/web?stage=${String(number)}`);
+  const mission = cityMissions[number - 1];
+  await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", mission.id, {
+    timeout: 20_000,
+  });
+}
+
+async function check(page: Page, locale: Locale) {
+  await page.getByRole("button", { name: words[locale].Game.city.check, exact: true }).click();
+}
+
+// What the learner writes to solve a mission, by the id of its editor.
+function solutionOf(mission: CityMission): Record<string, string> {
+  if (mission.kind === "code") return { [mission.language]: mission.solution };
+
+  return Object.fromEntries(mission.edits.map((part) => [part, mission.solution[part]]));
+}
+
+for (const locale of languages) {
+  test.describe(`every mission (${locale})`, () => {
+    // The checks are under test here, not the scene (it has a test of its own): without it, a
+    // software-rendered canvas does not compete with the sandbox's worker for the processor.
+    test.use({ reducedMotion: "reduce" });
+
+    cityMissions.forEach((mission, index) => {
+      test(`${String(index + 1)}. ${mission.id}: the starter is refused, the solution wins`, async ({
+        page,
+      }) => {
+        // A code mission's first check starts the compiler, which takes a while.
+        test.slow(mission.kind === "code");
+        await open(page, locale, index + 1);
+
+        await check(page, locale);
+        // The first code check of a visit waits for the compiler, which the sandbox allows 60 s.
+        await expect(verdict(page)).toHaveAttribute("data-state", /^(wrong|stopped)$/, {
+          timeout: 60_000,
+        });
+
+        for (const [part, text] of Object.entries(solutionOf(mission))) {
+          await page.locator(`[id="city-editor-${part}"]`).fill(text);
+        }
+        await check(page, locale);
+        await expect(verdict(page)).toHaveAttribute("data-state", "won", { timeout: 30_000 });
+        await expect(page.getByTestId("city-checklist").locator("li[data-met=false]")).toHaveCount(
+          0,
+        );
+      });
+    });
+  });
+}
+
+test("a mission done is kept, counted, and leads to the next", async ({ page }) => {
+  await open(page, "ru", 1);
+  await expect(page.getByTestId("city-progress")).toHaveText("Пройдено 0 из 16 миссий");
+  const [first] = cityMissions;
+  for (const [part, text] of Object.entries(solutionOf(first))) {
+    await page.locator(`[id="city-editor-${part}"]`).fill(text);
+  }
+  // The checklist ticks while the learner types, before any check.
+  await expect(page.getByTestId("city-checklist").locator("li[data-met=true]")).toHaveCount(3);
+  await check(page, "ru");
+  await expect(verdict(page)).toHaveAttribute("data-state", "won");
+  await expect(page.getByTestId("city-progress")).toHaveText("Пройдено 1 из 16 миссий");
+
+  await page.getByRole("button", { name: "Следующая миссия" }).click();
+  await expect(page).toHaveURL(/\/ru\/game\/web\?stage=2$/);
+  await expect(page.getByRole("heading", { level: 2, name: "Улицы и кварталы" })).toBeFocused();
+
+  // Opened again without a mission in the address: the first one not done.
+  await page.goto("/ru/game/web");
+  await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", "city-streets");
+});
+
+test("a click in the city is the learner's own: the traffic light turns green", async ({
+  page,
+}) => {
+  test.slow();
+  const number = cityMissions.findIndex((mission) => mission.id === "city-traffic-light") + 1;
+  await open(page, "ru", number);
+  const mission = cityMissions[number - 1];
+  if (mission.kind !== "code") throw new Error("The traffic light is a code mission.");
+  await page.locator(`[id="city-editor-${mission.language}"]`).fill(mission.solution);
+  await page.getByRole("button", { name: "Запустить" }).click();
+  await expect(page.getByText("Нажмите «Запустить»")).toHaveCount(0, { timeout: 60_000 });
+  await page.getByRole("button", { name: "Щёлкнуть по светофору" }).click();
+  await expect(verdict(page)).not.toHaveAttribute("data-state", "stopped");
+});
+
+test("the city's scene waits for the visitor, then takes over from the picture", async ({
+  page,
+}) => {
+  const scripts: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script") {
+      scripts.push(response.text().catch(() => ""));
+    }
+  });
+  await open(page, "ru", 1);
+  await page.waitForLoadState("networkidle");
+  const city = page.getByTestId("city");
+  await expect(city).toHaveAttribute("data-scene", "static");
+  expect((await Promise.all(scripts)).some((source) => source.includes("WebGLRenderer"))).toBe(
+    false,
+  );
+
+  await page.mouse.move(20, 20);
+  await expect(city).toHaveAttribute("data-scene", "ready", { timeout: 20_000 });
+});
+
+// In real time: under Playwright's fake clock this line read empty after the first attack, though
+// the page shows it in real time.
+test("the Chaos Troll strikes every twenty seconds, and can be paused", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page, "ru", cityMissions.length);
+  const state = page.getByTestId("troll-state");
+  await expect(state).toContainText("набирается сил");
+  await expect(state).toContainText("участок сужается", { timeout: 30_000 });
+
+  await page.getByRole("checkbox", { name: "Остановить атаки" }).check();
+  // Past the moment the second attack would come: the troll stays still.
+  await page.waitForTimeout(22_000);
+  await expect(state).toContainText("участок сужается");
+});
+
+for (const theme of ["dark", "light"] as const) {
+  test(`a mission with its checklist and verdict passes the accessibility scan (${theme})`, async ({
+    page,
+  }) => {
+    await startIn(page, theme);
+    await open(page, "ru", 4);
+    await check(page, "ru");
+    await expect(verdict(page)).toHaveAttribute("data-state", "wrong");
+    expect(await findAccessibilityProblems(page)).toEqual([]);
+  });
+}
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the page reads as the game's syllabus, with the city's picture", async ({ page }) => {
+    await page.goto("/ru/game/web");
+    await expect(page.getByRole("heading", { level: 1, name: "Сити Кодеров" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Миссия 1: Фундамент" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Хаос-Тролль/ }).first()).toBeVisible();
+  });
+});

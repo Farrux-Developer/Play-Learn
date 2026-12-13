@@ -64,7 +64,7 @@ function levelFromXp(xp, thresholds) {
 levelFromXp(260, [0, 100, 250, 500]); // 3
 ```
 
-The thresholds usually grow: the higher the level, the more experience is needed. So the start goes quickly (the player gets rewards early), and later it takes effort. The system of levels in Play-Learn is built on the same principle: experience grows linearly, and the level is worked out as `floor(sqrt(xp / 100))`.
+The thresholds usually grow: the higher the level, the more experience is needed. So the start goes quickly (the player gets rewards early), and later it takes effort. Many games use a square root for this: experience grows linearly, and the level is worked out as `floor(sqrt(xp / 100))`.
 
 ## Flow
 

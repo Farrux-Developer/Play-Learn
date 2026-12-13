@@ -31,6 +31,8 @@ export type CheckOutcome = {
   expected?: ResultTable;
   // Levels of a learning world: what the code asked the world to do, on its first run.
   commands?: WorldCommand[];
+  // Coder City: the page's HTML after the code ran (CodeRequest's `capture`).
+  page?: string;
 };
 
 export function failedOutcome(error: string, logs: string[] = []): CheckOutcome {

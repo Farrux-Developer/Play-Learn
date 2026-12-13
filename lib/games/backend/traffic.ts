@@ -1,5 +1,8 @@
 // The requests that reach the server room on each stage of Server Dispatcher. Generated from
-// seeds, so every run, every device and every test sees the same traffic.
+// seeds (the site's one mulberry32), so every run, every device and every test sees the same
+// traffic.
+
+import { mulberry32 } from "@/lib/random";
 
 // One tick of the simulation, in milliseconds.
 export const TICK_MS = 100;
@@ -14,25 +17,11 @@ export type Request = {
   path: string;
 };
 
-// mulberry32: a small generator of numbers from 0 to 1, the same for the same seed.
-function random(seed: number): () => number {
-  let state = seed >>> 0;
-
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 type Arrival = { tick: number; client: string; method?: "GET" | "POST"; path: string };
 
 // Requests that arrive in the same tick come in an order of their own, shuffled by the seed.
 function requests(arrivals: readonly Arrival[], seed = 1): Request[] {
-  const order = random(seed);
+  const order = mulberry32(seed);
 
   return arrivals
     .map((arrival) => ({ arrival, key: arrival.tick + order() }))
@@ -74,7 +63,7 @@ export const routeTraffic: readonly Request[] = requests(
 
 // Stage 2: one request a tick, all asking for the same three pages.
 export const cacheTraffic: readonly Request[] = (() => {
-  const pick = random(5);
+  const pick = mulberry32(5);
   const paths = ["/menu", "/prices/tea", "/prices/cake"];
 
   return requests(
@@ -88,7 +77,7 @@ export const cacheTraffic: readonly Request[] = (() => {
 
 // Stage 3: one request a tick, more than any one server can take.
 export const balanceTraffic: readonly Request[] = (() => {
-  const pick = random(11);
+  const pick = mulberry32(11);
 
   return requests(
     Array.from({ length: 48 }, (_, tick) => ({
@@ -104,7 +93,7 @@ export const bots = ["172.16.6.6", "172.16.6.66"];
 // The boss: the users as usual, and from the tenth tick to the fiftieth, two bots that send two
 // requests every tick.
 export const ddosTraffic: readonly Request[] = (() => {
-  const pick = random(23);
+  const pick = mulberry32(23);
   const arrivals: Arrival[] = [];
   for (let tick = 0; tick < 60; tick++) {
     for (const client of users) {

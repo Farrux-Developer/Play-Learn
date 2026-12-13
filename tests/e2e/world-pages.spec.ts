@@ -7,32 +7,44 @@ import { ru } from "@/tests/e2e/helpers/site";
 
 const web = worldsIn("ru")[0];
 
-test("the header leads to the game and to the reference, and no longer to the tracks or the game", async ({
-  page,
-}) => {
+test("the header leads to the games and to the reference", async ({ page }) => {
   await page.goto(ru("/"));
   const header = page.getByRole("navigation", { name: "Основная навигация" });
 
-  await expect(header.getByRole("link", { name: "Учиться" })).toHaveAttribute("href", "/ru/play");
-  await expect(header.getByRole("link", { name: "Справочник" })).toHaveAttribute(
+  await expect(header.getByRole("link", { name: "Игры", exact: true })).toHaveAttribute(
+    "href",
+    "/ru/game",
+  );
+  await expect(header.getByRole("link", { name: "Справочник", exact: true })).toHaveAttribute(
     "href",
     "/ru/tracks",
   );
-  await expect(header.getByRole("link", { name: "Игра" })).toHaveCount(0);
-  await expect(header.getByRole("link", { name: "Треки" })).toHaveCount(0);
+  // The worlds are reached from the reference and from each lesson, not from the header.
+  await expect(header.getByRole("link", { name: "Учиться", exact: true })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "Игра", exact: true })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "Треки", exact: true })).toHaveCount(0);
 });
 
-test("the hero's button starts the game", async ({ page }) => {
+test("the hero's button starts the games", async ({ page }) => {
   await page.goto(ru("/"));
 
+  // The choice of an island (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3).
   await expect(page.getByRole("link", { name: "Начать обучение" })).toHaveAttribute(
     "href",
-    "/ru/play",
+    "/ru/game",
   );
 });
 
 test("the hub opens the Web world, and the others lead to their reference", async ({ page }) => {
   await page.goto(ru("/play"));
+
+  // Its sections open with the section rule and their folios.
+  await expect(page.getByText("Миры", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Игры", { exact: true }).last()).toBeVisible();
+  // A world still being built says so with a shape and a word.
+  await expect(
+    page.getByRole("listitem").filter({ has: page.locator('a[href="/ru/tracks/ai"]') }),
+  ).toContainText("Скоро");
 
   await page.getByRole("link", { name: web.title }).click();
   await expect(page).toHaveURL(/\/ru\/play\/web$/);
@@ -42,7 +54,7 @@ test("the hub opens the Web world, and the others lead to their reference", asyn
   }
 
   await page.goto(ru("/play"));
-  await expect(page.getByRole("link", { name: /Code Islands/ })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Выбрать остров" })).toHaveAttribute(
     "href",
     "/ru/game",
   );

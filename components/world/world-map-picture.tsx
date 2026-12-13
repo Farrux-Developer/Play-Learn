@@ -1,16 +1,20 @@
 import { cn } from "@/lib/utils";
 import { type LevelState, worldMap } from "@/lib/world/map";
 
+// A beacon by the level's state, as the scene draws it: gilt once won (the active state is gilt),
+// the glazed key's colour and larger for the level to take next, quiet for the rest. Decoration:
+// the list of levels says the same in words, with a shape beside each.
 const beaconClass: Record<LevelState, string> = {
-  won: "fill-success",
-  next: "fill-primary",
-  open: "fill-muted-foreground/70",
+  won: "fill-gilt",
+  next: "fill-primary stroke-gilt",
+  open: "fill-muted-foreground/60",
 };
 
-// The map's islands as a still picture, seen a little from above: the sky, the chain of islands,
-// the paths between them and a beacon over each, coloured by the level's state. It holds the
-// scene's place until the canvas takes over, and stays without WebGL. Its colours are the theme's
-// tokens, so it follows the theme from the first paint.
+// The map's islands as a still picture, seen a little from above: the sky, the chain of islands
+// in their direction's colours, the paths between them and a beacon over each, a diamond like the
+// scene's. It holds the scene's place until the canvas takes over, and stays without WebGL. Its
+// colours are the theme's tokens and the `dir-*` class around it, so it follows the theme from the
+// first paint.
 export function WorldMapPicture({ states }: { states: readonly LevelState[] }) {
   const { islands, paths, radius } = worldMap(states.length);
   // The box is 2:1 like the frame, so slicing crops nothing.
@@ -44,14 +48,18 @@ export function WorldMapPicture({ states }: { states: readonly LevelState[] }) {
           points={path.map((point) => project(point).join(",")).join(" ")}
           className={cn(
             "fill-none",
-            states[index] === "won" ? "stroke-success/80" : "stroke-foreground/30",
+            states[index] === "won" ? "stroke-gilt" : "stroke-foreground/30",
           )}
-          strokeWidth={0.06}
+          strokeWidth={states[index] === "won" ? 0.05 : 0.035}
           strokeDasharray="0.14 0.09"
         />
       ))}
       {islands.map((island, index) => {
         const [x, y] = project(island);
+        const state = states[index] ?? "open";
+        // Half the diamond's height; its width is less, as the scene's octahedron seen turning.
+        const size = state === "next" ? 0.26 : 0.18;
+        const beaconY = y - 0.6;
 
         return (
           <g key={index}>
@@ -59,19 +67,26 @@ export function WorldMapPicture({ states }: { states: readonly LevelState[] }) {
               points={[
                 [x - radius, y],
                 [x + radius, y],
-                [x + radius * 0.4, y + radius * 0.9],
-                [x - radius * 0.3, y + radius * 1.1],
+                [x + radius * 0.5, y + radius * 0.5],
+                [x, y + radius * 1.1],
+                [x - radius * 0.55, y + radius * 0.55],
               ]
                 .map((point) => point.join(","))
                 .join(" ")}
-              className="fill-muted-foreground/60"
+              className="fill-dir-deep"
             />
-            <ellipse cx={x} cy={y} rx={radius} ry={radius * 0.3} className="fill-success/70" />
-            <circle
-              cx={x}
-              cy={y - 0.55}
-              r={states[index] === "next" ? 0.2 : 0.14}
-              className={beaconClass[states[index] ?? "open"]}
+            <ellipse cx={x} cy={y} rx={radius} ry={radius * 0.3} className="fill-dir" />
+            <polygon
+              points={[
+                [x, beaconY - size],
+                [x + size * 0.7, beaconY],
+                [x, beaconY + size],
+                [x - size * 0.7, beaconY],
+              ]
+                .map((point) => point.join(","))
+                .join(" ")}
+              className={beaconClass[state]}
+              strokeWidth={0.04}
             />
           </g>
         );

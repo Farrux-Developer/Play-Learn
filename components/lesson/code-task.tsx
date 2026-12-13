@@ -21,6 +21,15 @@ const languageNames = {
   sql: "SQL",
 };
 
+// The file each kind of code would live in, for the editor panel's strip.
+const fileNames = {
+  javascript: "main.js",
+  typescript: "main.ts",
+  jsx: "App.jsx",
+  tsx: "App.tsx",
+  sql: "query.sql",
+};
+
 // A task answered with code: JavaScript, TypeScript, React or SQL.
 export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSolve: () => void }) {
   const t = useTranslations("Lesson.code");
@@ -45,7 +54,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
   return (
     <div className="flex flex-col gap-4">
       {task.type === "sql" && (
-        <details className="rounded-2xl border bg-background p-4">
+        <details className="rounded-tile border bg-background p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("tables")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.setup.trim()}</code>
@@ -53,7 +62,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
         </details>
       )}
       {task.type === "code" && task.html !== undefined && task.html !== "" && (
-        <details className="rounded-2xl border bg-background p-4">
+        <details className="rounded-tile border bg-background p-4">
           <summary className="cursor-pointer text-sm font-medium">{t("page")}</summary>
           <pre tabIndex={0} className="mt-2 overflow-x-auto text-xs leading-5">
             <code>{task.html.trim()}</code>
@@ -63,6 +72,7 @@ export function CodeTaskBody({ task, onSolve }: { task: CodeTask | SqlTask; onSo
       <CodeEditor
         id={`${task.id}-editor`}
         label={t("editor", { language: languageNames[language] })}
+        fileName={fileNames[language]}
         value={code}
         onChange={(value) => {
           saveDraft(task.id, value);

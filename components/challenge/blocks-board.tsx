@@ -270,11 +270,13 @@ export function BlocksBoard({
     setOffset(null);
   };
 
+  // A block in hand is the active state, so it is edged in gilt: lifted while dragged, on the
+  // hover surface while held from the keyboard.
   const blockClass = (block: string) =>
     cn(
-      "min-h-11 touch-none rounded-lg border bg-background px-3 py-2 text-left font-mono text-sm select-none",
-      offset?.block === block && "relative z-10 border-primary",
-      grab?.block === block && "border-primary bg-primary/10",
+      "min-h-11 touch-none rounded-sm border bg-background px-3 py-2 text-left font-mono text-sm select-none",
+      offset?.block === block && "relative z-10 border-gilt shadow-lifted",
+      grab?.block === block && "border-gilt bg-accent",
     );
 
   const setButton = (block: string, element: HTMLButtonElement | null) => {
@@ -295,7 +297,7 @@ export function BlocksBoard({
         {t(`instructions.${zone}`)}
       </p>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 xl:grid-cols-2">
-        <div ref={trayZone} className="flex flex-col gap-2 rounded-2xl border border-dashed p-3">
+        <div ref={trayZone} className="flex flex-col gap-2 rounded-tile border border-dashed p-3">
           <h3 id={`${id}-tray`} className="text-sm font-medium">
             {t("tray")}
           </h3>
@@ -341,7 +343,7 @@ export function BlocksBoard({
         <div
           ref={bridgeZone}
           data-blocks-zone="bridge"
-          className="flex flex-col gap-2 rounded-2xl border p-3 pb-12"
+          className="flex flex-col gap-2 rounded-tile border p-3 pb-12"
         >
           <h3 id={`${id}-bridge`} className="text-sm font-medium">
             {t(`zone.${zone}`)}

@@ -4,7 +4,7 @@
   },
   "Header": {
     "navigation": "Asosiy menyu",
-    "learn": "Oʻrganish",
+    "games": "Oʻyinlar",
     "reference": "Qoʻllanma"
   },
   "Theme": {
@@ -21,38 +21,26 @@
   },
   "Home": {
     "tracks": "Oʻquv yoʻnalishlari",
-    "choose": "Qanday oʻrganishni tanlang",
-    "playTitle": "Oʻquv olamlari",
-    "playText": "Fonar-robot qisqa qadamlar bilan tushuntiradi, siz esa kod bilan koʻprik, platforma va yoʻlaklar qurasiz.",
-    "gameTitle": "Orollar oʻyinlari",
-    "gameText": "HTML va CSS dan kichik olam yarating, toki u eskizga mos kelsin. Boss vaqtga qarshi oʻynaydi.",
-    "topics": "Kurs darslari"
+    "folio": "Yoʻnalishlar"
   },
   "Hero": {
-    "lead": "IT sohasini noldan <accent>professional darajagacha</accent> oʻrganing — har safar bittadan dars.",
     "start": "Oʻqishni boshlash",
     "islands": "Yoʻnalishlarning muallaq orollari: {titles}",
-    "eyebrow": "Oʻynab oʻrganing",
-    "reference": "Qoʻllanmani ochish"
+    "directions": {
+      "web": "Veb-dasturlash",
+      "ai": "Sunʼiy intellekt",
+      "backend": "Backend",
+      "gameDev": "Oʻyin dasturlash"
+    }
   },
   "Progress": {
-    "level": "{level}-daraja",
-    "levelShort": "{level}-dar.",
-    "xp": "{xp} XP",
-    "days": "{count} kun",
-    "streak": "Ketma-ket {count} kun",
     "title": "Natijalaringiz",
-    "levelLabel": "Daraja",
-    "xpLabel": "Tajriba",
-    "streakLabel": "Ketma-ket kunlar",
     "lessonsLabel": "Oʻtilgan darslar",
-    "towardsNext": "Keyingi darajagacha tajriba",
-    "toNext": "{level}-darajagacha {xp} XP qoldi.",
-    "bestStreak": "Eng uzun ketma-ketlik: {count} kun.",
-    "streakAtRisk": "Ketma-ketlik uzilmasligi uchun bugun kamida bitta topshiriq bajaring.",
-    "crystal": "Tajriba ortgani sari oʻsadigan kristall",
-    "badgeHint": "Darajangiz, tajribangiz va ketma-ket kunlar seriyasi",
-    "empty": "Hali boshlanmagan: birinchi dars 50 XP beradi."
+    "levelsLabel": "Oʻtilgan dunyo bosqichlari",
+    "stagesLabel": "Oʻtilgan oʻyin bosqichlari",
+    "ofTotal": "{total} tadan {done} ta",
+    "lessonsBar": "Kursning oʻtilgan darslari",
+    "empty": "Hali boshlanmagan: istalgan dars, dunyo yoki oroldan boshlang."
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -83,7 +71,7 @@
     "signOut": "Chiqish",
     "signOutFailed": "Chiqib boʻlmadi: server bilan aloqa yoʻq. Birozdan soʻng qayta urinib koʻring.",
     "statsFailed": "Akkauntda nima saqlanganini oʻqib boʻlmadi. Natijalaringizning oʻzi joyida.",
-    "stats": "Akkauntda: {xp} XP, {level}-daraja, eng uzun ketma-ketlik — {streak} kun."
+    "stats": "Akkauntda: {lessons} ta dars, {stages} ta oʻyin bosqichi, {levels} ta dunyo bosqichi."
   },
   "Tracks": {
     "title": "Qoʻllanma",
@@ -104,7 +92,13 @@
     "tracks": "Qoʻllanma",
     "module": "{number}-modul. {title}",
     "minutes": "≈ {minutes} daqiqa",
-    "notFound": "Yoʻnalish topilmadi"
+    "notFound": "Yoʻnalish topilmadi",
+    "folio": "Oʻquv yoʻnalishlari",
+    "notStarted": "Boshlanmagan",
+    "sections": {
+      "tracks": "Yoʻnalishlar",
+      "progress": "Sizning yoʻlingiz"
+    }
   },
   "NotFound": {
     "metaTitle": "Sahifa topilmadi",
@@ -117,7 +111,8 @@
     "title": "Nimadir xato ketdi",
     "text": "Sahifani koʻrsatib boʻlmadi. Natijalaringiz shu brauzerda saqlangan, ularga zarar yetmadi.",
     "retry": "Qayta urinish",
-    "toTracks": "Oʻquv yoʻnalishlariga"
+    "toTracks": "Oʻquv yoʻnalishlariga",
+    "folio": "Xato"
   },
   "GlobalError": {
     "metaTitle": "Xato",
@@ -143,8 +138,7 @@
     },
     "task": {
       "title": "{number}-topshiriq. {title}",
-      "solved": "Bajarildi · +{xp} XP",
-      "reward": "+{xp} XP"
+      "solved": "Bajarildi"
     },
     "code": {
       "tables": "Bu topshiriqning jadvallari (ular qanday yaratiladi)",
@@ -195,22 +189,22 @@
     "editorKeys": "Tab — chekinish, Esc va keyin Tab — muharrirdan chiqish, Ctrl+Enter — tekshirish.",
     "quiz": {
       "intro": "Dars boʻyicha beshta savol. Testdan oʻtish uchun toʻrtta toʻgʻri javob kerak.",
-      "introPassed": "Testdan allaqachon oʻtgansiz. Birorta ham xatosiz javob bersangiz, hali bonus olishingiz mumkin.",
+      "introPassed": "Testdan allaqachon oʻtgansiz. Uni yana ishlab, birorta ham xatosiz javob berishga urinib koʻrishingiz mumkin.",
       "introPerfect": "Bu testdan allaqachon xatosiz oʻtgansiz. Mustahkamlash uchun yana ishlab koʻrishingiz mumkin.",
       "right": "Toʻgʻri",
       "wrong": "Notoʻgʻri",
       "score": "Toʻgʻri javoblar: {total} tadan {correct} tasi.",
-      "perfect": "Birorta ham xato yoʻq — +{bonus} XP bonus!",
-      "passed": "Testdan oʻtdingiz. Bonus barcha javoblar toʻgʻri boʻlganda beriladi — yana urinib koʻrishingiz mumkin.",
+      "perfect": "Birorta ham xato yoʻq — ajoyib!",
+      "passed": "Testdan oʻtdingiz. Hamma javob toʻgʻri boʻlishi uchun uni yana ishlab koʻrishingiz mumkin.",
       "failed": "Testdan oʻtish uchun kamida {needed} ta toʻgʻri javob kerak. Tushuntirishlarni qayta oʻqib, yana urinib koʻring.",
       "submit": "Javoblarni tekshirish ({total} tadan {answered} tasi)",
       "again": "Yana bir bor ishlash"
     },
     "completion": {
-      "completed": "Dars oʻtildi! +{xp} XP",
+      "completed": "Dars oʻtildi!",
       "perfect": "Test xatosiz topshirildi — ajoyib natija.",
-      "retake": "Testni yana bir bor ishlash mumkin: xatosiz javoblar uchun bonus beriladi.",
-      "toFinish": "Darsni tugatib, +{xp} XP olish uchun:",
+      "retake": "Mustahkamlash uchun testni yana bir bor ishlashingiz mumkin.",
+      "toFinish": "Darsni tugatish uchun:",
       "solveAll": "barcha topshiriqlarni bajaring (hozircha {total} tadan {solved} tasi)",
       "passQuiz": "testdan oʻting: 5 tadan kamida 4 ta toʻgʻri javob",
       "done": "Bajarildi",
@@ -293,13 +287,13 @@
   },
   "Game": {
     "description": "Takrorlash uchun oʻyinlar: har bir orolda oʻz oʻyini bor, unda amalda oʻrganasiz — sahifa yigʻasiz, neyron tarmoqni oʻrgatasiz, soʻrovlarni taqsimlaysiz va fizikani sozlaysiz.",
-    "lead": "Har bir orol — taʼlim yoʻnalishi va oʻz oʻyini: uchta bosqich va boshliq. Bu yerda javob tanlanmaydi, balki quriladi. Veb oroli ochiq, qolganlari qurilmoqda.",
+    "lead": "Har bir orol — taʼlim yoʻnalishi va oxirida boshligʻi bor oʻz oʻyini. Bu yerda javob tanlanmaydi, balki quriladi.",
     "islands": {
       "web": {
         "name": "Veb oroli",
-        "boss": "Buzilgan sahifa",
-        "game": "Olamlar konstruktori",
-        "description": "Veb orolining oʻyini: HTML detallaridan olam yigʻing va uni eskizdagidek CSS bilan jonlantiring."
+        "boss": "Xaos-Troll",
+        "game": "Koderlar shahri",
+        "description": "Veb orolining oʻyini: uchar oroldagi kulrang shahar, uni haqiqiy HTML, CSS va JavaScript bilan qurasiz va jonlantirasiz."
       },
       "ai": {
         "name": "Sunʼiy intellekt oroli",
@@ -323,8 +317,8 @@
     "lobby": {
       "boss": "Orol boshligʻi: {boss}",
       "stageNumber": "{number}-bosqich",
+      "missionNumber": "{number}-missiya",
       "bossStage": "Boshliq",
-      "reward": "Har bir bosqichdan birinchi marta oʻtganingizda {xp} XP beriladi. Uchinchi maslahat {penalty} XP turadi va faqat oʻsha bosqich mukofotidan ayriladi. Takror XP qoʻshmaydi.",
       "effects": "Effektlar: orollarning yorugʻligi va parvozi",
       "effectsHint": "Oʻyin sekinlashsa yoki ekrandagi harakat xalaqit bersa, oʻchirib qoʻying.",
       "play": "Oʻynash",
@@ -349,7 +343,6 @@
       "time": "≈ {minutes} daqiqa",
       "progressLabel": "Orol boʻyicha natija",
       "progress": "{total} bosqichdan {won} tasi oʻtildi",
-      "xp": "{total} XP dan {xp} XP",
       "lessons": "Shu yoʻnalish darslari: {total} tadan {done} tasi",
       "learnLabel": "Nimani oʻrganasiz:",
       "learn": {
@@ -365,22 +358,12 @@
       "allWon": "Barcha bosqichlar oʻtildi — qaysi birini qayta oʻynashni tanlang.",
       "picker": {
         "title": "Qaysi bosqichni oʻynaysiz?",
-        "text": "Bu orolning barcha bosqichlari oʻtilgan. Qayta oʻynaganda XP qoʻshilmaydi.",
+        "text": "Bu oroldagi hamma narsa oʻtilgan.",
         "cancel": "Bekor qilish"
-      }
-    },
-    "rewards": {
-      "title": "Mukofotlar",
-      "earned": "olingan",
-      "notEarned": "hali olinmagan",
-      "badge": {
-        "first-stage": "Birinchi qadam: istalgan bosqich oʻtildi",
-        "island-web": "Veb ustasi: Veb oroli boshligʻi yengildi",
-        "island-ai": "Sunʼiy intellekt bilimdoni: Sunʼiy intellekt oroli boshligʻi yengildi",
-        "island-backend": "Serverlar posboni: Bekend oroli boshligʻi yengildi",
-        "island-game-dev": "Olamlar yaratuvchisi: Geymdev oroli boshligʻi yengildi",
-        "all-islands": "Orollar fotihi: toʻrtala boshliq yengildi"
-      }
+      },
+      "missions": "{count} ta missiya",
+      "missionsProgress": "{total} missiyadan {won} tasi bajarildi",
+      "startsAtMission": "{stage}-missiyadan boshlanadi"
     },
     "host": {
       "islands": "Orollar",
@@ -391,8 +374,6 @@
       "bossLabel": "Orol boshligʻi",
       "wonMark": "oʻtildi",
       "timeLeft": "Qolgan vaqt:",
-      "reward": "Mukofot: {xp} XP",
-      "rewardTaken": "Bosqichdan oʻtildi, XP olindi",
       "progress": "Maqsadga mosligi: {total} tadan {done} ta",
       "progressLabel": "Ish maqsadga qanchalik mos",
       "mentor": "Ustoz",
@@ -407,13 +388,11 @@
       "checkFailed": "Tekshirib boʻlmadi. Qayta urinib koʻring.",
       "bossBeaten": "Boshliq yengildi: {boss}! Oroldan oʻtildi.",
       "stageWon": "{number}-bosqichdan oʻtildi!",
-      "xpWon": "Birinchi gʻalaba uchun +{xp} XP.",
-      "xpAlready": "Bu bosqich uchun XP allaqachon olingan: u bir marta beriladi.",
       "nextStage": "Keyingi bosqich",
       "toBoss": "Boshliq tomon",
       "backToIslands": "Orollarga qaytish",
       "timeUp": "Vaqt tugadi!",
-      "timeUpText": "Kod yana buzilgan holiga qaytdi. Qayta urinib koʻring — toʻlangan maslahat uchun yana toʻlash shart emas.",
+      "timeUpText": "Kod yana buzilgan holiga qaytdi. Qayta urinib koʻring.",
       "tryAgain": "Yana bir bor",
       "secondsLeft": "{seconds} soniya qoldi",
       "failed": "Oʻyinni yuklab boʻlmadi. Aloqani tekshirib, sahifani yangilang.",
@@ -422,30 +401,674 @@
       "bossTitle": "Boshliq. {title}",
       "noScript": "Oʻynash uchun JavaScriptni yoqing. Har bir bosqich nimani oʻrgatishi yuqorida yozilgan."
     },
-    "web": {
-      "worldTitle": "Siz qurayotgan olam",
-      "sketchTitle": "Maqsad eskizi",
-      "showSketch": "Eskizni koʻrsatish",
-      "sketchHint": "Punktir — eskiz: olam shunday koʻrinishi kerak. Qanchalik mosligini oʻyin ustidagi chiziq koʻrsatadi.",
-      "fixedCss": "Bu bosqichning CSSi (oʻzgartirish shart emas)",
-      "fixedHtml": "Bu bosqichning HTMLi (oʻzgartirish shart emas)",
-      "editorCss": "Sahifaning CSSi",
-      "editorHtml": "Sahifaning HTMLi",
-      "move": {
-        "right": "{px} px oʻngga",
-        "left": "{px} px chapga",
-        "down": "{px} px pastga",
-        "up": "{px} px yuqoriga"
+    "city": {
+      "worlds": {
+        "ruins": "Xarobalar",
+        "paint": "Boʻyoqlar mahallasi",
+        "flex": "Moslashuvchan shahar",
+        "living": "Jonli shahar",
+        "boss": "Boshliq"
+      },
+      "hudLabel": "Koderlar shahri missiyalari",
+      "progress": "{total} missiyadan {done} tasi bajarildi",
+      "progressLabel": "Bajarilgan missiyalar",
+      "missionChip": "{number}-missiya: {title}",
+      "chipDone": "bajarildi",
+      "mission": "{number}-missiya · {world}",
+      "bossLabel": "Boshliq",
+      "bug": "Bag-inspektor",
+      "editorLabel": "{language}: sizning kodingiz",
+      "fixedLabel": "Bu missiyaning {language} kodi, oʻqish uchun",
+      "languages": {
+        "html": "HTML",
+        "css": "CSS",
+        "javascript": "JavaScript",
+        "jsx": "React (JSX)"
+      },
+      "check": "Tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "run": "Ishga tushirish",
+      "running": "Ishga tushmoqda…",
+      "startOver": "Qaytadan boshlash",
+      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
+      "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
+      "won": "Missiya bajarildi: {title}!",
+      "bossWon": "Xaos-Troll yengildi: shahar bardosh berdi!",
+      "next": "Keyingi missiya",
+      "toIslands": "Orollarga qaytish",
+      "allDone": "Koderlar shahrining barcha missiyalari bajarildi.",
+      "cityTitle": "Kodingiz quradigan shahar",
+      "width": "Uchastka kengligi",
+      "widthValue": "{px} px",
+      "status": "Shaharda {count} ta bino turibdi.",
+      "fallen": "{count} ta bino oroldan yiqilib tushdi.",
+      "targets": "Shaharda bosish",
+      "notRun": "“Ishga tushirish”ni bosing va shahar kodingiz bilan jonlanadi.",
+      "stopped": "Kod toʻxtadi: {message}",
+      "troll": {
+        "next": "Keyingi hujumgacha {seconds} s",
+        "calm": "Xaos-Troll kuch yigʻmoqda.",
+        "strike": "Xaos-Troll hujum qilmoqda: {attack}!",
+        "attacks": {
+          "squeeze": "uchastka 300 px’gacha torayadi",
+          "crowd": "yana uchta uy",
+          "walls": "qalin devorlar",
+          "giant": "gigant uy"
+        },
+        "pause": "Hujumlarni toʻxtatish",
+        "pauseHint": "Troll qotib qoladi, shahar esa boʻlib oʻtgan hujumlarni koʻrsatadi. Tekshiruv baribir barcha hujumlarni oʻlchaydi."
+      },
+      "missionsTitle": "Barcha missiyalar",
+      "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
+      "workLabel": "Kodingiz va uning tekshiruvi"
+    },
+    "forest": {
+      "worlds": {
+        "clearing": "Yalanglik",
+        "starfield": "Yulduzli dala",
+        "grove": "Neyronlar bogʻi",
+        "fog": "Tumanli oʻrmon",
+        "fair": "Adolatli oʻrmon",
+        "oracle": "Bashoratchi daraxt"
+      },
+      "hudLabel": "Neyro-oʻrmon missiyalari",
+      "mission": "{number}-missiya · {world}",
+      "bossLabel": "Boshliq",
+      "bug": "Bag-inspektor",
+      "check": "Tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "startOver": "Qaytadan boshlash",
+      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
+      "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
+      "tooLong": "Tekshiruv juda uzoq davom etdi va toʻxtatildi. Yana urinib koʻring.",
+      "won": "Missiya bajarildi: {title}!",
+      "bossWon": "Bashoratchi daraxt oʻrmonni tushunadi: Neyro-oʻrmon yakunlandi!",
+      "next": "Keyingi missiya",
+      "toIslands": "Orollarga qaytish",
+      "allDone": "Neyro-oʻrmonning barcha missiyalari bajarildi.",
+      "missionsTitle": "Barcha missiyalar",
+      "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
+      "workLabel": "Sozlamalaringiz va ularning tekshiruvi",
+      "pictureTitle": "Jonivorlaringiz oʻrganadigan oʻrmon",
+      "baskets": {
+        "edible": "Yeyiladigan",
+        "poisonous": "Zaharli",
+        "unsorted": "Saralanmagan"
+      },
+      "berries": "Rezavorlar",
+      "berry": "{number}-rezavor: {basket}",
+      "berryKeys": "Yoʻnalish tugmalari rezavorlar orasida yuradi; E rezavorni yeyiladiganlar savatiga, P esa zaharlilar savatiga soladi.",
+      "putEdible": "Yeyiladiganlar savatiga",
+      "putPoisonous": "Zaharlilar savatiga",
+      "features": {
+        "hue": "Rang",
+        "spots": "Dogʻlar",
+        "size": "Kattalik",
+        "smell": "Hid"
+      },
+      "featuresLabel": "Jonivorlar nimani koʻradi",
+      "totems": {
+        "edible": "Yeyiladigan rezavorlar totemi",
+        "poisonous": "Zaharli rezavorlar totemi"
+      },
+      "k": "Soʻraladigan qoʻshnilar (k)",
+      "slope": "Qiyalik (w)",
+      "intercept": "Boshlangʻich balandlik (b)",
+      "rate": "Oʻrganish tezligi",
+      "roll": "Sharni dumalatish",
+      "hidden": "Yashirin neyronlar",
+      "epochs": "Oʻrganish qadamlari",
+      "train": "Galani oʻrgatish",
+      "training": "Oʻrgatilmoqda…",
+      "release": "Galani qoʻyib yuborish",
+      "weightHue": "Rang vazni",
+      "weightSpots": "Dogʻlar vazni",
+      "bias": "Siljish",
+      "grove": "{number}-bogʻ",
+      "collect": "{number}-bogʻdan yigʻish",
+      "collected": "Yigʻildi",
+      "sample": "Tanlanmadagi qizil mox rezavorlari",
+      "sampleValue": "Qizil moxdan {red} ta, koʻk moxdan {blue} ta",
+      "intents": {
+        "greeting": "Salomlashish",
+        "crystals": "Kristallar",
+        "danger": "Xavf",
+        "goodbye": "Xayrlashish"
+      },
+      "cards": "Ibora kartochkalari",
+      "cardKeys": "1–4 tugmalari tanlangan kartochkani kovakka soladi: salomlashish, kristallar, xavf, xayrlashish.",
+      "card": "“{text}”: {intent}",
+      "asked": "Jonivor soʻraydi: “{question}”",
+      "replied": "Daraxt javob beradi: “{reply}”",
+      "understood": "tushunildi",
+      "misunderstood": "notoʻgʻri tushunildi",
+      "measured": {
+        "labels": "Toʻgʻri savatdagi rezavorlar: {total} tadan {right} tasi",
+        "meansOff": "Oʻz oʻrtasidan eng uzoq totem {distance} masofada turibdi",
+        "accuracy": "Toʻgʻri baholangan misollar: {total} tadan {right} tasi",
+        "testAccuracy": "Toʻgʻri baholangan yangi rezavorlar: {total} tadan {right} tasi",
+        "loss": "Yoʻqotish: {loss}",
+        "mse": "Oʻrtacha kvadratik xato: {mse}",
+        "groves": "Rezavor yigʻilgan bogʻlar: {count} ta",
+        "groups": "Koʻk mox {blue} %, qizil mox {red} %, farq {gap} foiz punkti",
+        "intents": "Tushunilgan savollar: {total} tadan {right} tasi",
+        "code": "Oʻtgan yashirin tekshiruvlar: {total} tadan {right} tasi"
+      },
+      "tally": "Yeyiladigan rezavorni yedi: {fed}. Zaharlisini yedi: {poisoned}. Zaharlisini chetlab oʻtdi: {avoided}. Yeyiladiganini yemay oʻtib ketdi: {missed}.",
+      "chart": {
+        "title": "Oʻrganish paytidagi yoʻqotish",
+        "train": "Yaxlit chiziq: misollardagi yoʻqotish.",
+        "check": "Uzuq-uzuq chiziq: yangi rezavorlardagi yoʻqotish."
+      },
+      "peek": "Jonivorning ichiga qarash",
+      "peekTitle": "Jonivorning tarmogʻi",
+      "peekClose": "Yopish",
+      "case": "{number}-tekshiruv: {expected} kutilgan edi, {got} chiqdi",
+      "stopped": "Kod toʻxtadi: {message}",
+      "floorLegend": "Yerning rangi — jonivorlarning fikri: ular yeydigan joyda iliq, yemaydigan joyda sovuq.",
+      "fireflyLegend": "Oʻngga — qoʻngʻizning yoshi, yuqoriga — u uchadigan balandlik. Har bir ip — chiziqning bitta qoʻngʻizdagi xatosi.",
+      "valleyLegend": "Shar — bu chiziq; u vodiyda qanchalik past tursa, chiziqning xatosi shunchalik kichik."
+    },
+    "warehouse": {
+      "name": "Ombor-server",
+      "worlds": {
+        "dock": "Qabul maydoni",
+        "racks": "Javonlar",
+        "rush": "Tigʻiz soat",
+        "reliability": "Ishonchlilik",
+        "boss": "Boshliq"
+      },
+      "hudLabel": "Ombor-server missiyalari",
+      "mission": "{number}-missiya · {world}",
+      "bossLabel": "Boshliq",
+      "bug": "Bag-inspektor",
+      "check": "Tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "startOver": "Qaytadan boshlash",
+      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
+      "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
+      "tooLong": "Kodingiz 5 soniyadan uzoq ishladi va toʻxtatildi. Unda hech qachon tugamaydigan sikl yoʻqmi?",
+      "won": "Missiya bajarildi: {title}!",
+      "bossWon": "Qora juma ortda qoldi, ombor esa bardosh berdi: Ombor-server yakunlandi!",
+      "next": "Keyingi missiya",
+      "toIslands": "Orollarga qaytish",
+      "allDone": "Ombor-serverning barcha missiyalari bajarildi.",
+      "missionsTitle": "Barcha missiyalar",
+      "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
+      "workLabel": "Omboringiz, kodingiz va uning tekshiruvi",
+      "pictureTitle": "Kodingiz boshqaradigan ombor",
+      "machines": {
+        "dock": "Qabul maydoni",
+        "gate": "Darvoza",
+        "guard": "Qoʻriqchi",
+        "desk": "Peshtaxta",
+        "cache": "Kesh tokchasi",
+        "queue": "Navbat lentasi",
+        "worker": "Ishchi",
+        "balancer": "Balanslovchi",
+        "replica": "Replika",
+        "rack": "Javon"
+      },
+      "machineAbout": {
+        "dock": "Soʻrovlar bu yerga joʻnatma boʻlib keladi, javoblar shu yerdan ketadi.",
+        "gate": "Har bir soʻrovning metodi va yoʻlini oʻqiydi va uni kerakli lentaga yuboradi.",
+        "guard": "Soʻrovni kim yuborganini va unga oʻtish mumkinligini tekshiradi.",
+        "desk": "Soʻrovga status kodi va javob tanasi bilan javob beradi.",
+        "cache": "Javonga kamroq murojaat qilish uchun javoblar nusxasini eshik yonida saqlaydi.",
+        "queue": "Soʻrovlar boʻsh ishchini kutadigan lenta.",
+        "worker": "Soʻrovlarni birma-bir bajaradi va toʻrttadan koʻpini ushlamaydi.",
+        "balancer": "Har bir soʻrov qaysi serverga tushishini tanlaydi.",
+        "replica": "Serverning ishini oʻz zimmasiga ola oladigan nusxasi.",
+        "rack": "Maʼlumotlar bazasi: ombor saqlaydigan narsalar."
+      },
+      "methods": {
+        "get": "GET: oʻqish",
+        "post": "POST: yangi narsa yuborish",
+        "put": "PUT: almashtirish",
+        "delete": "DELETE: oʻchirish"
+      },
+      "lampsLabel": "Status chiroqlari",
+      "lamps": {
+        "ok": "● 2xx: muvaffaqiyat",
+        "clientError": "▲ 4xx: soʻrovda xato",
+        "serverError": "■ 5xx: omborda nosozlik"
+      },
+      "lampCounts": {
+        "ok": "● 2xx: {count}",
+        "clientError": "▲ 4xx: {count}",
+        "serverError": "■ 5xx: {count}"
+      },
+      "parcel": "{method} {path}: {status}",
+      "floor": {
+        "title": "Ombor maydoni",
+        "keys": "Patnisdan mashina tanlang, keyin uni qoʻyish uchun maydonchani bosing. Maydonchada R mashinani buradi, Delete esa olib tashlaydi.",
+        "fixture": "{place}: {machine}, joyiga mahkamlangan",
+        "pad": "{place}: {machine}",
+        "empty": "{place}: boʻsh, bu yerga {machines} qoʻyish mumkin",
+        "named": "{place}, nomi {name}",
+        "load": "Yuklama {percent} %",
+        "down": "Ishlamayapti",
+        "remove": "“{place}”dan mashinani olib tashlash",
+        "rotate": "“{place}”dagi mashinani burish",
+        "tray": "Qoʻyish mumkin boʻlgan mashinalar",
+        "trayEmpty": "Bu missiyada mashina qoʻyilmaydi: hammasi oʻz joyida turibdi.",
+        "budget": "{machine}: {placed} ta qoʻyilgan, koʻpi bilan {allowed} ta mumkin",
+        "needs": "{machine}: kamida {count} ta kerak",
+        "picked": "Tanlandi: {machine}. Qoʻyish uchun maydonchani bosing.",
+        "placed": "{machine} “{place}”ga qoʻyildi.",
+        "removed": "{machine} “{place}”dan olib tashlandi.",
+        "rotated": "“{place}”dagi {machine} burildi.",
+        "refused": "{machine} “{place}”ga qoʻyilmaydi.",
+        "taken": "“{place}”da allaqachon mashina turibdi."
+      },
+      "inspector": {
+        "title": "Inspektor",
+        "empty": "Sozlamalari va kodini koʻrish uchun ombordagi mashinani tanlang.",
+        "code": "“{place}” uchun JavaScript",
+        "fixedCode": "“{place}” uchun JavaScript, faqat oʻqish uchun",
+        "noCode": "Bu mashina kodsiz ishlaydi.",
+        "sql": "Sizning SQL kodingiz",
+        "fields": {
+          "routes": "Yoʻnalishlar jadvali",
+          "capacity": "Navbatdagi oʻrinlar",
+          "ttl": "Necha taktdan keyin unutadi (1 takt — 100 ms)"
+        },
+        "limits": "{min} dan {max} gacha",
+        "routeRow": "{number}-yoʻnalish",
+        "routeMethod": "Metod",
+        "routePath": "Yoʻl",
+        "routeTo": "Qayerga yuborish",
+        "addRoute": "Yoʻnalish qoʻshish",
+        "removeRoute": "{number}-yoʻnalishni olib tashlash"
+      },
+      "api": {
+        "route": "`route(request)` har bir joʻnatma uchun chaqiriladi. `request.method` — metod, `request.path` — yoʻl. Joʻnatma boradigan mashina nomini qaytaring; hech bir lenta olib bormaydigan nom — bu 404.",
+        "authorize": "`authorize(request)` joʻnatmani oʻtkazish uchun `true`, 403 uchun `false` yoki 401 kabi kodni qaytaradi. `request.headers.token` — ruxsatnoma, `request.headers.role` — rol.",
+        "allow": "`allow(request, counts)` soʻrovni kiritish uchun `true`, uni 429 bilan rad etish uchun `false` qaytaradi. `request.client` — yuboruvchining manzili, `request.time` — millisekunddagi vaqt; `counts` — butun smena yashaydigan `Map`.",
+        "handle": "`handle(request, cache, db)` javobni qaytaradi. `cache` — bu `Map`: `has`, `get`, `set`, `delete`. `db.get(path)` javondan sekin soʻraydi, `db.set(path, value)` unga yozadi. `null` qaytarish — 404 bilan javob berish demak.",
+        "respond": "`respond(request, db)` `status` (masalan, 200) va `body` maydonli obyekt qaytaradi. `db.get(path)` javondan oʻqiydi, `db.set(path, value)` yozadi, `db.keys(prefix)` `prefix` bilan boshlanadigan kalitlarni beradi.",
+        "send": "`send(order, supplier)` buyurtma uchun toʻlaydi: `order.id`, `order.amount`, `order.key`. `supplier.charge(id, amount, key)` pul yechadi va `busy` yoki `timeout` xatosini otishi mumkin; `supplier.wait(ms)` kutadi.",
+        "pick": "`pick(servers, request)` noldan sanab, server raqamini qaytaradi. Har bir serverda `name`, `waiting` (u ushlab turgan joʻnatmalar), `speed` (bir joʻnatmaga ketadigan taktlar) va `down` (ishdan chiqqan boʻlsa, true) bor."
+      },
+      "shift": {
+        "run": "Smenani boshlash",
+        "running": "Smena davom etmoqda…",
+        "notRun": "Smena hali boshlanmagan: “Smenani boshlash”ni bosing.",
+        "play": "Ijro etish",
+        "pause": "Pauza",
+        "moment": "Smena lahzasi",
+        "time": "{seconds} s",
+        "speed": "Tezlik",
+        "speedValue": "{speed}×",
+        "follow": "Joʻnatmani kuzatish",
+        "following": "{id}-joʻnatma kuzatilmoqda: {method} {path}",
+        "stopFollowing": "Kuzatishni toʻxtatish",
+        "load": "Soniyasiga soʻrovlar",
+        "loadValue": "Soniyasiga {rps} ta",
+        "loadChecked": "Tekshiruv smenani soniyasiga {rates} ta soʻrovda oʻtkazadi.",
+        "pull": "“{place}” vilkasini sugʻurish",
+        "plugIn": "“{place}”ni qayta ulash",
+        "pulled": "“{place}” {seconds}-soniyada ishdan chiqadi."
+      },
+      "log": {
+        "title": "Smenada nima boʻldi",
+        "summary": "Smena: {total} ta soʻrov. ● 2xx: {ok}, ▲ 4xx: {clientErrors}, ■ 5xx: {serverErrors}.",
+        "rate": "Soniyasiga {rps} ta soʻrovda.",
+        "lost": "“{place}”da yoʻqoldi: {count} ta, {cause}.",
+        "limited": "Qoʻriqchi oʻtkazmadi (429): {count} ta.",
+        "users": "2xx javob olgan xaridor soʻrovlari: {total} tadan {ok} tasi.",
+        "times": "Oʻrtacha javob: {mean} ms; 100 tadan 95 tasi {p95} ms ichida.",
+        "queries": "Javonlarga savollar: {count} ta.",
+        "stale": "Keshning eskirgan javoblari: {count} ta.",
+        "load": "“{place}”: yuklama {percent} %."
+      },
+      "causes": {
+        "answered": "javob berildi",
+        "route": "bu nomga lenta yoʻq",
+        "guard": "qoʻriqchi oʻtkazmadi",
+        "limit": "soʻrovlar juda koʻp",
+        "full": "navbat toʻla edi",
+        "down": "mashina ishlamayotgan edi",
+        "noTarget": "balanslovchi server koʻrsatmadi",
+        "noExit": "lenta boshqa yoqqa olib bormadi",
+        "fault": "kodda nosozlik",
+        "supplier": "yetkazib beruvchida nosozlik",
+        "unpaid": "buyurtma toʻlanmadi"
       },
       "problems": {
-        "missing": "{parent} ichida yetishmaydi: {piece} × {count}.",
-        "extra": "{parent} ichida ortiqcha: {piece} × {count}.",
-        "parent": "{piece} × {count}: {parent} ichiga oʻtkazing.",
-        "place": "{piece} joyida emas: uni {move} suring.",
-        "placeBoth": "{piece} joyida emas: uni {x} va {y} suring.",
-        "size": "{piece}: oʻlchami {width} × {height} px, eskizda esa {targetWidth} × {targetHeight} px.",
-        "colour": "{piece}: foni {colour} rangda boʻlishi kerak.",
-        "noColour": "{piece}: eskizda uning fon rangi yoʻq."
+        "rate": "Soniyasiga {rps} ta soʻrovda:",
+        "code": "“{place}” kodi ishga tushmadi: {reason}",
+        "layout": {
+          "unknownPad": "Bu omborda {pad} maydonchasi yoʻq.",
+          "padTaken": "“{place}”da ikkita mashina bor, maydoncha esa bittasini sigʻdiradi.",
+          "notInTray": "Bu missiyaning patnisida bunday mashina yoʻq: {machine}.",
+          "notAccepted": "{machine} “{place}”ga qoʻyilmaydi.",
+          "overBudget": "{machine}: {used} ta qoʻyilgan, koʻpi bilan {allowed} ta mumkin.",
+          "needs": "{machine}: {placed} ta qoʻyilgan, kamida {count} ta kerak.",
+          "noExit": "“{place}”dan lenta hech qayerga olib bormaydi: lentaning narigi uchiga mashina qoʻying.",
+          "unreachable": "Qabul maydonidan “{place}”gacha lenta yoʻq.",
+          "fork": "“{place}”dan bittadan koʻp lenta chiqadi, bu mashina esa ular orasidan tanlay olmaydi.",
+          "noTarget": "“{place}” yoʻnalishi joʻnatmalarni “{to}”ga yuboradi, lekin bunday nomli mashinaga lenta olib bormaydi.",
+          "field": "“{place}”dagi “{field}” maydoni ruxsat etilgan chegaradan chiqdi."
+        },
+        "answers": "Notoʻgʻri javob olgan soʻrovlar: {of} tadan {wrong} tasi.",
+        "answersWant": "{want} olmagan soʻrovlar: {of} tadan {wrong} tasi.",
+        "example": "{method} {path}: {status} keldi, {expected} kelishi kerak edi.",
+        "exampleBody": "{method} {path}: {status} “{body}” keldi, {expected} “{expectedBody}” kelishi kerak edi.",
+        "exampleGot": "{method} {path}: {status} keldi.",
+        "more": "…va yana shunday {count} ta.",
+        "served": "2xx javob: {of} tadan {ok} tasi, maqsad esa kamida {atLeast} %.",
+        "dropped": "Yoʻqolgan joʻnatmalar: {count} ta, koʻpi bilan {atMost} ta boʻlishi mumkin.",
+        "dropAt": "“{place}”da: {count} ta, {cause}.",
+        "slowMean": "Oʻrtacha javob {ms} ms oldi, maqsad esa koʻpi bilan {atMost} ms. Javonlarga savollar: {queries} ta.",
+        "slowP95": "100 ta javobdan 95 tasi {ms} ms gacha oldi, maqsad esa koʻpi bilan {atMost} ms.",
+        "queries": "{requests} ta soʻrovga javonlarga {count} ta savol berildi, koʻpi bilan {atMost} ta mumkin.",
+        "stale": "Javondagiga mos kelmagan, keshning eskirgan javoblari: {count} ta.",
+        "leak": "“{place}”ga yetib borgan xaridor joʻnatmalari: {count} ta.",
+        "unpaid": "Toʻlanmagan buyurtmalar: {count} ta, ular orasida {orders}.",
+        "doubleCharge": "Bir martadan koʻp pul yechilgan buyurtmalar: {count} ta, ular orasida {orders}.",
+        "calls": "Bitta toʻlov yetkazib beruvchiga {most} marta murojaat qildi, koʻpi bilan {atMost} marta mumkin.",
+        "fell": "“{place}” ishlamaganda xaridorlarning {of} ta joʻnatmasidan {ok} tasi 2xx oldi, maqsad esa kamida {atLeast} %.",
+        "oversold": "“{place}”dagi {key} {value} ga tushdi: bor narsadan koʻproq sotildi.",
+        "sql": "SQL tekshiruvdan oʻtmadi: {message}",
+        "scan": "Robot hamon butun {table} jadvalini aylanib chiqyapti: bu qidiruv uchun indeks yoʻq.",
+        "plan": "Reja shuni aytadi: {detail}",
+        "interleaving": "Qadamlar {order} tartibida boʻlganda qoida buzildi.",
+        "sequential": "Robotlar navbat bilan yurganda ham qoida buzildi."
+      },
+      "faults": {
+        "missing": "“{place}” kodida `{name}` funksiyasi yoʻq: ombor uni har bir joʻnatma uchun chaqiradi.",
+        "route": "Darvoza “{value}”ni tanladi, lekin bunday nomli mashinaga lenta olib bormaydi, shuning uchun joʻnatma 404 oldi.",
+        "authorize": "`authorize` {value} qaytardi, u esa true, false yoki 401 kabi kodni qaytarishi kerak.",
+        "pick": "`pick` {value} qaytardi, bunday server yoʻq: serverlar noldan raqamlanadi.",
+        "respond": "`respond` {value} qaytardi, u esa `status` (masalan, 200) va `body` maydonli obyekt qaytarishi kerak."
+      },
+      "errors": {
+        "busy": "Yetkazib beruvchi band: hech narsa yechilmadi.",
+        "timeout": "Yetkazib beruvchi oʻz vaqtida javob bermadi: pul yechilgan boʻlishi mumkin.",
+        "tooManyCalls": "Toʻlov yetkazib beruvchiga juda koʻp murojaat qildi va toʻxtatildi.",
+        "noRack": "Bu mashinadan javonga lenta yoʻq, shuning uchun `db` oʻqiydigan narsa yoʻq.",
+        "rackDown": "Javon ishlamayapti va hech narsaga javob bermaydi."
+      },
+      "rack": {
+        "show": "{name} jadvalini koʻrsatish",
+        "title": "{name} jadvali",
+        "rows": "Qatorlar: {count} ta",
+        "empty": "Jadval boʻsh.",
+        "scan": "Robot butun {table} jadvalini aylanib chiqdi: {rows} ta qator.",
+        "search": "Robot {index} indeksi orqali {table} dagi tokchaga toʻgʻri bordi: {rows} ta qator.",
+        "searchKey": "Robot {table} dagi qatorga uning raqami boʻyicha toʻgʻri bordi: {rows} ta qator."
+      },
+      "race": {
+        "run": "Robotlarni qoʻyib yuborish",
+        "running": "Robotlar ishlamoqda…",
+        "robot": "{number}-robot",
+        "step": "{number}-qadam: {robot}-robot",
+        "inTurn": "Navbat bilan",
+        "shown": "Qoidani buzadigan tartib",
+        "tried": "Sinab koʻrilgan qadam tartiblari: {orders} tadan {tried} tasi.",
+        "order": "Qadamlar tartibi: {order}",
+        "errors": {
+          "sql": "SQL bajarilmadi: {message}",
+          "empty": "Bu yerda bajariladigan SQL yoʻq.",
+          "unclosed": "`BEGIN` ning `COMMIT` i yoʻq: tranzaksiyani yoping.",
+          "tooManySteps": "Robot koʻpi bilan {limit} ta qadam qila oladi, sizniki esa {steps} ta qadam qiladi."
+        }
+      }
+    },
+    "workshop": {
+      "name": "Olamlar ustaxonasi",
+      "hudLabel": "Olamlar ustaxonasining missiyalari",
+      "mission": "{number}-missiya · {station}",
+      "bossLabel": "Boshliq",
+      "bug": "Bag-inspektor",
+      "check": "Tekshirish",
+      "checking": "Tekshirilmoqda…",
+      "startOver": "Qaytadan boshlash",
+      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
+      "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
+      "tooLong": "Kod 5 soniyadan uzoq ishladi va toʻxtatildi. Hech qachon tugamaydigan sikl yoʻqmi?",
+      "compileFailed": "Kodni oʻqib boʻlmadi: {message}",
+      "won": "Missiya bajarildi: {title}!",
+      "bossWon": "Lag yengildi va oʻyiningiz silliq ishlayapti: Olamlar ustaxonasi tugadi!",
+      "next": "Keyingi missiya",
+      "toIslands": "Orollarga qaytish",
+      "allDone": "Olamlar ustaxonasining barcha missiyalari bajarildi.",
+      "missionsTitle": "Barcha missiyalar",
+      "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
+      "workLabel": "Sozlamalaringiz, kodingiz va ularning tekshiruvi",
+      "pictureTitle": "Ustaxona va ishingizdan yasalgan daraja",
+      "views": {
+        "label": "Koʻrinish",
+        "scene": "Sahna koʻrinishi",
+        "game": "Oʻyin koʻrinishi",
+        "sceneAbout": "Muharrir: belgilar, xitbokslar va hisoblagichlar bilan ustaxona.",
+        "gameAbout": "Ishingiz yasagan darajani oʻynang."
+      },
+      "debug": {
+        "toggle": "Debug",
+        "on": "Debug yoqilgan: xitbokslar, soniyadagi kadrlar va chizish chaqiruvlari koʻrinadi.",
+        "off": "Debug oʻchirilgan.",
+        "fps": "Soniyadagi kadrlar: {fps}",
+        "drawCalls": "Chizish chaqiruvlari: {count}",
+        "particles": "Zarrachalar: {count}",
+        "allocations": "Bir tikdagi yangi obyektlar: {count}"
+      },
+      "play": {
+        "play": "Oʻynash",
+        "stop": "Toʻxtatish",
+        "restart": "Qaytadan",
+        "replay": "Yugurishingizni takrorlash",
+        "controls": "Boshqaruv",
+        "left": "Chapga yugurish",
+        "right": "Oʻngga yugurish",
+        "jump": "Sakrash",
+        "keys": "Strelkalar yoki A va D — yugurish; boʻshliq, W yoki yuqori strelka — sakrash; R — qaytadan; Escape — sahna koʻrinishiga qaytish; F1 Debugni yoqadi va oʻchiradi.",
+        "recorded": "Yugurishingiz yozib olindi: {seconds} s.",
+        "noRun": "Hali yugurish yozilmagan: darajani oʻyin koʻrinishida oʻynang.",
+        "wheel": "Suv charxpalagi har tikda bitta chelakka buriladi: {ticks} tik."
+      },
+      "atRate": "Soniyasiga {rate} kadrda: {outcome}",
+      "outcomes": {
+        "goal": "Robot bayroq yonida toʻxtadi.",
+        "reached": "Robot maqsadga yetdi.",
+        "exited": "Robot yashirin chiqishdan chiqdi.",
+        "bonked": "Robot boshini urib oldi.",
+        "fellShort": "Robot bayroqqa {by} m yetmay tushib ketdi.",
+        "fellLong": "Robot bayroqdan {by} m oʻtib tushib ketdi.",
+        "short": "Robot bayroqqa {by} m yetmay toʻxtadi.",
+        "long": "Robot bayroqdan {by} m oʻtib toʻxtadi.",
+        "flew": "Robot uchib ketdi va qaytib kelmadi.",
+        "timeout": "Vaqt tugadi, robot esa hali ham harakatlanayotgan edi.",
+        "broken": "Kod son boʻlmagan son hosil qildi va robot yoʻqoldi.",
+        "died": "Robot tikanga yoki dushmanga tegib ketdi.",
+        "late": "Robot {at} s da qoʻndi, toʻgʻri qoidalar bilan esa {expected} s da qoʻnadi.",
+        "early": "Robot {at} s da qoʻndi, toʻgʻri qoidalar bilan esa faqat {expected} s da qoʻnadi."
+      },
+      "problems": {
+        "missing": "`{name}` funksiyasini eʼlon qiling: ustaxona uni chaqiradi.",
+        "thrown": "Kod xato bilan toʻxtadi: {reason}"
+      },
+      "knobs": {
+        "gravity": "Gravitatsiya",
+        "jump": "Sakrash tezligi",
+        "grip": "Yerga ilashish",
+        "speed": "Yugurish tezligi",
+        "mass": "Yashik massasi",
+        "force": "Itarish kuchi",
+        "coyote": "Koyot vaqti",
+        "buffer": "Sakrash buferi",
+        "gap1": "1-qism jarliklari",
+        "gap2": "2-qism jarliklari",
+        "gap3": "3-qism jarliklari",
+        "gap4": "4-qism jarliklari",
+        "enemySpeed": "Dushmanlar tezligi",
+        "checkpoints": "Nazorat nuqtalari",
+        "fov": "Koʻrish burchagi",
+        "height": "Kamera balandligi",
+        "distance": "Kamera masofasi",
+        "smoothing": "Silliqlik",
+        "light": "Yorugʻlik balandligi"
+      },
+      "planets": {
+        "moon": "Oy",
+        "mars": "Mars",
+        "earth": "Yer",
+        "jupiter": "Yupiter"
+      },
+      "values": {
+        "gravity": "{planet}, {value} m/s²",
+        "speed": "{value} m/s",
+        "share": "{value}",
+        "mass": "{value} kg",
+        "force": "{value} N",
+        "ms": "{value} ms",
+        "metres": "{value} m",
+        "degrees": "{value}°",
+        "checkpoints": "3 tadan {count} ta"
+      },
+      "curve": "Qiyinlik egri chizigʻi: har bir qismdagi jarliklar kengligi",
+      "blocks": {
+        "title": "Sikl bloklari",
+        "names": {
+          "input": "Kiritish",
+          "update": "Yangilash",
+          "collide": "Toʻqnashuv",
+          "render": "Chizish"
+        },
+        "about": {
+          "input": "Tugmalarni oʻqiydi.",
+          "update": "Robotni qoidalar boʻyicha siljitadi.",
+          "collide": "Uni pol va devorlardan itarib chiqaradi.",
+          "render": "Kadrni ekranda koʻrsatadi."
+        },
+        "keys": "Enter yoki boʻshliq blokni oladi, strelkalar uni siljitadi, Enter qoʻyadi, Escape bekor qiladi.",
+        "position": "{block}, 4 tadan {place}-oʻrin",
+        "pickUp": "“{block}” blokini olish",
+        "drop": "“{block}” blokini shu yerga qoʻyish",
+        "moveUp": "“{block}” blokini yuqoriga surish",
+        "moveDown": "“{block}” blokini pastga surish",
+        "picked": "“{block}” bloki olindi, u {place}-oʻrinda.",
+        "moved": "“{block}” bloki {place}-oʻrinda.",
+        "dropped": "“{block}” bloki {place}-oʻringa qoʻyildi.",
+        "cancelled": "“{block}” bloki {place}-oʻringa qaytdi.",
+        "order": "Hozirgi tartib: {order}"
+      },
+      "pieces": {
+        "platform": "Platforma",
+        "crate": "Yashik",
+        "coin": "Tanga",
+        "spike": "Tikan",
+        "lamp": "Chiroq",
+        "camera": "Kamera",
+        "start": "Start",
+        "flag": "Bayroq"
+      },
+      "grid": {
+        "title": "Joylash toʻri",
+        "palette": "Palitra",
+        "keys": "Strelkalar kursorni siljitadi, Enter qoʻyadi yoki oladi, Q va E buradi, Delete olib tashlaydi.",
+        "cell": "{column}-ustun, {row}-qator: {content}",
+        "empty": "boʻsh",
+        "chosen": "Tanlandi: {piece}. Kursorni olib boring va qoʻyish uchun Enterni bosing.",
+        "placed": "{piece}: {column}-ustun, {row}-qatorga qoʻyildi.",
+        "pickedUp": "{piece}: {column}-ustun, {row}-qatordan olindi.",
+        "removed": "{piece}: {column}-ustun, {row}-qatordan olib tashlandi.",
+        "turned": "{piece}: burildi.",
+        "taken": "Bu katakda allaqachon turibdi: {piece}.",
+        "limit": "Koʻpi bilan {limit} ta: avval bittasini olib tashlang.",
+        "count": "{limit} tadan {placed} tasi qoʻyildi"
+      },
+      "colliders": {
+        "title": "Kollayderlar",
+        "solid": "{number}-narsa",
+        "keys": "Narsani tanlang va kollayderining chetlarini strelkalar bilan 0,25 m dan suring; Shift strelkalar bilan qarama-qarshi chetni suradi.",
+        "edges": {
+          "left": "chap chet",
+          "right": "oʻng chet",
+          "bottom": "pastki chet",
+          "top": "yuqori chet"
+        },
+        "box": "eniga {left} dan {right} m gacha, boʻyiga {bottom} dan {top} m gacha",
+        "collider": "Kollayder: {box}",
+        "mesh": "Model: {box}",
+        "out": "{edge}ni tashqariga surish",
+        "in": "{edge}ni ichkariga surish",
+        "moved": "{number}-narsaning {edge}i endi {value} m da."
+      },
+      "editor": "Kodingiz",
+      "apiTitle": "Kodingiz nima bilan ishlaydi",
+      "api": {
+        "jumpSpeedFor": "`jumpSpeedFor(height, gravity)` metrdagi balandlik va m/s² dagi gravitatsiyani oladi hamda m/s dagi sakrash tezligini qaytaradi.",
+        "move": "`move(body, dt)` har kadrda chaqiriladi. `body.x` va `body.y` — robotning metrdagi joyi, `body.vx` va `body.vy` — uning m/s dagi tezliklari; tezliklarni dvigatel belgilaydi. `dt` — kadrning soniyadagi vaqti. `body` ni joyida oʻzgartiring.",
+        "frame": "`frame(state, elapsed)` har bir chizilgan kadrda bir marta chaqiriladi. `elapsed` — oldingi kadrdan beri oʻtgan soniyalar, `state.step()` oʻyinni bitta `STEP` qadamga suradi, `state.acc` da esa vaqtni oʻzingiz saqlaysiz.",
+        "update": "`update(body, input, dt)` har kadrda chaqiriladi. Robot yugurayotganda `input.left` va `input.right` rost, sakrash bosilgan kadrda `input.jump`, robot turganda `body.onGround`. `body` ni joyida oʻzgartiring.",
+        "fragment": "`fragment(u, v, t)` portalning har bir nuqtasi uchun chaqiriladi: `u` va `v` 0 dan 1 gacha, `t` soniyada. Har biri 0 dan 1 gacha boʻlgan `[r, g, b]` ni qaytaring; `mix`, `MARIGOLD` va `MADDER` tepada yozilgan.",
+        "createPool": "`createPool(make)` snaryad beradigan `acquire()` va uni qaytarib oladigan `release(projectile)` li obyektni qaytaradi. `make()` yangi snaryad yasaydi; u yasagan har biri hisobga olinadi."
+      },
+      "skills": {
+        "novice": "Yangilar",
+        "player": "Oʻyinchilar",
+        "expert": "Ustalar"
+      },
+      "measured": {
+        "reached": "Maqsadga yetgan yugurishlar: {total} tadan {right} tasi",
+        "cases": "Toʻgʻri yashirin holatlar: {total} tadan {right} tasi",
+        "cleared": "Tokchalardan oʻtgan botlar: 10 tadan {cleared} tasi",
+        "finished": "{skill}: {percent} % i oxiriga yetdi, oʻrtacha {deaths} marta halok boʻldi",
+        "sections": "Qismlar boʻyicha halokatlar: {deaths}",
+        "coins": "Yetish mumkin boʻlgan tangalar: {total} tadan {right} tasi",
+        "frame": "Robot va bayroq kadrda boʻlgan tiklar: {total} tadan {inside} tasi",
+        "heroMove": "Robotning bir kadrdagi eng katta siljishi: ekranning {percent} % i",
+        "heroSize": "Robotning boʻyi: ekranning {percent} % i",
+        "pattern": "Portal rangi maqsaddan oʻrtacha {mean} ga, eng koʻpi {max} ga farq qiladi",
+        "contrast": "Robot va paluba kontrasti: {ratio} ga 1",
+        "colliderOff": "Eng yomon kollayder modelidan {by} m narida",
+        "allocations": "Qizishdan keyin bir tikdagi yangi obyektlar: {count}",
+        "drawCalls": "Lag hujumining eng qizgʻin paytidagi chizish chaqiruvlari: {count}"
+      },
+      "lag": {
+        "name": "Lag",
+        "about": "Lag har 20 soniyada kuchayadi: koʻproq snaryad, uchqun va tanga. Yutqazib qoʻyadigan soat yoʻq.",
+        "wave": "{waves} tadan {wave}-toʻlqin",
+        "start": "Lagni kiritish",
+        "stop": "Hujumni toʻxtatish",
+        "stutter": "Oʻyin qotib-qotib ketyapti: eng uzun kadr {ms} ms davom etdi.",
+        "smooth": "Oʻyin silliq ishlayapti.",
+        "groupsTitle": "Narsalar guruhlari",
+        "instanced": "“{group}” guruhini bitta soʻrov bilan chizish (instanslash)",
+        "groups": {
+          "tiles": "Plitkalar",
+          "coins": "Tangalar",
+          "spikes": "Tikanlar",
+          "crates": "Yashiklar",
+          "lamps": "Chiroqlar",
+          "projectiles": "Snaryadlar",
+          "particles": "Uchqunlar"
+        }
+      },
+      "publish": {
+        "name": "Oʻyiningiz nomi",
+        "nameLimit": "Koʻpi bilan {max} ta belgi.",
+        "settingsFrom": "U stansiyalar saqlagan sozlamalar boʻyicha oʻynaydi; hali bajarilmagan missiya oʻzining boshlangʻich sozlamalarini beradi.",
+        "publish": "Portalga eʼlon qilish",
+        "published": "Eʼlon qilindi: {name}",
+        "notBeatable": "Hali eʼlon qilinmadi: na yugurishingiz, na yechuvchi dastur bayroqqa yetadi. Avval bayroqqacha oʻzingiz yetib boring.",
+        "noStart": "Start va bayroqni biror narsa ustida turadigan qilib qoʻying.",
+        "link": "Oʻyiningiz havolasi",
+        "private": "Oʻyin havolaning ichida saqlanadi va hech qachon serverga yuborilmaydi.",
+        "copy": "Havolani nusxalash",
+        "copied": "Havola nusxalandi.",
+        "copyFailed": "Havolani nusxalab boʻlmadi: uni belgilab, oʻzingiz nusxalang.",
+        "shared": "Siz bilan oʻyin ulashildi: {name}",
+        "sharedBroken": "Bu havolada ustaxona ocha oladigan oʻyin yoʻq.",
+        "problems": {
+          "name": "Nom juda uzun yoki unda koʻrsatib boʻlmaydigan belgilar bor.",
+          "settings": "Sozlamada hech bir slayderda yoʻq qiymat bor.",
+          "pieces": "Narsa palubadan tashqarida yotibdi yoki ikkitasi bitta katakda.",
+          "cells": "Start yoki bayroq palubadan tashqarida.",
+          "tooLong": "Oʻyin havola uchun juda katta: bir nechta narsani olib tashlang."
+        }
       }
     },
     "ai": {
@@ -595,9 +1218,10 @@
     "comingSoon": "Tez orada",
     "comingSoonText": "Bu dunyo hali qurilmoqda. Hozircha bu yoʻnalish darslari qoʻllanmada.",
     "toReference": "Qoʻllanmada ochish",
-    "reviewTitle": "Takrorlash",
-    "reviewText": "Code Islands oʻyinida robot uchib yurgan orollar boʻylab sayohat qiladi, siz esa darslar mavzulari boʻyicha kichik topshiriqlarni yechib, bag-maxluqlarni yengasiz.",
-    "review": "Code Islands oʻynash",
+    "games": "Oʻyinlar",
+    "reviewTitle": "Orollar oʻyinlari",
+    "reviewText": "Toʻrtta orol, har bir yoʻnalishga bittadan, va har birida oʻz oʻyini. U yerda javob tanlab emas, amalda oʻrganasiz: qurasiz, oʻrgatasiz, ishga tushirasiz.",
+    "review": "Orolni tanlash",
     "mapLabel": "Dunyo bosqichlari",
     "map": {
       "won": "Oʻtilgan",
@@ -646,6 +1270,11 @@
     "blocks": {
       "result": "Koʻprik kerakli bloklardan toʻgʻri tartibda qurildi",
       "notYet": "Hali emas: tartibni, ichma-ichlikni va ortiqcha bloklarni tekshiring."
+    },
+    "folio": {
+      "hub": "Oʻquv dunyolari",
+      "world": "Dunyo xaritasi",
+      "level": "Bosqich"
     }
   },
   "Blocks": {
@@ -680,17 +1309,40 @@
   },
   "Hints": {
     "open": "{number}-maslahat, jami 3",
-    "last": "Oxirgi maslahat: −{penalty} XP",
-    "lastFree": "Oxirgi maslahat",
-    "label": "{number}-maslahat",
-    "confirmTitle": "Oxirgi maslahatni ochasizmi?",
-    "confirmText": "U javobni emas, oxirgi qadamni koʻrsatadi. Bu yerdagi gʻalaba {penalty} XP kamroq beradi.",
-    "confirm": "{penalty} XP evaziga ochish",
-    "cancel": "Yana oʻylab koʻraman"
+    "last": "Oxirgi maslahat",
+    "label": "{number}-maslahat"
   },
-  "Sound": {
-    "toggle": "Interfeys tovushlari",
-    "on": "Tovushlar yoqilgan",
-    "off": "Tovushlar oʻchirilgan"
+  "GameKit": {
+    "mentor": "Ustoz",
+    "success": "Natijani qanday bilish mumkin: {success}",
+    "checklist": "Nazorat roʻyxati",
+    "met": "tayyor",
+    "unmet": "hali yoʻq",
+    "unknown": "hali tekshirilmagan",
+    "annotation": "{label}: buni {snippet} boshqaradi",
+    "tiles": "Missiyalar",
+    "tilesDone": "{total} missiyadan {done} tasi bajarildi",
+    "tile": "{number}-missiya: {title}",
+    "bossTile": "Boshliq: {title}",
+    "tileDone": "bajarildi",
+    "notDone": "Hali bajarilmagan",
+    "recordDate": "{year}-yil {day}-{month}da bajarildi",
+    "recordExcerpt": "Oʻsha paytdagi yechimingiz",
+    "star": "Girih yulduzi: {total} koshindan {done} tasi terildi",
+    "starClosed": "Girih yulduzi toʻliq: barcha koshinlar terildi, boshliq yengildi",
+    "months": {
+      "jan": "yanvar",
+      "feb": "fevral",
+      "mar": "mart",
+      "apr": "aprel",
+      "may": "may",
+      "jun": "iyun",
+      "jul": "iyul",
+      "aug": "avgust",
+      "sep": "sentyabr",
+      "oct": "oktyabr",
+      "nov": "noyabr",
+      "dec": "dekabr"
+    }
   }
 }

@@ -102,18 +102,17 @@ test.describe("without JavaScript", () => {
   }) => {
     await page.goto("/ru/game");
 
-    // The island's progress and six badges: how far the learner is and which badges are earned is
-    // not known yet.
-    await expect(skeletons(page)).toHaveCount(7);
+    // The island's progress: how far the learner is, is not known yet.
+    await expect(skeletons(page)).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Играть" })).toBeDisabled();
   });
 
-  test("the progress summary and the header keep the places of their figures", async ({ page }) => {
+  test("the progress card keeps the places of its figures", async ({ page }) => {
     await page.goto("/ru/tracks");
 
+    // Lessons, levels of the worlds and stages of the games.
     await expect(
       page.locator('section[aria-labelledby="progress-title"] [data-slot="skeleton"]'),
-    ).toHaveCount(4);
-    await expect(page.getByRole("banner").locator('[data-slot="skeleton"]')).toHaveCount(1);
+    ).toHaveCount(3);
   });
 });

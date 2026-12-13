@@ -1,19 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { heroGrid } from "@/components/hero/hero-grid";
-import { cn } from "@/lib/utils";
 
-// Pulses over the illustration while the scene is on its way, without moving anything.
+// Pulses faintly over the still while the scene is on its way, without moving anything. Like the
+// canvas, it covers the hero, whose root is positioned.
 function SceneSkeleton() {
   return (
     <div
       data-testid="scene-skeleton"
       aria-hidden="true"
-      className={cn(
-        heroGrid.stage,
-        "pointer-events-none z-1 animate-pulse rounded-3xl bg-foreground/5",
-      )}
+      className="pointer-events-none absolute inset-0 z-1 bg-foreground/5 motion-safe:animate-pulse"
     />
   );
 }

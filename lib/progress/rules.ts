@@ -2,7 +2,7 @@
 // object when nothing is new, so that callers can tell.
 
 import { type CompletionKey, type ProgressData, sortedDays } from "@/lib/progress/data";
-import { dayKey } from "@/lib/progress/streak";
+import { dayKey } from "@/lib/progress/days";
 
 // The share of right answers that passes a quiz: four of five.
 export const QUIZ_PASS_SCORE = 0.8;
@@ -79,26 +79,6 @@ export function winGameLevel(data: ProgressData, levelId: string, now: Date): Pr
 // A level of a learning world counts once, the first time it is won.
 export function winWorldLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
   return record(data, "completedWorldLevels", levelId, now);
-}
-
-// The last hint of a challenge, of a world's level or a game's stage, was opened. On a level
-// already won it costs nothing and leaves no trace, and it never marks the day: a hint is not
-// progress.
-export function openLastHint(
-  data: ProgressData,
-  levelId: string,
-  challengeId: string,
-  now: Date,
-): ProgressData {
-  if (
-    has(data, "completedWorldLevels", levelId) ||
-    has(data, "completedGameLevels", levelId) ||
-    has(data, "openedHints", challengeId)
-  ) {
-    return data;
-  }
-
-  return { ...data, openedHints: { ...data.openedHints, [challengeId]: now.toISOString() } };
 }
 
 export type LessonStatus = {

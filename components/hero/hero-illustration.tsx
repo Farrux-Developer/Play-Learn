@@ -1,89 +1,100 @@
 import type { CSSProperties } from "react";
-import type { Illustration } from "@/lib/hero/illustration";
-import { GLOW, PATH_STROKE, STAGE } from "@/lib/hero/layout";
-import { looks } from "@/lib/theme/atmosphere";
+import { arrangementList, frameClass, frameStyle, shownOn } from "@/components/hero/hero-frame";
+import {
+  type Illustration,
+  SHADOW_STOPS,
+  STILL_DISC,
+  type StillArrangement,
+} from "@/lib/hero/illustration";
+import { SHADOW_INK } from "@/lib/hero/rete";
+import { frameAspect } from "@/lib/hero/view";
+import { cn } from "@/lib/utils";
 
-// The hero scene as a flat picture, drawn on the server from the same data as the 3D scene. Every
-// visitor sees it first; without WebGL, or with reduced motion, it is all they need to see. It holds
-// both themes at once: a face has its night colour as `fill` and its day colour in `--d`, and the
-// stylesheet chooses (app/globals.css), so the page is right before any script has run.
-export function HeroIllustration({
-  art: { glows, links, faces, stars, clouds },
-}: {
-  art: Illustration;
-}) {
+// The day's colour of a shape, which app/globals.css puts in place of its night colour (its
+// attributes) when the page is not dark: `.hero-faces > *`.
+const dayOf = (day: string) => ({ "--d": day }) as CSSProperties;
+
+type Paint = { d: string; fill: string; day: string };
+
+function Shape({ paint: { d, fill, day } }: { paint: Paint }) {
+  return <path d={d} fill={fill} stroke={fill} style={dayOf(day)} />;
+}
+
+// One arrangement's still, drawn in its frame: per rete, far to near, the faint girih disc, the
+// soft shadows, the gilt band, its inner ring and its scale, then the islands standing on it.
+function Still({ still }: { still: StillArrangement }) {
+  const { arrangement, width, height, retes } = still;
+  // Each picture keeps its own gradients: one that is not displayed cannot lend them to the other.
+  const shadow = (theme: keyof typeof SHADOW_INK) => `hero-${arrangement}-shadow-${theme}`;
+
   return (
     <svg
-      viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
-      className="size-full"
+      viewBox={`0 0 ${String(width)} ${String(height)}`}
+      preserveAspectRatio="xMidYMid meet"
+      // The rete may reach past the frame; the stage, the scene's own box, cuts it where the scene
+      // does.
+      className={cn(frameClass, shownOn[arrangement], "overflow-visible")}
+      style={frameStyle(frameAspect(arrangement))}
       aria-hidden="true"
       focusable="false"
     >
       <defs>
-        {glows.map(({ id, color }) => (
-          <radialGradient key={id} id={`hero-glow-${id}`}>
-            <stop
-              className="hero-glow-core"
-              offset="0"
-              stopColor={color}
-              stopOpacity={GLOW.opacity}
-              style={{ "--day-opacity": GLOW.opacity * looks.day.glow } as CSSProperties}
-            />
-            <stop offset="1" stopColor={color} stopOpacity="0" />
+        {(["night", "day"] as const).map((theme) => (
+          <radialGradient key={theme} id={shadow(theme)}>
+            {SHADOW_STOPS.map(({ offset, opacity }) => (
+              <stop
+                key={offset}
+                offset={offset}
+                stopColor={SHADOW_INK[theme]}
+                stopOpacity={opacity}
+              />
+            ))}
           </radialGradient>
         ))}
-        <radialGradient id="hero-cloud">
-          <stop offset="0" stopColor="#fff6ec" stopOpacity="1" />
-          <stop offset="1" stopColor="#fff6ec" stopOpacity="0" />
-        </radialGradient>
-        {links.map(({ from, to }, index) => (
-          <linearGradient
-            key={index}
-            id={`hero-link-${index}`}
-            gradientUnits="userSpaceOnUse"
-            x1={from.x}
-            y1={from.y}
-            x2={to.x}
-            y2={to.y}
-          >
-            <stop offset="0" stopColor={from.color} />
-            <stop offset="1" stopColor={to.color} />
-          </linearGradient>
-        ))}
       </defs>
-      <g className="hero-stars" fill="#e8eeff">
-        {stars.map(({ cx, cy, r, opacity }, index) => (
-          <circle key={index} cx={cx} cy={cy} r={r} opacity={opacity} />
-        ))}
-      </g>
-      <g className="hero-clouds" fill="url(#hero-cloud)">
-        {clouds.map(({ cx, cy, rx, ry, opacity }, index) => (
-          <ellipse key={index} cx={cx} cy={cy} rx={rx} ry={ry} opacity={opacity} />
-        ))}
-      </g>
-      {glows.map(({ id, cx, cy, rx, ry }) => (
-        <ellipse key={id} cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#hero-glow-${id})`} />
-      ))}
-      <g fill="none" strokeLinecap="round">
-        {links.map(({ d }, index) => (
-          <g key={index} stroke={`url(#hero-link-${index})`}>
-            <path d={d} strokeWidth={PATH_STROKE.glow} strokeOpacity={PATH_STROKE.glowOpacity} />
-            <path d={d} strokeWidth={PATH_STROKE.line} strokeDasharray="10 6" />
+      {retes.map((rete, index) => (
+        <g key={index}>
+          <path d={rete.disc} fill={STILL_DISC.color} fillOpacity={STILL_DISC.opacity} />
+          {/* No stroke: by day the stylesheet sets one, and a width of 0 keeps it from showing. */}
+          <g className="hero-faces" strokeWidth="0">
+            {rete.shadows.map(({ id, matrix }) => (
+              <circle
+                key={id}
+                r="1"
+                transform={`matrix(${matrix.join(" ")})`}
+                fill={`url(#${shadow("night")})`}
+                style={dayOf(`url(#${shadow("day")})`)}
+              />
+            ))}
+            <Shape paint={rete.band} />
+            <Shape paint={rete.inner} />
+            <Shape paint={rete.scale} />
           </g>
-        ))}
-      </g>
-      {/* A hairline in each face's own color closes the seams between neighbouring faces. */}
-      <g className="hero-faces" strokeWidth="0.6" strokeLinejoin="round">
-        {faces.map(({ d, fill, day }, index) => (
-          <path
-            key={index}
-            d={d}
-            fill={fill}
-            stroke={fill}
-            style={{ "--d": day } as CSSProperties}
-          />
-        ))}
-      </g>
+          {/* A hairline in each face's own colour closes the seams between neighbouring faces. */}
+          {rete.islands.map(({ id, paths }) => (
+            <g key={id} className="hero-faces" strokeWidth="0.6" strokeLinejoin="round">
+              {paths.map((paint, path) => (
+                <Shape key={path} paint={paint} />
+              ))}
+            </g>
+          ))}
+        </g>
+      ))}
     </svg>
+  );
+}
+
+// The hero as a flat picture, drawn on the server from the same model as the 3D scene
+// (lib/hero/illustration.ts), once per arrangement; the stylesheet shows the one the stage's shape
+// calls for. Every visitor sees it first; without WebGL 2, under reduced motion, after a lost
+// context or a failed chunk, it is all there is. It holds both themes: a shape has its night colour
+// as its attributes and its day colour in `--d`, so the page is right before any script has run.
+export function HeroIllustration({ art }: { art: Illustration }) {
+  return (
+    <>
+      {arrangementList.map((arrangement) => (
+        <Still key={arrangement} still={art[arrangement]} />
+      ))}
+    </>
   );
 }

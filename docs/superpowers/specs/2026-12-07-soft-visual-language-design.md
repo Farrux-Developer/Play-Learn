@@ -129,6 +129,8 @@ Transitions API navigates as before, and a reduced-motion rule turns the animati
 
 ### Small details
 
+> Superseded on 2026-12-11: the XP counter and the sounds were removed (`2026-12-11-no-points-design.md`).
+
 | Detail             | How                                                                            |
 | ------------------ | ------------------------------------------------------------------------------ |
 | Animated icons     | CSS keyframes on lucide icons when their parent is hovered or focused          |

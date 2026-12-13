@@ -7,11 +7,12 @@ import { LessonCompletion } from "@/components/lesson/lesson-completion";
 import { Quiz } from "@/components/lesson/quiz";
 import { TaskCard } from "@/components/lesson/task-card";
 import { cardVariants } from "@/components/card";
-import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
+import { PageHeader, PageLead, PageShell, PageTitle, SectionRule } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
-import { directionLook } from "@/components/tracks/direction-look";
 import { CourseLink } from "@/components/tracks/course-link";
+import { directionLook } from "@/components/tracks/direction-look";
+import { GlyphTile } from "@/components/tracks/glyph-tile";
 import { LessonState } from "@/components/tracks/lesson-state";
 import { LevelWonMark } from "@/components/world/level-states";
 import { buttonVariants } from "@/components/ui/button";
@@ -117,9 +118,7 @@ export default async function LessonPage({
 
   return (
     <PageShell className={dir}>
-      <PageHeader
-        className={cn(cardVariants({ surface: "wash" }), "gap-4 overflow-hidden sm:gap-5")}
-      >
+      <PageHeader className={cn(cardVariants({ surface: "band" }), "gap-4 sm:gap-5")}>
         <Breadcrumbs
           items={[
             { label: tracksLabel, href: "/tracks" },
@@ -127,13 +126,13 @@ export default async function LessonPage({
             { label: module.title },
           ]}
         />
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-dir text-dir-ink shadow-soft">
-          <Icon aria-hidden="true" className="size-6" />
-        </span>
+        <GlyphTile className="size-12 [&_svg]:size-6">
+          <Icon aria-hidden="true" />
+        </GlyphTile>
         <PageTitle>{lesson.title}</PageTitle>
         <PageLead>{lesson.summary}</PageLead>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          <p>
+          <p className="tabular-nums">
             {t("meta", {
               number,
               total: trackLessons(track).length,
@@ -161,24 +160,30 @@ export default async function LessonPage({
         )}
       </PageHeader>
       {/* Text that is read at length keeps a narrower column; the tasks below use the full width
-          for their editors. */}
+          for their editors. Each of its sections opens with the khatam's rule (mdx-components.tsx). */}
       <article aria-label={t("theory")} className="max-w-reading">
         <Theory />
       </article>
       {/* The words of the tasks, the checks and the quiz reach the browser with this page only. */}
       <PageMessages namespaces={lessonNamespaces}>
         <section aria-labelledby="practice-title" className="flex flex-col gap-4">
-          <h2 id="practice-title" className="text-title">
-            {t("practice")}
-          </h2>
+          <header className="flex flex-col gap-3">
+            <SectionRule />
+            <h2 id="practice-title" className="text-title">
+              {t("practice")}
+            </h2>
+          </header>
           {lesson.tasks.map((task, index) => (
             <TaskCard key={task.id} lesson={ref} task={task} number={index + 1} />
           ))}
         </section>
         <section aria-labelledby="quiz-title" className="flex flex-col gap-4">
-          <h2 id="quiz-title" className="text-title">
-            {t("quizTitle")}
-          </h2>
+          <header className="flex flex-col gap-3">
+            <SectionRule />
+            <h2 id="quiz-title" className="text-title">
+              {t("quizTitle")}
+            </h2>
+          </header>
           <Quiz key={lesson.id} lesson={ref} quiz={lesson.quiz} />
         </section>
         <LessonCompletion lesson={ref} />

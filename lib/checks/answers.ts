@@ -2,6 +2,7 @@
 // quizzes.
 
 import type { QuizQuestion } from "@/content/schema";
+import { mulberry32 } from "@/lib/random";
 
 export function isRightChoice(correct: readonly number[], selected: readonly number[]): boolean {
   const chosen = new Set(selected);
@@ -47,23 +48,11 @@ function hash(text: string): number {
   return value >>> 0;
 }
 
-// A small seeded random generator (mulberry32), so server and browser shuffle alike.
-function randomFrom(seed: number): () => number {
-  let state = seed;
-
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let value = Math.imul(state ^ (state >>> 15), 1 | state);
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-
-    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
-  };
-}
-
 // The positions 0…length-1 in a mixed order that depends only on `seed`, and that is never the
-// original one when there is anything to mix.
+// original one when there is anything to mix. The generator is seeded, so the server and the browser
+// shuffle alike.
 export function shuffledIndexes(length: number, seed: string): number[] {
-  const random = randomFrom(hash(seed));
+  const random = mulberry32(hash(seed));
   const pool = Array.from({ length }, (_, index) => index);
   const order: number[] = [];
   while (pool.length > 0) {

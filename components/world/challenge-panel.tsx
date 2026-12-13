@@ -1,8 +1,10 @@
 "use client";
 
-import { celebrate } from "@/lib/celebrate";
-import { ArrowRight, CircleCheck, Map as MapIcon } from "lucide-react";
+import { ArrowRight, Map as MapIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { cardVariants } from "@/components/card";
+import { StatusShape } from "@/components/games/status-shape";
+import { Khatam } from "@/components/khatam";
 import { RichText } from "@/components/lesson/rich-text";
 import { CourseLink } from "@/components/tracks/course-link";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -11,6 +13,7 @@ import { BlocksChallengeBody } from "@/components/world/blocks-challenge";
 import { CodeChallengeBody } from "@/components/world/code-challenge";
 import { Hints } from "@/components/world/hints";
 import { WebChallengeBody } from "@/components/world/web-challenge";
+import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/store/progress-store";
 import { useWorldStore } from "@/store/world-store";
 
@@ -24,8 +27,9 @@ type ChallengePanelProps = {
   onward: Onward;
 };
 
-// One challenge: its goal, what success looks like, the editor or blocks, and its hints. The
-// last challenge solved wins the level: the character crosses, and the level counts.
+// One challenge: its goal, what success looks like (○, and ● once it holds), the editor or
+// blocks, and its hints. The last challenge solved wins the level: the character crosses, the
+// level counts, and its tile is laid with the gilt khatam, the win moment.
 export function ChallengePanel({ level, challenge, number, onward }: ChallengePanelProps) {
   const t = useTranslations("World");
   const isSolved = useWorldStore((state) => state.solved[challenge.id] === true);
@@ -40,7 +44,6 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
     if (!isLast) return;
     showScene({ crossed: true });
     winWorldLevel(level.id);
-    celebrate();
   };
 
   let body;
@@ -52,21 +55,43 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
   return (
     <div className="flex flex-col gap-4">
       {/* Takes focus when the challenge begins (level-player.tsx). */}
-      <h2 data-panel-start tabIndex={-1} className="text-xl outline-none">
+      <h2 data-panel-start tabIndex={-1} className="text-heading outline-none">
         {t("challenge", { number, title: challenge.title })}
       </h2>
       <RichText text={challenge.goal} />
-      <p className="text-sm text-muted-foreground">
-        {t("success", { success: challenge.success })}
+      <p className="flex items-start gap-2 text-sm text-muted-foreground">
+        <StatusShape status={isSolved ? "ok" : "pending"} className="mt-1" />
+        <span>{t("success", { success: challenge.success })}</span>
       </p>
       {body}
-      {isSolved && (
-        <div className="flex flex-col items-start gap-3">
-          <p className="flex items-center gap-2 font-medium text-success">
-            <CircleCheck aria-hidden="true" className="size-5" />
-            {isLast ? t("player.won") : t("player.solved")}
+      {/* The news is laid like a tile (`tile-lay`, app/globals.css). */}
+      {isSolved && !isLast && (
+        <div className="tile-lay flex flex-col items-start gap-3">
+          <p className="flex items-center gap-2 font-medium">
+            <StatusShape status="ok" />
+            {t("player.solved")}
           </p>
-          {isLast ? (
+          <Button type="button" size="touch" onClick={nextStep}>
+            {t("player.nextChallenge")}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+      )}
+      {/* The win moment: a tile with the world's band and the khatam in gilt, one of the three
+          places the mark appears. The shape and the word say the level is won. */}
+      {isSolved && isLast && (
+        <div
+          className={cn(
+            cardVariants({ surface: "band", padding: "compact" }),
+            "tile-lay flex flex-col gap-4 sm:flex-row sm:items-center",
+          )}
+        >
+          <Khatam variant="solid" className="size-12 shrink-0 text-gilt" />
+          <div className="flex min-w-0 flex-col items-start gap-3">
+            <p className="flex items-center gap-2 font-heading text-heading">
+              <StatusShape status="ok" className="size-3.5" />
+              {t("player.won")}
+            </p>
             <CourseLink href={onward.href} className={buttonVariants({ size: "touch" })}>
               {onward.title === undefined ? (
                 <MapIcon aria-hidden="true" />
@@ -77,15 +102,10 @@ export function ChallengePanel({ level, challenge, number, onward }: ChallengePa
                 ? t("player.toMap")
                 : t("player.nextLevel", { title: onward.title })}
             </CourseLink>
-          ) : (
-            <Button type="button" size="touch" onClick={nextStep}>
-              {t("player.nextChallenge")}
-              <ArrowRight aria-hidden="true" />
-            </Button>
-          )}
+          </div>
         </div>
       )}
-      <Hints levelId={level.id} challenge={challenge} />
+      <Hints challenge={challenge} />
     </div>
   );
 }

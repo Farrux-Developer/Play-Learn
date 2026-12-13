@@ -1,8 +1,8 @@
 "use client";
 
-import { Award, BookOpen, Hammer } from "lucide-react";
+import { BookOpen, Hammer } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type SyntheticEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type SyntheticEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { IslandCarousel } from "@/components/game/island-carousel";
@@ -10,18 +10,17 @@ import { IslandInfo } from "@/components/game/island-info";
 import { StagePicker } from "@/components/game/stage-picker";
 import { CourseLink } from "@/components/tracks/course-link";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useRouter } from "@/i18n/navigation";
 import { firstUnfinishedStage, recommendedIsland, summaryOf } from "@/lib/game/carousel";
 import type { IslandSlug } from "@/lib/game/islands";
-import { badges } from "@/lib/game/rewards";
-import { gamePath, hasGame } from "@/lib/games/islands";
+import { missionStores } from "@/lib/game/stages";
+import { gamePath, hasGame, isHosted } from "@/lib/games/islands";
 import { loadGame } from "@/lib/games/registry";
-import { GAME_LEVEL_XP, HINT_PENALTY } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 import { useGameSettings } from "@/store/game-settings-store";
+import { completionsOf, useMissionRecords } from "@/store/mission-store";
 import { useProgressStore } from "@/store/progress-store";
 
 const PLAY_BUTTON_ID = "quest-play";
@@ -42,11 +41,15 @@ export type IslandOutline = {
 export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
   const t = useTranslations("Game.lobby");
   const tc = useTranslations("Game.carousel");
-  const tr = useTranslations("Game.rewards");
   const router = useRouter();
-  const isHydrated = useHydrated(useProgressStore);
+  const isProgressRead = useHydrated(useProgressStore);
+  // The games' missions done, from their own stores: unknown until every one is read.
+  const missions = useMissionRecords(missionStores);
+  const isHydrated = isProgressRead && missions !== undefined;
   const areSettingsRead = useHydrated(useGameSettings);
-  const won = useProgressStore((state) => state.completedGameLevels);
+  const facts = useProgressStore((state) => state.completedGameLevels);
+  // The stages won as facts and the games' missions done, as one set: their ids never meet.
+  const won = useMemo(() => ({ ...facts, ...completionsOf(missions ?? {}) }), [facts, missions]);
   const lessonsDone = useProgressStore((state) => state.completedLessons);
   const chosenEffects = useGameSettings((state) => state.effects);
   const setEffects = useGameSettings((state) => state.setEffects);
@@ -88,9 +91,10 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
     if (path !== null) router.push(path);
   }, [router]);
 
-  // The settings are this browser's preference: read them after the first render.
+  // The settings and the games' missions are this browser's own: read after the first render.
   useEffect(() => {
     void useGameSettings.persist.rehydrate();
+    for (const store of missionStores) void store.persist.rehydrate();
   }, []);
 
   if (!island) return null;
@@ -98,7 +102,7 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
   // The game's chunk and page are fetched as soon as the learner reaches for "Play".
   const preload = () => {
     if (!hasGame(island.slug)) return;
-    void loadGame(island.slug).catch(() => undefined);
+    if (isHosted(island.slug)) void loadGame(island.slug).catch(() => undefined);
     router.prefetch(gamePath(island.slug));
   };
 
@@ -123,7 +127,9 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
       : nextStage === undefined
         ? tc("allWon")
         : nextStage > 1
-          ? tc("startsAt", { stage: nextStage })
+          ? island.slug === "web"
+            ? tc("startsAtMission", { stage: nextStage })
+            : tc("startsAt", { stage: nextStage })
           : "";
 
   return (
@@ -210,53 +216,12 @@ export function GameLobby({ islands }: { islands: readonly IslandOutline[] }) {
         <p id="quest-effects-hint" className="text-sm text-muted-foreground">
           {t("effectsHint")}
         </p>
-        <p className="text-sm text-muted-foreground">
-          {t("reward", { xp: GAME_LEVEL_XP, penalty: HINT_PENALTY })}
-        </p>
       </div>
-
-      <section
-        aria-labelledby="quest-rewards-title"
-        className={cn(cardVariants(), "flex flex-col gap-4")}
-      >
-        <h2 id="quest-rewards-title" className="text-lg">
-          {tr("title")}
-        </h2>
-        {isHydrated ? (
-          <ul aria-labelledby="quest-rewards-title" className="grid gap-2 sm:grid-cols-2">
-            {badges(won).map((badge) => (
-              <li
-                key={badge.id}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-2xl border px-4 py-2 text-sm",
-                  badge.isEarned ? "border-success/50 bg-success/10" : "text-muted-foreground",
-                )}
-              >
-                <Award
-                  aria-hidden="true"
-                  className={cn("size-5 shrink-0", badge.isEarned && "text-success")}
-                />
-                <span>
-                  {tr(`badge.${badge.id}`)}{" "}
-                  <span className="sr-only">
-                    ({badge.isEarned ? tr("earned") : tr("notEarned")})
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <div aria-hidden="true" className="grid gap-2 *:h-11 sm:grid-cols-2">
-            {badges({}).map((badge) => (
-              <Skeleton key={badge.id} className="rounded-lg" />
-            ))}
-          </div>
-        )}
-      </section>
 
       {isPicking && (
         <StagePicker
           titles={island.stageTitles}
+          isMissions={island.slug === "web"}
           onPick={begin}
           onClose={() => {
             setPicking(false);

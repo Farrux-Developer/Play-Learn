@@ -1,5 +1,5 @@
-// Playing a level: the mentor, the challenges solved in the editor, the hints and their price,
-// the HUD, the drafts, and progress that arrives from another tab. In Russian, by mouse; the
+// Playing a level: the mentor, the challenges solved in the editor, the hints (all free), the
+// HUD, the drafts, and progress that arrives from another tab. In Russian, by mouse; the
 // blocks panel and its keyboard are in world-blocks.spec.ts.
 
 import { expect, type Page } from "@playwright/test";
@@ -14,22 +14,14 @@ const [, styles, layout, variables, loops] = web.levels;
 // A hint as the page shows it: its `code` is set in code, without the backticks.
 const plain = (text: string) => text.replaceAll("`", "");
 const levelUrl = (level: Level) => ru(`/play/web/${level.slug}`);
-const badge = (page: Page) => page.getByRole("banner");
 const panel = (page: Page) => page.getByRole("region", { name: "Ход уровня" });
+const map = (page: Page) => page.getByRole("list", { name: "Уровни мира" });
 
 function savedProgress(state: Partial<ReturnType<typeof emptyProgress>>): string {
   return JSON.stringify({
     state: { ...emptyProgress(), ...state, ownerId: null },
     version: 1,
   });
-}
-
-async function startWith(page: Page, progress: string) {
-  await page.addInitScript((value) => {
-    if (window.sessionStorage.getItem("seeded") !== null) return;
-    window.sessionStorage.setItem("seeded", "1");
-    window.localStorage.setItem("play-learn:progress", value);
-  }, progress);
 }
 
 async function toChallenges(page: Page, level: Level) {
@@ -100,13 +92,12 @@ test("each step takes focus to the start of the new panel", async ({ page }) => 
   ).toBeFocused();
 });
 
-test("levels 2 to 5 are won by typing their solutions, each for 60 XP", async ({ page }) => {
+test("levels 2 to 5 are won by typing their solutions, and the map marks them", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
-  let xp = 0;
   for (const [index, level] of [styles, layout, variables, loops].entries()) {
     await winLevel(page, level);
-    xp += 60;
-    await expect(badge(page).getByText(`${String(xp)} XP`)).toBeVisible();
     const onward = index < 3 ? "Следующий уровень" : "Вернуться к карте";
     await expect(panel(page).getByRole("link", { name: new RegExp(onward) })).toBeVisible();
   }
@@ -115,9 +106,12 @@ test("levels 2 to 5 are won by typing their solutions, each for 60 XP", async ({
     .getByRole("link", { name: /Вернуться к карте/ })
     .click();
   await expect(page).toHaveURL(/\/ru\/play\/web$/);
+  await expect(map(page).getByText("Пройден", { exact: true })).toHaveCount(4);
 });
 
-test("the third hint asks first, and then the level gives 40 XP", async ({ page }) => {
+test("the third hint opens at once, like the others: no question and no price", async ({
+  page,
+}) => {
   await toChallenges(page, styles);
   const [challenge] = styles.challenges;
 
@@ -125,48 +119,17 @@ test("the third hint asks first, and then the level gives 40 XP", async ({ page 
   await expect(panel(page).getByText(plain(challenge.hints[0]))).toBeVisible();
   await panel(page).getByRole("button", { name: "Подсказка 2 из 3" }).click();
   await expect(panel(page).getByText(plain(challenge.hints[1]))).toBeVisible();
-  await expect(page.getByText(/Последняя подсказка: −20 XP/).first()).toBeVisible();
-
-  await panel(page)
-    .getByRole("button", { name: /Последняя подсказка/ })
-    .click();
-  const dialog = page.getByRole("dialog", { name: "Открыть последнюю подсказку?" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Ещё подумаю" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(panel(page).getByText(plain(challenge.hints[2]))).toBeHidden();
-
-  await panel(page)
-    .getByRole("button", { name: /Последняя подсказка/ })
-    .click();
-  await dialog.getByRole("button", { name: /Открыть за 20 XP/ }).click();
-  await expect(panel(page).getByText(plain(challenge.hints[2]))).toBeVisible();
-
-  await solve(page, challenge);
-  await panel(page).getByRole("button", { name: "Следующая задача" }).click();
-  await solve(page, styles.challenges[1]);
-  await expect(badge(page).getByText("40 XP")).toBeVisible();
-});
-
-test("on a level already won, the third hint opens at once and costs nothing", async ({ page }) => {
-  await startWith(
-    page,
-    savedProgress({ completedWorldLevels: { [styles.id]: "2026-12-06T10:00:00.000Z" } }),
-  );
-  await toChallenges(page, styles);
-  await expect(badge(page).getByText("60 XP")).toBeVisible();
-  const [challenge] = styles.challenges;
-
-  for (const name of ["Подсказка 1 из 3", "Подсказка 2 из 3"]) {
-    await panel(page).getByRole("button", { name }).click();
-  }
-  await panel(page)
-    .getByRole("button", { name: /Последняя подсказка/ })
-    .click();
+  await panel(page).getByRole("button", { name: "Последняя подсказка", exact: true }).click();
 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(panel(page).getByText(plain(challenge.hints[2]))).toBeVisible();
-  await expect(badge(page).getByText("60 XP")).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText("XP");
+
+  // The level is won as it is without hints.
+  await solve(page, challenge);
+  await panel(page).getByRole("button", { name: "Следующая задача" }).click();
+  await solve(page, styles.challenges[1]);
+  await expect(panel(page).getByText("Уровень пройден!")).toBeVisible();
 });
 
 test("drafts outlive a reload, and a change of language keeps the place too", async ({ page }) => {
@@ -211,12 +174,10 @@ test("CSS that breaks the page keeps the scene sane and the panel usable", async
   expect(errors).toEqual([]);
 });
 
-test("a level won in another tab shows in the HUD and frees the third hint", async ({
-  page,
-  context,
-}) => {
-  await toChallenges(page, styles);
-  await expect(page.getByRole("status").filter({ hasText: "0 XP" })).toBeVisible();
+test("a level won in another tab shows on the map", async ({ page, context }) => {
+  await page.goto(ru("/play/web"));
+  await expect(map(page).getByRole("listitem").filter({ hasText: styles.title })).toBeVisible();
+  await expect(map(page).getByText("Пройден", { exact: true })).toHaveCount(0);
 
   const other = await context.newPage();
   await other.goto(ru("/play"));
@@ -227,43 +188,7 @@ test("a level won in another tab shows in the HUD and frees the third hint", asy
     savedProgress({ completedWorldLevels: { [styles.id]: "2026-12-06T10:00:00.000Z" } }),
   );
 
-  await expect(page.getByRole("status").filter({ hasText: "60 XP" })).toBeVisible();
-  for (const name of ["Подсказка 1 из 3", "Подсказка 2 из 3"]) {
-    await panel(page).getByRole("button", { name }).click();
-  }
-  await panel(page)
-    .getByRole("button", { name: /Последняя подсказка/ })
-    .click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(panel(page).getByText(plain(styles.challenges[0].hints[2]))).toBeVisible();
-});
-
-test("XP that falls after another tab's progress arrives shows without an error", async ({
-  page,
-  context,
-}) => {
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  const won = { [styles.id]: "2026-12-06T10:00:00.000Z" };
-  await startWith(page, savedProgress({ completedWorldLevels: won }));
-  await page.goto(levelUrl(styles));
-  await expect(badge(page).getByText("60 XP")).toBeVisible();
-
-  const other = await context.newPage();
-  await other.goto(ru("/play"));
-  await other.evaluate(
-    (value) => {
-      window.localStorage.setItem("play-learn:progress", value);
-    },
-    savedProgress({
-      completedWorldLevels: won,
-      openedHints: { [styles.challenges[0].id]: "2026-12-06T11:00:00.000Z" },
-    }),
+  await expect(map(page).getByRole("listitem").filter({ hasText: styles.title })).toContainText(
+    "Пройден",
   );
-
-  await expect(badge(page).getByText("40 XP")).toBeVisible();
-  expect(errors).toEqual([]);
 });

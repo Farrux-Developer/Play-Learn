@@ -2,59 +2,148 @@
 
 import { useFrame } from "@react-three/fiber";
 import { type RefObject, useEffect, useMemo, useRef } from "react";
-import type { Group, Mesh, SpriteMaterial, Texture } from "three";
-import { useLook } from "@/components/three/atmosphere";
-import { createIslandGeometry } from "@/lib/hero/island-geometry";
-import { GLOW, type IslandLayout } from "@/lib/hero/layout";
-import { islandPose } from "@/lib/hero/motion";
-import { glowAt } from "@/lib/theme/atmosphere";
+import type { Group, InstancedMesh } from "three";
+import { landmarkGeometry, partPlacer } from "@/components/three/hero-geometry";
+import { createLandmarkMaterial, type Uniform } from "@/components/three/hero-materials";
+import { useKit } from "@/components/three/kit/scene-kit";
+import type { Slot } from "@/lib/hero/layout";
+import { bobAt, restTurn, restYaw, stepTurn, type Turn, yawAt } from "@/lib/hero/motion";
+import { buildLandmark } from "@/lib/landmarks";
+import { copiesOf, type MovingPart } from "@/lib/landmarks/model";
+import type { LandmarkId } from "@/lib/landmarks/tones";
 
-type IslandProps = {
-  layout: IslandLayout;
-  clockRef: RefObject<number>;
-  dayRef: RefObject<number>;
-  glow: Texture;
+// The scene's time, which everything that moves reads: the seconds of motion so far, and how far
+// this frame moved them (0 while the scene is still, fading in or paused).
+export type HeroClock = { seconds: number; step: number };
+
+// How much the gilt trim brightens while the pointer rests on the island's name, and how quickly
+// (a time constant) it gets there and back.
+const TRIM_BOOST = 0.6;
+const TRIM_EASE_SECONDS = 0.2;
+
+const ignoreRays = () => undefined;
+
+// One frame of an island, changing `turn` and `trim` in place and allocating nothing: the turn
+// (quickened while its name is hovered, then back on its schedule), the bob, and the brightening
+// of its trim (the uniform's value). Returns whether anything still eases, so a paused scene asks
+// for another frame.
+function moveIsland(
+  group: Group,
+  slot: Slot,
+  turn: Turn,
+  trim: Uniform,
+  clock: HeroClock,
+  quick: boolean,
+  delta: number,
+): boolean {
+  if (clock.step > 0) stepTurn(turn, clock.step, quick, yawAt(slot.index, clock.seconds));
+  const target = quick ? TRIM_BOOST : 0;
+  const boost =
+    target + (trim.value - target) * Math.exp(-Math.min(delta, 0.1) / TRIM_EASE_SECONDS);
+  trim.value = Math.abs(boost - target) < 0.002 ? target : boost;
+
+  const [x, y, z] = slot.position;
+  group.position.set(x, y + bobAt(slot.index, clock.seconds), z);
+  group.rotation.y = turn.yaw;
+
+  return trim.value !== target;
+}
+
+type LandmarkPartProps = {
+  part: MovingPart;
+  clockRef: RefObject<HeroClock>;
+  // The island's trim brightness, which its parts' gilt (the node tree's) shares with its body.
+  trim: Uniform;
 };
 
-// One floating island with the light under it. It spins and bobs on the scene's clock.
-export function Island({ layout, clockRef, dayRef, glow }: IslandProps) {
-  const groupRef = useRef<Group>(null);
-  const meshRef = useRef<Mesh>(null);
-  const glowRef = useRef<SpriteMaterial>(null);
-  const geometry = useMemo(() => createIslandGeometry(layout.id), [layout.id]);
+// One moving part, its copies in one instanced draw call, placed each frame by its motion.
+function LandmarkPart({ part, clockRef, trim }: LandmarkPartProps) {
+  const kit = useKit();
+  const meshRef = useRef<InstancedMesh>(null);
+  // The time the copies were last placed for: while the scene's time stands still they are not
+  // placed again.
+  const placedRef = useRef(Number.NaN);
+  const copies = copiesOf(part).length;
+  const geometry = useMemo(
+    () =>
+      landmarkGeometry(part.mesh, { marks: true, ...(part.glow ? { glowCopies: copies } : {}) }),
+    [part, copies],
+  );
+  const material = useMemo(
+    () => createLandmarkMaterial(kit, { trim, lantern: Boolean(part.glow) }),
+    [kit, part, trim],
+  );
+
+  const place = useMemo(() => partPlacer(part), [part]);
 
   useEffect(
     () => () => {
       geometry.dispose();
+      material.dispose();
     },
-    [geometry],
+    [geometry, material],
   );
 
+  // Runs before the frame renders, the first one included.
   useFrame(() => {
-    const pose = islandPose(layout, clockRef.current);
-    if (groupRef.current) groupRef.current.position.y = layout.position[1] + pose.y;
-    if (meshRef.current) meshRef.current.rotation.y = pose.yaw;
-  });
-
-  // The light under the island is a soft glow by day, as strong as it was at night.
-  useLook(dayRef, (_, day) => {
-    if (glowRef.current) glowRef.current.opacity = GLOW.opacity * glowAt(day);
+    const mesh = meshRef.current;
+    const { seconds } = clockRef.current;
+    if (!mesh || seconds === placedRef.current) return;
+    placedRef.current = seconds;
+    place(mesh, seconds);
   });
 
   return (
-    <group ref={groupRef} position={layout.position}>
-      <mesh ref={meshRef} geometry={geometry} rotation-y={layout.yaw}>
-        <meshLambertMaterial vertexColors flatShading />
-      </mesh>
-      <sprite position={[0, GLOW.y, 0]} scale={[GLOW.width, GLOW.height, 1]}>
-        <spriteMaterial
-          ref={glowRef}
-          map={glow}
-          color={layout.color}
-          opacity={GLOW.opacity}
-          depthWrite={false}
-        />
-      </sprite>
+    <instancedMesh
+      ref={meshRef}
+      args={[geometry, material, copies]}
+      // The copies move about the island; its bounds never leave the frame.
+      frustumCulled={false}
+      raycast={ignoreRays}
+    />
+  );
+}
+
+type IslandProps = {
+  slot: Slot;
+  clockRef: RefObject<HeroClock>;
+  // The island whose name the pointer rests on, if any.
+  hoveredRef: RefObject<LandmarkId | null>;
+};
+
+// One landmark on its cut-away island: the merged body that never moves (one draw call) and each
+// moving part (one instanced draw call each). It turns about its own axis once per TURN_SECONDS,
+// a quarter turn from its neighbours, and bobs; its place never changes, so its name never moves.
+export function Island({ slot, clockRef, hoveredRef }: IslandProps) {
+  const kit = useKit();
+  const groupRef = useRef<Group>(null);
+  const model = buildLandmark(slot.id, "scene");
+  const trim = useMemo<Uniform>(() => ({ value: 0 }), []);
+  const turn = useMemo<Turn>(() => restTurn(slot.index), [slot.index]);
+  const body = useMemo(() => landmarkGeometry(model.body, { marks: true }), [model]);
+  const bodyMaterial = useMemo(() => createLandmarkMaterial(kit, { trim }), [kit, trim]);
+
+  useEffect(
+    () => () => {
+      body.dispose();
+      bodyMaterial.dispose();
+    },
+    [body, bodyMaterial],
+  );
+
+  useFrame(({ invalidate }, delta) => {
+    const group = groupRef.current;
+    if (!group) return;
+    const quick = hoveredRef.current === slot.id;
+    if (moveIsland(group, slot, turn, trim, clockRef.current, quick, delta)) invalidate();
+  });
+
+  return (
+    <group ref={groupRef} position={slot.position} rotation-y={restYaw(slot.index)}>
+      <mesh geometry={body} material={bodyMaterial} raycast={ignoreRays} />
+      {model.parts.map((part) => (
+        <LandmarkPart key={part.name} part={part} clockRef={clockRef} trim={trim} />
+      ))}
     </group>
   );
 }

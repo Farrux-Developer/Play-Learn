@@ -1,7 +1,13 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
+import { siteName } from "@/lib/site";
 import { trackLessons } from "@/lib/tracks";
-import { tracks } from "@/tests/e2e/helpers/site";
+import en from "@/messages/en.json";
+import ru from "@/messages/ru.json";
+import uz from "@/messages/uz.json";
+import { languages, tracks } from "@/tests/e2e/helpers/site";
 import { type Theme, startIn } from "@/tests/e2e/helpers/theme";
+
+const messages = { uz, ru, en };
 
 // A phone, a tablet and a desktop.
 const screens = [
@@ -92,27 +98,29 @@ for (const { width, height, isMobile, hasTouch } of screens) {
       if (isMobile) expect(Math.min(...fields)).toBeGreaterThanOrEqual(16);
     });
 
-    test("the web game fits the screen: its world, its editors and the end of the clock", async ({
+    test("Coder City fits the screen: its city, its editors and the Chaos Troll's panel", async ({
       page,
     }) => {
-      await page.clock.install();
-      await page.goto("/ru/game/web?stage=4");
-      const world = page.getByTestId("web-world");
-      await expect(world).toBeVisible({ timeout: 15_000 });
+      await page.goto("/ru/game/web?stage=16");
+      const city = page.getByTestId("city");
+      await expect(city).toBeVisible({ timeout: 15_000 });
       expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
-      // The briefing comes first on a phone; scrolled to, the whole world fits the screen.
-      await world.evaluate((element) => {
+      // The briefing comes first on a phone; scrolled to, the whole city fits the screen.
+      await city.evaluate((element) => {
         element.scrollIntoView({ block: "center" });
       });
-      await expectInsideScreen(world, page);
+      await expectInsideScreen(city, page);
       for (const editor of await page.locator("main textarea").all()) {
         const box = await editor.boundingBox();
         expect(box?.width).toBeGreaterThan(200);
       }
 
-      // The boss's two minutes run out: the dialog fits the screen too.
-      await page.clock.runFor(121_000);
-      await expectInsideScreen(page.getByRole("dialog", { name: "Время вышло!" }), page);
+      // The troll's panel, under the city, fits too.
+      const troll = page.getByTestId("troll-state");
+      await troll.evaluate((element) => {
+        element.scrollIntoView({ block: "center" });
+      });
+      await expectInsideScreen(troll, page);
     });
   });
 }
@@ -131,11 +139,14 @@ async function holdBack(page: Page, url: RegExp): Promise<() => void> {
   return release;
 }
 
+// The header is one row at every width: the thread of 3 px over a bar of 64 px, and the bar's
+// hairline under it.
+const HEADER_HEIGHT = 68;
+
 // Everything under the header jumps when the header changes its height, and it has reasons to:
 // its links are wider or narrower in the font that stands in until the real one arrives, and its
-// badge is as wide as the learner's numbers. On a narrow screen the badge once fitted beside the
-// links at one of these moments and took a row of its own at the next. So the page is drawn
-// three times here: as the server sent it, then with its scripts, then with its fonts.
+// scripts may change what it holds. So the page is drawn three times here: as the server sent it,
+// then with its scripts, then with its fonts, and the header is one row each time.
 for (const theme of ["dark", "light"] as const satisfies readonly Theme[]) {
   for (const width of [360, 375, 390, 412, 430, 600, 768]) {
     const suffix = theme === "light" ? " in the day theme" : "";
@@ -153,39 +164,80 @@ for (const theme of ["dark", "light"] as const satisfies readonly Theme[]) {
       await page.goto("/ru/tracks", { waitUntil: "domcontentloaded" });
       const asSent = await height();
       releaseScripts();
-      await expect(header.getByText(/XP/)).toBeVisible();
-      const withNumbers = await height();
+      // The theme button says whether the night is on only once the page has hydrated: the
+      // server cannot know the theme.
+      await expect(header.getByRole("button", { name: "Ночной режим" })).toHaveAttribute(
+        "aria-pressed",
+        theme === "dark" ? "true" : "false",
+      );
+      const withScripts = await height();
       releaseFonts();
       await page.waitForLoadState("networkidle");
       await page.evaluate(() => document.fonts.ready);
 
-      expect([asSent, withNumbers, await height()]).toEqual([asSent, asSent, asSent]);
+      expect([asSent, withScripts, await height()]).toEqual([
+        HEADER_HEIGHT,
+        HEADER_HEIGHT,
+        HEADER_HEIGHT,
+      ]);
     });
   }
 }
 
-// Uzbek has the longest word of the header ("Yoʻnalishlar"), and on a phone the theme button has
-// to share the links' row with it: the button and the links are in the first row, the badge and
-// the languages in the second, and the header is as tall as it is in Russian.
-test("the theme button is in the first row at 375 px in Uzbek", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  const headerHeight = async (path: string) => {
-    await page.goto(path);
+// The narrowest screen the site is made for, in every language: the mark, the two links, the
+// language key and the theme button share one row, inside the screen and clear of each other, each
+// a target of 44 by 44 px or more, and the header is as tall as it is anywhere else. The language
+// key opens the three languages, each a target of the same size.
+for (const locale of languages) {
+  test(`the header is one row at 360 px in ${locale}`, async ({ page }) => {
+    const words = messages[locale];
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto(`/${locale}/tracks`);
     await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
 
-    return (await page.getByRole("banner").boundingBox())?.height;
-  };
+    const header = page.getByRole("banner");
+    const navigation = header.getByRole("navigation", { name: words.Header.navigation });
+    const parts = [
+      navigation.getByRole("link", { name: siteName }),
+      navigation.getByRole("link", { name: words.Header.games }),
+      navigation.getByRole("link", { name: words.Header.reference }),
+      header.getByRole("group", { name: words.LocaleSwitcher.label }),
+      header.getByRole("button", { name: words.Theme.toggle }),
+    ];
+    const boxes = await Promise.all(parts.map((part) => part.boundingBox()));
 
-  const uzbek = await headerHeight("/uz/tracks");
-  const button = await page.getByRole("button", { name: "Tungi rejim" }).boundingBox();
-  const links = await page.getByRole("navigation", { name: "Asosiy menyu" }).boundingBox();
-  const languages = await page.getByRole("group", { name: "Til" }).boundingBox();
+    expect((await header.boundingBox())?.height).toBe(HEADER_HEIGHT);
+    expect(await sidewaysScroll(page)).toBeLessThanOrEqual(0);
+    const centre = (boxes[0]?.y ?? 0) + (boxes[0]?.height ?? 0) / 2;
+    let right = 0;
+    for (const box of boxes) {
+      if (!box) throw new Error("A part of the header has no size.");
+      // One row: every part is centred on the same line, 44 px tall and wide or more.
+      expect(Math.abs(box.y + box.height / 2 - centre)).toBeLessThanOrEqual(1);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      // Left to right, none over the one before it, all on the screen.
+      expect(box.x).toBeGreaterThanOrEqual(right - 0.5);
+      right = box.x + box.width;
+    }
+    expect(right).toBeLessThanOrEqual(360);
 
-  expect(button && links && languages).toBeTruthy();
-  // The button is beside the links, and the languages are under both.
-  expect(button?.y).toBeLessThan((links?.y ?? 0) + (links?.height ?? 0));
-  expect((languages?.y ?? 0) - (button?.y ?? 0)).toBeGreaterThanOrEqual(44);
-  expect((button?.x ?? 0) + (button?.width ?? 0)).toBeLessThanOrEqual(375);
-  expect((links?.x ?? 0) + (links?.width ?? 0)).toBeLessThanOrEqual(button?.x ?? 0);
-  expect(uzbek).toBe(await headerHeight("/ru/tracks"));
-});
+    // The key opens the three languages, the page's own marked, each 44 px each way.
+    const menu = header.getByRole("group", { name: words.LocaleSwitcher.label });
+    await menu.locator("summary").click();
+    const links = menu.getByRole("link");
+    await expect(links).toHaveCount(3);
+    await expect(
+      menu.getByRole("link", { name: words.LocaleSwitcher.names[locale] }),
+    ).toHaveAttribute("aria-current", "true");
+    for (const link of await links.all()) {
+      const box = await link.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(44);
+      expect(box?.width).toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
+    }
+    await page.keyboard.press("Escape");
+    await expect(links).toHaveCount(0);
+  });
+}

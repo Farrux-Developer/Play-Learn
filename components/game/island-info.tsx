@@ -4,10 +4,9 @@ import { ProgressBar } from "@/components/progress/progress-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IslandSlug } from "@/lib/game/islands";
 import { type IslandSummary, islandFacts } from "@/lib/game/carousel";
-import { GAME_LEVELS } from "@/lib/game/ids";
-import { GAME_LEVEL_XP } from "@/lib/progress/xp";
+import { stageIdsOf } from "@/lib/game/stages";
 
-const pill = "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium";
+const pill = "inline-flex items-center gap-1 rounded-sm border px-2.5 py-0.5 text-xs font-medium";
 
 type IslandInfoProps = {
   slug: IslandSlug;
@@ -35,6 +34,9 @@ export function IslandInfo({
   const t = useTranslations("Game.carousel");
   const tl = useTranslations("Game.lobby");
   const facts = islandFacts[slug];
+  // Web's game counts missions.
+  const isCity = slug === "web";
+  const total = stageIdsOf(slug).length;
 
   return (
     <div data-testid="island-info" data-island={slug} className="flex min-w-0 flex-col gap-3">
@@ -58,7 +60,7 @@ export function IslandInfo({
         </li>
         <li className="flex items-center gap-1.5">
           <Layers aria-hidden="true" className="size-4" />
-          {t("stages", { count: GAME_LEVELS })}
+          {isCity ? t("missions", { count: total }) : t("stages", { count: total })}
         </li>
         <li className="flex items-center gap-1.5">
           <Clock aria-hidden="true" className="size-4" />
@@ -68,15 +70,12 @@ export function IslandInfo({
       <p className="text-sm text-muted-foreground">{tl("boss", { boss })}</p>
       {summary ? (
         <div className="flex flex-col gap-2">
-          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
-            <span className="font-medium">
-              {t("progress", { won: summary.stagesWon, total: GAME_LEVELS })}
-            </span>
-            <span className="text-muted-foreground">
-              {t("xp", { xp: summary.xp, total: GAME_LEVELS * GAME_LEVEL_XP })}
-            </span>
-          </div>
-          <ProgressBar value={summary.stagesWon} max={GAME_LEVELS} label={t("progressLabel")} />
+          <p className="text-sm font-medium">
+            {isCity
+              ? t("missionsProgress", { won: summary.stagesWon, total: summary.total })
+              : t("progress", { won: summary.stagesWon, total: summary.total })}
+          </p>
+          <ProgressBar value={summary.stagesWon} max={summary.total} label={t("progressLabel")} />
           {lessons && lessons.total > 0 && (
             <p className="text-xs text-muted-foreground">
               {t("lessons", { done: lessons.done, total: lessons.total })}
@@ -85,7 +84,7 @@ export function IslandInfo({
         </div>
       ) : (
         // The progress is the browser's own: it keeps its place until it has been read.
-        <Skeleton aria-hidden="true" className="h-14 rounded-lg" />
+        <Skeleton aria-hidden="true" className="h-14 rounded-sm" />
       )}
       {lockedByName !== undefined && (
         <p className="flex items-center gap-2 text-sm font-medium">

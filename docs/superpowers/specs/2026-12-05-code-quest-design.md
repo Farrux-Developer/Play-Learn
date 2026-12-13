@@ -124,6 +124,8 @@ persisted). States: `lobby`, `playing`, `question`, `paused`, `level-won`, `fini
 
 ### XP
 
+> Superseded on 2026-12-11: XP was removed; the `completedGameLevels` fact stays (`2026-12-11-no-points-design.md`).
+
 - A new fact: `completedGameLevels`, id `quest-<track slug>-<level>` (twelve in all), recorded
   the first time a level is won. `GAME_LEVEL_XP = 40`. **(call)** XP is given per level, once,
   and not per point of score: replaying then gives practice and a better score, never more XP,

@@ -3,8 +3,9 @@
 import { Cloud, CloudOff, RefreshCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { type SyntheticEvent, useEffect, useState } from "react";
+import { type ReactNode, type SyntheticEvent, useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
+import { type Status, StatusShape } from "@/components/games/status-shape";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -14,6 +15,7 @@ import {
   signInProblem,
   withoutLinkResult,
 } from "@/lib/sync/problems";
+import { cn } from "@/lib/utils";
 import { type SyncStatus, useSyncStore } from "@/store/sync-store";
 
 // TanStack Query arrives with this chunk, which only a signed-in learner downloads.
@@ -21,6 +23,18 @@ const AccountStats = dynamic(
   () => import("@/components/progress/account-stats").then((mod) => mod.AccountStats),
   { ssr: false, loading: () => <Skeleton className="h-5 w-72 max-w-full" /> },
 );
+
+// A line of state: the status's shape, then its words, which carry the status's colour too.
+function StateLine({ status, children }: { status: Status; children: ReactNode }) {
+  const tone = { ok: "", check: "text-warning", error: "text-destructive", pending: "" }[status];
+
+  return (
+    <span className={cn("flex items-start gap-2", tone)}>
+      <StatusShape status={status} className="mt-1" />
+      <span>{children}</span>
+    </span>
+  );
+}
 
 // Where supabase-js is loaded only once the learner asks for something.
 async function supabase() {
@@ -91,7 +105,7 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
             onChange={(event) => {
               setEmail(event.target.value);
             }}
-            className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-base"
+            className="min-h-11 w-full rounded-sm border border-input bg-background px-3 text-base"
           />
         </label>
         <Button type="submit" size="touch" disabled={request.state === "sending"}>
@@ -100,13 +114,15 @@ function SignInForm({ linkFailed }: { linkFailed: boolean }) {
       </div>
       <p role="status" className="text-sm empty:hidden">
         {request.state === "idle" && link && (
-          <span className="text-warning">{t(`links.${link}`)}</span>
+          <StateLine status="check">{t(`links.${link}`)}</StateLine>
         )}
-        {request.state === "sent" && t("sent", { email: request.email })}
+        {request.state === "sent" && (
+          <StateLine status="ok">{t("sent", { email: request.email })}</StateLine>
+        )}
         {request.state === "failed" && (
-          <span className="text-destructive">
+          <StateLine status="error">
             {t("notSent")} {t(`problems.${request.problem}`)}
-          </span>
+          </StateLine>
         )}
       </p>
     </form>
@@ -137,12 +153,15 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
         <p role="status" className="text-sm">
           {status.state === "syncing" && (
             <span className="flex items-center gap-2">
-              <RefreshCw aria-hidden="true" className="size-4 animate-spin" />
+              {/* Still: the word says that it is busy, and nothing on the site spins. */}
+              <RefreshCw aria-hidden="true" className="size-4" />
               {t("saving")}
             </span>
           )}
-          {status.state === "synced" && t("saved", { email: status.email })}
-          {status.state === "error" && <span className="text-warning">{t("unreachable")}</span>}
+          {status.state === "synced" && (
+            <StateLine status="ok">{t("saved", { email: status.email })}</StateLine>
+          )}
+          {status.state === "error" && <StateLine status="check">{t("unreachable")}</StateLine>}
         </p>
         <div className="flex flex-wrap gap-2">
           {status.state === "error" && syncNow && (
@@ -163,8 +182,8 @@ function Account({ status }: { status: Extract<SyncStatus, { email: string }> })
         </div>
       </div>
       {signOutFailed && (
-        <p role="alert" className="text-sm text-warning">
-          {t("signOutFailed")}
+        <p role="alert" className="text-sm">
+          <StateLine status="check">{t("signOutFailed")}</StateLine>
         </p>
       )}
       {/* Nothing is known about the account before the first round has ended well. */}
@@ -183,7 +202,7 @@ export function SyncCard() {
 
   return (
     <section aria-labelledby="sync-title" className={cardVariants()}>
-      <h2 id="sync-title" className="flex items-center gap-2 text-lg">
+      <h2 id="sync-title" className="flex items-center gap-2 text-heading">
         {/* Only the states of a signed-in learner carry the account's email. */}
         {"email" in status ? (
           <Cloud aria-hidden="true" className="size-5" />
@@ -197,8 +216,8 @@ export function SyncCard() {
       )}
       {status.state === "unavailable" && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="text-sm text-warning">
-            {t("unavailable")}
+          <p role="status" className="text-sm">
+            <StateLine status="check">{t("unavailable")}</StateLine>
           </p>
           <Button type="button" variant="outline" size="touch" onClick={startOver}>
             {t("startOver")}

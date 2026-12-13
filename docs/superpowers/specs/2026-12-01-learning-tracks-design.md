@@ -51,6 +51,8 @@ Supabase for signed-in learners.
 
 ### Progress
 
+> Superseded on 2026-12-11: XP, levels and streaks (and the view's use for them) were removed; the facts stay (`2026-12-11-no-points-design.md`).
+
 - The store keeps facts, never totals: solved tasks, completed lessons, passed quizzes,
   flawless quizzes (each with its first time) and the local calendar days with progress.
 - XP = 50 per lesson + 20 per task + 30 per flawless quiz. Level = floor(sqrt(xp / 100)).

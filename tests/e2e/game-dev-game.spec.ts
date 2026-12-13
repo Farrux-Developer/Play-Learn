@@ -40,11 +40,25 @@ async function expectRefused(page: Page, locale: Locale) {
   await expect(verdict(page)).toContainText(words[locale].Game.host.notYet, { timeout: 10_000 });
 }
 
-async function expectWon(page: Page, locale: Locale, xp = 40) {
+// What the verdict says on a win: the stage's number, or the boss beaten and the island done.
+function wonParts(locale: Locale, stage: number): string[] {
+  const host = words[locale].Game.host;
+
+  return stage === 4 ? host.bossBeaten.split("{boss}") : [fill(host.stageWon, stage)];
+}
+
+async function expectWon(page: Page, locale: Locale, stage: number) {
   await check(page, locale);
-  await expect(verdict(page)).toContainText(fill(words[locale].Game.host.xpWon, xp), {
-    timeout: 10_000,
-  });
+  for (const part of wonParts(locale, stage)) {
+    await expect(verdict(page)).toContainText(part, { timeout: 10_000 });
+  }
+}
+
+// Every stage of the island, the boss too, is marked won in the HUD.
+async function expectIslandDone(page: Page, locale: Locale) {
+  await expect(
+    page.getByTestId("game-hud").getByText(words[locale].Game.host.wonMark, { exact: true }),
+  ).toHaveCount(4);
 }
 
 // A slider moves by position over the values its knob offers.
@@ -76,12 +90,12 @@ for (const locale of languages) {
         await expect(editor(page)).toHaveValue(stage.starter);
         await editor(page).fill(stage.solution);
       }
-      await expectWon(page, locale);
+      await expectWon(page, locale, number);
       if (number < 3) await page.getByRole("button", { name: host.nextStage }).click();
       else if (number === 3) await page.getByRole("button", { name: host.toBoss }).click();
     }
 
-    await expect(page.getByRole("banner").getByText("160 XP")).toBeVisible();
+    await expectIslandDone(page, locale);
   });
 }
 
@@ -162,8 +176,8 @@ test("Three.js waits for the start rule, and no other island's game comes along"
   await page.mouse.move(20, 20);
   await expect(lab(page)).toHaveAttribute("data-scene", "ready", { timeout: 15_000 });
   expect(await downloaded("WebGLRenderer")).toBe(true);
-  // The Web game's sketch outline, the AI game's network and the Backend game's room.
-  expect(await downloaded("outline:2px dashed")).toBe(false);
+  // Coder City, the AI game's network and the Backend game's room.
+  expect(await downloaded("city-hud")).toBe(false);
   expect(await downloaded("pet-world")).toBe(false);
   expect(await downloaded("server-room")).toBe(false);
 });
@@ -175,7 +189,7 @@ test("under reduced motion the lab stays a picture, and the stage is won the sam
   await open(page, "ru", 2);
   await page.mouse.move(20, 20);
   await setKnob(page, "grip", 0.3);
-  await expectWon(page, "ru");
+  await expectWon(page, "ru", 2);
   await expect(lab(page)).toHaveAttribute("data-scene", "static");
   await expect(lab(page)).toHaveAttribute("data-ending", "stopped");
 });

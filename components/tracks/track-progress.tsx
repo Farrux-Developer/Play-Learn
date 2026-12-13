@@ -21,6 +21,7 @@ export function TrackProgress({ title, lessonIds }: TrackProgressProps) {
   return (
     <div className="flex flex-col gap-1">
       <ProgressBar
+        tone="direction"
         label={t("progressLabel", { title })}
         value={isHydrated ? done : 0}
         max={lessonIds.length}

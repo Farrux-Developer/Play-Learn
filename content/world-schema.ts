@@ -47,14 +47,15 @@ export type Beat =
   | { type: "try"; text: string; button: string; scene: Partial<SceneState> };
 
 type ChallengeBase = {
-  // `<level id>-<n>`, n from 1. A `hint_opened` fact is saved under it.
+  // `<level id>-<n>`, n from 1. Older progress may hold a `hint_opened` fact under it, from when
+  // the last hint had a price.
   id: string;
   title: string;
   // What to do, in one or two sentences.
   goal: string;
   // The criterion of success in words, shown to the player.
   success: string;
-  // Questions that lead to the answer without giving it away. The third costs XP.
+  // Questions that lead to the answer without giving it away. All three are free.
   hints: readonly [string, string, string];
 };
 

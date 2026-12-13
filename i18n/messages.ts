@@ -10,7 +10,6 @@ export const layoutNamespaces = [
   "LocaleSwitcher",
   "Progress",
   "RouteError",
-  "Sound",
   "Sync",
   "Theme",
   "Tracks",
@@ -32,13 +31,17 @@ export const worldNamespaces = [
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
-// The lobby of the game: the islands to choose from.
-export const gameNamespaces = ["Game"] as const satisfies readonly (keyof Messages)[];
+// The lobby of the game: the islands to choose from, and the words of the games' shared parts
+// (components/games/: the tile row with its records, the girih star), which its panel shows.
+export const gameNamespaces = ["Game", "GameKit"] as const satisfies readonly (keyof Messages)[];
 
-// An island's game: its host and HUD, and what a game reuses of the board, the hints, the
-// lesson's editor and the sandbox's explanations of errors. A game's own words travel inside Game.
+// An island's game: its host and HUD, the words of the parts every game shares (GameKit: the
+// briefing, the checklist, the tile row, the girih star, the annotation), and what a game reuses
+// of the board, the hints, the lesson's editor and the sandbox's explanations of errors. A game's
+// own words travel inside Game.
 export const islandNamespaces = [
   "Game",
+  "GameKit",
   "Blocks",
   "Hints",
   "Lesson",

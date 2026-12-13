@@ -32,7 +32,7 @@ describe("placeholders", () => {
   });
 
   it("reads a formatted number as its name", () => {
-    expect(placeholders("+{xp, number} XP")).toEqual(["xp"]);
+    expect(placeholders("{seconds, number} s")).toEqual(["seconds"]);
   });
 });
 
@@ -97,9 +97,9 @@ describe("compareMessages", () => {
 
   it("allows a text that differs only in how a number is written", () => {
     const files = {
-      en: { Task: { reward: "+{xp, number} XP" } },
-      ru: { Task: { reward: "+{xp, number} XP" } },
-      uz: { Task: { reward: "+{xp} XP" } },
+      en: { Game: { clock: "{seconds, number} s" } },
+      ru: { Game: { clock: "{seconds, number} s" } },
+      uz: { Game: { clock: "{seconds} s" } },
     };
 
     expect(compareMessages(files)).toEqual([]);

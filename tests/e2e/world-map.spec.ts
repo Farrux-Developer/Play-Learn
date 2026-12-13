@@ -44,6 +44,8 @@ test("a won level is marked on the map, and the next one is suggested", async ({
   await page.goto(ru("/play/web"));
 
   await expect(item(page, first.title)).toContainText("Пройден");
+  // A state is a shape and a word, never colour alone: ● for the level won.
+  await expect(item(page, first.title).locator('[data-status="ok"]')).toHaveCount(1);
   await expect(item(page, second.title)).toContainText("Дальше");
   await expect(item(page, first.title)).not.toContainText("Дальше");
 });

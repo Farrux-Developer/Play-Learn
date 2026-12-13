@@ -2,15 +2,20 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// Every file that sets the look of a page. components/ui/ is left out: the shadcn CLI writes it,
-// with shadcn's own scale.
+// Koshin, the glazed tile (docs/superpowers/specs/2026-12-11-redesign-design.md, section 2): one
+// radius scale, two shadows, one card, no glass, and two widths. This reads the source of every
+// file that sets the look of a page, components/ui/ included: a shadcn component added later comes
+// with `rounded-md` and `shadow-xs`, which the cleared scales would draw square and flat without a
+// word. Its one exception is the theme button's round hit area in components/ui/button.tsx.
 const files = ["app", "components"]
   .flatMap((root) =>
     readdirSync(root, { recursive: true, encoding: "utf8" }).map((file) => path.join(root, file)),
   )
   .concat("mdx-components.tsx")
   .map((file) => file.split(path.sep).join("/"))
-  .filter((file) => /\.tsx?$/.test(file) && !file.startsWith("components/ui/"));
+  .filter((file) => /\.tsx?$/.test(file));
+
+const css = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 type Use = { file: string; name: string };
 
@@ -28,29 +33,56 @@ function classesOf(file: string): Use[] {
 const uses = files.flatMap(classesOf);
 const where = (matches: (name: string) => boolean) =>
   uses.filter(({ name }) => matches(name)).map(({ file, name }) => `${file}: ${name}`);
+const filesWith = (name: string) =>
+  [...new Set(uses.filter((use) => use.name === name).map((use) => use.file))].sort();
 
 describe("the design system", () => {
   it("is what the files of the app are checked against", () => {
     expect(files).toContain("app/[locale]/page.tsx");
     expect(files).toContain("components/card.ts");
+    expect(files).toContain("components/ui/button.tsx");
     expect(uses.length).toBeGreaterThan(500);
   });
 
-  it("rounds corners on one scale: inline code, chips, controls, cards, pills", () => {
-    // `rounded` inline code; `rounded-lg` chips and small insets; `rounded-2xl` controls, insets and
-    // editors; `rounded-3xl` cards and panels; `rounded-full` pills, buttons and dots.
-    const scale = new Set(["", "-lg", "-2xl", "-3xl", "-full", "-none"]);
+  it("rounds corners on one scale: inline code, chips, tiles, and square rules", () => {
+    // `rounded-xs` inline code; `rounded-sm` chips, fields and swatches; `rounded-tile` (12 px cut
+    // straight where the browser can) cards, panels, editors, buttons and HUDs; `rounded-none`
+    // rules and bands. A side or a corner may take one of them (`rounded-tl-none`).
+    const scale = new Set(["-xs", "-sm", "-tile", "-none"]);
     const off = where((name) => {
-      const match = /^rounded(?:-(?:t|b|l|r|s|e|tl|tr|bl|br|ss|se|es|ee)(?=-|$))?(.*)$/.exec(name);
+      const match = /^rounded(?:-(?:t|b|l|r|s|e|x|y|tl|tr|bl|br|ss|se|es|ee)(?=-|$))?(.*)$/.exec(
+        name,
+      );
 
       return match !== null && !scale.has(match[1]);
     });
 
-    expect(off).toEqual([]);
+    // The theme button's round hit area, which the next test pins to its one place.
+    expect(off.filter((use) => use !== "components/ui/button.tsx: rounded-full")).toEqual([]);
   });
 
-  it("gives depth with the three layered shadows of the tokens, and nothing else", () => {
-    const allowed = new Set(["shadow-soft", "shadow-lifted", "shadow-glow", "shadow-none"]);
+  it("keeps the pill out: a round hit area is the theme button's alone", () => {
+    // Pills leave with the soft language. The one round shape left is the hit area of an icon
+    // button in the ghost style (components/ui/button.tsx), which the theme button is.
+    const ui = readFileSync("components/ui/button.tsx", "utf8");
+    expect(ui.match(/rounded-full/g)).toHaveLength(1);
+    expect(ui).toMatch(
+      /variant: "ghost",\s*size: \[[^\]]*"icon-touch"[^\]]*\],\s*className: "rounded-full/,
+    );
+  });
+
+  it("clears Tailwind's own radius and shadow scales, so no other step can creep back", () => {
+    expect(css).toMatch(/--radius-\*:\s*initial;/);
+    expect(css).toMatch(/--shadow-\*:\s*initial;/);
+    const radii = [...css.matchAll(/--radius-([\w-]+):/g)].map((match) => match[1]).sort();
+    expect(radii).toEqual(["sm", "xs"]);
+    const shadows = [...css.matchAll(/--shadow-([\w-]+):/g)].map((match) => match[1]).sort();
+    expect(shadows).toEqual(["glaze", "lifted"]);
+  });
+
+  it("gives depth with the two shadows of the tokens, and nothing else", () => {
+    // `shadow-glaze`, a resting tile; `shadow-lifted`, a popover or a callout.
+    const allowed = new Set(["shadow-glaze", "shadow-lifted", "shadow-none"]);
     const shadows = where((name) => /^(drop-|inset-|text-)?shadow(-|$)/.test(name));
 
     expect(shadows.length).toBeGreaterThan(5);
@@ -76,21 +108,25 @@ describe("the design system", () => {
   });
 
   it("builds every card with cardVariants", () => {
-    // The card colour, the pastel wash and the gradient edge are the surfaces of cardVariants.
-    for (const surface of ["bg-card", "bg-dir-wash", "border-gradient"]) {
-      expect(
-        where((name) => name === surface),
-        surface,
-      ).toEqual([`components/card.ts: ${surface}`]);
+    // The card colour and the tile band are the surfaces of cardVariants. The keys of
+    // components/ui/ may take the card's colour: the outline button is a key, not a surface.
+    for (const surface of ["bg-card", "tile-band"]) {
+      const users = filesWith(surface).filter((file) => !file.startsWith("components/ui/"));
+      expect(users, surface).toEqual(["components/card.ts"]);
     }
   });
 
-  it("puts glass only where nothing but the page lies behind it", () => {
-    // Each of these has a solid fallback in the utility, and tests/e2e/visual.spec.ts checks the
-    // contrast of its text. A canvas never lies behind one: the game's HUD stays opaque.
-    expect(
-      [...new Set(where((name) => name === "glass").map((use) => use.split(":")[0]))].sort(),
-    ).toEqual(["components/card.ts", "components/site-header.tsx"]);
+  it("has no glass, no washed card, no gradient edge and no gradient text", () => {
+    // The soft language's surfaces are gone, utilities and users alike.
+    for (const name of ["glass", "bg-dir-wash", "border-gradient", "text-gradient", "lift"]) {
+      expect(filesWith(name), name).toEqual([]);
+      expect(css, name).not.toMatch(new RegExp(`@utility ${name}\\b`));
+    }
+  });
+
+  it("has no grain and no glowing backdrop behind the page", () => {
+    expect(css).not.toMatch(/body::before/);
+    expect(css).not.toMatch(/--(backdrop|grain-opacity|glow|aurora-[\w-]+|glass[\w-]*):/);
   });
 
   it("gives the header and every page one width", () => {

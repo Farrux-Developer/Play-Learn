@@ -3,7 +3,6 @@
 import { Play, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 type CheckButtonsProps = {
   isChecking: boolean;
@@ -16,20 +15,16 @@ export function CheckButtons({ isChecking, onCheck, onReset }: CheckButtonsProps
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {/* While the check runs, a soft light sweeps across the button: no spinner. */}
+      {/* While the check runs, the key says so and waits, pressed out of use: no spinner, and no
+          light over its face, whose ::before and ::after are the base and the keyline. */}
       <Button
         type="button"
         size="touch"
         disabled={isChecking}
         aria-busy={isChecking}
-        className={cn(
-          "group relative overflow-hidden",
-          isChecking &&
-            "shimmer after:absolute after:inset-0 after:-translate-x-full after:bg-linear-to-r after:from-transparent after:via-primary-foreground/25 after:to-transparent",
-        )}
         onClick={onCheck}
       >
-        <Play aria-hidden="true" className="icon-pop" />
+        <Play aria-hidden="true" />
         {isChecking ? t("running") : t("run")}
       </Button>
       <Button type="button" variant="ghost" size="touch" onClick={onReset}>

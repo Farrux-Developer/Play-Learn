@@ -1,43 +1,54 @@
 "use client";
 
-import { type ReactNode, useCallback, useMemo, useRef, useState } from "react";
-import { heroGrid } from "@/components/hero/hero-grid";
+import { type ReactNode, type RefObject, useCallback, useMemo, useRef, useState } from "react";
+import { HeroNames, type HeroNamesFrame } from "@/components/hero/hero-names";
+import { arrangementList } from "@/components/hero/hero-frame";
 import { LazyIslandsScene } from "@/components/three/lazy-islands-scene";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import type { DirectionId } from "@/lib/content";
+import type { Arrangement } from "@/lib/hero/layout";
+import type { LandmarkId } from "@/lib/landmarks/tones";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";
 
-type HeroLabel = {
-  id: DirectionId;
-  title: string;
-  // The resting position, as fractions of the stage.
-  x: number;
-  y: number;
-};
-
-const dotColor: Record<DirectionId, string> = {
-  web: "bg-primary",
-  ai: "bg-secondary",
-  backend: "bg-success",
-  "game-dev": "bg-warning",
-};
-
 type HeroStageProps = {
-  // The flat picture of the islands, drawn on the server.
+  // The page's <h1>: a quiet wordmark above the stage on a phone, whose header has no room for
+  // one, and visually hidden from 640 px, where the header shows it.
+  title: ReactNode;
+  // The flat picture of both arrangements, drawn on the server.
   illustration: ReactNode;
-  labels: readonly HeroLabel[];
-  // What the picture shows, for people who cannot see it.
+  // Each arrangement's frame and the names placed in it.
+  frames: Record<Arrangement, HeroNamesFrame>;
+  // What the stage shows, for people who cannot see it: the four names.
   description: string;
-  // The title, text and call to action.
+  // The one button.
   children: ReactNode;
 };
 
-// Shows the flat picture at once, and lets the 3D scene take over from it when the visitor shows
-// interest, if the browser can render it and the visitor has not asked for less motion.
-export function HeroStage({ illustration, labels, description, children }: HeroStageProps) {
+// The island a fine pointer rests on, for the scene (which reads it every frame) and, as
+// `data-hovered` on the hero, for the browser tests. Nothing renders again.
+function useHovered(rootRef: RefObject<HTMLElement | null>) {
+  const hoveredRef = useRef<LandmarkId | null>(null);
+  const setHovered = useCallback(
+    (id: LandmarkId | null) => {
+      hoveredRef.current = id;
+      const root = rootRef.current;
+      if (!root) return;
+      if (id === null) root.removeAttribute("data-hovered");
+      else root.setAttribute("data-hovered", id);
+    },
+    [rootRef],
+  );
+
+  return { hoveredRef, setHovered };
+}
+
+// The hero (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3): the stage, its names
+// and the button. The still shows at once; the 3D scene takes over from it when the visitor shows
+// interest, if the browser can render it and the visitor has not asked for less motion, and the
+// still fades out under it over 600 ms, in the same pose.
+export function HeroStage({ title, illustration, frames, description, children }: HeroStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -47,6 +58,7 @@ export function HeroStage({ illustration, labels, description, children }: HeroS
   const canRender = useMemo(() => hasStarted && supportsWebGL2(), [hasStarted]);
   const showScene = canRender && !prefersStillness && outcome !== "failed";
   const isSceneVisible = showScene && outcome === "ready";
+  const { hoveredRef, setHovered } = useHovered(rootRef);
 
   const handleReady = useCallback(() => {
     setOutcome("ready");
@@ -60,45 +72,52 @@ export function HeroStage({ illustration, labels, description, children }: HeroS
       ref={rootRef}
       data-testid="hero"
       data-scene={isSceneVisible ? "ready" : "static"}
-      className={heroGrid.root}
+      // As tall as the first screen under the header (68 px: the thread, the bar and its
+      // hairline), up to 64rem on a very tall one.
+      className="flex min-h-[min(calc(100svh-4.25rem),64rem)] flex-col items-center gap-3 pt-3 pb-8 sm:gap-6 sm:pt-6 sm:pb-12"
     >
-      {showScene && (
-        <SceneErrorBoundary onError={handleFail}>
-          <LazyIslandsScene
-            stageRef={stageRef}
-            isActive={isActive}
-            isVisible={isSceneVisible}
-            onReady={handleReady}
-            onFail={handleFail}
-          />
-        </SceneErrorBoundary>
-      )}
-      <div className={heroGrid.copy}>{children}</div>
-      <div ref={stageRef} className={heroGrid.stage} role="img" aria-label={description}>
+      {title}
+      {/* The stage is a size container: each arrangement's frame stands whole and centred in it
+          (components/hero/hero-frame.ts), and the scene's camera frames the same box. It cuts
+          what reaches past it, in the still and in the scene alike. */}
+      <div
+        ref={stageRef}
+        role="img"
+        aria-label={description}
+        className="[container-type:size] relative min-h-64 w-full flex-1 overflow-clip"
+      >
         <div
           data-testid="hero-illustration"
           className={cn(
             "absolute inset-0",
-            isSceneVisible && "opacity-0 transition-opacity duration-700",
+            // It fades out under the scene; it comes back at once if the scene is lost.
+            isSceneVisible && "opacity-0 motion-safe:transition-opacity motion-safe:duration-600",
           )}
         >
           {illustration}
         </div>
-        {labels.map(({ id, title, x, y }) => (
-          // A box of no size at the label's point; the label is centred on it.
-          <div
-            key={id}
-            data-direction={id}
-            className="absolute flex size-0 items-center justify-center"
-            style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-          >
-            <span className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card/80 px-2.5 py-1 text-xs font-medium whitespace-nowrap sm:text-sm">
-              <span className={cn("size-2 rounded-full", dotColor[id])} />
-              {title}
-            </span>
-          </div>
+        {showScene && (
+          <SceneErrorBoundary onError={handleFail}>
+            <LazyIslandsScene
+              stageRef={stageRef}
+              isActive={isActive}
+              isVisible={isSceneVisible}
+              onReady={handleReady}
+              onFail={handleFail}
+              hoveredRef={hoveredRef}
+            />
+          </SceneErrorBoundary>
+        )}
+        {arrangementList.map((arrangement) => (
+          <HeroNames
+            key={arrangement}
+            arrangement={arrangement}
+            frame={frames[arrangement]}
+            onHover={setHovered}
+          />
         ))}
       </div>
+      {children}
     </div>
   );
 }

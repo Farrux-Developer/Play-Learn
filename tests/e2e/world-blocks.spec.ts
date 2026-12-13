@@ -42,7 +42,6 @@ async function finishLevel(page: Page) {
   await panel(page).locator(`[id="${page2.id}-html"]`).fill(page2.solution.html);
   await panel(page).getByRole("button", { name: "Проверить", exact: true }).click();
   await expect(panel(page).getByText("Уровень пройден!")).toBeVisible();
-  await expect(page.getByRole("banner").getByText("60 XP")).toBeVisible();
 }
 
 test.describe("with the mouse", () => {

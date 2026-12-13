@@ -18,17 +18,14 @@ import {
 } from "three";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { Vec3 } from "@/lib/hero/layout";
-import { domeClouds, domeStars } from "@/lib/game/sky";
-import { createGlowPixels } from "@/lib/hero/glow";
+import { type Cloud, createGlowPixels, domeClouds, domeStars, type Star } from "@/lib/game/sky";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
-import { type Cloud, type Star, clouds as heroClouds, stars as heroStars } from "@/lib/hero/sky";
 import { blendLook, dayOf, easeDay, type Look, looks, mixVec3 } from "@/lib/theme/atmosphere";
 import { readMode, subscribeMode } from "@/lib/theme/mode";
 
 const GLOW_PIXELS = 64;
 
-// One soft round glow, as a texture: the sprites of the stars, the clouds and the islands' halos
-// tint it. It is freed with the scene.
+// One soft round glow, as a texture: the sprites of the stars and the clouds tint it. It is freed with the scene.
 export function useGlowTexture(): Texture {
   const glow = useMemo(() => {
     const texture = new DataTexture(
@@ -144,10 +141,9 @@ export function SceneLights({ dayRef, ambient, sun, sunPositions }: SceneLightsP
 
 type SkyProps = { dayRef: RefObject<number>; glow: Texture };
 
-// The night sky: points of light, by default the hero's, placed by the picture's own data
-// (lib/hero/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
+// The night sky: points of light (lib/game/sky.ts), fading out as the day comes. Each star's brightness is its colour. They are
 // the sky, so the scene's fog does not touch them.
-export function Stars({ dayRef, glow, field = heroStars }: SkyProps & { field?: readonly Star[] }) {
+function Stars({ dayRef, glow, field }: SkyProps & { field: readonly Star[] }) {
   const groupRef = useRef<Group>(null);
   const materialRef = useRef<PointsMaterial>(null);
   const dpr = useThree((state) => state.viewport.dpr);
@@ -187,13 +183,8 @@ export function Stars({ dayRef, glow, field = heroStars }: SkyProps & { field?: 
   );
 }
 
-// The day's clouds: soft warm puffs, by default the hero's, behind the islands, fading in as the
-// day comes.
-export function Clouds({
-  dayRef,
-  glow,
-  field = heroClouds,
-}: SkyProps & { field?: readonly Cloud[] }) {
+// The day's clouds: soft warm puffs behind the islands, fading in as the day comes.
+function Clouds({ dayRef, glow, field }: SkyProps & { field: readonly Cloud[] }) {
   const groupRef = useRef<Group>(null);
 
   useLook(dayRef, (look) => {

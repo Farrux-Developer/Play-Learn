@@ -331,41 +331,25 @@ test.describe("the fonts", () => {
 });
 
 test.describe("numbers", () => {
-  const saved = (lessons: number) => ({
-    state: {
-      completedTasks: {},
-      completedLessons: Object.fromEntries(
-        Array.from({ length: lessons }, (_, index) => [
-          `lesson-${String(index)}`,
-          "2026-12-05T10:00:00.000Z",
-        ]),
-      ),
-      passedQuizzes: {},
-      perfectQuizzes: {},
-      completedGameLevels: {},
-      activeDays: ["2026-12-05"],
-      ownerId: null,
-    },
-    version: 1,
-  });
-
-  // 25 lessons are 1250 XP. English and Russian group the digits, each in its own way. Uzbek
-  // gets the digits alone: Chrome has no Uzbek data for Intl (tests/app/i18n.test.ts).
+  // The cache stage of Server Dispatcher, as it starts, asks the database for every request: its
+  // answers take 4850 ms on average, a number its verdict writes with ICU. English and Russian
+  // group the digits, each in its own way. Uzbek gets the digits alone: Chrome has no Uzbek data
+  // for Intl (tests/app/i18n.test.ts).
   for (const [locale, text] of [
-    ["en", "1,250 XP"],
-    ["ru", "1\u00a0250 XP"],
-    ["uz", "1250 XP"],
+    ["en", "4,850 ms"],
+    ["ru", "4\u00a0850 мс"],
+    ["uz", "4850 ms"],
   ] as const) {
     test(`are written the way ${locale} writes them`, async ({ page }) => {
-      await page.addInitScript(
-        (value) => {
-          window.localStorage.setItem("play-learn:progress", value);
-        },
-        JSON.stringify(saved(25)),
-      );
-      await page.goto(inLanguage(locale, "/tracks"));
+      await page.goto(inLanguage(locale, "/game/backend?stage=2"));
+      const stage = page.getByTestId("game-stage");
+      await expect(stage).toHaveAttribute("data-stage", "2");
+      await expect(stage.getByTestId("server-room")).toBeVisible({ timeout: 20_000 });
+      await page
+        .getByRole("button", { name: messages[locale].Game.host.check, exact: true })
+        .click();
 
-      await expect(page.getByRole("banner").getByText(text, { exact: true })).toBeVisible();
+      await expect(page.getByTestId("game-verdict")).toContainText(text, { timeout: 10_000 });
     });
   }
 });

@@ -7,10 +7,11 @@ learning world: a map of floating islands, one level each. On a level, a small l
 explains the idea in a few short lines, and the learner then builds the way to the next island.
 They arrange HTML blocks into a bridge, shape a platform with CSS, or place planks with
 JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
-reference: theory, tasks the browser checks on the spot, and a quiz. Everything earns XP, levels
-and day streaks. Each direction also has an island with a game of its own, chosen in a carousel of
-live 3D previews: on the Web island, World Builder, the learner builds a little world of HTML and
-CSS until it matches a dashed sketch, and the boss is a broken layout to fix against the clock; on
+reference: theory, tasks the browser checks on the spot, and a quiz. There are no points: no XP,
+no levels of the learner, no streaks and no sound; the site keeps what is done. Each direction
+also has an island with a game of its own, chosen in a carousel of live 3D previews: on the Web island, Coder City, the learner builds a grey low-poly city and brings
+it to life with real HTML, CSS and JavaScript over sixteen missions, and the boss, the Chaos Troll,
+breaks the layout every 20 seconds until the CSS holds; on
 the AI island, Neuro-Pet Trainer, they teach a real little neural network to tell ripe fruit from
 unripe, and the boss is overfitting; on the Backend island, Server Dispatcher, they write the
 JavaScript a small server room runs on, routing, a cache and a load balancer, and the boss is a DDoS
@@ -21,11 +22,9 @@ coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
-![The home page: four floating islands, one for each track, above the learner's progress](docs/screenshots/home.webp)
-
 - **Learning by doing.** The Web world has five levels: the skeleton of a page, styles, layout,
   variables and loops. Each has a mentor, one to three challenges and three hints that ask
-  questions instead of giving the answer; the third costs XP. Blocks can be dragged, or moved
+  questions instead of giving the answer, all three free. Blocks can be dragged, or moved
   with the keyboard alone, and every move is announced to screen readers.
 - **A whole reference.** Four tracks (Web, AI and machine learning, Backend, Game Development) of
   three modules and five lessons each: 60 lessons, 208 tasks and 300 quiz questions.
@@ -48,14 +47,6 @@ coded.
 
 ## Screenshots
 
-| A lesson: the task, an editor, a live preview and the checks        | World Builder's boss: a broken layout to fix against the clock               |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ![A solved CSS task with its preview](docs/screenshots/lesson.webp) | ![The boss stage, its clock and three bugs](docs/screenshots/game-boss.webp) |
-
-| A track with three lessons passed                    | World Builder: the world, its dashed sketch and the mentor                       |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| ![The Web track's page](docs/screenshots/track.webp) | ![A world, its dashed sketch and the mentor's beats](docs/screenshots/game.webp) |
-
 Neuro-Pet Trainer's boss, Overfitting: the pet judges 39 of its 40 examples right but only 71 of 100
 new fruit, because it learned the examples by heart.
 
@@ -71,8 +62,6 @@ Physics Lab's third stage, Frame rate, a moment into a run: three robots run the
 but land at 4.1, 2.0 and 1.0 seconds; multiplied by `dt`, all three land together.
 
 ![The lab: platforms, the beam, the flag and three robots at three frame rates](docs/screenshots/game-physics.webp)
-
-![On a phone: the catalog, a quiz, and World Builder](docs/screenshots/phones.webp)
 
 ## Run it
 
@@ -178,12 +167,11 @@ and what a check looks for are in it too. A test holds the trees together: the s
 answers and checks. Progress is saved by id, so it is the same in every language.
 
 **Progress is facts, never totals.** The store keeps what happened and when it first happened:
-this task was solved, this quiz was passed, this level was won, this hint was paid for, this day
-was active. XP, levels
-and streaks are pure functions of those facts (`lib/progress/`). Facts only ever grow, so two
+this task was solved, this quiz was passed, this level was won. Nothing is added up into points:
+the site shows what is done, out of what there is (`lib/progress/`). Facts only ever grow, so two
 devices merge by set union and there is no conflict to resolve; the database accordingly allows
-inserts and reads but no updates. A view repeats the XP arithmetic in SQL, and a test fails when
-the two drift apart.
+inserts and reads but no updates. The signed-in card counts the account's own facts by kind, with
+no arithmetic of its own.
 
 **Learners' code runs where the learner is.** One long-lived worker holds esbuild-wasm and
 compiles; each run gets a fresh worker that is terminated afterwards, which is also what stops an
@@ -205,10 +193,11 @@ after a lost context, the picture simply stays. The islands' lobby shows the fou
 pictures first, then as live previews on a single canvas under the same start rule as the hero.
 Each island's game is a chunk of its own, behind one small contract (`lib/games/module.ts`); it
 starts loading when the pointer reaches "Play", and its page is readable as a syllabus without
-JavaScript. World Builder needs no 3D at all: its world is a sandboxed frame without scripts, and
-its check measures the learner's page against the solution's, piece by piece, with a tolerance of
-3 px. The world holds no text, so fonts cannot move it, and a browser test gets the same answers at
-four pixel densities in both themes. Neuro-Pet Trainer's network is under 200 lines of its own, with
+JavaScript. Coder City judges the learner's own page, never a copy of the solution: it draws the page
+in a sandboxed frame without scripts, measures it, and checks rules (what stands where, in which
+order, painted how, in a row, a grid or a narrower plot), so different solutions pass. The same
+measurements become the city: an SVG picture first, then one canvas of instanced low-poly pieces
+with bloom and tilt-shift that degrade on a slow device and stay off under reduced motion. Neuro-Pet Trainer's network is under 200 lines of its own, with
 no library: it trains in a Web Worker from seeded weights, so every device, and every test, sees
 the same pet. Server Dispatcher runs the learner's own JavaScript in a locked-down Web Worker that is
 stopped after 5 seconds, over traffic generated from a seed, so a run gives the same numbers
@@ -284,7 +273,7 @@ npm run test:e2e    # 500+ browser tests against a production build
 CI adds two jobs that need more than a laptop usually has ready:
 
 - **Sign-in, end to end.** A local Supabase is started in the job, and a new learner registers by
-  magic link, finishes a lesson, signs in from a second browser and finds the same XP there. To
+  magic link, finishes a lesson, signs in from a second browser and finds the same lesson done there. To
   run it yourself, start Docker and follow "Commands" in `CLAUDE.md`.
 - **Lighthouse on every page.** All 67 pages of the sitemap, on the mobile preset, five runs
   each. In the two runs before this was written every page scored between 91 and 98 for
@@ -313,7 +302,7 @@ The site is a standard Next.js application and deploys to Vercel as it is. For s
 environment and add the site's `/tracks` address to Supabase's redirect URLs. When a release
 brings a migration, apply it to the database first: the database checks the kind of every fact it
 is sent, and would refuse one it does not know yet. The learning worlds brought
-`20261207000000_world_levels.sql`, for won levels and paid hints.
+`20261207000000_world_levels.sql`, for won levels and the hints that were paid for at the time.
 
 ## Limits, stated plainly
 

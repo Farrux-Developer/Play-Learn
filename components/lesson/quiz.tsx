@@ -1,16 +1,15 @@
 "use client";
 
-import { CircleCheck, CircleX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
+import { StatusShape } from "@/components/games/status-shape";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 import type { QuizQuestion } from "@/content/schema";
 import { type QuizResult, scoreQuiz, shuffledIndexes } from "@/lib/checks/answers";
 import { type LessonRef, QUIZ_PASS_SCORE, isQuizPassed } from "@/lib/progress/rules";
-import { PERFECT_QUIZ_BONUS } from "@/lib/progress/xp";
 import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/store/progress-store";
 
@@ -28,7 +27,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
   // The score, and what it means for the lesson.
   const verdict = (score: QuizResult) => {
     let outcome = t("failed", { needed: Math.ceil(score.total * QUIZ_PASS_SCORE) });
-    if (score.correct === score.total) outcome = t("perfect", { bonus: PERFECT_QUIZ_BONUS });
+    if (score.correct === score.total) outcome = t("perfect");
     else if (isQuizPassed(score)) outcome = t("passed");
 
     return `${t("score", { correct: score.correct, total: score.total })} ${outcome}`;
@@ -58,8 +57,10 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
             aria-labelledby={promptId}
             className={cn(cardVariants(), "min-w-0")}
           >
-            <div id={promptId} className="mb-3 flex gap-2 font-medium">
-              <span>{index + 1}.</span>
+            <div id={promptId} className="mb-3 flex gap-3 font-medium">
+              <span className="pt-1 text-label text-muted-foreground tabular-nums">
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <div className="min-w-0">
                 <RichText text={question.prompt} />
               </div>
@@ -83,11 +84,7 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
             </div>
             {result !== undefined && (
               <div className="mt-3 flex items-start gap-2 text-sm">
-                {isRight ? (
-                  <CircleCheck aria-hidden="true" className="mt-1 size-4 shrink-0 text-success" />
-                ) : (
-                  <CircleX aria-hidden="true" className="mt-1 size-4 shrink-0 text-destructive" />
-                )}
+                <StatusShape status={isRight ? "ok" : "error"} className="mt-1.5" />
                 <div className="min-w-0">
                   <p className="font-medium">{isRight ? t("right") : t("wrong")}</p>
                   <RichText text={question.explanation} />
@@ -97,8 +94,13 @@ export function Quiz({ lesson, quiz }: { lesson: LessonRef; quiz: QuizQuestion[]
           </div>
         );
       })}
-      <p role="status" className="font-medium empty:hidden">
-        {result && verdict(result)}
+      <p role="status" className="flex items-start gap-2 font-medium empty:hidden">
+        {result && (
+          <>
+            <StatusShape status={isQuizPassed(result) ? "ok" : "check"} className="mt-1.5" />
+            {verdict(result)}
+          </>
+        )}
       </p>
       <div>
         {result === undefined ? (

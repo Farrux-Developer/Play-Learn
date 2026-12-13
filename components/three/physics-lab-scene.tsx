@@ -4,6 +4,7 @@ import { Canvas, type CanvasProps, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
 import { BufferGeometry, DoubleSide, Line, LineDashedMaterial, Shape, Vector3 } from "three";
 import { assign } from "@/components/three/code-islands/mutate";
+import { useThemeMode } from "@/hooks/use-theme-mode";
 import { islandColors, neutrals, palette } from "@/lib/design-tokens";
 import { type Course, HALF_WIDTH, HEIGHT, type Run } from "@/lib/games/game-dev/physics";
 import {
@@ -109,7 +110,7 @@ function Flag({ course }: { course: Course }) {
 
 // The robots of a stage that runs at several rates, by rate, as in the picture.
 const robotColors: Readonly<Record<number, string>> = {
-  30: palette.secondary,
+  30: islandColors.ai.top,
   60: palette.primary,
   120: islandColors.backend.top,
 };
@@ -186,6 +187,9 @@ export type PhysicsLabSceneProps = {
 
 export function PhysicsLabScene({ course, runs, time, frameloop, onReady }: PhysicsLabSceneProps) {
   const { position } = lens;
+  // The beams in the page's ink, as the picture draws them: the night's bone, or by day the night's
+  // page, which is the day's lapis ink to the eye. The canvas is clear over `muted`.
+  const beamInk = useThemeMode() === "light" ? neutrals.background : neutrals.foreground;
   const robots =
     runs.length === 0
       ? [{ ...course.start, rate: 60 }]
@@ -224,8 +228,8 @@ export function PhysicsLabScene({ course, runs, time, frameloop, onReady }: Phys
           right={beam.right}
           bottom={beam.bottom}
           top={beam.top}
-          side={palette.secondary}
-          lid={palette.secondary}
+          side={beamInk}
+          lid={beamInk}
         />
       ))}
       <Flag course={course} />

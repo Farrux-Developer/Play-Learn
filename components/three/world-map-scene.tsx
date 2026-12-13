@@ -14,21 +14,23 @@ import {
   useGlowTexture,
   useLook,
 } from "@/components/three/atmosphere";
-import { palette } from "@/lib/design-tokens";
-import { createRockGeometry } from "@/lib/hero/island-geometry";
+import { islandColors, palette } from "@/lib/design-tokens";
+import type { IslandSlug } from "@/lib/game/islands";
+import { createRockGeometry } from "@/components/three/rock-geometry";
 import type { Vec3 } from "@/lib/hero/layout";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
 import { glowAt } from "@/lib/theme/atmosphere";
 import { type LevelState, worldMap } from "@/lib/world/map";
 
-const GRASS = "#4d7c0f";
-const ROCK = "#64748b";
-const DIM = "#94a3b8";
+// A level not taken yet: a quiet warm grey, near the night's muted text.
+const DIM = "#9b968b";
 // World units per second that the dashes of a path travel.
 const FLOW_SPEED = 0.25;
 
+// Gilt once won (the active state is gilt), the glazed key's bone for the level to take next, as
+// the still picture draws them (components/world/world-map-picture.tsx).
 const beaconColor: Record<LevelState, string> = {
-  won: palette.success,
+  won: palette.gilt,
   next: palette.primary,
   open: DIM,
 };
@@ -38,12 +40,14 @@ function MapIsland({
   radius,
   seed,
   state,
+  paint,
   dayRef,
 }: {
   position: Vec3;
   radius: number;
   seed: number;
   state: LevelState;
+  paint: (typeof islandColors)[IslandSlug];
   dayRef: RefObject<number>;
 }) {
   const rock = useMemo(() => createRockGeometry(seed), [seed]);
@@ -80,11 +84,11 @@ function MapIsland({
   return (
     <group position={position}>
       <mesh geometry={rock} scale={[scale, scale, scale]}>
-        <meshStandardMaterial color={ROCK} flatShading />
+        <meshStandardMaterial color={paint.side} flatShading />
       </mesh>
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[radius * 0.92, 7]} />
-        <meshStandardMaterial color={GRASS} flatShading />
+        <meshStandardMaterial color={paint.top} flatShading />
       </mesh>
       <group ref={beacon} position={[0, 0.75, 0]}>
         <mesh scale={state === "next" ? 1.3 : 1}>
@@ -118,7 +122,7 @@ function MapPath({ points, isLit }: { points: Vec3[]; isLit: boolean }) {
     <Line
       ref={dashes}
       points={points}
-      color={isLit ? palette.success : DIM}
+      color={isLit ? palette.gilt : DIM}
       lineWidth={isLit ? 2.5 : 1.5}
       transparent
       opacity={isLit ? 1 : 0.6}
@@ -131,6 +135,8 @@ function MapPath({ points, isLit }: { points: Vec3[]; isLit: boolean }) {
 
 type WorldMapSceneProps = {
   states: readonly LevelState[];
+  // The world's direction, whose island's colours paint the islands.
+  direction: IslandSlug;
   // "demand" while the scene is out of view: it then draws only when something changes.
   frameloop: NonNullable<CanvasProps["frameloop"]>;
   onReady: () => void;
@@ -138,8 +144,9 @@ type WorldMapSceneProps = {
 
 // A world's map as a scene: a chain of islands, one per level, joined by paths, with a beacon
 // over each that shows the level's state. Decoration only: the list under it is the navigation.
-export function WorldMapScene({ states, frameloop, onReady }: WorldMapSceneProps) {
+export function WorldMapScene({ states, direction, frameloop, onReady }: WorldMapSceneProps) {
   const dayRef = useDayRef();
+  const paint = islandColors[direction];
   const glow = useGlowTexture();
   const plan = worldMap(states.length);
 
@@ -172,6 +179,7 @@ export function WorldMapScene({ states, frameloop, onReady }: WorldMapSceneProps
           radius={plan.radius}
           seed={7 + index * 13}
           state={states[index] ?? "open"}
+          paint={paint}
           dayRef={dayRef}
         />
       ))}

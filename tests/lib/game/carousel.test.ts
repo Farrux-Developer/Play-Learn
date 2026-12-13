@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { islandOrder } from "@/lib/game/islands";
+import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 import {
   LOCK_ISLANDS,
   type Motion,
@@ -14,12 +14,13 @@ import {
   stepSpring,
   summaryOf,
 } from "@/lib/game/carousel";
-import { gameLevelId } from "@/lib/game/ids";
+import { bossIdOf, islandStages, stageIdsOf } from "@/lib/game/stages";
 
-const won = (...entries: [island: string, stage: number, day: number][]) =>
+// Stages won, by island and number (Coder City's missions on the Web island), or the island's boss.
+const won = (...entries: [island: IslandSlug, stage: number | "boss", day: number][]) =>
   Object.fromEntries(
     entries.map(([island, stage, day]) => [
-      gameLevelId(island, stage),
+      stage === "boss" ? bossIdOf(island) : stageIdsOf(island)[stage - 1],
       `2026-12-${String(day).padStart(2, "0")}T10:00:00.000Z`,
     ]),
   );
@@ -90,20 +91,40 @@ describe("the motion", () => {
 });
 
 describe("the info panel", () => {
-  it("counts an island's stages won and their XP", () => {
+  it("counts an island's stages won", () => {
     expect(summaryOf({}, "ai")).toEqual({
       stagesWon: 0,
-      xp: 0,
+      total: 4,
       isBeaten: false,
       lockedBy: undefined,
     });
     expect(summaryOf(won(["ai", 1, 1], ["ai", 2, 2]), "ai")).toMatchObject({
       stagesWon: 2,
-      xp: 80,
       isBeaten: false,
     });
     expect(summaryOf(won(["ai", 3, 1]), "ai").isBeaten).toBe(false);
-    expect(summaryOf(won(["ai", 4, 1]), "ai").isBeaten).toBe(true);
+    expect(summaryOf(won(["ai", "boss", 1]), "ai").isBeaten).toBe(true);
+  });
+
+  it("counts Coder City's missions on the Web island", () => {
+    expect(summaryOf(won(["web", 1, 1], ["web", 2, 1]), "web")).toEqual({
+      stagesWon: 2,
+      total: 16,
+      isBeaten: false,
+      lockedBy: undefined,
+    });
+    expect(summaryOf(won(["web", 15, 1]), "web").isBeaten).toBe(false);
+    expect(summaryOf(won(["web", "boss", 1]), "web").isBeaten).toBe(true);
+  });
+
+  it("counts every island's stages as lib/game/stages.ts names them", () => {
+    for (const island of islandOrder) {
+      const { ids, boss } = islandStages[island];
+      const all = Object.fromEntries(ids.map((id) => [id, "2026-12-11T10:00:00.000Z"]));
+      expect(summaryOf({}, island).total).toBe(ids.length);
+      expect(summaryOf(all, island)).toMatchObject({ stagesWon: ids.length, isBeaten: true });
+      expect(summaryOf({ [boss]: "2026-12-11T10:00:00.000Z" }, island).isBeaten).toBe(true);
+    }
   });
 
   it("has a difficulty and a time for every island", () => {
@@ -120,8 +141,8 @@ describe("locks", () => {
   it("when switched on, open each island with the boss of the one before it", () => {
     expect(lockedBy({}, "web", true)).toBeUndefined();
     expect(lockedBy({}, "ai", true)).toBe("web");
-    expect(lockedBy(won(["web", 4, 1]), "ai", true)).toBeUndefined();
-    expect(lockedBy(won(["web", 4, 1]), "backend", true)).toBe("ai");
+    expect(lockedBy(won(["web", "boss", 1]), "ai", true)).toBeUndefined();
+    expect(lockedBy(won(["web", "boss", 1]), "backend", true)).toBe("ai");
   });
 });
 
@@ -135,9 +156,16 @@ describe("the recommended island", () => {
   });
 
   it("moves on to the first island whose boss stands, and is none when all are beaten", () => {
-    expect(recommendedIsland(won(["web", 4, 1]))).toBe("ai");
-    expect(recommendedIsland(won(["web", 4, 1], ["ai", 4, 2], ["backend", 4, 3]))).toBe("game-dev");
-    const all = won(["web", 4, 1], ["ai", 4, 2], ["backend", 4, 3], ["game-dev", 4, 4]);
+    expect(recommendedIsland(won(["web", "boss", 1]))).toBe("ai");
+    expect(
+      recommendedIsland(won(["web", "boss", 1], ["ai", "boss", 2], ["backend", "boss", 3])),
+    ).toBe("game-dev");
+    const all = won(
+      ["web", "boss", 1],
+      ["ai", "boss", 2],
+      ["backend", "boss", 3],
+      ["game-dev", "boss", 4],
+    );
     expect(recommendedIsland(all)).toBeUndefined();
   });
 
@@ -148,11 +176,23 @@ describe("the recommended island", () => {
 
 describe("the stage that Play starts", () => {
   it("is the first unfinished one, and none when all are won", () => {
-    expect(firstUnfinishedStage({}, "web")).toBe(1);
-    expect(firstUnfinishedStage(won(["web", 1, 1]), "web")).toBe(2);
-    expect(firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1], ["web", 3, 1]), "web")).toBe(4);
+    expect(firstUnfinishedStage({}, "ai")).toBe(1);
+    expect(firstUnfinishedStage(won(["ai", 1, 1]), "ai")).toBe(2);
+    expect(firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1]), "ai")).toBe(4);
     expect(
-      firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1], ["web", 3, 1], ["web", 4, 1]), "web"),
+      firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1], ["ai", "boss", 1]), "ai"),
     ).toBe(undefined);
+  });
+
+  it("is a mission of Coder City on the Web island", () => {
+    expect(firstUnfinishedStage(won(["web", 1, 1], ["web", 2, 1]), "web")).toBe(3);
+    const all = won(
+      ...Array.from({ length: 16 }, (_, index): [IslandSlug, number, number] => [
+        "web",
+        index + 1,
+        1,
+      ]),
+    );
+    expect(firstUnfinishedStage(all, "web")).toBe(undefined);
   });
 });

@@ -15,7 +15,14 @@ import { worldNamespaces } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/alternates";
 import { findLessonById, lessonPath } from "@/lib/tracks";
-import { PLAY_PATH, findLevel, findWorld, levelPath, worldPath } from "@/lib/worlds";
+import {
+  PLAY_PATH,
+  findLevel,
+  findWorld,
+  levelPath,
+  worldDirection,
+  worldPath,
+} from "@/lib/worlds";
 
 // Every language has the same levels, so one language's list names them all.
 export function generateStaticParams() {
@@ -59,7 +66,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
 
   return (
     <PageShell>
-      <PageHeader aurora>
+      <PageHeader folio={t("folio.level")} index={number}>
         <Breadcrumbs
           items={[
             { label: t("hubTitle"), href: PLAY_PATH },
@@ -77,7 +84,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
           <p>
             <CourseLink
               href={lessonPath(lesson.track, lesson.lesson)}
-              className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 hover:text-foreground"
+              className="inline-flex min-h-11 items-center gap-2 text-sm underline decoration-gilt underline-offset-4"
             >
               <BookOpen aria-hidden="true" className="size-4" />
               {t("reference", { title: lesson.lesson.title })}
@@ -90,6 +97,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
       <PageMessages namespaces={worldNamespaces}>
         <LevelPlayer
           level={level}
+          direction={worldDirection(world)}
           onward={
             next ? { title: next.title, href: levelPath(world, next) } : { href: worldPath(world) }
           }

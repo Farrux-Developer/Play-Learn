@@ -2,7 +2,39 @@
 // of the day that the islands float above. The camera looks down at them, so the sky is a sphere
 // round the camera, not a hemisphere: stars on all of it, clouds in a sea below the horizon. Both
 // are placed once by arithmetic, so that they are the same on every run.
-import type { Cloud, Star } from "@/lib/hero/sky";
+
+export type Star = {
+  position: [number, number, number];
+  // How large, beside the other stars.
+  size: number;
+  // 0 to 1.
+  brightness: number;
+};
+
+export type Cloud = {
+  position: [number, number, number];
+  // In scene units, at the cloud's own distance.
+  width: number;
+  height: number;
+  opacity: number;
+};
+
+// The pixels of a soft round glow, which the stars' and the clouds' sprites tint: white, fading
+// from opaque in the centre to nothing at the edge.
+export function createGlowPixels(size: number): Uint8Array<ArrayBuffer> {
+  const pixels = new Uint8Array(size * size * 4);
+  const centre = (size - 1) / 2;
+
+  for (let y = 0; y < size; y += 1) {
+    for (let x = 0; x < size; x += 1) {
+      const distance = Math.hypot(x - centre, y - centre) / centre;
+      const alpha = Math.max(0, 1 - distance);
+      pixels.set([255, 255, 255, Math.round(alpha * 255)], (y * size + x) * 4);
+    }
+  }
+
+  return pixels;
+}
 
 // How far from the camera the sky sits: beyond the farthest platform, inside the camera's far plane.
 export const DOME_RADIUS = 60;

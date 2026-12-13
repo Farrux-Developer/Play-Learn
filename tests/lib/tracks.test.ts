@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import { tracksIn } from "@/content";
 import { worldsIn } from "@/content/worlds";
 import type { Lesson, Track } from "@/content/schema";
-import type { World } from "@/content/world-schema";
 import {
-  courseXp,
   findLesson,
   findLessonById,
   findTrack,
@@ -119,17 +117,6 @@ describe("trackLessons and trackSummary", () => {
 
   it("counts what a track holds", () => {
     expect(trackSummary(web)).toEqual({ modules: 2, lessons: 3, tasks: 3, minutes: 30 });
-  });
-});
-
-describe("courseXp", () => {
-  it("adds up everything the course can give", () => {
-    // Three lessons with one task each, 3 × (50 + 30 + 20), and the island's three stages and
-    // boss, 4 × 40.
-    expect(courseXp(tracks, [])).toBe(460);
-    // And a world of two levels, 2 × 60.
-    const world = { levels: [{}, {}] } as unknown as World;
-    expect(courseXp(tracks, [world])).toBe(580);
   });
 });
 

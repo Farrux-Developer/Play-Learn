@@ -6,6 +6,10 @@ learner learns by doing: no multiple choice. This document covers what the four 
 game, Web's World Builder. The other three follow it one at a time, each with its own section added
 here when it is built.
 
+On 2026-12-11 Coder City replaced World Builder as the Web island's game
+(`2026-12-11-coder-city-design.md`); its code and tests were removed, and the section below stays as
+the record of what it was.
+
 ## Intent
 
 The request, in short:
@@ -32,6 +36,8 @@ Technically:
 The order: Web whole, shown, then the others one at a time.
 
 ## Decisions the user made
+
+> Superseded on 2026-12-11: stages give no XP and every hint is free; the stage facts, the boss's crown and the migration stay (`2026-12-11-no-points-design.md`).
 
 1. **The boss is stage 4** (`quest-<island>-4`, 40 XP), and only the boss earns the island's
    crown. Stages 1 to 3 keep the ids they had, so a learner keeps the stages they won.

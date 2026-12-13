@@ -1,6 +1,5 @@
 "use client";
 
-import { celebrate } from "@/lib/celebrate";
 import { Crown, PartyPopper, RotateCcw } from "lucide-react";
 import { useLocale, useMessages, useTranslations } from "next-intl";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
@@ -19,9 +18,8 @@ import { Link } from "@/i18n/navigation";
 import { firstUnfinishedStage } from "@/lib/game/carousel";
 import { BOSS_LEVEL, GAME_LEVELS, gameLevelId } from "@/lib/game/ids";
 import { ANNOUNCED_SECONDS, openingStage } from "@/lib/games/clock";
-import { hintPrice, stageHintId, stageReward } from "@/lib/games/hints";
 import { type Evaluation, type GameModule, type MountContext, draftKey } from "@/lib/games/module";
-import type { GameIsland } from "@/lib/games/islands";
+import type { HostedIsland } from "@/lib/games/islands";
 import { loadGame } from "@/lib/games/registry";
 import { cn } from "@/lib/utils";
 import { useDraftStore } from "@/store/draft-store";
@@ -31,7 +29,7 @@ type Verdict =
   | { state: "idle" }
   | { state: "checking" }
   | { state: "wrong"; problems: Evaluation["problems"] }
-  | { state: "won"; xp: number; isFirst: boolean }
+  | { state: "won" }
   | { state: "timeUp" };
 
 const idle: Verdict = { state: "idle" };
@@ -44,7 +42,7 @@ function requestedStage(): string | null {
 }
 
 type GameHostProps = {
-  island: GameIsland;
+  island: HostedIsland;
   words: GameWords;
   bossName: string;
   // The still picture of the game's first stage, from the server: what shows, in the stage's own
@@ -53,17 +51,15 @@ type GameHostProps = {
 };
 
 // An island's game in play. The game itself, a chunk of its own, draws the inside of the stage;
-// around it the host keeps what every game shares: the HUD, the briefing, "Check", the hints and
-// their price, the boss's clock, the win and its XP.
+// around it the host keeps what every game shares: the HUD, the briefing, "Check", the hints, the
+// boss's clock and the win.
 export function GameHost({ island, words, bossName, picture }: GameHostProps) {
   const t = useTranslations("Game.host");
   const locale = useLocale();
   const messages = useMessages();
   const isHydrated = useHydrated(useProgressStore);
   const won = useProgressStore((state) => state.completedGameLevels);
-  const openedHints = useProgressStore((state) => state.openedHints);
   const winGameLevel = useProgressStore((state) => state.winGameLevel);
-  const openLastHint = useProgressStore((state) => state.openLastHint);
   const [game, setGame] = useState<GameModule>();
   const [hasFailed, setFailed] = useState(false);
   const [requested] = useState(requestedStage);
@@ -88,14 +84,12 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
       ? openingStage(requested, firstUnfinishedStage(won, island), GAME_LEVELS)
       : undefined);
   const levelId = gameLevelId(island, stage ?? 1);
-  const isWon = Object.hasOwn(won, levelId);
   const stageWords = words.stages[(stage ?? 1) - 1];
   const timeLimit = stage === undefined ? undefined : game?.stages.at(stage - 1)?.timeLimit;
   const isClockRunning =
     timeLimit !== undefined && hasClock && verdict.state !== "won" && verdict.state !== "timeUp";
   const secondsLeft =
     timeLimit !== undefined && hasClock ? Math.max(0, timeLimit - elapsed) : undefined;
-  const progressData = { completedGameLevels: won, openedHints };
 
   useEffect(() => {
     let isCurrent = true;
@@ -174,17 +168,13 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
         setVerdict({ state: "wrong", problems: result.problems });
         return;
       }
-      const state = useProgressStore.getState();
-      const isFirst = !Object.hasOwn(state.completedGameLevels, levelId);
-      const xp = isFirst ? stageReward(state, island, stage) : 0;
-      if (isFirst) winGameLevel(levelId);
-      celebrate();
-      setVerdict({ state: "won", xp, isFirst });
+      winGameLevel(levelId);
+      setVerdict({ state: "won" });
     } catch (error) {
       console.error(error);
       setVerdict({ state: "wrong", problems: [t("checkFailed")] });
     }
-  }, [game, stage, levelId, island, winGameLevel, t]);
+  }, [game, stage, levelId, winGameLevel, t]);
 
   useEffect(() => {
     check.current = () => {
@@ -233,13 +223,11 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
           stage={stage}
           won={(number) => Object.hasOwn(won, gameLevelId(island, number))}
           onStage={goTo}
-          reward={stageReward(progressData, island, stage)}
-          isWon={isWon}
           secondsLeft={secondsLeft}
           progress={progress}
         />
       ) : (
-        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-3xl" />
+        <Skeleton aria-hidden="true" className="h-[4.75rem] rounded-tile" />
       )}
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
         <section
@@ -319,19 +307,17 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
               </>
             )}
             {verdict.state === "won" && (
-              <div className="pop-in flex flex-col gap-3 rounded-2xl border border-success/50 bg-success/10 p-4 sm:p-5">
+              // The win moment: the verdict is laid like a tile (`tile-lay`, app/globals.css).
+              <div className="tile-lay flex flex-col gap-3 rounded-tile border border-success/50 bg-success/10 p-4 sm:p-5">
                 <p className="flex items-center gap-2 font-medium">
                   {isBoss ? (
-                    <Crown aria-hidden="true" className="icon-pop size-6 text-warning" />
+                    <Crown aria-hidden="true" className="size-6 text-warning" />
                   ) : (
-                    <PartyPopper aria-hidden="true" className="icon-pop size-6 text-success" />
+                    <PartyPopper aria-hidden="true" className="size-6 text-success" />
                   )}
                   {isBoss
                     ? t("bossBeaten", { boss: bossName })
                     : t("stageWon", { number: stage ?? 1 })}
-                </p>
-                <p className="text-sm">
-                  {verdict.isFirst ? t("xpWon", { xp: verdict.xp }) : t("xpAlready")}
                 </p>
                 {nextStage !== undefined ? (
                   <Button
@@ -363,12 +349,8 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
               key={`${String(stage)}-${String(round)}`}
               hints={[1, 2, 3].map((level) => game.hint(stage, level))}
               open={hintsOpen}
-              price={hintPrice(progressData, island, stage, 3)}
               onOpen={() => {
                 setHintsOpen((open) => open + 1);
-              }}
-              onPay={() => {
-                openLastHint(levelId, stageHintId(island, stage));
               }}
             />
           )}

@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type SyntheticEvent, useEffect, useRef, useState } from "react";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
+import { StatusShape } from "@/components/games/status-shape";
 import { Help } from "@/components/lesson/help";
 import { RichLine, RichText } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
@@ -81,7 +82,7 @@ function Typed({ task, onAnswer }: FieldProps & { task: InputTask | NumberTask }
             onAnswer(isRightNumber(task.answer, task.tolerance ?? 0, typed));
           } else onAnswer(isAcceptedText(task.accept, typed));
         }}
-        className="min-h-11 w-full max-w-sm rounded-2xl border border-input bg-background px-4 text-base"
+        className="min-h-11 w-full max-w-sm rounded-tile border border-input bg-background px-4 text-base"
       />
     </label>
   );
@@ -131,7 +132,7 @@ function Ordering({ task, onAnswer }: FieldProps & { task: OrderTask }) {
         {order.map((item, position) => (
           <li
             key={item}
-            className="flex items-center gap-2 rounded-2xl border bg-background py-1 pr-1 pl-4"
+            className="flex items-center gap-2 rounded-tile border bg-background py-1 pr-1 pl-4"
           >
             <span className="w-5 shrink-0 text-sm text-muted-foreground">{position + 1}.</span>
             <span className="min-w-0 flex-1">
@@ -208,12 +209,20 @@ export function AnswerTaskBody({ task, onSolve }: { task: AnswerTask; onSolve: (
       </form>
       <div role="status" className="empty:hidden">
         {verdict === true && (
-          <div className="rounded-2xl border border-success/40 bg-success/10 p-4">
-            <p className="font-medium text-success">{t("right")}</p>
+          <div className="flex flex-col gap-2 rounded-tile border border-success/40 p-4">
+            <p className="flex items-center gap-2 font-medium">
+              <StatusShape status="ok" />
+              {t("right")}
+            </p>
             <RichText text={task.explanation} />
           </div>
         )}
-        {verdict === false && <p className="font-medium text-warning">{t("wrong")}</p>}
+        {verdict === false && (
+          <p className="flex items-start gap-2 font-medium">
+            <StatusShape status="check" className="mt-1.5" />
+            {t("wrong")}
+          </p>
+        )}
       </div>
       <Help hints={task.hints} />
     </div>

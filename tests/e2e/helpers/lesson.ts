@@ -43,7 +43,7 @@ export async function solveTasks(page: Page, lesson: Lesson): Promise<void> {
 
     await card.getByRole("button", { name: "Проверить", exact: true }).click();
     // A code check starts its compiler on the first press, which takes a while.
-    await expect(card.getByText(/^Решено/)).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText("Решено", { exact: true })).toBeVisible({ timeout: 30_000 });
   }
 }
 
@@ -63,5 +63,5 @@ export async function passQuiz(page: Page, lesson: Lesson): Promise<void> {
   }
   await quiz.getByRole("button", { name: `Проверить ответы (${total} из ${total})` }).click();
 
-  await expect(quiz.getByRole("status")).toContainText("Без единой ошибки");
+  await expect(quiz.getByRole("status")).toContainText("Без единой ошибки — отлично!");
 }

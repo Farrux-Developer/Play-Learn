@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { difficulties } from "@/content/schema";
-import { directionIds } from "@/lib/content";
+import { landmarkIds } from "@/lib/landmarks/tones";
 import { trackLessons } from "@/lib/tracks";
 import { courses, summaryHeading } from "@/tests/content/courses";
 
@@ -19,7 +19,7 @@ describe.each(courses)("the course in $locale", ({ locale, tracks, folder, modul
 
   describe("tracks", () => {
     it("are the four directions", () => {
-      expect(tracks.map((track) => track.slug)).toEqual(directionIds);
+      expect(tracks.map((track) => track.slug)).toEqual(landmarkIds);
       for (const track of tracks) expect(track.title.length, track.slug).toBeGreaterThan(5);
     });
 

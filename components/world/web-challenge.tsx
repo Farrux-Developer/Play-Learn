@@ -70,7 +70,7 @@ export function WebChallengeBody({
   return (
     <div className="flex flex-col gap-4">
       {challenge.starter[fixed] !== "" && (
-        <details className="rounded-lg border bg-background p-3">
+        <details className="rounded-sm border bg-background p-3">
           <summary className="cursor-pointer text-sm font-medium">
             {fixed === "html" ? t("fixedHtml") : t("fixedCss")}
           </summary>

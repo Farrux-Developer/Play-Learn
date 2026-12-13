@@ -6,6 +6,7 @@ import {
   findWorld,
   levelForLesson,
   levelPath,
+  worldDirection,
   worldPath,
   worldPaths,
 } from "@/lib/worlds";
@@ -49,6 +50,17 @@ describe("world lookups", () => {
     expect(findLevel(web, "skeleton")?.previous).toBeUndefined();
     expect(findLevel(web, "loops")?.next).toBeUndefined();
     expect(findLevel(web, "nope")).toBeUndefined();
+  });
+});
+
+describe("a world's direction", () => {
+  it("is its track's island, whose colours paint its map and levels", () => {
+    expect(worldDirection(web)).toBe("web");
+    expect(worldDirection({ id: "game-dev" })).toBe("game-dev");
+  });
+
+  it("is the Web's for a world of no direction", () => {
+    expect(worldDirection({ id: "nope" })).toBe("web");
   });
 });
 

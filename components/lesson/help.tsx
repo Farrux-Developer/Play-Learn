@@ -12,7 +12,8 @@ type HelpProps = {
   canSeeSolution?: boolean;
 };
 
-// Hints, shown one at a time, and the solution as a last resort.
+// Hints, shown one at a time, and the solution as a last resort. A hint is no warning, so it is an
+// inset in muted with its number as a label, not a status's tint.
 export function Help({ hints = [], solution = [], canSeeSolution = false }: HelpProps) {
   const t = useTranslations("Lesson.help");
   const [shownHints, setShownHints] = useState(0);
@@ -40,9 +41,9 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               key={index}
               ref={index === shownHints - 1 ? newestHint : undefined}
               tabIndex={-1}
-              className="rounded-2xl border border-warning/40 bg-warning/10 p-4"
+              className="rounded-tile border bg-muted p-4"
             >
-              <p className="text-xs font-medium text-muted-foreground">
+              <p className="mb-1 text-label text-muted-foreground uppercase tabular-nums">
                 {t("hint", { number: index + 1 })}
               </p>
               <RichText text={hint} />
@@ -85,7 +86,7 @@ export function Help({ hints = [], solution = [], canSeeSolution = false }: Help
               <p className="text-xs font-medium text-muted-foreground">{label}</p>
               <pre
                 tabIndex={0}
-                className="mt-1 overflow-x-auto rounded-2xl border bg-background p-4 text-sm leading-6"
+                className="mt-1 overflow-x-auto rounded-tile border bg-background p-4 text-sm leading-6"
               >
                 <code>{code}</code>
               </pre>

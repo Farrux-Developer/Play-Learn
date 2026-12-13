@@ -3,13 +3,11 @@ import { emptyProgress, mergeProgress, parseProgress, sameProgress } from "@/lib
 import {
   QUIZ_PASS_SCORE,
   lessonStatus,
-  openLastHint,
   solveTask,
   submitQuiz,
   winGameLevel,
   winWorldLevel,
 } from "@/lib/progress/rules";
-import { totalXp } from "@/lib/progress/xp";
 
 const lesson = { id: "lesson", taskIds: ["t1", "t2", "t3"] };
 const monday = new Date(2026, 11, 7, 12, 0);
@@ -21,10 +19,9 @@ describe("solveTask", () => {
 
     expect(data.completedTasks).toEqual({ t1: monday.toISOString() });
     expect(data.activeDays).toEqual(["2026-12-07"]);
-    expect(totalXp(data)).toBe(20);
   });
 
-  it("rewards a task once, and keeps the first time", () => {
+  it("records a task once, and keeps the first time", () => {
     const once = solveTask(emptyProgress(), lesson, "t1", monday);
     const twice = solveTask(once, lesson, "t1", tuesday);
 
@@ -61,12 +58,12 @@ describe("submitQuiz", () => {
     expect(submitQuiz(data, lesson, { correct: 3, total: 5 }, monday)).toBe(data);
   });
 
-  it("pays the flawless bonus once, also after an earlier passing attempt", () => {
+  it("records a flawless quiz once, also after an earlier passing attempt", () => {
     const passed = submitQuiz(emptyProgress(), lesson, { correct: 4, total: 5 }, monday);
     const perfect = submitQuiz(passed, lesson, { correct: 5, total: 5 }, tuesday);
     const again = submitQuiz(perfect, lesson, { correct: 5, total: 5 }, tuesday);
 
-    expect(totalXp(perfect)).toBe(30);
+    expect(perfect.perfectQuizzes.lesson).toBe(tuesday.toISOString());
     expect(perfect.passedQuizzes.lesson).toBe(monday.toISOString());
     expect(perfect.activeDays).toEqual(["2026-12-07", "2026-12-08"]);
     expect(again).toBe(perfect);
@@ -83,7 +80,7 @@ describe("lesson completion", () => {
     data = solveTask(data, lesson, "t3", tuesday);
 
     expect(data.completedLessons).toEqual({ lesson: tuesday.toISOString() });
-    expect(totalXp(data)).toBe(50 + 3 * 20 + 30);
+    expect(Object.keys(data.completedTasks)).toEqual(["t1", "t2", "t3"]);
   });
 
   it("happens when the last requirement is met by the quiz", () => {
@@ -93,7 +90,7 @@ describe("lesson completion", () => {
     data = submitQuiz(data, lesson, { correct: 4, total: 5 }, tuesday);
 
     expect(data.completedLessons).toEqual({ lesson: tuesday.toISOString() });
-    expect(totalXp(data)).toBe(50 + 3 * 20);
+    expect(data.perfectQuizzes).toEqual({});
   });
 });
 
@@ -103,10 +100,9 @@ describe("winGameLevel", () => {
 
     expect(data.completedGameLevels).toEqual({ "quest-web-1": monday.toISOString() });
     expect(data.activeDays).toEqual(["2026-12-07"]);
-    expect(totalXp(data)).toBe(40);
   });
 
-  it("rewards a level once, however often it is won", () => {
+  it("records a level once, however often it is won", () => {
     const once = winGameLevel(emptyProgress(), "quest-web-1", monday);
 
     expect(winGameLevel(once, "quest-web-1", tuesday)).toBe(once);
@@ -218,28 +214,8 @@ describe("winWorldLevel", () => {
   });
 });
 
-describe("openLastHint", () => {
-  it("records the hint without marking the day", () => {
-    const next = openLastHint(
-      emptyProgress(),
-      "world-web-skeleton",
-      "world-web-skeleton-1",
-      monday,
-    );
-
-    expect(next.openedHints).toEqual({ "world-web-skeleton-1": monday.toISOString() });
-    expect(next.activeDays).toEqual([]);
-  });
-
-  it("records nothing on a level already won, and nothing twice", () => {
-    const won = winWorldLevel(emptyProgress(), "world-web-skeleton", monday);
-    const opened = openLastHint(emptyProgress(), "world-web-styles", "world-web-styles-1", monday);
-
-    expect(openLastHint(won, "world-web-skeleton", "world-web-skeleton-1", tuesday)).toBe(won);
-    expect(openLastHint(opened, "world-web-styles", "world-web-styles-1", tuesday)).toBe(opened);
-  });
-});
-
+// Hints are free now, but progress saved while the last one cost XP still holds the hints that
+// were opened: they are read and merged like any other fact.
 describe("world facts", () => {
   it("merge by union, keeping the earliest time", () => {
     const phone = {

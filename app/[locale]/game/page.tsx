@@ -4,11 +4,12 @@ import { GameLobby } from "@/components/game/game-lobby";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { tracksIn } from "@/content";
-import { gameWordsIn } from "@/content/games";
+import { cityMissionIds } from "@/content/games/city";
+import { cityWordsIn, gameWordsIn } from "@/content/games";
 import { gameNamespaces } from "@/i18n/messages";
 import { pageAlternates } from "@/lib/alternates";
 import { islandOrder } from "@/lib/game/islands";
-import { hasGame } from "@/lib/games/islands";
+import { hasGame, isHosted } from "@/lib/games/islands";
 import { gameName } from "@/lib/site";
 import { findTrack, trackLessons, trackPath } from "@/lib/tracks";
 
@@ -24,6 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function GamePage() {
   const t = await getTranslations("Game");
+  const tHeader = await getTranslations("Header");
   const locale = await getLocale();
   const tracks = tracksIn(locale);
   // In the order of the tracks. Of a game, only its stages' titles cross to the browser: the
@@ -37,9 +39,11 @@ export default async function GamePage() {
         slug,
         name: t(`islands.${slug}.name`),
         boss: t(`islands.${slug}.boss`),
-        stageTitles: hasGame(slug)
-          ? gameWordsIn(locale, slug).stages.map((stage) => stage.title)
-          : [],
+        stageTitles: !hasGame(slug)
+          ? []
+          : isHosted(slug)
+            ? gameWordsIn(locale, slug).stages.map((stage) => stage.title)
+            : cityMissionIds.map((id) => cityWordsIn(locale)[id].title),
         track: {
           title: track.title,
           href: trackPath(track),
@@ -51,7 +55,7 @@ export default async function GamePage() {
 
   return (
     <PageShell>
-      <PageHeader aurora>
+      <PageHeader folio={tHeader("games")}>
         <PageTitle>{gameName}</PageTitle>
         <PageLead>{t("lead")}</PageLead>
       </PageHeader>

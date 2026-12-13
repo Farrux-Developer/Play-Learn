@@ -8,47 +8,23 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". Behind the top of every page is a gradient, the night's glows or the
-// day's sky with its pastel clouds, so for the scan the body takes the colour of it that is worst
-// for text, which app/globals.css names --backdrop-worst: the glows' brightest overlap at night
-// (light text on it), the sky's darker end by day (dark text on it). The grain over the page is
-// 4% noise and is hidden for the scan, and so are the soft clouds and dots behind a heading
-// (`data-decoration`): axe does not see that their container clips them, takes them for a layer over
-// the header, and judges nothing there. The text over them is checked by hand below
-// ([data-aurora-copy]), and tests/app/theme-contrast.test.ts works out their brightest overlap.
-//
-// A card washed with a direction's colour (`bg-dir-wash`) is two gradients, which axe cannot judge;
-// for the scan it is filled whole with its strongest corner (its tint with the corner's glow over
-// it), the worst case for the text on it. Its gradient edge (`border-gradient::after`, 1 px wide
-// and masked to the border) and its hover glow (`lift::before`, a shadow behind the card) never lie
-// under text, and are hidden too, so that axe does not stop at them; so is the light that runs round
-// the hero's button, which lies behind the button.
-const glowAsSolid = [
-  "body { background: var(--backdrop-worst) !important; }",
-  "body::before, [data-decoration], .border-gradient::after, .lift::before { display: none !important; }",
-  // A heading's words fade in as it is scrolled into view, and settle whole before a person reads
-  // them, so the scan sees them whole. Cards (`.reveal`) only slide, so their text keeps its contrast
-  // all the way and the scan judges them as they are.
-  ".reveal-word { animation: none !important; }",
-  ".bg-dir-wash { background: color-mix(in oklab, var(--dir) var(--wash-glow), var(--dir-soft)) !important; }",
-].join(" ");
-const skyAsSolid = glowAsSolid;
+// such text as "incomplete". The page itself is one solid colour in Koshin, with no glow, grain or
+// sky behind it, so nearly all text is judged as it is. What is left is decoration that axe takes
+// for a layer over the text: a rail behind a list of modules or levels (`data-decoration`), whose
+// container clips it and which lies beside the text, never under it. It is hidden for the scan.
+const decorationHidden = "[data-decoration] { display: none !important; }";
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
 const checkedByHand = [
-  // The hero's labels: --foreground on --card at 80% over the scene. At night, over pure white, the
-  // brightest thing the scene could show, that is 8.4:1. By day the card is white and the worst
-  // case is the darkest thing the scene could show: over pure black, 80% white is #ccc, under
-  // --foreground at 10:1.
-  "[data-direction] > span",
-  // The hero's heading and subtitle, over its 3D canvas. The canvas is clear where it draws
-  // nothing; its islands and paths stay in the stage, beside or above the copy, and only a few
-  // small sparkles drift past. Behind the copy is the page with its glow: at the glow's brightest,
-  // 15:1 for the heading (--foreground) and 6.4:1 for the subtitle (--muted-foreground). By day,
-  // behind it is the sky, whose darker end --sky-top is the worst case (and the clouds only
-  // lighten it): both colours reach 4.5:1 on it, as tests/app/theme-contrast.test.ts proves.
-  "#hero-title, #hero-title ~ p",
+  // The hero's four names, over its still and, once it has taken over, its 3D canvas: the rete and
+  // the shadow discs pass behind them, and axe may take the picture for a layer, or call the index
+  // ("01") too short to judge. Each name stands on a plate of --background, opaque, so nothing the
+  // picture or the scene shows reaches its letters: the worst case is the plate itself. The name
+  // is --foreground on it, 16.3:1 at night and 15.1:1 by day; the index --muted-foreground, 10.1:1
+  // at night and 6.5:1 by day (tests/app/theme-contrast.test.ts holds both above 4.5:1). The
+  // button lies below the stage, outside the still and the canvas, and axe judges it as it is.
+  "[data-hero-name]",
   // The labels of Server Dispatcher's room: a server's number, "429", "+12" beside a pile. axe
   // calls them too short to judge. They are --foreground on the room (--muted) or on a box
   // (--card, or --muted for the slow server), and packets never cover them; foreground reaches
@@ -88,14 +64,7 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   if (!(await page.evaluate(() => (window as AxeWindow).axe !== undefined))) {
     await page.addScriptTag({ path: axeSource });
   }
-  // The day is the page without the `dark` class that has the sky's colours; a page that has
-  // neither (a test's own markup) takes the night's glow, which is nothing there.
-  const isDay = await page.evaluate(
-    () =>
-      !document.documentElement.classList.contains("dark") &&
-      getComputedStyle(document.documentElement).getPropertyValue("--sky-top").trim() !== "",
-  );
-  const glow = await page.addStyleTag({ content: isDay ? skyAsSolid : glowAsSolid });
+  const hidden = await page.addStyleTag({ content: decorationHidden });
   // Colours that are still changing are judged once they settle, as a person ends up seeing them.
   // An endless animation is not waited for, and nothing longer than two seconds.
   await page.evaluate(async () => {
@@ -135,7 +104,7 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
     },
     { tags: wcagTags, handChecked: checkedByHand.join(", ") },
   );
-  await glow.evaluate((element) => {
+  await hidden.evaluate((element) => {
     if (element instanceof Element) element.remove();
   });
 

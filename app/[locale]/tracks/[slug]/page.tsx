@@ -8,8 +8,9 @@ import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { CourseLink } from "@/components/tracks/course-link";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { directionLook } from "@/components/tracks/direction-look";
+import { GlyphTile, StationTile } from "@/components/tracks/glyph-tile";
 import { LessonState } from "@/components/tracks/lesson-state";
-import { TrackProgress } from "@/components/tracks/track-progress";
+import { TrackTiles } from "@/components/tracks/track-tiles";
 import { tracksIn } from "@/content";
 import { routing } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/alternates";
@@ -55,46 +56,47 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
   const lessons = trackLessons(track);
 
   const { dir, Icon } = directionLook(track.id);
+  const lastModule = track.modules.length - 1;
 
   return (
     <PageShell className={cn("gap-10", dir)}>
-      <PageHeader
-        className={cn(cardVariants({ surface: "wash" }), "gap-4 overflow-hidden sm:gap-5")}
-      >
+      <PageHeader className={cn(cardVariants({ surface: "band" }), "gap-4 sm:gap-5")}>
         <Breadcrumbs items={[{ label: t("tracks"), href: "/tracks" }, { label: track.title }]} />
         <div className="flex flex-wrap items-center gap-3">
-          <span className="group flex size-14 items-center justify-center rounded-2xl bg-dir text-dir-ink shadow-soft">
-            <Icon aria-hidden="true" className="size-7" />
-          </span>
+          <GlyphTile className="size-14 [&_svg]:size-7">
+            <Icon aria-hidden="true" />
+          </GlyphTile>
           <DifficultyBadge difficulty={track.difficulty} />
         </div>
         <PageTitle>{track.title}</PageTitle>
         <PageLead>{track.description}</PageLead>
-        <div className="max-w-md">
-          <TrackProgress title={track.title} lessonIds={lessons.map((lesson) => lesson.id)} />
-        </div>
-      </PageHeader>
-      {/* The modules as stations on a line: a numbered dot in the direction's colour each, and the
-          line that joins them down the page. */}
-      <div className="relative flex flex-col gap-12">
-        <span
-          aria-hidden="true"
-          data-decoration
-          className="absolute top-6 bottom-6 left-6 w-px bg-linear-to-b from-dir to-transparent max-sm:hidden"
+        {/* The track's progress as tilework: a tile for every lesson, laid once it is finished. */}
+        <TrackTiles
+          title={track.title}
+          modules={track.modules.map((module) => module.lessons.map((lesson) => lesson.id))}
         />
+      </PageHeader>
+      {/* The modules as stations on a rail: a numbered tile with the direction's band each, and a
+          hairline from one station down to the next. */}
+      <div className="flex flex-col gap-12">
         {track.modules.map((module, moduleIndex) => (
           <section
             key={module.id}
             aria-labelledby={`${module.id}-title`}
             className="reveal relative flex flex-col gap-4 sm:pl-18"
           >
-            {/* Beside the heading on a phone, on the line from a tablet up. */}
-            <span
-              aria-hidden="true"
-              className="flex size-10 items-center justify-center rounded-full bg-dir font-heading font-bold text-dir-ink shadow-glow sm:absolute sm:top-0 sm:left-0 sm:size-12 sm:text-lg"
-            >
-              {moduleIndex + 1}
-            </span>
+            {moduleIndex < lastModule && (
+              <span
+                aria-hidden="true"
+                data-decoration
+                className="absolute top-12 -bottom-12 left-6 w-px bg-border max-sm:hidden"
+              />
+            )}
+            {/* Beside the heading on a phone, on the rail from a tablet up. */}
+            <StationTile
+              number={moduleIndex + 1}
+              className="size-10 sm:absolute sm:top-0 sm:left-0 sm:size-12 sm:text-lg"
+            />
             <div>
               <h2 id={`${module.id}-title`} className="text-heading">
                 {t("module", { number: moduleIndex + 1, title: module.title })}
@@ -113,9 +115,9 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
                   <div className="flex min-w-0 gap-3">
                     <span
                       aria-hidden="true"
-                      className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-muted-foreground tabular-nums"
+                      className="flex size-8 shrink-0 items-center justify-center rounded-sm border text-label text-muted-foreground tabular-nums"
                     >
-                      {lessons.indexOf(lesson) + 1}
+                      {String(lessons.indexOf(lesson) + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
                       <h3 className="text-base font-semibold">
@@ -130,10 +132,10 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
                     </div>
                   </div>
                   {/* The time and the state share the card's last line: the time at its left end,
-                      the state at its right. */}
+                      the state, a shape and a word, at its right. */}
                   <span className="pointer-events-none absolute right-4 bottom-4 left-4 flex items-center justify-between gap-3 sm:right-5 sm:left-5">
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock aria-hidden="true" className="icon-wiggle size-3.5" />
+                    <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
+                      <Clock aria-hidden="true" className="size-3.5" />
                       {t("minutes", { minutes: lesson.minutes })}
                     </span>
                     <LessonState lesson={lessonRef(lesson)} />

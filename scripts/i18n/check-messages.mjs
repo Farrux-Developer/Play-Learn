@@ -118,7 +118,7 @@ export function compareMessages(files) {
       }
     }
     const source = texts.get(SOURCE);
-    // "+{xp, number} XP" and "+{xp} XP" have the same words: one text for every language.
+    // "{seconds, number} s" and "{seconds} s" have the same words: one text for every language.
     const isSameEverywhere = new Set([...texts.values()].map(words)).size === 1;
     if (source !== undefined && !isSameEverywhere) {
       for (const [locale, text] of texts) {

@@ -2,7 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useEffect, useRef } from "react";
+import { cardVariants } from "@/components/card";
 import { type EditorState, indent, newLine, outdent } from "@/lib/editor";
+import { cn } from "@/lib/utils";
 
 type CodeEditorProps = {
   id: string;
@@ -12,6 +14,9 @@ type CodeEditorProps = {
   // Ctrl or Cmd with Enter.
   onRun: () => void;
   onFocus?: () => void;
+  // The name of the file the code would live in, "index.html", shown in the panel's strip. Code,
+  // the same in every language.
+  fileName?: string;
 };
 
 const MIN_LINES = 6;
@@ -19,7 +24,22 @@ const MAX_LINES = 24;
 
 // A plain text area with the keys a programmer expects. No editor library: it stays small and
 // works with screen readers and phone keyboards.
-export function CodeEditor({ id, label, value, onChange, onRun, onFocus }: CodeEditorProps) {
+//
+// It sits in an editor panel (docs/superpowers/specs/2026-12-11-redesign-design.md, "Components"):
+// code stays dark, so the panel is the night's tile in both themes (the `dark` class gives it the
+// night's tokens, and it sets their foreground itself, as the colour of the text around it is the
+// page's). A strip at its top names the code and its file; a rule in the direction's colour runs
+// down its gutter. The text area's focus ring is drawn inside it, on the panel's own colour, where
+// the night's gilt reads.
+export function CodeEditor({
+  id,
+  label,
+  value,
+  onChange,
+  onRun,
+  onFocus,
+  fileName,
+}: CodeEditorProps) {
   const t = useTranslations("Lesson");
   const ref = useRef<HTMLTextAreaElement>(null);
   // Where the cursor goes once the new text is on screen.
@@ -66,32 +86,47 @@ export function CodeEditor({ id, label, value, onChange, onRun, onFocus }: CodeE
   const lines = value.split("\n").length;
 
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {label}
-      </label>
-      <textarea
-        ref={ref}
-        id={id}
-        value={value}
-        rows={Math.min(Math.max(lines + 1, MIN_LINES), MAX_LINES)}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoComplete="off"
-        autoCorrect="off"
-        wrap="off"
-        aria-describedby={`${id}-keys`}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        onKeyDown={handleKey}
-        onFocus={() => {
-          leaving.current = false;
-          onFocus?.();
-        }}
-        // 16px on a phone: iOS zooms the page when a smaller field takes focus.
-        className="w-full resize-y rounded-2xl border border-input bg-background p-4 font-mono text-base leading-6 [tab-size:2] sm:text-sm"
-      />
+    <div className="flex flex-col gap-1.5">
+      <div
+        data-editor-panel
+        className={cn(cardVariants({ padding: "none" }), "dark flex flex-col text-foreground")}
+      >
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-4 py-2">
+          <label htmlFor={id} className="text-sm font-medium">
+            {label}
+          </label>
+          {fileName !== undefined && (
+            <span aria-hidden="true" className="font-mono text-xs text-muted-foreground">
+              {fileName}
+            </span>
+          )}
+        </div>
+        <div className="flex">
+          <span aria-hidden="true" className="my-3 w-0.5 shrink-0 bg-dir" />
+          <textarea
+            ref={ref}
+            id={id}
+            value={value}
+            rows={Math.min(Math.max(lines + 1, MIN_LINES), MAX_LINES)}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            wrap="off"
+            aria-describedby={`${id}-keys`}
+            onChange={(event) => {
+              onChange(event.target.value);
+            }}
+            onKeyDown={handleKey}
+            onFocus={() => {
+              leaving.current = false;
+              onFocus?.();
+            }}
+            // 16px on a phone: iOS zooms the page when a smaller field takes focus.
+            className="w-full min-w-0 flex-1 resize-y rounded-tile bg-transparent px-4 py-3 font-mono text-base leading-6 [tab-size:2] focus-visible:-outline-offset-4 sm:text-sm"
+          />
+        </div>
+      </div>
       <p id={`${id}-keys`} className="text-xs text-muted-foreground">
         {t("editorKeys")}
       </p>

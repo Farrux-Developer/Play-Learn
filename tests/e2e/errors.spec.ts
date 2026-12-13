@@ -1,5 +1,6 @@
 import { type Page, expect, test } from "@playwright/test";
-import { expectColor } from "@/tests/e2e/helpers/color";
+import { neutrals } from "@/lib/design-tokens";
+import { expectColor, rgbOfHex } from "@/tests/e2e/helpers/color";
 
 const header = (page: Page) => page.getByRole("navigation", { name: "Основная навигация" });
 const errorTitle = (page: Page) =>
@@ -68,16 +69,26 @@ test("a page that fails while rendering gives way to the error page, and can be 
 test("a failure in the layout itself gives way to a page with its own document", async ({
   page,
 }) => {
-  // The header's badge asks what day it is, on every page (hooks/use-learner.ts).
+  // The header's theme button asks the page whether <html> has the class `dark`, on every page
+  // (lib/theme/mode.ts). Here that question fails. It renders first with the server's answer, so
+  // the page hydrates, and then React reads the class, throws while rendering the header again,
+  // and the layout gives way. next-themes' own script only adds and removes the class, and no
+  // other part of the catalog asks, so nothing else fails before it.
   await page.addInitScript(() => {
-    const getDate: unknown = Reflect.get(Date.prototype, "getDate");
-    if (typeof getDate !== "function") return;
+    const contains: unknown = Reflect.get(DOMTokenList.prototype, "contains");
+    if (typeof contains !== "function") return;
     let isBroken = true;
-    Reflect.set(Date.prototype, "getDate", function (this: Date, ...args: unknown[]) {
-      if (isBroken) throw new Error("A failure made by the test.");
+    Reflect.set(
+      DOMTokenList.prototype,
+      "contains",
+      function (this: DOMTokenList, ...args: unknown[]) {
+        if (isBroken && args[0] === "dark" && this === document.documentElement.classList) {
+          throw new Error("A failure made by the test.");
+        }
 
-      return Reflect.apply(getDate, this, args) as unknown;
-    });
+        return Reflect.apply(contains, this, args) as unknown;
+      },
+    );
     Object.assign(window, {
       repair: () => {
         isBroken = false;
@@ -91,7 +102,8 @@ test("a failure in the layout itself gives way to a page with its own document",
   // The layout was replaced, header and all, by a document that brings its own styles and fonts.
   await expect(header(page)).toHaveCount(0);
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
-  await expectColor(page.locator("body"), "background-color", [12, 12, 34]);
+  // The night's page, as the root layout would paint it.
+  await expectColor(page.locator("body"), "background-color", rgbOfHex(neutrals.background));
   await expect(errorTitle(page)).toHaveCSS("font-family", /Inter/);
 
   await page.evaluate("window.repair()");

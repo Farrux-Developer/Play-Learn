@@ -1,7 +1,7 @@
 // The page's side of the sandbox: starts the workers, passes work to them, and enforces the
 // time limits. For Client Components only.
 
-import type { CodeTask, SqlTask } from "@/content/schema";
+import type { CodeTask, SqlTask, TestCase } from "@/content/schema";
 import type { CodeChallenge } from "@/content/world-schema";
 import type { CodeLanguage, CompileResult } from "@/lib/sandbox/compile";
 import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
@@ -12,6 +12,7 @@ import type {
   RunRequest,
   RunResponse,
 } from "@/lib/sandbox/protocol";
+import type { CodeRequest } from "@/lib/sandbox/run-code";
 
 // Downloading the sandbox on a slow connection may take a while.
 const LOAD_LIMIT_MS = 60_000;
@@ -75,6 +76,17 @@ function compile(
     });
     worker.postMessage(request);
   });
+}
+
+// The learner's code compiled to plain JavaScript by the visit's compiler worker, for a game that
+// runs it in a worker of its own (World Workshop's TypeScript). A syntax error comes back in the
+// learner's language, ready to show.
+export function compileSource(
+  source: string,
+  language: CodeLanguage,
+  messages: SandboxMessages,
+): Promise<CompileResult> {
+  return compile(source, language, messages);
 }
 
 // Starts the download of the compiler ahead of the first check, e.g. when an editor gets focus.
@@ -149,6 +161,34 @@ export async function checkWorldCode(
       tests: challenge.tests,
       world: true,
     },
+    messages,
+  });
+}
+
+// Coder City's JavaScript on its fixed page: the tests, or, with `capture`, one run whose page
+// is reported back after the clicks.
+export async function runCityCode(
+  {
+    source,
+    language,
+    html,
+    tests,
+    capture,
+  }: {
+    source: string;
+    language: "javascript" | "jsx";
+    html: string;
+    tests: readonly TestCase[];
+    capture?: CodeRequest["capture"];
+  },
+  messages: SandboxMessages,
+): Promise<CheckOutcome> {
+  const compiled = await compile(source, language, messages);
+  if (!compiled.ok) return failedOutcome(compiled.error);
+
+  return run({
+    kind: "code",
+    request: { compiled: compiled.code, language, tests, html, capture },
     messages,
   });
 }

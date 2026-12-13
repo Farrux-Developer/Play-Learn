@@ -225,6 +225,8 @@ A new schema, `content/world-schema.ts`, next to `content/schema.ts`:
 
 ### Hints
 
+> Superseded on 2026-12-11: all three hints are free, with no confirmation and no fact recorded (`2026-12-11-no-points-design.md`).
+
 - Exactly three per challenge, each a question that points the learner's own thinking (the first
   at the idea, the second at where to look, the third at the step that is missing), and none
   contains the answer. A content test fails when a hint does not end with a question mark or
@@ -235,6 +237,8 @@ A new schema, `content/world-schema.ts`, next to `content/schema.ts`:
   confirmation and records nothing: replaying to revise is never punished.
 
 ### XP and progress
+
+> Superseded on 2026-12-11: XP and its hint penalty were removed; the `world_level` fact stays and `hint_opened` is no longer recorded (`2026-12-11-no-points-design.md`).
 
 - Two new kinds of fact, through one migration
   (`supabase/migrations/20261207000000_world_levels.sql`):
@@ -267,6 +271,8 @@ A new schema, `content/world-schema.ts`, next to `content/schema.ts`:
   progress has not synced yet.
 
 ### The HUD
+
+> Superseded on 2026-12-11: the HUD shows only the step; XP, the level ring and the streak were removed (`2026-12-11-no-points-design.md`).
 
 Over the scene on the world map and on a level, as HTML: total XP, the level ring and the streak
 (from `hooks/use-learner.ts`, like the header's badge), and on a level the step (beat or

@@ -257,13 +257,13 @@ export function IslandCarousel({
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerCancel}
-        className="@container relative h-56 cursor-grab touch-pan-y overflow-hidden rounded-lg outline-none select-none focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing sm:h-72"
+        className="@container relative h-56 cursor-grab touch-pan-y overflow-hidden rounded-sm outline-none select-none focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing sm:h-72"
       >
         <div
           aria-hidden="true"
           className={cn(
             "absolute inset-0 perspective-distant",
-            isSceneVisible && "opacity-0 transition-opacity duration-700",
+            isSceneVisible && "opacity-0 motion-safe:transition-opacity motion-safe:duration-700",
           )}
         >
           {islands.map((island, slide) => (
@@ -309,7 +309,9 @@ export function IslandCarousel({
           aria-hidden="true"
           className={cn(
             "pointer-events-none absolute inset-0 bg-linear-to-b from-sky-top to-sky-horizon opacity-0",
-            isFlying && isSceneVisible && "opacity-100 transition-opacity delay-700 duration-300",
+            isFlying &&
+              isSceneVisible &&
+              "opacity-100 motion-safe:transition-opacity motion-safe:delay-700 motion-safe:duration-300",
           )}
         />
       </div>

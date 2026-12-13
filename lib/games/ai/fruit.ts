@@ -3,19 +3,7 @@
 // so that every visit and every test sees the same fruit.
 
 import type { Fruit } from "@/lib/games/ai/network";
-
-function random(seed: number): () => number {
-  let state = seed >>> 0;
-
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
+import { mulberry32 } from "@/lib/random";
 
 const fruit = (points: readonly (readonly [number, number, 0 | 1])[]): Fruit[] =>
   points.map(([x, y, ripe]) => ({ x, y, ripe }));
@@ -67,7 +55,7 @@ const MARGIN = 0.1;
 // which no single line can cut out. Half are tasty; `flips` of them carry the wrong label, as
 // real examples sometimes do.
 export function ringFruit(count: number, seed: number, flips = 0): Fruit[] {
-  const next = random(seed);
+  const next = mulberry32(seed);
   const points: Fruit[] = [];
   while (points.length < count) {
     const wanted = points.length % 2;
@@ -79,7 +67,7 @@ export function ringFruit(count: number, seed: number, flips = 0): Fruit[] {
     if (ripe !== wanted) continue;
     points.push({ x: Number(x.toFixed(2)), y: Number(y.toFixed(2)), ripe });
   }
-  const pick = random(seed + 9);
+  const pick = mulberry32(seed + 9);
   const flipped = new Set<number>();
   while (flipped.size < flips) {
     const index = Math.floor(pick() * count);

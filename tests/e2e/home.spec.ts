@@ -1,12 +1,17 @@
 import { expect, test } from "@playwright/test";
-import { brightnessOf, colorOf, expectColor } from "@/tests/e2e/helpers/color";
+import { tracksIn } from "@/content";
+import { worldsIn } from "@/content/worlds";
+import { trackLessons } from "@/lib/tracks";
+import { palette } from "@/lib/design-tokens";
+import { brightnessOf, colorOf, expectColor, rgbOfHex } from "@/tests/e2e/helpers/color";
+import { progressFigure as figure, saveGameProgress } from "@/tests/e2e/helpers/progress";
 
 test.describe("home page", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/ru");
   });
 
-  test("shows the four tracks and the 3D crystal", async ({ page }) => {
+  test("shows the four tracks", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeVisible();
     for (const title of [
       "Web-разработка с нуля",
@@ -16,35 +21,6 @@ test.describe("home page", () => {
     ]) {
       await expect(page.getByRole("link", { name: title })).toBeVisible();
     }
-
-    const crystal = page.getByRole("img", { name: /кристалл/i });
-    await crystal.scrollIntoViewIfNeeded();
-    await expect(crystal.locator("canvas")).toBeVisible({ timeout: 30_000 });
-  });
-
-  test("starts the crystal only when it comes into view", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 480 });
-    const crystal = page.getByRole("img", { name: /кристалл/i });
-    await page.mouse.move(100, 100);
-    await page.waitForTimeout(1500);
-    await expect(crystal.locator("canvas")).toHaveCount(0);
-    // Until then a picture of the crystal stands in, so that nothing looks unfinished.
-    await expect(crystal.getByTestId("crystal-illustration")).toBeAttached();
-
-    await crystal.scrollIntoViewIfNeeded();
-
-    await expect(crystal.locator("canvas")).toBeVisible({ timeout: 30_000 });
-    await expect(crystal.getByTestId("crystal-illustration")).toHaveCount(0);
-  });
-
-  test("starts with no experience", async ({ page }) => {
-    // The header's badge counts the same level and XP: these are the figures of the summary.
-    const progress = page.getByRole("region", { name: "Ваш прогресс" });
-
-    await expect(progress.getByText("Уровень", { exact: true }).locator("xpath=..")).toContainText(
-      "0",
-    );
-    await expect(progress.getByText("0 XP", { exact: true })).toBeVisible();
   });
 
   test("is dark by default", async ({ page }) => {
@@ -83,16 +59,16 @@ test.describe("home page", () => {
     expect(cyrillic).toBe(true);
   });
 
-  test("paints the primary action in the electric-blue accent", async ({ page }) => {
+  test("paints the call to action as the glazed key", async ({ page }) => {
     await expectColor(
       page.getByRole("link", { name: "Начать обучение" }),
       "background-color",
-      [37, 99, 235],
+      rgbOfHex(palette.primary),
     );
   });
 });
 
-test("keeps working without WebGL 2, with pictures in place of both scenes", async ({ page }) => {
+test("keeps working without WebGL 2, with the picture in place of the scene", async ({ page }) => {
   await page.addInitScript(() => {
     const getContext: unknown = Reflect.get(HTMLCanvasElement.prototype, "getContext");
     Reflect.set(
@@ -108,11 +84,10 @@ test("keeps working without WebGL 2, with pictures in place of both scenes", asy
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/ru");
-  const crystal = page.getByRole("img", { name: /кристалл/i });
+  // The visitor's interest would start the scene, if the browser could draw it.
   await page.mouse.move(100, 100);
-  await crystal.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
 
-  await expect(crystal.getByTestId("crystal-illustration")).toBeVisible();
   await expect(page.getByTestId("hero")).toHaveAttribute("data-scene", "static");
   await expect(page.getByTestId("hero-illustration")).toHaveCSS("opacity", "1");
   await expect(page.locator("canvas")).toHaveCount(0);
@@ -120,4 +95,33 @@ test("keeps working without WebGL 2, with pictures in place of both scenes", asy
   await page.getByRole("link", { name: /Web-разработка с нуля/ }).click();
   await expect(page).toHaveURL(/\/ru\/tracks\/web$/);
   expect(errors).toEqual([]);
+});
+
+test.describe("the catalog's progress card", () => {
+  const lessons = tracksIn("ru").flatMap(trackLessons).length;
+  const levels = worldsIn("ru").reduce((sum, world) => sum + world.levels.length, 0);
+  // Three stages and a boss on each island but Web, whose missions stay in the browser.
+  const stages = 3 * 4;
+
+  test("counts what is done out of all there is, and starts at nothing", async ({ page }) => {
+    await page.goto("/ru/tracks");
+    const progress = page.getByRole("region", { name: "Ваш прогресс" });
+
+    await expect(figure(page, "Уроков пройдено")).toContainText(`0 из ${String(lessons)}`);
+    await expect(figure(page, "Пройдено уровней миров")).toContainText(`0 из ${String(levels)}`);
+    await expect(figure(page, "Пройдено этапов игр")).toContainText(`0 из ${String(stages)}`);
+    await expect(
+      progress.getByText("Пока пусто: начните с любого урока, мира или острова."),
+    ).toBeVisible();
+    // Points, levels of the learner and streaks are gone.
+    await expect(progress).not.toContainText("XP");
+  });
+
+  test("counts a stage won in a game", async ({ page }) => {
+    await saveGameProgress(page, ["quest-ai-1"]);
+    await page.goto("/ru/tracks");
+
+    await expect(figure(page, "Пройдено этапов игр")).toContainText(`1 из ${String(stages)}`);
+    await expect(page.getByText("Пока пусто", { exact: false })).toHaveCount(0);
+  });
 });

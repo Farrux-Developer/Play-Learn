@@ -1,7 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cardVariants } from "@/components/card";
-import { TiltCard } from "@/components/fx/tilt-card";
 import { CourseLink } from "@/components/tracks/course-link";
 import { DifficultyBadge } from "@/components/tracks/difficulty-badge";
 import { directionLook } from "@/components/tracks/direction-look";
@@ -10,19 +9,14 @@ import type { Track } from "@/content/schema";
 import { trackLessons, trackPath, trackSummary } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
-// The bento's rhythm: wide, narrow, narrow, wide. On a desktop the four cards zigzag over two rows
-// of six columns; on a tablet they pair up, on a phone they stack.
-const spans = ["lg:col-span-4", "lg:col-span-2", "lg:col-span-2", "lg:col-span-4"] as const;
-
-function TrackCard({
-  track,
-  headingLevel,
-  span,
-}: {
+type TrackCardProps = {
   track: Track;
+  // The track's place in the list, counted from 1: its folio, "01".
+  number: number;
   headingLevel: "h2" | "h3";
-  span: string;
-}) {
+};
+
+function TrackCard({ track, number, headingLevel }: TrackCardProps) {
   const t = useTranslations("Tracks");
   const Heading = headingLevel;
   const summary = trackSummary(track);
@@ -30,21 +24,25 @@ function TrackCard({
   const { dir, Icon } = directionLook(track.id);
 
   return (
-    <TiltCard
+    // A tile with its direction's band across the top. The whole tile is the link to the track:
+    // its border turns gilt and it rises by 2 px, and nothing else moves.
+    <li
       className={cn(
-        cardVariants({ surface: "wash", interactive: true }),
+        cardVariants({ surface: "band", interactive: true }),
         "group reveal flex min-w-0 flex-col gap-4",
         dir,
-        span,
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-dir text-dir-ink shadow-soft">
-          <Icon aria-hidden="true" className="icon-wiggle size-6" />
+      {/* The folio, the direction's glyph, and the arrow that turns gilt with the border. */}
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="text-label text-muted-foreground tabular-nums">
+          {String(number).padStart(2, "0")}
         </span>
+        <span aria-hidden="true" className="h-px flex-1 bg-border" />
+        <Icon aria-hidden="true" className="size-6 text-dir-ink" />
         <ArrowUpRight
           aria-hidden="true"
-          className="size-5 text-muted-foreground transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          className="size-5 text-muted-foreground group-hover:text-gilt"
         />
       </div>
       <div className="flex flex-col gap-2">
@@ -64,10 +62,12 @@ function TrackCard({
         title={track.title}
         lessonIds={trackLessons(track).map((lesson) => lesson.id)}
       />
-    </TiltCard>
+    </li>
   );
 }
 
+// The four tracks as four equal tiles: a row of four on a desktop, two by two on a tablet, one
+// column on a phone.
 export function TrackList({
   tracks,
   headingLevel = "h2",
@@ -76,14 +76,9 @@ export function TrackList({
   headingLevel?: "h2" | "h3";
 }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-6">
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {tracks.map((track, index) => (
-        <TrackCard
-          key={track.id}
-          track={track}
-          headingLevel={headingLevel}
-          span={spans[index % spans.length] ?? "lg:col-span-3"}
-        />
+        <TrackCard key={track.id} track={track} number={index + 1} headingLevel={headingLevel} />
       ))}
     </ul>
   );

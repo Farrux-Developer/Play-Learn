@@ -4,6 +4,9 @@ import { startIn } from "@/tests/e2e/helpers/theme";
 const hero = (page: Page) => page.getByTestId("hero");
 const heroCanvas = (page: Page) => hero(page).locator("canvas");
 const illustration = (page: Page) => page.getByTestId("hero-illustration");
+// The names of the arrangement that shows, in the order of the islands.
+const visibleNames = (page: Page) =>
+  hero(page).locator("[data-hero-name]").filter({ visible: true });
 
 // Pushes the automatic start (4 seconds after loading) far away, so that only interaction counts.
 async function startOnlyOnInteraction(page: Page) {
@@ -211,49 +214,96 @@ test.describe("hero 3D scene", () => {
     expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
   });
 
-  test("turns the camera with the cursor", async ({ page }) => {
+  test("turns the islands in place, with the stage and the page standing still", async ({
+    page,
+  }) => {
     await page.goto("/ru");
     await startScene(page);
-    // A near island and a far one: as the camera turns, they slide in opposite directions.
-    const gap = async () => {
-      const near = await hero(page).getByText("Backend", { exact: true }).boundingBox();
-      const far = await hero(page).getByText("AI", { exact: true }).boundingBox();
+    const stage = hero(page).getByRole("img");
+    const before = await stage.boundingBox();
+    const first = await heroCanvas(page).screenshot();
 
-      return near && far ? near.x - far.x : Number.NaN;
-    };
-
-    await page.mouse.move(10, 320);
-    await page.waitForTimeout(3000);
-    const fromTheLeft = await gap();
-
-    await page.mouse.move(1010, 320);
-
-    await expect.poll(gap, { timeout: 30_000 }).toBeLessThan(fromTheLeft - 20);
+    // Each island turns 7.5° a second and the parts move on: the picture changes, nothing else.
+    await expect
+      .poll(async () => (await heroCanvas(page).screenshot()).equals(first), { timeout: 10_000 })
+      .toBe(false);
+    expect(await stage.boundingBox()).toEqual(before);
   });
 
   test("follows the layout when the window is resized", async ({ page }) => {
     await page.goto("/ru");
     await startScene(page);
+    const scene = hero(page).locator("[data-arrangement]");
+    // Wider than 4:3, the islands stand in an arc; 4:3 or taller, in a 2×2 grid.
+    await expect(scene).toHaveAttribute("data-arrangement", "arc");
 
     await page.setViewportSize({ width: 600, height: 800 });
 
+    await expect(scene).toHaveAttribute("data-arrangement", "grid");
+    // The canvas is the stage, whose box the still and the names are framed in.
     await expect(async () => {
-      const box = await hero(page).boundingBox();
+      const box = await hero(page).getByRole("img").boundingBox();
       const canvas = await heroCanvas(page).boundingBox();
-      const stage = await hero(page).getByRole("img").boundingBox();
-      if (!box || !canvas || !stage) throw new Error("the hero is not laid out");
+      if (!box || !canvas) throw new Error("the hero is not laid out");
 
       expect(Math.abs(canvas.width - box.width)).toBeLessThanOrEqual(1);
       expect(Math.abs(canvas.height - box.height)).toBeLessThanOrEqual(1);
-      for (const title of ["Web", "AI", "Backend", "Game Dev"]) {
-        const label = await hero(page).getByText(title, { exact: true }).boundingBox();
-        if (!label) throw new Error(`no label for ${title}`);
-        expect(label.x).toBeGreaterThanOrEqual(stage.x);
-        expect(label.x + label.width).toBeLessThanOrEqual(stage.x + stage.width);
-        expect(label.y).toBeGreaterThanOrEqual(stage.y);
-        expect(label.y + label.height).toBeLessThanOrEqual(stage.y + stage.height);
-      }
     }).toPass({ timeout: 15_000 });
+    // The same canvas: the arrangement changed in place. The names follow it, in two rows of two.
+    await expect(heroCanvas(page)).toHaveCount(1);
+    const tops = await visibleNames(page).evaluateAll((names) =>
+      names.map((name) => Math.round(name.getBoundingClientRect().top)),
+    );
+    expect(tops).toHaveLength(4);
+    expect(new Set(tops).size).toBe(2);
+
+    await page.setViewportSize({ width: 1024, height: 640 });
+    await expect(scene).toHaveAttribute("data-arrangement", "arc");
+  });
+
+  test("names each island beneath it, and quickens the island a mouse rests on", async ({
+    page,
+  }) => {
+    await page.goto("/ru");
+    await startScene(page);
+    const names = visibleNames(page);
+
+    await expect(names).toContainText([
+      "Веб-разработка",
+      "AI-инженерия",
+      "Бэкенд",
+      "Разработка игр",
+    ]);
+    // Each name stays where it was when the scene took over: they never follow the camera.
+    const before = await names.evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().toJSON() as unknown),
+    );
+
+    await names.nth(1).locator("span").first().hover();
+    await expect(hero(page)).toHaveAttribute("data-hovered", "ai");
+    await names.nth(2).locator("span").first().hover();
+    await expect(hero(page)).toHaveAttribute("data-hovered", "backend");
+    // Leaving the names lets the island go back to its own pace.
+    await page.mouse.move(5, 5);
+    await expect(hero(page)).not.toHaveAttribute("data-hovered");
+
+    const after = await names.evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect().toJSON() as unknown),
+    );
+    expect(after).toEqual(before);
+  });
+
+  test("does not take a touch for a rest of the pointer", async ({ browser }) => {
+    const context = await browser.newContext({
+      hasTouch: true,
+      viewport: { width: 1024, height: 640 },
+    });
+    const page = await context.newPage();
+    await page.goto("/ru");
+
+    await visibleNames(page).nth(0).locator("span").first().tap();
+    await expect(hero(page)).not.toHaveAttribute("data-hovered");
+    await context.close();
   });
 
   test("downloads less than 1.5 MB of scripts for the scene", async ({ page }) => {
@@ -270,7 +320,8 @@ test.describe("hero 3D scene", () => {
     await page.waitForLoadState("networkidle");
     const total = (await Promise.all(sizes)).reduce((sum, size) => sum + size, 0);
 
-    // The lower bound shows that Three.js really was held back until now.
+    // The lower bound shows that Three.js really was held back until now; the upper one holds the
+    // scene, the landmarks' geometry (lib/landmarks/) included.
     expect(total).toBeGreaterThan(500_000);
     expect(total).toBeLessThan(1_500_000);
   });

@@ -1,67 +1,142 @@
-import { Compass, Wrench } from "lucide-react";
+// The picture of a page that could not be shown: a suzani medallion, the round embroidered rosette
+// of an Uzbek wall hanging, drawn as flat polygons on the khatam's grid of 45° (every petal stands
+// on one of its eight rays). `lost`, an address that leads nowhere: the medallion is unfinished,
+// its last petals only marked out in running stitch, and one loose thread hangs from where the
+// work stopped. `broken`, a page that failed: the medallion is whole but for one petal, which has
+// come loose and lies under it. It is drawn on the server, holds still, and is decoration: the
+// page's own words say what happened.
+
+const CENTRE = { x: 120, y: 104 };
+
+const round = (value: number) => Number(value.toFixed(2));
+
+type Point = { x: number; y: number };
+
+// A point at `degrees` clockwise from the top, `radius` from the centre.
+function at(degrees: number, radius: number, centre: Point = CENTRE): Point {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+
+  return {
+    x: round(centre.x + radius * Math.cos(angle)),
+    y: round(centre.y + radius * Math.sin(angle)),
+  };
+}
+
+const path = (points: Point[]) =>
+  `M${points.map(({ x, y }) => `${String(x)} ${String(y)}`).join("L")}Z`;
+
+// A petal: a kite along the ray at `degrees`, from `inner` to its tip at `outer`, widest at `side`
+// where its flanks open by `spread` degrees either way.
+function petal(degrees: number, inner: number, side: number, outer: number, spread: number) {
+  return path([
+    at(degrees, inner),
+    at(degrees - spread, side),
+    at(degrees, outer),
+    at(degrees + spread, side),
+  ]);
+}
+
+// A regular octagon with its flat sides square to the page.
+const octagon = (radius: number) =>
+  path(Array.from({ length: 8 }, (_, index) => at(22.5 + index * 45, radius)));
+
+const RAYS = Array.from({ length: 8 }, (_, index) => index * 45);
+
+// The outer petals in madder and marigold, turn about; the inner ones in lapis, between them; a
+// turquoise heart with a gilt eye; a ring of stitches round it all, two a ray.
+const outer = RAYS.map((degrees, index) => ({
+  d: petal(degrees, 44, 64, 88, 15),
+  fill: index % 2 === 0 ? "var(--island-backend)" : "var(--island-game-dev)",
+}));
+const inner = RAYS.map((degrees) => petal(degrees + 22.5, 22, 32, 46, 13));
+const stitches = Array.from({ length: 16 }, (_, index) => {
+  const { x, y } = at(index * 22.5, 98);
+
+  // A small square turned by 45°, as a cross-stitch lies on the cloth.
+  return path([
+    { x, y: y - 2.5 },
+    { x: x + 2.5, y },
+    { x, y: y + 2.5 },
+    { x: x - 2.5, y },
+  ]);
+});
+
+// Where the needle stopped: the work goes clockwise from the top, and the last three petals and
+// the last five stitches are not sewn.
+const SEWN_PETALS = 5;
+const SEWN_STITCHES = 11;
+// The loose thread leaves the first petal that is not sewn at its inner corner and falls, in one
+// slack curve, below the medallion.
+const threadStart = at(RAYS[SEWN_PETALS] ?? 225, 44);
+const thread = `M${String(threadStart.x)} ${String(threadStart.y)}C${String(threadStart.x - 18)} ${String(threadStart.y + 34)} ${String(threadStart.x + 30)} ${String(threadStart.y + 56)} ${String(threadStart.x + 6)} ${String(threadStart.y + 92)}`;
+const threadEnd = { x: threadStart.x + 6, y: threadStart.y + 92 };
+
+// The petal that came loose: the one on the ray at 135°, fallen and lying flat under the medallion,
+// its axis turned by another 45° to the ground.
+const LOOSE_PETAL = 3;
+const fallen = petal(90, 44, 64, 88, 15);
 
 type ProblemIllustrationProps = {
-  // `lost`: an address that leads nowhere, an island drifted off the map. `broken`: a page that
-  // failed, an island with its bridge in pieces.
   kind: "lost" | "broken";
 };
 
-// A small floating island in the Web's colours over a soft blob, drawn as an SVG on the server:
-// no script, no image to download. It floats gently, and holds still under reduced motion. The
-// chip above it says which problem it is; the words are the page's own.
 export function ProblemIllustration({ kind }: ProblemIllustrationProps) {
-  const Icon = kind === "lost" ? Compass : Wrench;
+  const isLost = kind === "lost";
+  const sewnPetal = (index: number) => (isLost ? index < SEWN_PETALS : index !== LOOSE_PETAL);
+  const sewnStitch = (index: number) => !isLost || index < SEWN_STITCHES;
 
   return (
-    <div aria-hidden="true" className="relative flex h-44 w-64 items-center justify-center">
-      <svg viewBox="0 0 256 176" className="absolute inset-0 size-full">
-        <path
-          d="M40 96c-8-34 22-66 62-72s86 4 108 30 18 66-12 86-82 22-112 10-38-20-46-54z"
-          className="fill-primary/10"
-        />
-        <ellipse cx="128" cy="160" rx="54" ry="6" className="fill-foreground/10" />
-      </svg>
-      <div className="float-slow relative flex flex-col items-center">
-        <span className="mb-2 flex size-12 items-center justify-center rounded-full border bg-background text-primary shadow-soft">
-          <Icon className="size-6" />
-        </span>
-        <svg viewBox="0 0 140 84" className="w-36">
-          {/* The grass, the cliff and the rock under it. */}
-          <path d="M10 22 70 4l60 18-60 18z" fill="var(--island-web)" />
-          <path d="M10 22l60 18v14L22 40z" fill="var(--island-web-side)" />
-          <path d="M130 22 70 40v14l48-14z" fill="var(--island-web-side)" opacity="0.8" />
-          <path d="M22 40l48 14 48-14-20 26-28 16-28-16z" fill="var(--island-web-rock)" />
-          {kind === "lost" ? (
-            // A little tree: the island is whole, only lost.
-            <>
-              <path d="M66 22h8v-8h-8z" fill="var(--island-web-rock)" />
-              <circle cx="70" cy="10" r="9" fill="var(--island-web-side)" />
-            </>
+    <svg
+      viewBox="0 0 240 240"
+      aria-hidden="true"
+      focusable="false"
+      data-illustration={kind}
+      className="w-full max-w-72"
+    >
+      <g strokeLinejoin="miter">
+        {outer.map(({ d, fill }, index) =>
+          sewnPetal(index) ? (
+            <path key={d} d={d} fill={fill} />
           ) : (
-            // Planks of a bridge, fallen apart.
-            <>
-              <rect
-                x="88"
-                y="10"
-                width="22"
-                height="5"
-                rx="1"
-                fill="var(--island-web-rock)"
-                transform="rotate(-14 99 12)"
-              />
-              <rect
-                x="100"
-                y="20"
-                width="18"
-                height="5"
-                rx="1"
-                fill="var(--island-web-rock)"
-                transform="rotate(18 109 22)"
-              />
-            </>
-          )}
-        </svg>
-      </div>
-    </div>
+            // Marked out on the cloth, waiting for the needle.
+            <path
+              key={d}
+              d={d}
+              fill="none"
+              strokeWidth={1}
+              strokeDasharray="3 3"
+              className="stroke-muted-foreground"
+            />
+          ),
+        )}
+        {inner.map((d) => (
+          <path key={d} d={d} fill="var(--island-ai)" />
+        ))}
+        <path d={octagon(18)} fill="var(--island-web)" />
+        <path d={octagon(8)} className="fill-gilt" />
+        {stitches.map((d, index) =>
+          sewnStitch(index) ? (
+            <path key={d} d={d} className="fill-gilt" />
+          ) : (
+            <path key={d} d={d} fill="none" strokeWidth={1} className="stroke-muted-foreground" />
+          ),
+        )}
+      </g>
+      {isLost ? (
+        <>
+          <path
+            d={thread}
+            fill="none"
+            stroke="var(--island-game-dev)"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+          />
+          <circle cx={threadEnd.x} cy={threadEnd.y} r={2} fill="var(--island-game-dev)" />
+        </>
+      ) : (
+        // Lying flat under the medallion, below the ray it fell from.
+        <path d={fallen} fill={outer[LOOSE_PETAL]?.fill} transform="translate(-6 114)" />
+      )}
+    </svg>
   );
 }

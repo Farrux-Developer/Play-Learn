@@ -1,9 +1,16 @@
 // Pure lookups over the learning worlds (content/<language>/worlds/).
 
 import type { Level, World } from "@/content/world-schema";
+import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 
 // The hub of the worlds: the game is the way into the course.
 export const PLAY_PATH = "/play";
+
+// The direction a world belongs to, whose island's colours paint its map and its levels: a
+// world's id is its track's, and so its island's slug. A world of no direction takes the Web's.
+export function worldDirection(world: Pick<World, "id">): IslandSlug {
+  return islandOrder.find((slug) => slug === world.id) ?? "web";
+}
 
 export function worldPath(world: World): string {
   return `${PLAY_PATH}/${world.slug}`;

@@ -84,30 +84,41 @@ test("a preview shows a focus indicator while focus is inside it", async ({ page
   expect(stop?.contrast).toBeGreaterThanOrEqual(3);
 });
 
-test("the home page's call to action leads to the game", async ({ page }) => {
+test("the home page's button leads to the choice of a game", async ({ page }) => {
   await page.goto("/ru");
   await page.waitForLoadState("networkidle");
 
   await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/ru\/play$/);
+  await expect(page).toHaveURL(/\/ru\/game$/);
 });
 
 // The header is on every page: the home page, a lesson, the page of an address that leads nowhere.
 for (const path of ["/ru", "/ru/tracks/web/first-page", "/ru/no-such-page"]) {
-  test(`${path}: the header leads to the game and to the reference`, async ({ page }) => {
+  test(`${path}: the header leads to the games and to the reference`, async ({ page }) => {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
 
     const header = page.getByRole("navigation", { name: "Основная навигация" });
-    await tabTo(page, header.getByRole("link", { name: "Учиться" }));
+    const games = header.getByRole("link", { name: "Игры" });
+    const reference = header.getByRole("link", { name: "Справочник" });
+    await tabTo(page, games);
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/play$/);
+    await expect(page).toHaveURL(/\/ru\/game$/);
+    // The link to the part of the site that is open says so, by more than its colour.
+    await expect(games).toHaveAttribute("aria-current", "page");
 
-    await tabTo(page, header.getByRole("link", { name: "Справочник" }));
+    await tabTo(page, reference);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/ru\/tracks$/);
+    await expect(reference).toHaveAttribute("aria-current", "page");
+    await expect(games).not.toHaveAttribute("aria-current", "page");
+
+    // The mark leads home.
+    await tabTo(page, header.getByRole("link", { name: "Play-Learn" }));
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/ru$/);
   });
 }
 
@@ -222,7 +233,7 @@ test("the quiz is answered from the keyboard", async ({ page }) => {
   await tabTo(page, quiz.getByRole("button", { name: /Проверить ответы/ }));
   await page.keyboard.press("Enter");
 
-  await expect(quiz.getByRole("status")).toContainText("Без единой ошибки");
+  await expect(quiz.getByRole("status")).toContainText("Без единой ошибки — отлично!");
 });
 
 test("help opens from the keyboard, and focus stays in the task", async ({ page }) => {

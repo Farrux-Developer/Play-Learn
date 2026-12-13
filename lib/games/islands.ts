@@ -5,6 +5,14 @@ export const gameIslands = ["web", "ai", "backend", "game-dev"] as const;
 
 export type GameIsland = (typeof gameIslands)[number];
 
+// The islands whose game runs inside GameHost (lib/games/module.ts). Web's game, Coder City, has a
+// host of its own (components/games/city/).
+export type HostedIsland = Exclude<GameIsland, "web">;
+
+export function isHosted(island: GameIsland): island is HostedIsland {
+  return island !== "web";
+}
+
 export function hasGame(island: string): island is GameIsland {
   return (gameIslands as readonly string[]).includes(island);
 }

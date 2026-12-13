@@ -12,7 +12,7 @@ export type GameStageWords = {
   beats: readonly string[];
   // The criterion of success, in words.
   success: string;
-  // Questions that lead to the answer without giving it away. The third costs XP.
+  // Questions that lead to the answer without giving it away. All three are free.
   hints: readonly [string, string, string];
 };
 

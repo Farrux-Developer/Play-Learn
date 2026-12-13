@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
-import { CursorFollower } from "@/components/fx/cursor-follower";
 import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -45,9 +44,9 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             <Providers>
               {/* One header for every page, the 404 and error pages included. */}
               <SiteHeader />
-              {/* The page cross-fades on navigation; the header stays still. */}
+              {/* The page cross-fades on navigation (app/[locale]/template.tsx); the header
+                  stays still. */}
               {children}
-              <CursorFollower />
             </Providers>
           </NextIntlClientProvider>
         </ThemeProvider>

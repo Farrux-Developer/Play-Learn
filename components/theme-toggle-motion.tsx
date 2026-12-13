@@ -22,7 +22,9 @@ export default function AnimatedThemeIcon({ mode }: { mode: ThemeMode | undefine
         data-testid="theme-icon"
         initial={false}
         animate={mode === undefined ? undefined : { "--theme-p": mode === "dark" ? 1 : 0 }}
-        transition={reduce ? { duration: 0 } : { duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+        // The astrolabe's curve, as everywhere else; the sun takes a little longer than a button
+        // to become the moon.
+        transition={reduce ? { duration: 0 } : { duration: 0.45, ease: [0.2, 0, 0, 1] }}
       >
         <ThemeIcon />
       </m.span>

@@ -1,34 +1,24 @@
 // The rules of the islands' games that types cannot express: the words in every language, and
-// the stages that the words describe.
+// the stages that the words describe. Coder City, the Web island's game, has its own rules:
+// tests/content/city.test.ts.
 
 import { describe, expect, it } from "vitest";
 import enAi from "@/content/en/games/ai";
 import enBackend from "@/content/en/games/backend";
 import enGameDev from "@/content/en/games/game-dev";
-import enWeb from "@/content/en/games/web";
 import { aiStages } from "@/content/games/ai";
 import { backendStages } from "@/content/games/backend";
 import { physicsStages } from "@/content/games/game-dev";
-import { webStages } from "@/content/games/web";
 import ruAi from "@/content/ru/games/ai";
 import ruBackend from "@/content/ru/games/backend";
 import ruGameDev from "@/content/ru/games/game-dev";
-import ruWeb from "@/content/ru/games/web";
 import uzAi from "@/content/uz/games/ai";
 import uzBackend from "@/content/uz/games/backend";
 import uzGameDev from "@/content/uz/games/game-dev";
-import uzWeb from "@/content/uz/games/web";
 import { GAME_LEVELS } from "@/lib/game/ids";
 import { HINT_COUNT } from "@/lib/games/hints";
-import { solutionSource, stageSource } from "@/lib/games/web/source";
 
 const games = [
-  {
-    game: "World Builder",
-    island: "web",
-    stages: webStages,
-    words: { ru: ruWeb, en: enWeb, uz: uzWeb },
-  },
   {
     game: "Neuro-Pet Trainer",
     island: "ai",
@@ -110,41 +100,6 @@ describe.each(languages)("the words of $game in $locale", ({ island, stages, wor
 
   it("use no typewriter apostrophe", () => {
     expect(JSON.stringify(words)).not.toContain("'");
-  });
-});
-
-describe("the stages of World Builder", () => {
-  it("start broken: no starter is its own solution", () => {
-    for (const stage of webStages) {
-      expect(stageSource(stage, undefined)).not.toEqual(solutionSource(stage));
-    }
-  });
-
-  it("hold their key lines in the solution and not in the starter", () => {
-    for (const stage of webStages) {
-      const solution = normal(Object.values(solutionSource(stage)).join("\n"));
-      const starter = normal(Object.values(stageSource(stage, undefined)).join("\n"));
-      for (const line of stage.keyLines) {
-        expect(solution).toContain(normal(line));
-        expect(starter).not.toContain(normal(line));
-      }
-    }
-  });
-
-  it("give only the boss a clock", () => {
-    expect(webStages.map((stage) => (stage.kind === "page" ? stage.timeLimit : null))).toEqual([
-      null,
-      null,
-      null,
-      120,
-    ]);
-  });
-
-  it("name every block once, and use each in the solution", () => {
-    const [blocks] = webStages;
-    const ids = blocks.blocks.map((block) => block.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(blocks.solution.map((placement) => placement.block).sort()).toEqual([...ids].sort());
   });
 });
 

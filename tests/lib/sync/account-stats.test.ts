@@ -3,17 +3,20 @@ import { describe, expect, it } from "vitest";
 import type { Database } from "@/lib/supabase/database.types";
 import { fetchAccountStats } from "@/lib/sync/account-stats";
 
-// A real Supabase client whose network is replaced, so the request it builds can be checked.
-function clientWith(respond: (url: URL) => Response) {
-  const asked: URL[] = [];
+type Asked = { method: string; url: URL };
+
+// A real Supabase client whose network is replaced, so the requests it builds can be checked.
+function clientWith(respond: (asked: Asked) => Response) {
+  const asked: Asked[] = [];
   const client = createClient<Database>("http://localhost:54321", "test-publishable-key", {
     auth: { persistSession: false },
     global: {
       fetch: (input, init) => {
-        const url = new URL(new Request(input, init).url);
-        asked.push(url);
+        const request = new Request(input, init);
+        const entry = { method: request.method, url: new URL(request.url) };
+        asked.push(entry);
 
-        return Promise.resolve(respond(url));
+        return Promise.resolve(respond(entry));
       },
     },
   });
@@ -21,37 +24,40 @@ function clientWith(respond: (url: URL) => Response) {
   return { client, asked };
 }
 
-function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json" },
-  });
+// PostgREST answers a HEAD request with an exact count in the range header, and with no body.
+function counted(rows: number): Response {
+  return new Response(null, { status: 200, headers: { "content-range": `*/${rows}` } });
 }
 
-describe("fetchAccountStats", () => {
-  it("reads the account's numbers from the stats view", async () => {
-    const { client, asked } = clientWith(() => json([{ xp: 180, level: 1, longest_streak: 3 }]));
+const kindOf = ({ url }: Asked) => url.searchParams.get("kind");
 
-    expect(await fetchAccountStats(client)).toEqual({ xp: 180, level: 1, longestStreak: 3 });
-    expect(asked.map((url) => url.pathname)).toEqual(["/rest/v1/progress_stats"]);
-    expect(asked[0]?.searchParams.get("select")).toBe("xp,level,longest_streak");
+describe("fetchAccountStats", () => {
+  it("counts the account's lessons, game stages and world levels, one kind per request", async () => {
+    const rows: Record<string, number> = {
+      "eq.lesson": 3,
+      "eq.game_level": 1,
+      "eq.world_level": 2,
+    };
+    const { client, asked } = clientWith((entry) => counted(rows[kindOf(entry) ?? ""] ?? -1));
+
+    expect(await fetchAccountStats(client)).toEqual({ lessons: 3, stages: 1, levels: 2 });
+    expect(asked.map(kindOf).sort()).toEqual(["eq.game_level", "eq.lesson", "eq.world_level"]);
+    for (const entry of asked) {
+      // The server counts the rows without sending them.
+      expect(entry.method).toBe("HEAD");
+      expect(entry.url.pathname).toBe("/rest/v1/progress_completions");
+    }
   });
 
   it("reads an account that has no facts yet as zeros", async () => {
-    const { client } = clientWith(() => json([]));
+    const { client } = clientWith(() => counted(0));
 
-    expect(await fetchAccountStats(client)).toEqual({ xp: 0, level: 0, longestStreak: 0 });
+    expect(await fetchAccountStats(client)).toEqual({ lessons: 0, stages: 0, levels: 0 });
   });
 
-  it("throws when the request is refused, so that the query can report it", async () => {
-    const { client } = clientWith(() => json({ message: "permission denied" }, 403));
-    let message = "";
-    try {
-      await fetchAccountStats(client);
-    } catch (error) {
-      message = error instanceof Error ? error.message : "";
-    }
+  it("throws when a request is refused, so that the query can report it", async () => {
+    const { client } = clientWith(() => new Response(null, { status: 403 }));
 
-    expect(message).toBe("permission denied");
+    await expect(fetchAccountStats(client)).rejects.toBeInstanceOf(Error);
   });
 });

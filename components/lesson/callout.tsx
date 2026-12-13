@@ -1,41 +1,43 @@
-import { Lightbulb, Quote, TriangleAlert } from "lucide-react";
+import { Lightbulb, Quote } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { cardVariants } from "@/components/card";
+import { StatusShape } from "@/components/games/status-shape";
 import { cn } from "@/lib/utils";
 
-const kinds = {
-  tip: {
-    icon: Lightbulb,
-    box: "border-success/30 bg-success/8",
-    chip: "bg-success/15 text-success",
-  },
-  warning: {
-    icon: TriangleAlert,
-    box: "border-warning/30 bg-warning/8",
-    chip: "bg-warning/15 text-warning",
-  },
-  // A comparison with something from everyday life.
-  analogy: { icon: Quote, box: "border-primary/30 bg-primary/8", chip: "bg-primary/15 text-ring" },
+// The kinds of callout differ by their mark and their word, not by a wash of colour: status colours
+// mean status and nothing else, so only "Important" carries one, the citron ▲ of "check this".
+// A tip is a lamp, a comparison with everyday life a quotation mark, both in gilt, the site's
+// one accent.
+const marks = {
+  tip: <Lightbulb aria-hidden="true" className="size-4 shrink-0 text-gilt" />,
+  warning: <StatusShape status="check" />,
+  analogy: <Quote aria-hidden="true" className="size-4 shrink-0 text-gilt" />,
 };
 
 type CalloutProps = {
-  type?: keyof typeof kinds;
+  type?: keyof typeof marks;
   // In place of the kind's own title: "Tip", "Important", "In plain words".
   title?: string;
   children: ReactNode;
 };
 
-// A highlighted box in lesson theory: <Callout type="tip">…</Callout>.
+// A set-apart note in lesson theory: <Callout type="tip">…</Callout>. A tile on the page, its kind
+// as a label at the top, the text in the reading face below; its inline code keeps its muted chip.
 export function Callout({ type = "tip", title, children }: CalloutProps) {
   const t = useTranslations("Lesson.callout");
-  const { icon: Icon, box, chip } = kinds[type];
 
   return (
-    <aside className={cn("group my-6 rounded-3xl border p-5 shadow-soft sm:p-6", box)}>
-      <p className="mb-2 flex items-center gap-2.5 font-heading font-semibold">
-        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", chip)}>
-          <Icon aria-hidden="true" className="icon-wiggle size-4" />
-        </span>
+    <aside
+      data-callout={type}
+      className={cn(
+        cardVariants({ padding: "none" }),
+        "my-6 px-5 py-4 sm:px-6 sm:py-5",
+        type === "warning" && "border-warning/40",
+      )}
+    >
+      <p className="mb-2 flex items-center gap-2 text-label text-muted-foreground uppercase">
+        {marks[type]}
         {title ?? t(type)}
       </p>
       <div className="[&>:first-child]:mt-0 [&>:last-child]:mb-0">{children}</div>

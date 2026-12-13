@@ -3,10 +3,8 @@
 // info panel says about an island. The pictures, the 3D scene and the tests all read this.
 
 import { type IslandSlug, islandOrder } from "@/lib/game/islands";
-import { GAME_LEVELS, gameLevelId } from "@/lib/game/ids";
-import { isIslandBeaten } from "@/lib/game/rewards";
+import { isIslandBeaten, islandStages } from "@/lib/game/stages";
 import type { Completions } from "@/lib/progress/data";
-import { GAME_LEVEL_XP } from "@/lib/progress/xp";
 
 // Every island is open, so that anyone can see them all. True locks them in order: an island
 // opens once the boss of the island before it is beaten.
@@ -97,10 +95,8 @@ export function snapTarget(position: number, velocity: number): number {
 }
 
 // How many of an island's stages are won.
-function stagesWon(won: Completions, island: string): number {
-  return Array.from({ length: GAME_LEVELS }, (_, index) => gameLevelId(island, index + 1)).filter(
-    (id) => Object.hasOwn(won, id),
-  ).length;
+function stagesWon(won: Completions, island: IslandSlug): number {
+  return islandStages[island].ids.filter((id) => Object.hasOwn(won, id)).length;
 }
 
 // The island before this one, whose boss opens it, when islands are locked and it is not beaten.
@@ -118,7 +114,8 @@ export function lockedBy(
 
 export type IslandSummary = {
   stagesWon: number;
-  xp: number;
+  // How many stages the island has: a new game's are its missions (lib/game/stages.ts).
+  total: number;
   isBeaten: boolean;
   lockedBy: IslandSlug | undefined;
 };
@@ -128,11 +125,9 @@ export function summaryOf(
   island: IslandSlug,
   isLocking = LOCK_ISLANDS,
 ): IslandSummary {
-  const count = stagesWon(won, island);
-
   return {
-    stagesWon: count,
-    xp: count * GAME_LEVEL_XP,
+    stagesWon: stagesWon(won, island),
+    total: islandStages[island].ids.length,
     isBeaten: isIslandBeaten(won, island),
     lockedBy: lockedBy(won, island, isLocking),
   };
@@ -148,8 +143,7 @@ export function recommendedIsland(
     !isIslandBeaten(won, island) && lockedBy(won, island, isLocking) === undefined;
   let latest: { island: IslandSlug; time: number } | undefined;
   for (const island of islandOrder) {
-    for (let stage = 1; stage <= GAME_LEVELS; stage += 1) {
-      const id = gameLevelId(island, stage);
+    for (const id of islandStages[island].ids) {
       const time = Object.hasOwn(won, id) ? Date.parse(won[id]) : Number.NaN;
       if (!Number.isNaN(time) && (latest === undefined || time > latest.time)) {
         latest = { island, time };
@@ -162,21 +156,19 @@ export function recommendedIsland(
 }
 
 // The stage that "Play" starts: the first one not won. None when all are: the learner picks.
-export function firstUnfinishedStage(won: Completions, island: string): number | undefined {
-  for (let stage = 1; stage <= GAME_LEVELS; stage += 1) {
-    if (!Object.hasOwn(won, gameLevelId(island, stage))) return stage;
-  }
+export function firstUnfinishedStage(won: Completions, island: IslandSlug): number | undefined {
+  const index = islandStages[island].ids.findIndex((id) => !Object.hasOwn(won, id));
 
-  return undefined;
+  return index === -1 ? undefined : index + 1;
 }
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-// How hard an island's challenges are, and about how long its three stages take, in minutes.
+// How hard an island's challenges are, and about how long its stages take, in minutes.
 export const islandFacts: Readonly<
   Record<IslandSlug, { difficulty: Difficulty; minutes: number }>
 > = {
-  web: { difficulty: "easy", minutes: 15 },
+  web: { difficulty: "easy", minutes: 60 },
   ai: { difficulty: "medium", minutes: 20 },
   backend: { difficulty: "medium", minutes: 20 },
   "game-dev": { difficulty: "hard", minutes: 25 },

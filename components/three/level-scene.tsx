@@ -23,16 +23,15 @@ import {
 } from "@/components/three/atmosphere";
 import type { LevelScene as Layout } from "@/content/world-schema";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { neutrals, palette } from "@/lib/design-tokens";
-import { createRockGeometry } from "@/lib/hero/island-geometry";
+import { islandColors, neutrals, palette } from "@/lib/design-tokens";
+import type { IslandSlug } from "@/lib/game/islands";
+import { createRockGeometry } from "@/components/three/rock-geometry";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
 import { DECK, ISLAND_RADIUS, crossingPath, diorama, stoneX } from "@/lib/world/diorama";
 import type { SceneState } from "@/lib/world/scene-state";
 
 const WOOD = "#a16207";
 const CRACKED = "#57534e";
-const GRASS = "#4d7c0f";
-const ROCK = "#64748b";
 // How long the crossing takes, in seconds.
 const CROSSING_SECONDS = 2.4;
 const CHARACTER_RADIUS = 0.28;
@@ -60,7 +59,19 @@ function cssColor(value: string | null, fallback: string): string {
   return readColors.get(value) ?? fallback;
 }
 
-function Island({ position, seed }: { position: [number, number, number]; seed: number }) {
+type IslandPaint = (typeof islandColors)[IslandSlug];
+
+// An island of the world's direction: its top and, under it, the rock in the island's side colour,
+// as the still picture draws them (components/world/level-picture.tsx).
+function Island({
+  position,
+  seed,
+  paint,
+}: {
+  position: [number, number, number];
+  seed: number;
+  paint: IslandPaint;
+}) {
   const rock = useMemo(() => createRockGeometry(seed), [seed]);
   const scale = ISLAND_RADIUS / 1.15;
 
@@ -74,11 +85,11 @@ function Island({ position, seed }: { position: [number, number, number]; seed: 
   return (
     <group position={position}>
       <mesh geometry={rock} scale={[scale, scale, scale]}>
-        <meshStandardMaterial color={ROCK} flatShading />
+        <meshStandardMaterial color={paint.side} flatShading />
       </mesh>
       <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[ISLAND_RADIUS * 0.92, 7]} />
-        <meshStandardMaterial color={GRASS} flatShading />
+        <meshStandardMaterial color={paint.top} flatShading />
       </mesh>
     </group>
   );
@@ -203,12 +214,15 @@ function Sign({ position, text }: { position: [number, number, number]; text: st
   );
 }
 
-// The mentor: a small floating lantern robot with a glow, bobbing above the near island.
+// The mentor: a small floating lantern robot, gilt under a cap of the island's side, with a glow,
+// bobbing above the near island.
 function Mentor({
   position,
+  cap,
   dayRef,
 }: {
   position: [number, number, number];
+  cap: string;
   dayRef: RefObject<number>;
 }) {
   const group = useRef<Group>(null);
@@ -230,18 +244,18 @@ function Mentor({
       <mesh>
         <sphereGeometry args={[0.24, 12, 10]} />
         <meshStandardMaterial
-          color={palette.warning}
-          emissive={palette.warning}
+          color={palette.gilt}
+          emissive={palette.gilt}
           emissiveIntensity={0.8}
           flatShading
         />
       </mesh>
       <mesh position={[0, 0.28, 0]}>
         <cylinderGeometry args={[0.12, 0.16, 0.1, 8]} />
-        <meshStandardMaterial color={ROCK} flatShading />
+        <meshStandardMaterial color={cap} flatShading />
       </mesh>
       <sprite ref={halo} scale={[1.4, 1.4, 1]}>
-        <spriteMaterial map={glow} color={palette.warning} transparent depthWrite={false} />
+        <spriteMaterial map={glow} color={palette.gilt} transparent depthWrite={false} />
       </sprite>
     </group>
   );
@@ -298,6 +312,8 @@ function Character({ layout, crossed }: { layout: Layout; crossed: boolean }) {
 type LevelSceneProps = {
   layout: Layout;
   state: SceneState;
+  // The world's direction, whose island's colours paint the islands.
+  direction: IslandSlug;
   // "demand" while the scene is out of view: it then draws only when something changes.
   frameloop: NonNullable<CanvasProps["frameloop"]>;
   onReady: () => void;
@@ -305,8 +321,9 @@ type LevelSceneProps = {
 
 // A level's diorama: two islands and the gap the learner bridges, what their work builds there,
 // the mentor and the character. It shows the state it is given and decides nothing.
-export function LevelScene({ layout, state, frameloop, onReady }: LevelSceneProps) {
+export function LevelScene({ layout, state, direction, frameloop, onReady }: LevelSceneProps) {
   const dayRef = useDayRef();
+  const paint = islandColors[direction];
   const glow = useGlowTexture();
   const plan = diorama(layout);
 
@@ -329,13 +346,13 @@ export function LevelScene({ layout, state, frameloop, onReady }: LevelSceneProp
         sun={2.4}
         sunPositions={{ night: [3, 8, 6], day: [8, 4, 5] }}
       />
-      <Island position={plan.near} seed={11} />
-      <Island position={plan.far} seed={23} />
+      <Island position={plan.near} seed={11} paint={paint} />
+      <Island position={plan.far} seed={23} paint={paint} />
       <Bridge layout={layout} state={state} />
       {state.platform && <Platform platform={state.platform} />}
       <Stones layout={layout} stones={state.stones} />
       <Sign position={plan.sign} text={state.sign} />
-      <Mentor position={plan.mentor} dayRef={dayRef} />
+      <Mentor position={plan.mentor} cap={paint.side} dayRef={dayRef} />
       <Character layout={layout} crossed={state.crossed} />
     </Canvas>
   );

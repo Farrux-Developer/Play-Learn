@@ -54,8 +54,7 @@ for (const { locale, track, lesson, task } of webTasks) {
     await check.click();
 
     await expect(card.getByText(words.check.allPassed)).toBeVisible();
-    // "Solved · +20 XP": its first word.
-    await expect(card.getByText(new RegExp(`^${words.task.solved.split(" ")[0]}`))).toBeVisible();
+    await expect(card.getByText(words.task.solved, { exact: true })).toBeVisible();
   });
 }
 

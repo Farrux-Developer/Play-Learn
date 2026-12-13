@@ -37,11 +37,25 @@ async function expectRefused(page: Page, locale: Locale) {
   await expect(verdict(page)).toContainText(words[locale].Game.host.notYet);
 }
 
-async function expectWon(page: Page, locale: Locale, xp = 40) {
+// What the verdict says on a win: the stage's number, or the boss beaten and the island done.
+function wonParts(locale: Locale, stage: number): string[] {
+  const host = words[locale].Game.host;
+
+  return stage === 4 ? host.bossBeaten.split("{boss}") : [fill(host.stageWon, stage)];
+}
+
+async function expectWon(page: Page, locale: Locale, stage: number) {
   await check(page, locale);
-  await expect(verdict(page)).toContainText(fill(words[locale].Game.host.xpWon, xp), {
-    timeout: 10_000,
-  });
+  for (const part of wonParts(locale, stage)) {
+    await expect(verdict(page)).toContainText(part, { timeout: 10_000 });
+  }
+}
+
+// Every stage of the island, the boss too, is marked won in the HUD.
+async function expectIslandDone(page: Page, locale: Locale) {
+  await expect(
+    page.getByTestId("game-hud").getByText(words[locale].Game.host.wonMark, { exact: true }),
+  ).toHaveCount(4);
 }
 
 // A slider of the stage, moved to a value: the neuron's weights by value, the rate and the steps
@@ -65,19 +79,19 @@ for (const locale of languages) {
     await expectRefused(page, locale);
     await slide(page, t.colour, neuronStage.solution.colour);
     await slide(page, t.bias, neuronStage.solution.bias);
-    await expectWon(page, locale);
+    await expectWon(page, locale, 1);
 
     await page.getByRole("button", { name: words[locale].Game.host.nextStage }).click();
     await expect(stageRoot(page)).toHaveAttribute("data-stage", "2");
     await expectRefused(page, locale);
     await slide(page, t.rate, RATES.indexOf(rateStage.solution.rate as (typeof RATES)[number]));
-    await expectWon(page, locale);
+    await expectWon(page, locale, 2);
 
     await page.getByRole("button", { name: words[locale].Game.host.nextStage }).click();
     await expect(stageRoot(page)).toHaveAttribute("data-stage", "3");
     await expectRefused(page, locale);
     await setHidden(page, locale, hiddenStage.starter.hidden, hiddenStage.solution.hidden);
-    await expectWon(page, locale);
+    await expectWon(page, locale, 3);
 
     await page.getByRole("button", { name: words[locale].Game.host.toBoss }).click();
     await expect(stageRoot(page)).toHaveAttribute("data-stage", "4");
@@ -88,9 +102,9 @@ for (const locale of languages) {
       t.epochs,
       EPOCHS.indexOf(bossStage.solution.epochs as (typeof EPOCHS)[number]),
     );
-    await expectWon(page, locale);
+    await expectWon(page, locale, 4);
 
-    await expect(page.getByRole("banner").getByText("160 XP")).toBeVisible();
+    await expectIslandDone(page, locale);
   });
 }
 
@@ -144,7 +158,7 @@ test("the boss: the pet that learned by heart is told so, and fewer neurons beat
   await expect(verdict(page)).toContainText("выучил их наизусть");
 
   await setHidden(page, "ru", bossStage.starter.hidden, 3);
-  await expectWon(page, "ru");
+  await expectWon(page, "ru", 4);
 });
 
 test("the game's page downloads no Three.js and no other island's game", async ({ page }) => {
@@ -162,8 +176,8 @@ test("the game's page downloads no Three.js and no other island's game", async (
 
   const sources = await Promise.all(scripts);
   expect(sources.some((source) => source.includes("WebGLRenderer"))).toBe(false);
-  // The Web game's sketch outline.
-  expect(sources.some((source) => source.includes("outline:2px dashed"))).toBe(false);
+  // Coder City, the Web island's game.
+  expect(sources.some((source) => source.includes("city-hud"))).toBe(false);
 });
 
 for (const theme of ["dark", "light"] as const) {

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { cardVariants } from "@/components/card";
 import { CheckButtons } from "@/components/lesson/check-buttons";
 import { CheckResults } from "@/components/lesson/check-results";
 import { CodeEditor } from "@/components/lesson/code-editor";
@@ -12,6 +13,7 @@ import type { WebTask } from "@/content/schema";
 import { useFrameFocus } from "@/hooks/use-frame-focus";
 import { useNearViewport } from "@/hooks/use-near-viewport";
 import { buildWebDocument, checkWebTask } from "@/lib/checks/web";
+import { cn } from "@/lib/utils";
 import { useDraftStore } from "@/store/draft-store";
 
 // The value as it was after the learner paused typing.
@@ -62,6 +64,7 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
           <CodeEditor
             id={`${task.id}-html`}
             label="HTML"
+            fileName="index.html"
             value={html}
             onChange={(value) => {
               saveDraft(htmlKey, value);
@@ -72,6 +75,7 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
             <CodeEditor
               id={`${task.id}-css`}
               label="CSS"
+              fileName="style.css"
               value={css}
               onChange={(value) => {
                 saveDraft(cssKey, value);
@@ -80,24 +84,33 @@ export function WebTaskBody({ task, onSolve }: { task: WebTask; onSolve: () => v
             />
           )}
         </div>
-        <div ref={previewArea} className="flex min-w-0 flex-col gap-1">
-          <p className="text-sm font-medium">{t("preview")}</p>
-          {isPreviewNear ? (
-            // An empty sandbox: no scripts, and no access to this page.
-            <iframe
-              ref={previewFrame}
-              title={t("previewTitle", { title: task.title })}
-              sandbox=""
-              srcDoc={preview}
-              className="min-h-64 w-full flex-1 resize-y rounded-2xl border bg-white"
-            />
-          ) : (
-            // The preview is drawn when the task comes near the screen. Drawn with the page, the
-            // previews of a whole lesson would load before anything else could respond.
-            <div className="min-h-64 w-full flex-1 rounded-2xl border bg-white">
-              <p className="sr-only">{t("previewPending")}</p>
-            </div>
-          )}
+        {/* The preview is a panel as the editors are, its strip at the top, and the learner's
+            page in a white frame inside it: a page is white until its CSS says otherwise. */}
+        <div
+          ref={previewArea}
+          className={cn(cardVariants({ padding: "none" }), "flex min-w-0 flex-col")}
+        >
+          <p className="flex min-h-10 items-center border-b px-4 py-2 text-sm font-medium">
+            {t("preview")}
+          </p>
+          <div className="flex flex-1 flex-col p-2">
+            {isPreviewNear ? (
+              // An empty sandbox: no scripts, and no access to this page.
+              <iframe
+                ref={previewFrame}
+                title={t("previewTitle", { title: task.title })}
+                sandbox=""
+                srcDoc={preview}
+                className="min-h-64 w-full flex-1 resize-y rounded-sm border bg-white"
+              />
+            ) : (
+              // The preview is drawn when the task comes near the screen. Drawn with the page, the
+              // previews of a whole lesson would load before anything else could respond.
+              <div className="min-h-64 w-full flex-1 rounded-sm border bg-white">
+                <p className="sr-only">{t("previewPending")}</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
       <CheckButtons

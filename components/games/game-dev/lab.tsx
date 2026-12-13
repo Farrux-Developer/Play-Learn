@@ -98,9 +98,10 @@ function Flag({ course }: { course: Course }) {
   );
 }
 
-// The robots of a stage that runs at several rates, by rate: violet, blue, green.
+// The robots of a stage that runs at several rates, by rate: lapis, the key, terracotta. Each reads
+// at 3:1 on `muted` in both themes.
 const ROBOT_FILLS: Readonly<Record<number, { front: string; top: string }>> = {
-  30: { front: "fill-secondary", top: "fill-secondary/70" },
+  30: { front: "fill-island-ai", top: "fill-island-ai/70" },
   60: { front: "fill-primary", top: "fill-primary/70" },
   120: { front: "fill-island-backend", top: "fill-island-backend/70" },
 };
@@ -183,8 +184,8 @@ export function Lab({ course, runs, time }: LabProps) {
           right={beam.right}
           bottom={beam.bottom}
           top={beam.top}
-          front="fill-secondary"
-          lid="fill-secondary/70"
+          front="fill-foreground"
+          lid="fill-foreground/70"
         />
       ))}
     </svg>

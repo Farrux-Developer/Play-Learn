@@ -1,9 +1,9 @@
 import { cva } from "class-variance-authority";
 
-// The one surface of the design system: a softly lifted panel with large corners. Its depth is a
-// layered shadow in the ink's hue (`shadow-soft`), its edge a hairline border, and its fill the
-// card colour, or a direction's pastel wash, or glass.
-export const cardVariants = cva("rounded-3xl border text-card-foreground", {
+// The one surface of the design system: a glazed tile. Its fill is the card colour, its edge a
+// hairline, its corners cut straight where the browser can (`rounded-tile`), and its depth the
+// glaze: light caught on its top edge and a hairline of shade under it (`shadow-glaze`).
+export const cardVariants = cva("rounded-tile border text-card-foreground", {
   variants: {
     padding: {
       // A section of a page: the progress, a task, a question, the sign-in card.
@@ -14,17 +14,17 @@ export const cardVariants = cva("rounded-3xl border text-card-foreground", {
       none: "",
     },
     surface: {
-      // The plain card.
-      solid: "bg-card shadow-soft",
-      // A direction's colour washed in from a corner, with a gradient edge: the parent names the
-      // direction with a `dir-*` class.
-      wash: "border-gradient bg-dir-wash shadow-soft",
-      // Glass, for a small surface with only the page behind it: never over a canvas.
-      glass: "glass shadow-soft",
+      // The plain tile.
+      solid: "bg-card shadow-glaze",
+      // A tile with its direction's band across the top, the girih cut into it: the parent or the
+      // card names the direction with a `dir-*` class. The band lies over the top 6 px, inside the
+      // padding of a card that has any.
+      band: "tile-band bg-card shadow-glaze",
     },
-    // A card that is a link as a whole: it rises on hover and shows where focus is.
+    // A card that is a link as a whole: its border turns gilt on hover and while focus is inside
+    // it, and it rises by 2 px. No tilt, no glow.
     interactive: {
-      true: "lift focus-within:border-ring hover:border-primary/40",
+      true: "tile-rise focus-within:border-gilt hover:border-gilt",
       false: "",
     },
   },

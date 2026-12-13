@@ -13,26 +13,14 @@ type GameHudProps = {
   stage: number;
   won: (stage: number) => boolean;
   onStage: (stage: number) => void;
-  // What winning the stage now gives; 0 once it is won.
-  reward: number;
-  isWon: boolean;
   // Seconds left on the boss's clock, when it runs.
   secondsLeft: number | undefined;
   progress: { done: number; total: number } | undefined;
 };
 
-// The same bar over every island's game: the stages, what the stage is worth, the clock and how
-// close the work is. Opaque: over a game's picture, contrast must not depend on what is behind.
-export function GameHud({
-  stages,
-  stage,
-  won,
-  onStage,
-  reward,
-  isWon,
-  secondsLeft,
-  progress,
-}: GameHudProps) {
+// The same bar over every island's game: the stages, the clock and how close the work is.
+// Opaque: over a game's picture, contrast must not depend on what is behind.
+export function GameHud({ stages, stage, won, onStage, secondsLeft, progress }: GameHudProps) {
   const t = useTranslations("Game.host");
 
   return (
@@ -57,7 +45,7 @@ export function GameHud({
                       onStage(number);
                     }}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors motion-reduce:transition-none",
+                      "inline-flex min-h-11 items-center gap-1.5 rounded-tile border px-4 text-sm font-medium transition-colors motion-reduce:transition-none",
                       isCurrent ? "border-primary bg-primary/15" : "hover:bg-muted",
                     )}
                   >
@@ -75,24 +63,19 @@ export function GameHud({
             })}
           </ol>
         </nav>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-          {secondsLeft !== undefined && (
-            <span
-              data-testid="game-clock"
-              className={cn(
-                "inline-flex items-center gap-1.5 font-mono font-medium tabular-nums",
-                secondsLeft <= 10 && "text-destructive",
-              )}
-            >
-              <Timer aria-hidden="true" className="size-4" />
-              <span className="sr-only">{t("timeLeft")}</span>
-              {clockText(secondsLeft)}
-            </span>
-          )}
-          <span data-testid="game-reward" className="font-medium">
-            {isWon ? t("rewardTaken") : t("reward", { xp: reward })}
+        {secondsLeft !== undefined && (
+          <span
+            data-testid="game-clock"
+            className={cn(
+              "inline-flex items-center gap-1.5 font-mono text-sm font-medium tabular-nums",
+              secondsLeft <= 10 && "text-destructive",
+            )}
+          >
+            <Timer aria-hidden="true" className="size-4" />
+            <span className="sr-only">{t("timeLeft")}</span>
+            {clockText(secondsLeft)}
           </span>
-        </div>
+        )}
       </div>
       {progress && progress.total > 0 && (
         <div className="flex flex-col gap-1">

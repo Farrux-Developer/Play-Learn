@@ -2,8 +2,9 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The rules of motion in the soft language (docs/superpowers/specs/2026-12-07-soft-visual-language-design.md):
-// only transform and opacity animate, and nothing moves under prefers-reduced-motion.
+// The rules of motion in Koshin (docs/superpowers/specs/2026-12-11-redesign-design.md, section 2,
+// "Motion"): a turning astrolabe, measured and constant. Only transform and opacity animate, and
+// nothing moves under prefers-reduced-motion.
 const css = readFileSync("app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 // The body of each `@keyframes name { ... }`, braces balanced.
@@ -45,8 +46,35 @@ function withoutMotionBlocks(source: string): string {
 describe("the motion of the stylesheet", () => {
   const frames = keyframes(css);
 
-  it("has keyframes to check", () => {
-    expect(frames.size).toBeGreaterThan(8);
+  it("has keyframes to check: the skeleton's light, the tile laid, the star closing, an entrance", () => {
+    expect(frames.size).toBeGreaterThanOrEqual(4);
+    for (const name of ["shimmer", "tile-lay", "star-segment", "fade-in"]) {
+      expect(frames.has(name), name).toBe(true);
+    }
+  });
+
+  it("has none of the soft language's bounce, float, drift or spin", () => {
+    for (const name of [
+      "wiggle",
+      "nudge",
+      "pop",
+      "pop-in",
+      "rise",
+      "float",
+      "drift",
+      "marquee",
+      "spin",
+    ]) {
+      expect(frames.has(name), name).toBe(false);
+    }
+    // No overshoot: an easing whose control points leave 0 to 1 springs past its end.
+    for (const match of css.matchAll(/cubic-bezier\(([^)]*)\)/g)) {
+      const [, y1 = 0, , y2 = 0] = match[1].split(",").map(Number);
+      expect(
+        [y1, y2].every((y) => y >= 0 && y <= 1),
+        match[0],
+      ).toBe(true);
+    }
   });
 
   it("animates only transform and opacity", () => {
@@ -60,13 +88,13 @@ describe("the motion of the stylesheet", () => {
   });
 
   it("starts an animation or a transition only for a visitor who has not asked for less motion", () => {
-    // Page transitions are the browser's own, and a reduced-motion rule turns them off.
+    // Outside the no-preference blocks, the one rule left is the one that stops: the browser's
+    // own cross-fade between pages, which a reduced-motion rule turns off.
     const everyone = withoutMotionBlocks(css)
       .split("\n")
       .filter((line) => /^\s*(animation|transition)\s*:/.test(line));
-    const pageTransitions = everyone.filter((line) => /page-(in|out)|animation: none/.test(line));
 
-    expect(everyone).toEqual(pageTransitions);
+    expect(everyone.map((line) => line.trim())).toEqual(["animation: none !important;"]);
     expect(css).toMatch(/prefers-reduced-motion: reduce\)[\s\S]*::view-transition-new\(\*\)/);
   });
 });
@@ -78,9 +106,56 @@ describe("the motion of the components", () => {
     )
     .filter((file) => file.endsWith(".tsx"));
 
+  // Every Tailwind class that starts an animation or a transition (`animate-*`, `transition*`),
+  // with the file it is in and whether it is guarded: by its own `motion-safe:` variant, or by a
+  // `motion-reduce:` override in the same class string. Class strings are the string literals of
+  // the source, comments left out.
+  const motionClasses = files.flatMap((file) => {
+    const source = readFileSync(file, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+
+    const literals = source.match(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g) ?? [];
+
+    return literals.flatMap((literal) => {
+      const tokens = literal.slice(1, -1).split(/\s+/);
+      const hasOverride = tokens.some((token) => token.startsWith("motion-reduce:"));
+
+      return tokens.flatMap((token) => {
+        const variants = token.split(":");
+        const utility = variants.pop() ?? "";
+        if (!/^(animate-[a-z[]|transition($|-))/.test(utility)) return [];
+        const isGuarded =
+          variants.includes("motion-safe") || variants.includes("motion-reduce") || hasOverride;
+
+        return [{ file, token, utility, isGuarded }];
+      });
+    });
+  });
+
+  it("finds the motion classes it checks", () => {
+    expect(motionClasses.length).toBeGreaterThan(0);
+  });
+
+  it("starts a Tailwind animation or transition only for a visitor who has not asked for less", () => {
+    const unguarded = motionClasses
+      .filter(({ isGuarded }) => !isGuarded)
+      .map(({ file, token }) => `${file}: ${token}`);
+
+    expect(unguarded).toEqual([]);
+  });
+
+  it("never spins, bounces or pings: the astrolabe turns only in 3D", () => {
+    const banned = motionClasses
+      .filter(({ utility }) => /^animate-(spin|bounce|ping)$/.test(utility))
+      .map(({ file, token }) => `${file}: ${token}`);
+
+    expect(banned).toEqual([]);
+  });
+
   it("wraps Motion in MotionConfig, which follows the visitor's reduced-motion setting", () => {
-    // A component that animates with Motion (`m.` or `motion.` elements, `animate(`) sits under a
-    // MotionConfig with reducedMotion="user", in the same file or in components/fx/motion.tsx.
+    // A component that animates with Motion (`m.` or `motion.` elements, `animate(`) follows the
+    // visitor's setting: a MotionConfig with reducedMotion="user", or useReducedMotion.
     const animated = files.filter((file) => {
       const source = readFileSync(file, "utf8");
 
@@ -90,7 +165,7 @@ describe("the motion of the components", () => {
     expect(animated.length).toBeGreaterThan(0);
     for (const file of animated) {
       const source = readFileSync(file, "utf8");
-      expect(source, file).toMatch(/reducedMotion="user"|MotionRoot|useReducedMotion/);
+      expect(source, file).toMatch(/reducedMotion="user"|useReducedMotion/);
     }
   });
 });

@@ -44,6 +44,14 @@ export async function expectColor(
   ).toBe(true);
 }
 
+// A colour of lib/design-tokens.ts ("#0b121d"), as 8-bit sRGB: what a test expects of a token,
+// read from the mirror so that a change of the palette cannot leave the test behind.
+export function rgbOfHex(hex: string): Rgb {
+  const value = Number.parseInt(hex.replace("#", ""), 16);
+
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
 // Perceived brightness, 0 to 255, of an 8-bit colour.
 export function brightnessOf([red, green, blue]: Rgb): number {
   return (red * 299 + green * 587 + blue * 114) / 1000;

@@ -1,16 +1,18 @@
 import { useTranslations } from "next-intl";
 import { GameDialog } from "@/components/game/game-dialog";
 import { Button } from "@/components/ui/button";
-import { BOSS_LEVEL } from "@/lib/game/ids";
 
 // "Play" on an island whose stages are all won: which one to play again.
 export function StagePicker({
   titles,
+  isMissions,
   onPick,
   onClose,
 }: {
   // The stages' titles, in order; the last is the boss.
   titles: readonly string[];
+  // Coder City's stages are its missions.
+  isMissions: boolean;
   onPick: (stage: number) => void;
   onClose: () => void;
 }) {
@@ -33,14 +35,18 @@ export function StagePicker({
               type="button"
               variant="outline"
               size="touch"
-              className="h-auto justify-start rounded-2xl py-2.5 text-left whitespace-normal"
+              className="h-auto justify-start rounded-tile py-2.5 text-left whitespace-normal"
               onClick={() => {
                 onPick(stage);
               }}
             >
               <span className="flex flex-col">
                 <span className="font-medium">
-                  {stage === BOSS_LEVEL ? tl("bossStage") : tl("stageNumber", { number: stage })}
+                  {stage === titles.length
+                    ? tl("bossStage")
+                    : isMissions
+                      ? tl("missionNumber", { number: stage })
+                      : tl("stageNumber", { number: stage })}
                 </span>
                 <span className="text-muted-foreground">{title}</span>
               </span>

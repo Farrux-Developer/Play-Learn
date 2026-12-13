@@ -30,7 +30,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/consistent-type-imports": "error",
       // The codebase declares object shapes with `type`.
       "@typescript-eslint/consistent-type-definitions": ["error", "type"],
-      // Numbers are safe to interpolate: `${lesson.xp} XP`.
+      // Numbers are safe to interpolate: `${seconds} s`.
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
     },
   },

@@ -1,6 +1,6 @@
 // What every island's game is to the page that hosts it (components/games/game-host.tsx). A game
 // owns the inside of its stage, whatever it draws it with; the host owns everything around it:
-// the HUD, the stages, the hints and their price, the timer, the win and the XP.
+// the HUD, the stages, the hints, the timer and the win.
 
 import type { Locale, Messages } from "next-intl";
 import type { GameWords } from "@/content/game-schema";

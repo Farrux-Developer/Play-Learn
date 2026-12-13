@@ -1,7 +1,7 @@
 "use client";
 
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 import type { ReactElement, ReactNode } from "react";
 
 // A small label that appears beside its trigger on hover and on keyboard focus, in the shadcn style
@@ -26,7 +26,7 @@ function Tooltip({
           <TooltipPrimitive.Popup
             data-slot="tooltip"
             className={cn(
-              "max-w-64 origin-(--transform-origin) rounded-lg border bg-popover px-3 py-1.5 text-xs leading-5 text-popover-foreground shadow-lifted",
+              "max-w-64 origin-(--transform-origin) rounded-sm border bg-popover px-3 py-1.5 text-xs leading-5 text-popover-foreground shadow-lifted",
               "data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-safe:transition-[opacity,transform] motion-safe:duration-200",
             )}
           >
