@@ -1091,8 +1091,6 @@
     "notDone": "Not done yet",
     "recordDate": "Done on {day} {month} {year}",
     "recordExcerpt": "Your solution then",
-    "star": "Girih star: {done, number} of {total, number} tiles laid",
-    "starClosed": "Girih star complete: every tile laid and the boss beaten",
     "months": {
       "jan": "January",
       "feb": "February",
@@ -1343,7 +1341,7 @@
   },
   "Tour": {
     "open": "60 seconds",
-    "openLabel": "The site in 60 seconds",
+    "openLabel": "60 seconds: the site at a glance",
     "pause": "Pause the show",
     "resume": "Go on with the show",
     "next": "Next",

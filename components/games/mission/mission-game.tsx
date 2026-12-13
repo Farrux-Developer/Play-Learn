@@ -100,7 +100,10 @@ export function MissionGame({
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton aria-hidden="true" className="h-24 rounded-tile" />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Skeleton aria-hidden="true" className="aspect-[16/10] w-full rounded-tile" />
+          <Skeleton
+            aria-hidden="true"
+            className="aspect-[16/10] max-h-[calc(100svh-5.5rem)] w-full rounded-tile"
+          />
           <section aria-labelledby="mission-title" className={cardVariants()}>
             {opening}
           </section>

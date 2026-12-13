@@ -15,9 +15,9 @@ are in `docs/superpowers/specs/2026-12-01-learning-tracks-design.md`. The site h
 XP, no learner's level, no stars, no streaks, no reward badges and no sound, and every hint is free
 (`docs/superpowers/specs/2026-12-11-no-points-design.md`).
 
-The game is the way in. The header and the hero's button lead to the hall of the games (`/play`),
-which also leads to the learning worlds (`/play/<world>`) and to the engine's test scene
-(`/play/lab`); each lesson's level link leads to its world as well. A world is a track played as
+The game is the way in. The header leads to the hall of the games (`/play`), which also leads to
+the learning worlds (`/play/<world>`) and to the engine's test scene (`/play/lab`); each lesson's
+level link leads to its world as well. A world is a track played as
 a game, with a map of levels, and a level teaches what one reference lesson teaches, by doing. A mentor, the lantern robot, gives the theory in short beats, then the learner solves
 challenges whose result shows in a 3D diorama: building a bridge of HTML blocks, shaping a
 platform with CSS, placing planks with JavaScript. Each challenge has three Socratic hints, all
@@ -25,34 +25,41 @@ free. Only the Web world exists, with five levels. The lessons stay as the refer
 without JavaScript, and indexed. The design is in
 `docs/superpowers/specs/2026-12-06-learning-worlds-design.md`.
 
-The home page opens with a full-bleed hero: four floating islands, one per learning direction
-(Web, AI, Backend, Game Dev), each an Uzbek landmark, turning on a gilt astrolabe ring (the
-rete); their names beneath them; and one button, "Start learning", to `/play`. The server draws
-them as an SVG at once, and a procedural React Three Fiber scene takes over once the visitor shows
-interest. Its design is section 3 of `docs/superpowers/specs/2026-12-11-redesign-design.md`.
+The home page opens on a carousel of four floating islands, one per learning direction (Web, AI,
+Backend, Game Dev), each an Uzbek landmark, on a wooden ring that turns by itself. Pressing an island
+or its name brings it to the front, and the button "Learn" flies into its game; "Start learning" leads
+to the hall. The server draws the islands as an SVG at once, and a procedural React Three Fiber scene
+takes over once the visitor shows interest.
 
-Each direction is played as a game of its own: four islands, one per direction
-(Web, AI, Backend, Game Dev), learned by doing, never by choosing an answer. A game lives at
-`/game/<island>`. All four exist. Web's, Coder City: a grey low-poly city on a floating island that
-the learner builds and brings to life with real HTML, CSS and JavaScript, in sixteen missions over
-four worlds (Ruins, Paint Quarter, Flex City, Living City) and a boss, the Chaos Troll, who breaks
-the layout every 20 seconds until the CSS holds. It keeps its own progress, in this browser only;
-its design is in `docs/superpowers/specs/2026-12-11-coder-city-design.md`, and it replaced World
-Builder. The other three have three stages and a boss (stage 4), and their stages won sync with
-the rest of the progress. AI's, Neuro-Pet Trainer: the learner teaches a real little neural
-network, trained in a worker, to tell ripe fruit from unripe, and the boss is overfitting.
-Backend's, Server Dispatcher: the learner writes the JavaScript a small server room runs on
-(routing, a cache, a load balancer), traffic runs through it in a worker, and the boss is a DDoS
-wave. Game Dev's, Physics Lab: the learner tunes gravity and friction with sliders, then writes the
-code that moves a robot frame by frame, and the boss is a broken engine; the course is the only 3D
-of the four. Their design is in
-`docs/superpowers/specs/2026-12-07-island-games-design.md`; it replaced the Code Islands platformer
-(`docs/superpowers/specs/2026-12-07-code-islands-design.md`), whose stage ids it keeps.
+Each direction is played as a game of its own at `/game/<island>`, learned by doing, never by
+choosing an answer. A game is fifteen or sixteen missions, the last one a boss, and its progress stays
+in this browser only:
+
+- Web, **Coder City** (`docs/superpowers/specs/2026-12-11-coder-city-design.md`): a grey low-poly
+  city that the learner builds and brings to life with real HTML, CSS and JavaScript. The boss is the
+  Chaos Troll, who breaks the layout every 20 seconds until the CSS holds.
+- AI, **Neuro-Forest** (`docs/superpowers/specs/2026-12-11-neuro-forest-design.md`): the learner
+  teaches forest creatures to tell good berries from bad, from sorting by hand to a real little neural
+  network.
+- Backend, **Warehouse-Server** (`docs/superpowers/specs/2026-12-11-warehouse-server-design.md`): a
+  request is a parcel, and the warehouse runs on the learner's routes, SQL, cache and queues. The boss
+  is Black Friday.
+- Game Dev, **World Workshop** (`docs/superpowers/specs/2026-12-11-world-workshop-design.md`): the
+  learner tunes and writes the physics, the input, the collisions, the light and the game loop of a
+  small platformer. The boss is the Lag Monster.
+
+They replaced Neuro-Pet Trainer, Server Dispatcher, Physics Lab and World Builder, whose code is gone
+and whose won stages (`quest-*` facts) stay in saved progress, read by nothing.
+
+Beside the games the site has a tour of itself in a minute, a lantern robot that helps on every page,
+light by the visitor's own hour, a board per game for nicknames, and a few hidden things. Their design
+is in `docs/superpowers/specs/2026-12-13-finale-design.md`.
 
 `/play` is the hall: four cards, each with a live 3D preview, the time a game takes and "Play"; an
 island of the learner's own, where each game has a quarter that stays a marked plot until the game
 is begun, then a foundation, then its landmark once the game is finished; and a collection of four
-keepsakes, one per game. It replaced the lobby of the islands, and `/game` redirects to it. The hall
+keepsakes, one per game. Each game also has an islet there that fills with its missions. `/game`
+redirects to it. The hall
 also brings the engine that the new 3D games are built on: one shell, one physics setup, one camera,
 one settings panel. No game uses it yet but the test scene. The design of both is in
 `docs/superpowers/specs/2026-12-13-play-hall-engine-design.md`.
@@ -60,7 +67,7 @@ one settings panel. No game uses it yet but the test scene. The design of both i
 How the three languages are built, and why, is in
 `docs/superpowers/specs/2026-12-05-i18n-design.md`.
 
-The site has two themes, night (the default) and day, switched by a button in the header; its design
+The site has two themes, day (the default) and night, switched by a button in the header; its design
 is in `docs/superpowers/specs/2026-12-06-theme-design.md`.
 
 `README.md` is the project's front page, in English. What the last pass before hand-in decided,
@@ -91,10 +98,10 @@ Run a single test:
 
 ```bash
 npm run test -- tests/lib/progress/rules.test.ts                   # one file
-npm run test -- tests/lib/progress/rules.test.ts -t "winGameLevel" # matching tests in it
+npm run test -- tests/lib/progress/rules.test.ts -t "quiz"         # matching tests in it
 npm run test -- tests/content/solutions.test.ts -t "game-motion"   # one lesson's tasks
 npm run test:e2e -- web-tasks                                      # one browser spec file
-npm run test:e2e -- -g "counts a stage won in a game"              # matching browser tests
+npm run test:e2e -- -g "a card flies into its game"                # matching browser tests
 ```
 
 Use `npm run typecheck`, not bare `tsc`: on a fresh clone, global route types such as
@@ -180,8 +187,7 @@ Theme:
 
 - `next-themes` (`components/theme-provider.tsx`, the first node of `<body>`) puts the class `dark`
   on `<html>` from an inline script that runs before the first paint, so nothing flickers.
-  `<html>` carries `suppressHydrationWarning` and, in the server's markup, `dark`: the night is
-  what a visitor without scripts gets. The class is the one source of truth: `.dark` is the night,
+  `<html>` carries `suppressHydrationWarning`; a visitor without scripts gets the day. The class is the one source of truth: `.dark` is the night,
   its absence the day. Components and scenes read it through `lib/theme/mode.ts` (`readMode`,
   `subscribeMode`; a MutationObserver on the class) and `hooks/use-theme-mode.ts`, never through
   the library's own state.
@@ -253,10 +259,9 @@ Progress:
   and active days are still recorded and synced, though nothing shows them: the format of saved
   progress and of the tables stays as it was. Facts only ever grow, so two devices merge by set
   union without conflicts.
-- `useDoneCounts` (`hooks/use-learner.ts`) counts the lessons, world levels and game stages done
-  for the catalog's card "Your progress" (`components/progress/progress-summary.tsx`), each out of
-  all there are; the stages counted are the hosted islands' own, so facts of the removed World
-  Builder (`quest-web-*`) are not.
+- `useDoneCounts` (`hooks/use-learner.ts`) counts the lessons and world levels done for the catalog's
+  card "Your progress" (`components/progress/progress-summary.tsx`), each out of all there are. The
+  games' missions are in stores of their own (see "The islands' games"), not in these facts.
 - `store/progress-store.ts` is the Zustand store, persisted to `localStorage` with
   `skipHydration`: the server renders empty progress, and `components/progress/store-hydration.tsx`
   loads the saved copy after the first render. Components read it through `hooks/use-learner.ts`.
@@ -303,13 +308,11 @@ Sync and sign-in:
 - `lib/supabase/client.ts` is the only Supabase client, because every use is in the browser. A
   Server Component that reads the session will need a server client, and `proxy.ts` will have to
   refresh the session as well as choose the language.
-- `lib/sync/account-stats.ts` counts the account's rows of `progress_completions` for the
-  signed-in card, through TanStack Query: three HEAD requests with an exact count, one per kind
-  (`lesson`, `game_level`, `world_level`), which the select policy limits to the learner's own
-  rows. The sign-in tests compare what it shows with what the browser counted. Coder City's
-  missions are not synced, so the account cannot count them, and the card does not claim to.
-  Its `game_level` count includes any old `quest-web-*` rows, so it can be higher than the
-  catalog's.
+- `lib/sync/account-stats.ts` counts the account's rows of `progress_completions` for the signed-in
+  card, through TanStack Query: two HEAD requests with an exact count, one per kind (`lesson`,
+  `world_level`), which the select policy limits to the learner's own rows. The sign-in tests compare
+  what it shows with what the browser counted. The games' missions are not synced, and the card does
+  not claim to count them.
 - `lib/supabase/database.types.ts` is written by hand to match the migration. Once a project is
   linked, replace it with the output of `npx supabase gen types typescript --project-id <id>`.
 
@@ -332,19 +335,22 @@ Checking tasks:
 
 3D scenes:
 
-- The hero is `components/hero/`. `lib/landmarks/` builds the four landmarks as plain geometry,
-  and `lib/hero/` sets them out: the two arrangements (`layout.ts`: an arc on one rete wider than
-  4:3, a 2×2 grid on two retes otherwise, by `GRID_QUERY`), the motion, the camera and the light
-  (`view.ts`), the rete. On the server, `lib/hero/illustration.ts` projects the still level of
-  detail through the resting camera into SVG paths, once per arrangement, cached at build time
-  with `use cache`. `components/three/islands-scene.tsx` renders the same model in the same pose,
-  so the canvas cross-fades in over the picture without a jump. There are no model files.
-- The stage (`components/hero/hero-stage.tsx`) is a size container; each arrangement's frame
-  stands whole and centred in it (`hero-frame.ts`), and CSS shows the arrangement that
-  `GRID_QUERY` calls for. The four names are HTML on plates of the page's colour, placed by
-  `namePlaces` (`lib/hero/view.ts`) with leader lines to their islands' roots
-  (`hero-names.tsx`); their words are `Hero.directions`. A mouse resting on a name quickens its
-  island through `hoveredRef`, and the hero carries `data-hovered` for the tests.
+- The hero is `components/hero/`. `lib/landmarks/` builds the four landmarks as plain geometry, and
+  `lib/hero/` sets them out: the two arrangements (`layout.ts`: `wide`, and `tall` by `TALL_QUERY`),
+  the ring (`carousel.ts`: the spin, a drag with inertia, the chosen island, what the pointer is over,
+  where the names stand), the camera and the light (`view.ts`). On the server,
+  `lib/hero/illustration.ts` projects the still level of detail through the resting camera into SVG
+  paths, once per arrangement, cached at build time with `use cache`.
+  `components/three/islands-scene.tsx` renders the same model in the same pose, so the canvas
+  cross-fades in over the picture without a jump. There are no model files.
+- The stage (`components/hero/hero-stage.tsx`) is a size container; each arrangement's frame stands
+  whole and centred in it (`hero-frame.ts`), and CSS shows the one that fits. The four names are links
+  to the games on plates of the page's colour (`hero-names.tsx`), moved with their islands by a
+  transform each frame, outside React. The ring and the names share one mutable object
+  (`carouselRef`). The hero carries `data-hovered` and `data-chosen` for the tests. `hero-panel.tsx`
+  holds the buttons under it, and `hooks/use-fly-in.ts` is the way into a game, here and in the hall.
+- The light of every scene follows the visitor's hour (`lib/theme/daylight.ts`, `useDaylight`): a
+  tint and a turn of the theme's own light, from noon, the light of the still.
 - No scene starts while the page loads: with three.js running at startup, the home page scored 74
   to 76 on mobile Lighthouse instead of 92 to 96. `hooks/use-deferred-scene.ts` (timing in
   `lib/scene-start.ts`) sets `hasStarted` once the element is on screen and the visitor has
@@ -408,106 +414,78 @@ The worlds:
 
 The islands' games:
 
-- `lib/games/module.ts` is the contract of a game: `GameModule { id, stages, mount, unmount,
-evaluate, hint }`. A game mounts its own React root into the element the host gives it, under a
-  `NextIntlClientProvider` with the messages the host hands it, and reports changes, its progress
-  toward the goal and a check asked for from inside it. `lib/games/registry.ts` maps an island to
-  a dynamic `import()` of its game, so each game is a chunk of its own; `lib/games/islands.ts`
-  lists the islands that have one (`gameIslands`) and builds their addresses (`gamePath`).
-- `app/[locale]/game/[island]/page.tsx` is prerendered for each of them, with `instant = false`.
-  The server renders the opening stage's briefing (`components/games/stage-briefing.tsx`), the
-  game's still picture and the list of its stages, so without JavaScript the page reads as the
-  game's syllabus. The page hands `Game`, `Blocks`, `Hints`, `Lesson` and `Sandbox` to the
-  browser (`islandNamespaces`).
-- `components/games/game-host.tsx` owns what every game shares: the stage (`?stage=N`, else the
-  first not won), the HUD (`game-hud.tsx`: stages, crown on the boss, the boss's clock, the
-  progress bar), Check and its verdict, the hints (`HintLadder`,
-  `components/challenge/hint-ladder.tsx`, shared with the worlds) and the facts. The boss's clock
-  is announced at 60, 30 and 10 seconds, starts the stage over when it runs out, and can be
-  switched off ("No time limit"); the win counts the same.
-- A stage won is `winGameLevel(quest-<island>-<n>)`, the boss being 4 (`BOSS_LEVEL`,
-  `lib/game/ids.ts`); winning it again records nothing new. Every hint is free (`HINT_COUNT`,
-  `lib/games/hints.ts`, is all that is left of their rules). The boss earns an island's crown
-  (`isIslandBeaten`, `lib/game/stages.ts`).
-- A stage's words are course material: `content/<language>/games/<island>.ts` (title, goal, the
-  mentor's beats, success, three hints), through `gameWordsIn` (`content/games.ts`). Its rules,
-  starters and solutions are the same in every language: `content/games/<island>.ts`.
-  `tests/content/games.test.ts` checks every language: four stages, beats, hints that are questions
-  and hold none of the solution's key lines.
-- Coder City (`components/games/city/`, `lib/games/city/`, `components/three/coder-city-scene.tsx`)
-  is the Web island's game and does not run in `GameHost`: the page renders `LazyCityGame`, a chunk
-  of its own, for `web` only (`isHosted` in `lib/games/islands.ts` names the others). Its missions
-  are `content/games/city.ts` (code, rules, the same in every language) and
-  `content/<language>/games/city.ts` (words, through `cityWordsIn`), with ids `city-<slug>`; its
-  interface words are `Game.city`. A mission done is kept in `store/city-store.ts`
-  (`play-learn:city`, this browser only, never synced), and every hint is free. The hall
-  reads Web's stages as these missions through `lib/game/stages.ts` (`stageIdsOf`, `bossIdOf`,
-  `isIslandBeaten`), so the panel says "7 of 16 missions", Play opens `?stage=N` on mission N, and the
-  Chaos Troll earns the Web island's crown.
-- A page mission is judged on the learner's own page, never by comparing it with the solution:
-  `plot.ts` draws it in a hidden sandboxed frame of 480 by 320 without scripts, `snapshot.ts`
-  measures it, and `rules.ts` holds what must be true (counts, order, styles, rows, columns, grids,
-  gaps, containment), in one or more views (a narrower plot, or a level of the Chaos Troll's
-  attacks, `chaos.ts`). The checklist ticks as the learner types. `model.ts` turns a snapshot into
-  buildings (20 px is one unit) and `parts.ts` into instanced pieces, which the SVG picture
-  (`city-picture.tsx`) and the 3D scene share through `view.ts`. A JavaScript mission runs on "Run"
-  and "Check" only, in the sandbox's runner worker; `capture` in `lib/sandbox/run-code.ts` clicks the
-  learner's targets and returns the page, which the city then shows.
-- `tests/lib/games/city/` covers the rules, the model, the attacks and the plot;
-  `tests/content/city.test.ts` the words of every language; `tests/content/city-solutions.test.ts`
-  runs the JavaScript missions with the real esbuild; `tests/e2e/city-game.spec.ts` plays every
-  mission in every language.
-- Neuro-Pet Trainer (`components/games/ai/`, `lib/games/ai/`): the same 480 by 270 units, an SVG in
-  the theme's tokens (`pet-world.tsx`): the plot of fruit over the pet's opinion, its brain (a line
-  per weight) and the pet. `network.ts` is the network, without imports: 0 to 16 `tanh` hidden
-  neurons, a sigmoid output, cross-entropy, full-batch gradient descent from seeded weights, so a
-  training is the same everywhere. It trains in `train.worker.ts`, one worker per run, stopped
-  after 5 s (`trainer.ts`). A stage's draft is its settings as JSON (`source.ts` reads back only
-  what the stage's controls offer); stage 1 is judged as it is, the others train in the check and
-  show that training. `judge.ts` measures the goal and the HUD's bar; `trendOf` tells a loss still
-  falling from one that bounced, for the verdict. The stages' data and their measured numbers are
-  in `content/games/ai.ts` and the design document; `tests/lib/games/ai/stages.test.ts` trains
-  every starter and solution, `tests/e2e/ai-game.spec.ts` plays every stage in every language.
-- Server Dispatcher (`components/games/backend/`, `lib/games/backend/`): the same 480 by 270 units,
-  an SVG in the theme's tokens (`server-room.tsx`): clients, the stage's router, cache and database,
-  balancer or limiter, servers with their queues, and requests as dots that travel tick by tick;
-  lost ones pile in a bin of three rows and the rest are counted. `simulate.ts` is the room, pure
-  and deterministic: seeded traffic (`traffic.ts`, a tick is 100 ms), and the learner's functions
-  (`route`, `handle`, `pick`, `allow`) compiled once per run in strict mode and given copies. It
-  runs in `dispatch.worker.ts` after the sandbox's `lockDown` (`lib/sandbox/lock-down.ts`), one
-  worker per run, stopped after 5 s (`dispatcher.ts`); an error is explained with the `Sandbox`
-  messages, which the game's page hands over too. The check shows its run in the room; `judge.ts`
-  turns a run into the verdict's problems and the HUD's bar. The stages' measured numbers are in
-  the design document; `tests/lib/games/backend/stages.test.ts` runs every starter, solution and
-  likely half-fix, `tests/e2e/backend-game.spec.ts` plays every stage in every language.
-- Physics Lab (`components/games/game-dev/`, `lib/games/game-dev/`): a robot runs a course of
-  platforms and a beam, seen from the side and a little above. `physics.ts` is the engine, without
-  imports: the stage's rules or the learner's code change the robot's speeds and position, then the
-  course's own rules land it, stop it at walls and bump it on beams; a run is the same everywhere.
-  `view.ts` is one orthographic camera as plain numbers, which the SVG picture (`lab.tsx`) and the
-  3D scene (`components/three/physics-lab-scene.tsx`) share, so the scene takes over without a
-  jump; `lab-view.tsx` starts it with `useDeferredScene`, and leaves the picture without WebGL 2
-  and under reduced motion. The verdict comes from the run, never the scene. Stages 1 and 2 are
-  sliders (the draft is their settings as JSON, `source.ts`) and run on the page; stages 3 and 4
-  are code (`move`, then the boss's whole `update`), compiled by `lib/games/compile.ts` as Server
-  Dispatcher's is, and run in `lab.worker.ts` after `lockDown`, one worker per run, stopped after
-  5 s (`runner.ts`). Stage 3 runs at 30, 60 and 120 steps a second and must land at the same
-  moment at each. `judge.ts` turns runs into the verdict and the HUD's bar, and
-  `components/games/game-dev/sentences.ts` into words. `tests/lib/games/game-dev/stages.test.ts`
-  runs every starter, solution and half-fix; `tests/e2e/game-dev-game.spec.ts` plays every stage in
-  every language.
+- `app/[locale]/game/[island]/page.tsx` is prerendered for each island of `gameIslands`
+  (`lib/games/islands.ts`; build addresses with `gamePath`), with `instant = false`. The server renders
+  the first mission's briefing and the list of missions, so without JavaScript the page reads as the
+  game's syllabus. Each game is a chunk of its own (`components/games/<game>/lazy-<game>-game.tsx`).
+- A game is split in the same way everywhere: `lib/games/<game>/` holds the simulation, the judge and
+  what the scene shows as plain functions without Three.js; `components/games/<game>/` the controls and
+  a still SVG picture; `components/three/<game>-scene.tsx` the scene. The verdict always comes from the
+  simulation, never from the scene. The missions' code, rules and solutions are
+  `content/games/<game>.ts`, the same in every language; their words
+  `content/<language>/games/<game>.ts` (`content/games.ts`). Ids are `<game>-<slug>` (`city-`,
+  `forest-`, `warehouse-`, `workshop-`): never rename one.
+- `components/games/mission/` is the shell of Neuro-Forest, Warehouse-Server and World Workshop:
+  `MissionGame` (which mission is in play: `?stage=N`, else the first not done), `MissionFrame` (the
+  mentor, the work, Check, the verdict, the hints), `SceneBox` (the still, then the scene) and
+  `CodeHood`, "The code under the hood", which Coder City uses too. Coder City came before it and has
+  its own frame (`components/games/city/`).
+- A mission done is kept in `store/mission-store.ts` (and `store/city-store.ts` for Coder City), in
+  this browser only, never synced, with the code that won it. `lib/game/stages.ts` gives the hall each
+  island's missions. Drafts are in `store/draft-store.ts`, under each game's own key
+  (`forestDraftKey`, `warehouseDraftKey`, `workshopDraftKey`).
+- Coder City judges a page on the learner's own page, never by comparing it with the solution:
+  `plot.ts` draws it in a hidden sandboxed frame of 480 by 320 without scripts, `snapshot.ts` measures
+  it, and `rules.ts` holds what must be true, in one or more views (a narrower plot, or a level of the
+  Chaos Troll's attacks, `chaos.ts`). `model.ts` turns a snapshot into buildings and `parts.ts` into
+  instanced pieces. A JavaScript mission runs on "Run" and "Check" only, in the sandbox's runner worker.
+- Neuro-Forest: `network.ts` is the network, without imports, trained from seeded weights in
+  `forest.worker.ts`, so a training is the same everywhere; `centroid.ts`, `knn.ts`, `regression.ts`
+  and `fairness.ts` are the other ideas the missions teach; `flock.ts` lets the creatures walk.
+- Warehouse-Server: `simulate.ts` is a shift, tick by tick (100 ms), over seeded traffic
+  (`traffic.ts`); `layout.ts` the floor the learner puts together; `sql-floor.ts` and `race.ts` run
+  their SQL on sql.js. All of it runs in `warehouse.worker.ts`.
+- World Workshop: `engine.ts` is the physics, a fixed step without imports; `run.ts` and `check.ts`
+  play levels with the learner's settings or code in `workshop.worker.ts`; `share.ts` packs a level
+  made by hand into a link.
+- Every worker runs through `lib/games/run-worker.ts`: `lockDown` first, one worker per run, stopped
+  after its time limit. Compiled learner code goes through `lib/games/compile.ts`.
+- `tests/content/<game>*.test.ts` run every starter, solution and likely half-fix through the real
+  engines, and check the words of every language; `tests/e2e/<game>-game.spec.ts` plays the missions in
+  a browser.
+- The scenes share `components/three/kit/` (`GameStage`: the canvas, the light, the quality that drops
+  by itself, the camera rig with keys; toon materials, instances, labels) and `lib/scene-kit/`.
 - A new kind of fact needs a migration: the database checks `kind`. Apply the migration to a
   hosted database before deploying the code that sends the kind. Never edit an applied migration:
   `supabase/migrations/20261208000000_game_hints.sql` once charged game stages for paid hints in
   the now unused view, and its undo is in `supabase/rollbacks/`.
 - `lib/game/sky.ts` places a dome of stars and clouds round a camera; the worlds' scenes use it.
 
+Beside the games:
+
+- The tour: `lib/tour.ts` (the slides, their seconds and lines of code), `lib/tour-city.ts`,
+  `components/tour/`. It shows the games' own scenes with the games' own functions. It is downloaded
+  when its button is pressed.
+- The guide: `components/guide/`, mounted by the layout, loaded by the scene start rule. `lib/guide.ts`
+  says what it speaks about on which page (`Guide.tips`); a game tells it its news and the mission's
+  hints through `store/guide-store.ts` (`hooks/use-guide-news.ts`). It is an SVG.
+- The boards: `lib/leaders/board.ts` (the rules, shared with the server), `lib/leaders/storage.ts`
+  (Redis over REST with `fetch`, or this process's memory in development), `app/api/leaders/[game]`,
+  `components/leaders/`, `store/leader-store.ts`. Without `KV_REST_API_URL` and `KV_REST_API_TOKEN` a
+  board shows this browser's result and says so. It is the site's one API route; `proxy.ts` leaves
+  `/api/` alone.
+- The hidden things: `lib/secrets.ts`, `components/guide/secrets.tsx`, `hidden-seed.tsx`,
+  `store/secrets-store.ts`.
+- What loads late (a scene, the guide, the tour) stands inside a `SceneErrorBoundary`, so a script that
+  never arrives takes away that part and not the page.
+
 The hall and the 3D games' engine:
 
 - The hall is `components/play/play-hall.tsx`; what it shows is worked out in `lib/play/hall.ts`
-  (`PartState`: `empty`, `begun`, `raised`) from three places: the stages won
-  (`lib/game/stages.ts`), Coder City's missions, and `store/play-progress-store.ts`, where the games
-  on the engine record their levels (`play-learn:play-progress`, this browser only). The previews and
+  (`PartState`: `empty`, `begun`, `raised`) from the games' missions (`lib/game/stages.ts`) and
+  `store/play-progress-store.ts`, where the games on the engine record their levels
+  (`play-learn:play-progress`, this browser only). `lib/play/town.ts` is what grows on each game's
+  islet. The previews and
   the shared island (`components/three/play/game-preview.tsx`, `shared-island.tsx`) are the hero's
   landmarks, start with `useDeferredScene`, and stand over the still picture
   (`components/game/island-picture.tsx`).
@@ -538,6 +516,10 @@ The hall and the 3D games' engine:
 
 ### Styling
 
+The look is the warm diorama (`docs/superpowers/specs/2026-12-13-diorama-design-system.md`), which
+replaced Koshin: matte clay, wood and soft daylight, no neon and no glow. The tokens of `app/globals.css` and
+the tests are what counts.
+
 - Tailwind CSS 4 is configured in `app/globals.css`; there is no `tailwind.config`. Design
   tokens are CSS variables, exposed as utilities through `@theme inline`: `bg-primary`,
   `text-success`, `font-heading`.
@@ -549,41 +531,26 @@ The hall and the 3D games' engine:
   same in both themes, in `:root`; the game's biomes, the hall and the robot's island paints
   take them. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
   text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
-- The root layout puts `dark` on `<html>`. A first visit is dark (`defaultTheme="dark"`); the
+- A first visit is the day (`defaultTheme="light"`); the
   button sets `light` or `dark` explicitly, and a saved choice wins on every later visit. To
   override a `dark:` utility inside a shadcn/ui component, use a `dark:` class as well.
-- The look is Koshin, the glazed tile (`docs/superpowers/specs/2026-12-11-redesign-design.md`,
-  section 2): ganch plaster by day and lapis by night, hairlines, glazed tiles, one gilt accent.
-  No glass, no grain, no glow, no gradient on text, no pills.
-- Colour has a strict job list. The four directions own the chromatic colour (their islands, tile
-  bands and swatches): Web turquoise, AI lapis, Backend terracotta, Game Dev marigold. `gilt` is the
-  one accent: keylines, the focus ring, the active state, the khatam mark, never a fill behind
-  text. `success`, `warning` and `destructive` mean status and nothing else, and always come with
-  a shape and a word. Everything else is neutral: `primary` is the glazed key (bone by night,
-  lapis ink by day, on its static base `primary-base`), `secondary` a neutral second button. The
-  hex values in `lib/design-tokens.ts` are the night's; by day the status colours are darker, so
-  that they read as text on the page.
-- Inter (`font-sans`) sets body text and its tabular figures; Unbounded at weight 500
-  (`font-heading`) sets headings, and `h1` to `h6` use it by default. Both have the Uzbek signs ʻ
-  (U+02BB) and ʼ (U+02BC) in their `latin` subset (checked in the files Google serves), and both
-  have a `cyrillic` subset, so every language's headings are set in Unbounded. A browser test fails
-  if a font without them takes their place (`tests/e2e/home.spec.ts`). Headings are sized by fluid
-  `clamp()` tokens: `text-display` (the hero), `text-title` (a page's `h1`), `text-heading` (a
-  section, a card); `text-label` sets the folios ("01 — Yoʻnalishlar") in capitals. The `cn` package
-  does not know these sizes or `rounded-tile`, so `lib/utils.ts` sets them aside before it merges:
-  import `cn` from there, never from the package.
-- Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
-  and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
-  imported by `app/globals.css`, are what those components animate and vary with: keep them.
-- Two widths, as tokens in `app/globals.css`: `max-w-page` (72rem) for the header and every page,
-  so that their edges line up, and `max-w-reading` (48rem) for lesson theory. Asymmetry comes from
-  column spans of a 12-column grid (5/7, 4/8), never from bento mosaics.
-- Each direction has a class, `dir-web`, `dir-ai`, `dir-backend`, `dir-game-dev`, which sets
-  `--dir` (its colour, `bg-dir`) and `--dir-ink` (the step of it that reads as text in the theme,
-  `text-dir-ink`) on an element. `directionLook` (`components/tracks/direction-look.tsx`) gives a
-  track's class and its glyph (`components/direction-glyph.tsx`: a dome, an armillary tree, a
-  caravanserai gate, a water wheel).
-- Lucide's icons take the Koshin stroke from one rule of `app/globals.css` (`.lucide`: 1.5 wide,
+- Colour has a strict job list. The four directions own the chromatic colour: Web coral, AI deep teal,
+  Backend amber, Game Dev moss. `wood` is the one accent: the focus ring, the active state. `success`,
+  `warning` and `destructive` mean status and nothing else, and always come with a shape and a word.
+  Everything else is neutral: cream and sand with graphite ink by day, warm graphite by night.
+- Onest (`font-sans`) sets body text and Comfortaa 700 (`font-heading`) headings. Both have the Uzbek
+  signs ʻ (U+02BB) and ʼ (U+02BC) and Cyrillic; a browser test fails if a font without them takes their
+  place (`tests/e2e/home.spec.ts`). Headings are sized by fluid `clamp()` tokens: `text-display`,
+  `text-title`, `text-heading`; `text-label` sets small capitals. The `cn` package does not know these
+  sizes or `rounded-tile`, so import `cn` from `lib/utils.ts`, never from the package.
+- Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/` and build
+  on Base UI (see `components.json`).
+- Two widths, as tokens in `app/globals.css`: `max-w-page` (72rem) for the header and every page, and
+  `max-w-reading` (48rem) for lesson theory.
+- Each direction has a class, `dir-web`, `dir-ai`, `dir-backend`, `dir-game-dev`, which sets `--dir`
+  (its colour, `bg-dir`) and `--dir-ink` (the step of it that reads as text, `text-dir-ink`) on an
+  element. `directionLook` (`components/tracks/direction-look.tsx`) gives a track's class and glyph.
+- Lucide's icons take their stroke from one rule of `app/globals.css` (`.lucide`: 1.5 wide,
   square caps, mitred joins), so an icon needs no stroke prop.
 - Status colours (`success`, `warning`, `destructive`) mean status and nothing else, and a status
   is a shape and a word, never colour alone (`components/games/status-shape.tsx`: ● done, ▲ check
@@ -592,40 +559,24 @@ The hall and the 3D games' engine:
 - A bordered surface is `cardVariants` (`components/card.ts`), with `roomy`, `compact` or no
   padding; `surface` `solid` (the tile) or `band` (the tile with its direction's 6 px band across
   the top, the girih cut into it: the card or its parent names the direction); and `interactive`
-  for a card that is a link (its border turns gilt and it rises by 2 px; no tilt, no glow). A row
+  for a card that is a link (its border turns wood and it rises by 2 px; no tilt, no glow). A row
   that holds a radio or a checkbox is a `ChoiceRow` (`components/choice-row.tsx`).
-- Every page section opens with `SectionRule` (`components/page.tsx`): a hairline with a small gilt
-  khatam at its start, then the folio. `PageHeader` draws it only with a `folio` (what kind of page
-  this is, or a problem's status with its shape); a header that is a band card (a track, a lesson)
-  has none, as its band opens it. The khatam (`components/khatam.tsx`) appears in three places
-  only: the logo, the section rule and the win moment. The 3 px `thread` of the four island colours
-  runs across the top of every page, in the header.
-- Radii: `rounded-xs` for inline code, `rounded-sm` for chips, fields and swatches, `rounded-tile`
-  (12 px cut straight with `corner-shape: bevel` where the browser can, else 6 px) for cards,
-  panels, editors, buttons and HUDs, `rounded-none` for rules and bands. Tailwind's own scale is
-  cleared (`--radius-*: initial`), so `rounded-lg` and the rest make nothing. The theme button's
-  round hit area is the one `rounded-full`.
-- Shadows: `shadow-glaze` (a resting tile: light on its top edge, a hairline of shade under it) and
-  `shadow-lifted` (a popover, a menu, a callout); Tailwind's own scale is cleared too.
-- The primary button is the glazed key (`glazed-key`, `components/ui/button.tsx`): a gilt keyline
-  inside its edge, and a face that presses 3 px into a static base. Nothing may clip it
-  (`overflow-hidden`) or paint its `::before` and `::after`, which are the base and the keyline.
-- `components/fx/` holds `PageTransition` alone: React's `<ViewTransition>`, a 160 ms cross-fade.
-  A win is the tile laid (`tile-lay`: the success notice of a lesson, a level or a stage), never
-  confetti.
-- Motion is a turning astrolabe: enter 200 ms, hover 120 ms, both on `ease-astrolabe`
-  (`cubic-bezier(0.2, 0, 0, 1)`), no bounce and no overshoot. CSS animates only transform and
-  opacity (or `translate`, `scale`, `rotate`), and every animation and transition sits inside
-  `@media (prefers-reduced-motion: no-preference)`; a component that animates with Motion follows
-  the visitor's setting (`reducedMotion="user"` or `useReducedMotion`). The keyframes are
-  `shimmer` (the skeleton), `tile-lay` and `star-segment` (the win moment), `fade-in` (`.appear`),
-  `slide-up` and the page transition's. Scroll reveals are CSS scroll-driven animations (`.reveal`
-  slides a card without fading it, so its text never drops under 4.5:1 while it is half in view),
-  which leave content whole where the browser has none. `tests/app/motion.test.ts` checks the
-  stylesheet (the keyframes, transform and opacity only, no overshoot, every animation and
-  transition inside `no-preference`), that every Tailwind `animate-*` and `transition*` class of a
-  component carries `motion-safe:` (or a `motion-reduce:` override), that nothing spins, bounces or
-  pings, and that Motion follows the visitor's setting; the durations are not checked. GSAP is not used, and the page scrolls natively: no smooth-scrolling library.
+- Radii: `rounded-xs` (5 px) for inline code, `rounded-sm` (10 px) for chips, fields and swatches,
+  `rounded-tile` (20 px) for cards, panels, editors, buttons and HUDs, `rounded-none` for rules.
+  Tailwind's own scale is cleared, so `rounded-lg` and the rest make nothing.
+- Shadows: `shadow-clay` (a resting tile) and `shadow-lifted` (a popover, a menu, a dialog);
+  Tailwind's own scale is cleared too.
+- The primary button is the clay key (`clay-key`, `components/ui/button.tsx`), a face that presses into
+  its base. Nothing may clip it (`overflow-hidden`) or paint its `::before` and `::after`.
+- `components/fx/` holds the page transition (React's `<ViewTransition>`), the lines that rise, the
+  pointer's own cursor (mouse only) and Lenis (`smooth-scroll.tsx`, the home page and the catalog). A
+  win is the tile laid (`tile-lay`), never confetti.
+- Three curves: `ease-soft`, `ease-press`, `ease-turn`; no bounce and no overshoot. CSS animates only
+  transform and opacity, and every animation and transition sits inside
+  `@media (prefers-reduced-motion: no-preference)`; a component that animates with Motion follows the
+  visitor's setting. `tests/app/motion.test.ts` checks the stylesheet, that every Tailwind `animate-*`
+  and `transition*` class carries `motion-safe:` (or a `motion-reduce:` override), and that nothing
+  spins, bounces or pings.
 - The site makes no sound.
 - The app's own buttons take `size="touch"` (or `icon-touch`): 44 px, a finger's target. Text
   fields are 16 px on a phone (`text-base sm:text-sm`), because iOS zooms the page for less.
@@ -634,7 +585,7 @@ The hall and the 3D games' engine:
   surface outside `components/card.ts`, any glass, washed card, gradient edge or gradient text, a
   grain or a backdrop, a third page width, or a page without `PageShell`.
   `tests/app/theme-contrast.test.ts` judges every text token on the background, the card, muted,
-  the status tints, the hero's girih disc and the worlds' sky, gilt as text and as the focus ring,
+  the status tints, the hero's disc and the worlds' sky, wood as text and as the focus ring,
   and the key's label, in both themes.
 
 ### Next.js 16
@@ -654,7 +605,8 @@ All of these folders sit at the repository root (no `src/`).
 app/                The sitemap, the icon, and the page that replaces a failed layout
 app/[locale]/       Routes: the layout and every page, once per language
 app/[locale]/tracks/ Catalog, track page and lesson page: the reference
-app/[locale]/play/  The hub of the worlds, a world's map and a level
+app/[locale]/play/  The hall, a world's map, a level and the engine's test scene
+app/api/leaders/    The boards, the site's one API
 components/         UI components; page.tsx, card.ts and choice-row.tsx are what pages are built from
 components/ui/      shadcn/ui components, added with the shadcn CLI
 components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
@@ -664,7 +616,10 @@ components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a c
 components/hero/    The home-page hero: the stage, its still, the names, the button
 components/play/    The hall of the games, and the 3D games' shell: HUD, pause, settings, touch controls
 components/game/    What the hall and the games share: the islands' still pictures, dialogs
-components/games/   The islands' games: the host, HUD and briefing they share, and each game (web/, ai/, backend/, game-dev/)
+components/tour/    The site in a minute
+components/guide/   The lantern robot on every page, and the hidden things
+components/leaders/ The boards
+components/games/   The islands' games: the shell they share (mission/) and each game (city/, forest/, warehouse/, workshop/)
 components/challenge/ What the worlds and the games share: the blocks board, the hint ladder
 components/world/   The worlds outside the canvas: the level player, its panels, hints, HUD, pictures
 components/three/   3D scenes (React Three Fiber); play/ holds the 3D games' engine and the hall's previews
@@ -673,7 +628,8 @@ lib/                Application logic, design tokens, Supabase and query clients
 lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
 lib/game/           The islands as data and pure functions: islands, ids, stages, sky
 lib/play/           The 3D games' engine without Three.js: module, physics, character, camera, input, settings
-lib/games/          The games: their contract, registry, hint count, clock, and each game (web/, ai/, backend/, game-dev/)
+lib/games/          The games: what they share (workers, the compiler) and each game (city/, forest/, warehouse/, workshop/)
+lib/leaders/        The boards' rules and their storage
 lib/world/          The worlds as data and pure functions: blocks, scene state, diorama, map
 lib/theme/          The page's mode, and the night's and the day's look of the 3D scenes as data
 lib/progress/       The facts model and the rules that record them (pure functions)
@@ -682,7 +638,7 @@ lib/checks/         HTML/CSS and answer checks
 lib/sync/           Synchronising progress with Supabase
 content/            Course material: schema.ts, index.ts, <language>/<track>/<module>/<lesson>,
                     and the worlds: world-schema.ts, worlds.ts, <language>/worlds/<world>/<level>,
-                    and the games: game-schema.ts, games.ts, games/<island>.ts, <language>/games/,
+                    and the games: <game>-schema.ts, games.ts, games/<game>.ts, <language>/games/,
                     and the words of the 3D engine's games: play.ts, <language>/play/
 i18n/               The languages: routing, navigation, request config, which messages a browser gets
 messages/           The words of the interface: uz.json, ru.json, en.json
@@ -802,8 +758,8 @@ npm run test:e2e
   page (accessibility, loading) and the HTML and CSS tasks run in every language.
 - Unit tests (`tests/**/*.test.ts`) run in a Node environment; rendering components in them
   needs new dev dependencies. Anything that needs a browser goes in `tests/e2e/*.spec.ts`.
-- `tests/e2e/responsive.spec.ts` opens one page of each kind, and the game, at 375, 768 and
-  1440 px: nothing scrolls sideways, every button is 44 px tall, and no text field makes a phone
+- `tests/e2e/responsive.spec.ts` opens one page of each kind, and the four games, at 375, 768 and
+  1440 px and on a phone held on its side: nothing scrolls sideways, every button is 44 px tall, and no text field makes a phone
   zoom. It also holds back the scripts and then the fonts at seven widths, and the header must
   be as tall at each of those moments: when its height changes, the whole page jumps. The header is
   one row at every width, 68 px tall (the 3 px thread, the 64 px bar, its hairline), as sent, with
@@ -903,12 +859,12 @@ about 844 KB gzipped with the WebAssembly inside. `n8ao` (ISC, about 107 KB) is 
 occlusion. Both load only on an engine's page, with the first reach for a level; `n8ao` only at
 medium and high quality. They are justified in
 `docs/superpowers/specs/2026-12-13-play-hall-engine-design.md`, and a browser test keeps the physics
-out of the hall and of a page on which nobody plays. Physics Lab (`/game/game-dev`) keeps its small
+out of the hall and of a page on which nobody plays. World Workshop (`/game/game-dev`) keeps its small
 physics of its own.
 
 `postprocessing` (an effect composer that merges the effects into one pass) is justified in
 `docs/superpowers/specs/2026-12-07-code-islands-design.md`. It loads only with a scene that has
-effects (`components/three/kit/lazy-effects.tsx`, `components/three/play/play-effects.tsx`);
+effects (`components/three/play/play-effects.tsx`);
 `@react-three/postprocessing` is not needed, the scenes drive the composer themselves.
 
 The dependencies of the learning tracks (`esbuild-wasm`, `sql.js`, `linkedom`, `@next/mdx`,

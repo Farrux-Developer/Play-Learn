@@ -4,6 +4,7 @@ import { Timer } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { Button } from "@/components/ui/button";
 
 const Tour = dynamic(() => import("@/components/tour/tour"), { ssr: false });
@@ -12,6 +13,9 @@ const Tour = dynamic(() => import("@/components/tour/tour"), { ssr: false });
 export function TourButton({ className }: { className?: string }) {
   const t = useTranslations("Tour");
   const [isOpen, setOpen] = useState(false);
+  const close = () => {
+    setOpen(false);
+  };
 
   return (
     <>
@@ -31,11 +35,9 @@ export function TourButton({ className }: { className?: string }) {
         {t("open")}
       </Button>
       {isOpen && (
-        <Tour
-          onClose={() => {
-            setOpen(false);
-          }}
-        />
+        <SceneErrorBoundary onError={close}>
+          <Tour onClose={close} />
+        </SceneErrorBoundary>
       )}
     </>
   );

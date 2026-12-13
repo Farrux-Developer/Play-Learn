@@ -507,7 +507,11 @@ export function watchPose(shown: Show, x: number, aspect: number, isLive = false
       ? level.width / 2
       : Math.max(half - 1, Math.min(level.width + 1 - half, x + width * 0.14));
   const across = isLive && level.width > 18 ? height / 2 - UNDER + 1 : 0;
-  const target = [middle, Math.max(across, height / 2 - UNDER, topOfLevel(level) / 2), 0] as const;
+  // On a screen taller than wide (the tour on a phone) the level stands in the middle of it, clear of
+  // what is written below; on a wide one it stands near the bottom, with sky over it.
+  const middleOfLevel = topOfLevel(level) / 2;
+  const up = aspect < 1 ? middleOfLevel : Math.max(across, height / 2 - UNDER, middleOfLevel);
+  const target = [middle, up, 0] as const;
   const away = half / (Math.tan((FOV * Math.PI) / 360) * aspect);
 
   return {

@@ -56,7 +56,7 @@ export function CityView({
         data-testid="city"
         data-scene={isReady ? "ready" : "static"}
         data-buildings={model?.buildings.filter((building) => !building.falls).length ?? 0}
-        className="relative aspect-[16/10] w-full overflow-hidden rounded-tile border bg-linear-to-b from-sky-top to-sky-horizon"
+        className="relative aspect-[16/10] max-h-[calc(100svh-5.5rem)] w-full overflow-hidden rounded-tile border bg-linear-to-b from-sky-top to-sky-horizon"
       >
         {!isReady && <CityPicture model={model} />}
         {showScene && model && (

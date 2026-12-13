@@ -35,7 +35,8 @@ test("four games, each with its time and a way in", async ({ page }) => {
 });
 
 test("a card flies into its game", async ({ page }) => {
-  await page.goto("/ru/play");
+  // Before the page's scripts run, the link simply opens the game.
+  await page.goto("/ru/play", { waitUntil: "networkidle" });
   await card(page, "ai").getByRole("link").click();
 
   await expect(page.getByTestId("fly-in")).toBeVisible();

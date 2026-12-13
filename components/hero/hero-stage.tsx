@@ -218,7 +218,9 @@ export function HeroStage({
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (drag?.pointer !== event.pointerId) {
-      if (event.pointerType === "mouse") setHovered(islandUnder(event));
+      // Over a name it is the name that counts, whatever island passes behind it.
+      const isOverName = event.target instanceof Element && event.target.closest("a") !== null;
+      if (event.pointerType === "mouse" && !isOverName) setHovered(islandUnder(event));
 
       return;
     }
@@ -266,7 +268,7 @@ export function HeroStage({
       <div
         ref={stageRef}
         data-testid="hero-stage"
-        className="relative min-h-64 w-full flex-1 cursor-grab touch-pan-y overflow-clip select-none in-data-hovered:cursor-pointer"
+        className="relative min-h-60 w-full flex-1 cursor-grab touch-pan-y overflow-clip select-none in-data-hovered:cursor-pointer"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}

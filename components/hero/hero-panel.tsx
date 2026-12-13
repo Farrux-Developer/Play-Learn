@@ -34,6 +34,10 @@ type HeroPanelProps = {
   learnRef: Ref<HTMLAnchorElement>;
 };
 
+// The buttons. On a phone the main one has a line of its own, and the line under it is kept when an
+// island is chosen, so that nothing moves.
+const row = "flex flex-wrap content-start items-center justify-center gap-2 max-[30rem]:min-h-27";
+
 const mainButton = cn(buttonVariants({ size: "touch" }), "h-14 gap-2.5 px-8 text-base");
 
 // What stands under the carousel: the way to the games and a word on how to choose, or, once an
@@ -53,7 +57,7 @@ export function HeroPanel({
   return (
     <div className="flex w-full max-w-reading shrink-0 flex-col items-center gap-2 px-4 text-center">
       {chosen ? (
-        <div key={chosen.id} data-testid="hero-chosen" className="appear flex items-center gap-2">
+        <div key={chosen.id} data-testid="hero-chosen" className={cn("appear", row)}>
           <Link
             ref={learnRef}
             href={chosen.href}
@@ -75,23 +79,26 @@ export function HeroPanel({
           </Button>
         </div>
       ) : (
-        <div className="flex items-center gap-2">
+        <div className={row}>
           <Link href="/play" className={mainButton}>
             {words.start}
             <ArrowRight aria-hidden="true" className="size-5" />
           </Link>
-          {canPause && (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon-touch"
-              aria-label={isPaused ? words.resume : words.pause}
-              onClick={onPause}
-            >
-              {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-            </Button>
-          )}
-          <TourButton className="md:hidden" />
+          {/* The two stay together when the line breaks. */}
+          <div className="flex items-center gap-2">
+            {canPause && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon-touch"
+                aria-label={isPaused ? words.resume : words.pause}
+                onClick={onPause}
+              >
+                {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+              </Button>
+            )}
+            <TourButton className="md:hidden" />
+          </div>
         </div>
       )}
       <div className="grid text-sm text-muted-foreground sm:text-base" aria-live="polite">

@@ -9,16 +9,14 @@ They arrange HTML blocks into a bridge, shape a platform with CSS, or place plan
 JavaScript, and the 3D scene shows the result as they work. The written lessons stay as the
 reference: theory, tasks the browser checks on the spot, and a quiz. There are no points: no XP,
 no levels of the learner, no streaks and no sound; the site keeps what is done. Each direction
-also has a game of its own, chosen in a hall with live 3D previews: on the Web island, Coder City, the learner builds a grey low-poly city and brings
-it to life with real HTML, CSS and JavaScript over sixteen missions, and the boss, the Chaos Troll,
-breaks the layout every 20 seconds until the CSS holds; on
-the AI island, Neuro-Pet Trainer, they teach a real little neural network to tell ripe fruit from
-unripe, and the boss is overfitting; on the Backend island, Server Dispatcher, they write the
-JavaScript a small server room runs on, routing, a cache and a load balancer, and the boss is a DDoS
-wave; on the Game Dev island, Physics Lab, they tune gravity and friction, then write the code that
-moves a robot frame by frame through a 3D course, and the boss is a broken engine. The
-site and the whole course are in Uzbek, Russian and English, and written for someone who has never
-coded.
+also has a game of its own, and the home page opens on them: a carousel of four islands, one of which
+comes to the front when it is pressed. In Coder City (Web) the learner builds a grey low-poly city and
+brings it to life with real HTML, CSS and JavaScript. In Neuro-Forest (AI) they teach forest creatures
+to tell good berries from bad with a real little neural network. In Warehouse-Server (Backend) robots
+run on the routes, the SQL and the queues they write. In World Workshop (Game Dev) they build a world
+whose physics, input and light are their own code. Sixty-two missions in all, and a boss at the end of
+each game. The site and the whole course are in Uzbek, Russian and English, and written for someone
+who has never coded.
 
 **Live:** <https://play-learn-woad.vercel.app>
 
@@ -36,6 +34,13 @@ coded.
   frame. No server ever runs a learner's code, and feedback takes a moment.
 - **No account needed.** Progress lives in the browser. An email magic link, with no password,
   syncs it between devices, and two devices merge without conflicts.
+- **The site in a minute.** The button "60 seconds" plays every game by itself, with the line of code
+  that makes it move.
+- **A guide on every page.** A lantern robot that says what helps right here, gives a mission's hints
+  one by one, and can be sent away.
+- **A board per game.** A nickname, no account. More missions first, then less time.
+- **The hour outside.** The 3D light follows the visitor's clock: rose in the morning, gold towards
+  evening. An island in the hall grows with every mission done, and the site hides a few things.
 - **Day and night.** A sun and moon button in the header switches the whole site, the 3D scenes
   included: stars and a dark sky at night, a warm sunset and soft clouds by day. The choice is
   remembered and applied before the page paints, so it never flashes the other theme, and both
@@ -47,21 +52,23 @@ coded.
 
 ## Screenshots
 
-Neuro-Pet Trainer's boss, Overfitting: the pet judges 39 of its 40 examples right but only 71 of 100
-new fruit, because it learned the examples by heart.
+The home page: the carousel of the four games.
 
-![The pet's fruit over its opinion, its brain of sixteen neurons, and the numbers](docs/screenshots/game-ai.webp)
+![Four islands on a wooden ring, with their names](docs/screenshots/home.webp)
 
-Server Dispatcher's boss, the DDoS Wave: a limiter of four requests a second per address turns
-away 128 of the two bots' 160 requests, and all 36 of the users' are served.
+Coder City, where every tag is a building, and Neuro-Forest, where the floor shows what the creatures
+think of each berry.
 
-![The server room: users and bots, the limiter, the balancer and three servers](docs/screenshots/game-backend.webp)
+![A low-poly city beside the editor](docs/screenshots/game-city.webp)
 
-Physics Lab's third stage, Frame rate, a moment into a run: three robots run the same code at 30,
-60 and 120 frames a second. Moving by a sixtieth of the speed every frame, they trace the same jump
-but land at 4.1, 2.0 and 1.0 seconds; multiplied by `dt`, all three land together.
+![Creatures on a floor painted by their network](docs/screenshots/game-forest.webp)
 
-![The lab: platforms, the beam, the flag and three robots at three frame rates](docs/screenshots/game-physics.webp)
+Warehouse-Server, where a request is a parcel on a belt, and World Workshop, where the learner's
+numbers move the hero.
+
+![A warehouse of gates, belts and racks](docs/screenshots/game-warehouse.webp)
+
+![A level with the hero's path drawn as dots](docs/screenshots/game-workshop.webp)
 
 ## Run it
 
@@ -80,12 +87,18 @@ browser, and only the sign-in card is missing.
 ### Sync between devices (optional)
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Apply the two migrations of `supabase/migrations/`, in order: paste them into the SQL editor,
+2. Apply the migrations of `supabase/migrations/`, in order: paste them into the SQL editor,
    or run `npx supabase link --project-ref <ref>` and `npx supabase db push`.
 3. Copy `.env.example` to `.env.local` and fill in the project's URL and publishable key. Both
    reach the browser by design: Row Level Security is what protects the data.
 4. Under Authentication → URL Configuration, add `http://localhost:3000/tracks` to the redirect
    URLs (and the same path of the deployed site). That is where a magic link brings the learner.
+
+### Shared boards (optional)
+
+The games' boards need a Redis database over REST. In the Vercel project open Storage, add "Upstash
+for Redis" from the Marketplace and connect it: it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` by
+itself, and the next deployment uses them. Without them each board shows the result of this browser.
 
 ### Commands
 
@@ -192,20 +205,14 @@ same pose once the visitor interacts, and cross-fades in. Without WebGL 2, with 
 after a lost context, the picture simply stays. The hall of the games shows the four landmarks as
 pictures first, then as live previews under the same start rule as the hero, and an island of the
 learner's own that grows a landmark for each game finished.
-Each island's game is a chunk of its own, behind one small contract (`lib/games/module.ts`), and its
-page is readable as a syllabus without JavaScript. The next games stand on a shared 3D engine
-(`lib/play/`, `components/three/play/`): Rapier at a fixed step, a character controller, a spring-arm
-camera, warm studio light and one settings panel. `/play/lab` is its test scene. Coder City judges the learner's own page, never a copy of the solution: it draws the page
-in a sandboxed frame without scripts, measures it, and checks rules (what stands where, in which
-order, painted how, in a row, a grid or a narrower plot), so different solutions pass. The same
-measurements become the city: an SVG picture first, then one canvas of instanced low-poly pieces
-with bloom and tilt-shift that degrade on a slow device and stay off under reduced motion. Neuro-Pet Trainer's network is under 200 lines of its own, with
-no library: it trains in a Web Worker from seeded weights, so every device, and every test, sees
-the same pet. Server Dispatcher runs the learner's own JavaScript in a locked-down Web Worker that is
-stopped after 5 seconds, over traffic generated from a seed, so a run gives the same numbers
-everywhere. Physics Lab has a physics engine of about 240 lines instead of a library: its verdict
-comes from that simulation, so it is won the same without WebGL, and the 3D course loads only on
-its own page, after the visitor shows interest.
+Each game is a chunk of its own, and its page is readable as a syllabus without JavaScript. Every
+verdict comes from a plain simulation and never from the scene, so a mission is won the same without
+WebGL: Coder City measures the learner's own page in a frame without scripts and checks rules, not a
+copy of the solution; Neuro-Forest trains a network of its own, with no library, from seeded weights;
+Warehouse-Server runs a shift tick by tick over seeded traffic, and its SQL on SQLite; World Workshop
+steps a small physics engine of its own. The learner's code runs in a locked-down Web Worker that is
+stopped when it takes too long. `/play/lab` is the test scene of a bigger 3D engine (Rapier, a
+character controller, a spring-arm camera) that the next games can stand on.
 
 **Sync is optional at every step.** An anonymous visit downloads no Supabase code at all. When
 Supabase cannot be reached the app keeps working on the browser's copy, says so in the learner's
@@ -268,7 +275,7 @@ npm run typecheck
 npm run lint
 npm run format:check
 npm run knip
-npm run test        # 2300+ unit tests
+npm run test        # 2900+ unit tests
 npm run test:e2e    # 500+ browser tests against a production build
 ```
 
@@ -286,7 +293,7 @@ CI adds two jobs that need more than a laptop usually has ready:
 
 ```
 app/          Routes, under [locale]/: home, /play (the hall, the worlds), /tracks (the reference), /game, errors
-components/   UI: world/, lesson/, play/, games/, hero/, progress/, tracks/, three/ (3D scenes), ui/ (shadcn/ui)
+components/   UI: world/, lesson/, play/, games/, hero/, progress/, tracks/, three/ (3D scenes), tour/, guide/, leaders/, ui/ (shadcn/ui)
 content/      The course: <language>/<track>/<module>/<lesson>.{ts,mdx} and <language>/worlds/
 messages/     The words of the interface: uz.json, ru.json, en.json
 i18n/         The languages: routing, links, which messages reach the browser
@@ -310,10 +317,10 @@ is sent, and would refuse one it does not know yet. The learning worlds brought
 
 - The sandbox protects a learner's page from the learner's own mistakes. It is not a security
   boundary: reference solutions ship to the browser, and progress is trusted as the browser
-  reports it. A leaderboard would need server-side checking first.
+  reports it. The boards trust it too, within what is possible, so they are for fun.
+- The games' missions are kept in one browser. Only lessons, tasks, quizzes and world levels sync.
 - TypeScript tasks are compiled, not type-checked: esbuild only strips the types.
 - In Uzbek a number is written as plain digits (`1250`), not grouped the Uzbek way (`1 250`):
   Chrome ships no Uzbek data for `Intl` and would write it the browser's own way instead.
-- Headings are set in Unbounded, a wide display face. Its `latin` and `cyrillic` subsets cover
-  Uzbek (ʻ and ʼ) and Russian; a long Uzbek word in a heading may break where it must
+- Headings are set in Comfortaa. Its `latin` and `cyrillic` subsets cover Uzbek (ʻ and ʼ) and Russian; a long Uzbek word in a heading may break where it must
   (`overflow-wrap: anywhere`) rather than run off a phone's screen.

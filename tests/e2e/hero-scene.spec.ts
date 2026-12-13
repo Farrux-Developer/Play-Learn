@@ -90,6 +90,9 @@ async function expectGamesCanBeOpened(page: Page) {
   await expect(page).toHaveURL(/\/ru\/play$/);
 }
 
+// A new scene moves from noon to the visitor's hour for 2.6 seconds, and draws until it is there.
+const untilItsLightSettles = (page: Page) => page.waitForTimeout(6000);
+
 async function expectStaticHeroAndWorkingGames(page: Page) {
   await expectStaticHero(page);
   await expectGamesCanBeOpened(page);
@@ -185,6 +188,7 @@ test.describe("hero 3D scene", () => {
     await page.goto("/ru");
     await startScene(page);
     expect(await drawCallsDuring(page, 700)).toBeGreaterThan(0);
+    await untilItsLightSettles(page);
 
     await page.evaluate(() => {
       document.body.style.paddingBottom = "3000px";
@@ -204,6 +208,7 @@ test.describe("hero 3D scene", () => {
     await countDrawCalls(page);
     await page.goto("/ru");
     await startScene(page);
+    await untilItsLightSettles(page);
 
     await setTabVisibility(page, "hidden");
     await page.waitForTimeout(700);
@@ -234,12 +239,12 @@ test.describe("hero 3D scene", () => {
     await page.goto("/ru");
     await startScene(page);
     const scene = hero(page).locator("[data-arrangement]");
-    // Wider than 4:3, the islands stand in an arc; 4:3 or taller, in a 2×2 grid.
-    await expect(scene).toHaveAttribute("data-arrangement", "arc");
+    // A stage that is wide shows a wide ring, seen from a little above; a tall one a round ring.
+    await expect(scene).toHaveAttribute("data-arrangement", "wide");
 
     await page.setViewportSize({ width: 600, height: 800 });
 
-    await expect(scene).toHaveAttribute("data-arrangement", "grid");
+    await expect(scene).toHaveAttribute("data-arrangement", "tall");
     // The canvas is the stage, whose box the still and the names are framed in.
     await expect(async () => {
       const box = await hero(page).getByRole("img").boundingBox();
@@ -249,48 +254,69 @@ test.describe("hero 3D scene", () => {
       expect(Math.abs(canvas.width - box.width)).toBeLessThanOrEqual(1);
       expect(Math.abs(canvas.height - box.height)).toBeLessThanOrEqual(1);
     }).toPass({ timeout: 15_000 });
-    // The same canvas: the arrangement changed in place. The names follow it, in two rows of two.
+    // The same canvas: the arrangement changed in place, and the names of the other one show.
     await expect(heroCanvas(page)).toHaveCount(1);
-    const tops = await visibleNames(page).evaluateAll((names) =>
-      names.map((name) => Math.round(name.getBoundingClientRect().top)),
-    );
-    expect(tops).toHaveLength(4);
-    expect(new Set(tops).size).toBe(2);
+    await expect(visibleNames(page)).toHaveCount(4);
 
     await page.setViewportSize({ width: 1024, height: 640 });
-    await expect(scene).toHaveAttribute("data-arrangement", "arc");
+    await expect(scene).toHaveAttribute("data-arrangement", "wide");
   });
 
-  test("names each island beneath it, and quickens the island a mouse rests on", async ({
-    page,
-  }) => {
+  test("turns the ring with its names, and stops under a mouse", async ({ page }) => {
     await page.goto("/ru");
     await startScene(page);
     const names = visibleNames(page);
-
     await expect(names).toContainText([
       "Веб-разработка",
       "AI-инженерия",
       "Бэкенд",
       "Разработка игр",
     ]);
-    // Each name stays where it was when the scene took over: they never follow the camera.
-    const before = await names.evaluateAll((elements) =>
-      elements.map((element) => element.getBoundingClientRect().toJSON() as unknown),
-    );
+    const places = () =>
+      names.evaluateAll((elements) =>
+        elements.map((element) => Math.round(element.getBoundingClientRect().left)),
+      );
 
-    await names.nth(1).locator("span").first().hover();
-    await expect(hero(page)).toHaveAttribute("data-hovered", "ai");
-    await names.nth(2).locator("span").first().hover();
-    await expect(hero(page)).toHaveAttribute("data-hovered", "backend");
-    // Leaving the names lets the island go back to its own pace.
+    // Each name travels with its island.
+    const before = await places();
+    await expect.poll(places, { timeout: 10_000 }).not.toEqual(before);
+
+    // The names move, so the mouse goes where one of them is now and does not wait for it to stand.
+    await expect(async () => {
+      await names.nth(0).locator("a").hover({ force: true });
+      await expect(hero(page)).toHaveAttribute("data-hovered", "web", { timeout: 1000 });
+    }).toPass({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const still = await places();
+    await page.waitForTimeout(700);
+    // The islands still bob, which can move a name by a pixel; a turning ring moves it by dozens.
+    for (const [index, left] of (await places()).entries()) {
+      expect(Math.abs(left - still[index])).toBeLessThanOrEqual(2);
+    }
+
     await page.mouse.move(5, 5);
     await expect(hero(page)).not.toHaveAttribute("data-hovered");
+    await expect.poll(places, { timeout: 10_000 }).not.toEqual(still);
+  });
 
-    const after = await names.evaluateAll((elements) =>
-      elements.map((element) => element.getBoundingClientRect().toJSON() as unknown),
-    );
-    expect(after).toEqual(before);
+  test("goes into the game of the island that is chosen", async ({ page }) => {
+    await page.goto("/ru");
+    await startScene(page);
+    await visibleNames(page).nth(3).locator("a").click({ force: true });
+    await expect(hero(page)).toHaveAttribute("data-chosen", "game-dev");
+
+    await page.getByTestId("hero-chosen").getByRole("link").click();
+    await expect(page.getByTestId("fly-in")).toBeVisible();
+    await expect(page).toHaveURL(/\/ru\/game\/game-dev$/, { timeout: 20_000 });
+    await expect(page.getByTestId("fly-in")).toHaveCount(0);
+  });
+
+  test("can be paused", async ({ page }) => {
+    await page.goto("/ru");
+    await startScene(page);
+    await page.mouse.move(5, 5);
+    await page.getByRole("button", { name: "Остановить карусель" }).click();
+    await expect(page.getByRole("button", { name: "Запустить карусель" })).toBeVisible();
   });
 
   test("does not take a touch for a rest of the pointer", async ({ browser }) => {

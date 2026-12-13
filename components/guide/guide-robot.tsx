@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, X } from "lucide-react";
+import { Lamp, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GuideFace } from "@/components/guide/guide-face";
@@ -97,7 +97,8 @@ const GESTURES: Record<GuideNews, Gesture> = {
 // The site's guide, a lantern robot in the corner of every page. Its eyes follow the pointer, it
 // hops when it is pressed, cheers for a mission won, and says what helps on this very page: in a
 // mission, the mission's own hints one after another. It speaks unasked only to greet once a visit
-// and to answer what the visitor has just done, and it can be sent away.
+// and to answer what the visitor has just done, and it can be sent away. On a phone it stands on the
+// right, where lines of text end, and covers less of them.
 export default function GuideRobot() {
   const t = useTranslations("Guide");
   const place = guidePlaceOf(usePathname());
@@ -123,7 +124,8 @@ export default function GuideRobot() {
       remember("sessionStorage", MET_KEY, true);
       // Over a phone's small screen it only waves.
       if (window.innerWidth >= 1024) {
-        setLine({ text: t(`hello.${dayPart(readHour())}`), isLasting: false });
+        // Someone who has asked it already keeps the answer.
+        setLine((shown) => shown ?? { text: t(`hello.${dayPart(readHour())}`), isLasting: false });
       }
       act("wave");
     }, 900);
@@ -210,7 +212,10 @@ export default function GuideRobot() {
 
   if (isHidden) {
     return (
-      <aside aria-label={t("label")} className="fixed bottom-2 left-2 z-40 print:hidden">
+      <aside
+        aria-label={t("label")}
+        className="fixed right-2 bottom-2 z-40 sm:right-auto sm:left-2 print:hidden"
+      >
         <Button
           type="button"
           variant="outline"
@@ -220,7 +225,7 @@ export default function GuideRobot() {
             setAway(false);
           }}
         >
-          <ChevronRight aria-hidden="true" />
+          <Lamp aria-hidden="true" />
         </Button>
       </aside>
     );
@@ -230,7 +235,7 @@ export default function GuideRobot() {
     <aside
       aria-label={t("label")}
       data-testid="guide"
-      className="pointer-events-none fixed bottom-2 left-2 z-40 flex max-w-[calc(100vw-1rem)] items-end gap-2 sm:bottom-4 sm:left-4 print:hidden"
+      className="pointer-events-none fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-row-reverse items-end gap-2 sm:right-auto sm:bottom-4 sm:left-4 sm:flex-row print:hidden"
     >
       <button
         type="button"

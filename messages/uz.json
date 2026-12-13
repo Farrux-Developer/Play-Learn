@@ -1091,8 +1091,6 @@
     "notDone": "Hali bajarilmagan",
     "recordDate": "{year}-yil {day}-{month}da bajarildi",
     "recordExcerpt": "Oʻsha paytdagi yechimingiz",
-    "star": "Girih yulduzi: {total} koshindan {done} tasi terildi",
-    "starClosed": "Girih yulduzi toʻliq: barcha koshinlar terildi, boshliq yengildi",
     "months": {
       "jan": "yanvar",
       "feb": "fevral",
@@ -1343,7 +1341,7 @@
   },
   "Tour": {
     "open": "60 soniya",
-    "openLabel": "Sayt bilan 60 soniyada tanishuv",
+    "openLabel": "60 soniya: sayt bilan tanishuv",
     "pause": "Namoyishni toʻxtatish",
     "resume": "Namoyishni davom ettirish",
     "next": "Keyingisi",
