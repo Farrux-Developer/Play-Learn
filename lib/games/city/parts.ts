@@ -63,6 +63,8 @@ export type Posed = Pick<
 >;
 
 const ROUND = 0.99;
+// A building stands back from the edge of its land: two elements that touch stay two buildings.
+export const SETBACK = 0.2;
 const TRUNK = "#8a6240";
 // A window's size and how far it stands out of its wall, the least wall that has one, and the most
 // windows in a row.
@@ -181,6 +183,9 @@ export function partsOf(building: Posed, rise = 1): Part[] {
     case "lift":
       return [piece("glowBox", isOn ? LAMP_ON : shade(WATER, 0.8), base, [width, height, depth])];
     default: {
+      const width = Math.max(building.width - SETBACK, 0.1);
+      const depth = Math.max(building.depth - SETBACK, 0.1);
+      const smaller = Math.min(width, depth);
       const isRound = building.round >= ROUND;
       const top = base + height;
       const parts = [piece(isRound ? "cylinder" : "box", wall, base, [width, height, depth])];

@@ -21,6 +21,8 @@ const words: WorkshopWords = {
       ],
       success:
         "robot toʻsinga bir marta ham tegmasdan jarlikdan uchib oʻtadi va narigi tokchada toʻxtaydi.",
+      learned:
+        "Sakrash — gravitatsiya asta-sekin kamaytiradigan yuqoriga tezlik: balandlik ham, masofa ham shu ikkisiga bogʻliq.",
       hints: [
         "Oyda sakrash bilan nima boʻladi: robot Yerdagidan balandroq koʻtariladimi yoki pastroqmi?",
         "Qaysi sayyorada robot xuddi oʻzingiz odatlangandek sakragan boʻlardi?",
@@ -38,6 +40,8 @@ const words: WorkshopWords = {
       ],
       success:
         "robot “yugurish”ni qoʻyib yuboradi, sirpanadi va bayroq ostidagi chiziqda toʻxtaydi.",
+      learned:
+        "Ishqalanish tugma qoʻyib yuborilgach tezlikni soʻndiradi: qahramon sirpanadimi yoki mahkam turadimi, shunday sozlanadi.",
       hints: [
         "Yer oyoqlarni mahkamroq ushlasa, sirpanish bilan nima boʻladi?",
         "Yugurish tezligini oʻzgartirmasangiz, qaysi ilashish robotni chetdan oldin, lekin bayroqdan oldin emas, toʻxtatadi?",
@@ -54,6 +58,8 @@ const words: WorkshopWords = {
         "Kuchli itarishdan yengil yashik plitadan oʻtib ketadi, juda ogʻiri esa joyidan jilmaydi. Plita tor: yashik unga oʻrtasi bilan turishi kerak. Kuchning massaga boʻlingani kerakli tezlanishni beradigan juftlikni qidiring.",
       ],
       success: "yashik oʻrtasi bilan bosim plitasiga turadi, robot esa uni hali ham siljita oladi.",
+      learned:
+        "Tezlanish — kuchning massaga boʻlinmasi: yashik qancha ogʻir boʻlsa, shuncha kuchli itarish kerak.",
       hints: [
         "Yashikning massasini ikki baravar kamaytirsangiz, u necha baravar tezroq tezlashadi?",
         "Nega 2 kg lik yashik 100 N itarishdan plitaning yonidan oʻtib ketadi?",
@@ -74,6 +80,8 @@ const words: WorkshopWords = {
       ],
       success:
         "funksiya barcha yashirin holatlarda toʻgʻri, robot esa uning tezligi bilan 1, 2 va 3 metrli tokchalarga chiqadi.",
+      learned:
+        "Sakrash balandligi taxmin qilinmaydi: uning tezligi gravitatsiya va balandlikdan formula bilan hisoblanadi.",
       hints: [
         "Tezlikning kvadrati maʼlum boʻlsa, `Math` ning qaysi funksiyasi tezlikning oʻzini beradi?",
         "Robot balandlikning roppa-rosa yarmigacha koʻtariladi: ildiz ostidagi sonni necha baravar oshirish kerak?",
@@ -94,6 +102,8 @@ const words: WorkshopWords = {
       ],
       success:
         "bosilgan tugma oʻsha kadrning oʻzida koʻrinadi, robot hech bir kadrda polga botmaydi va taxtadan oʻtib tushmaydi.",
+      learned:
+        "Oʻyin har kadrda avval tugmalarni oʻqiydi, dunyoni siljitadi, toʻqnashuvlarni tekshiradi va shundan keyingina chizadi.",
       hints: [
         "Hali hech kim oʻqimagan tugma bosilishini harakat hisobga ola oladimi?",
         "Kadr robot poldan itarib chiqarilishidan oldin chizilsa, oʻyinchi nimani koʻradi?",
@@ -115,6 +125,8 @@ const words: WorkshopWords = {
       ],
       success:
         "soniyasiga 30, 60 va 144 kadrdagi uchta robot tokchaga chiqadi va deyarli bir paytda qoʻnadi.",
+      learned:
+        "Tezlik kadr vaqtiga, yaʼni `dt` ga koʻpaytiriladi, shunda oʻyin tez va sekin kompyuterda bir xil ketadi.",
       hints: [
         "Soniyasiga 144 kadrda bitta kadr qancha davom etadi, kod esa qancha deb oʻylaydi?",
         "Tezlik metr/soniyada berilgan boʻlsa, shu kadrdagi metrlarni olish uchun uni nimaga koʻpaytirish kerak?",
@@ -135,6 +147,8 @@ const words: WorkshopWords = {
       ],
       success:
         "kadrlarning uchta notekis yozuvi bir xil sonli qadam va robotning bir xil joyini beradi, 2 soniyalik qotish esa koʻpi bilan 15 qadamga tushadi.",
+      learned:
+        "Fizika teng qadamlar bilan hisoblanadi, ortgan vaqt esa yigʻib boriladi: shunda sakrash har qanday kadrda bir xil.",
       hints: [
         "Choʻntakchadan hech narsa olinmasa, qadamdan keyin unda nima qoladi?",
         "Choʻntakchada yana bitta qadamga vaqt yetguncha qaysi sikl qadamni takrorlaydi?",
@@ -154,6 +168,8 @@ const words: WorkshopWords = {
         "Oldingi missiyalarni eslang: gravitatsiya pastga tortadi, soniyasiga oʻzgaradigan hamma narsa esa `dt` ga koʻpaytiriladi. Xatolarni bittadan tuzating va qayta ishga tushiring: shunda har bir tuzatish nimani oʻzgartirgani koʻrinadi.",
       ],
       success: "robot jarlikdan sakrab oʻtadi, sekinlashadi va bayroq ostidagi chiziqda toʻxtaydi.",
+      learned:
+        "Xato xatti-harakatdan topiladi: yuqoriga uchsa — gravitatsiya ishorasiga, oʻzi sakrasa — sakrash shartiga qarang.",
       hints: [
         "Robot birinchi lahzadayoq qayoqqa uchib ketadi va gravitatsiya qayoqqa tortishini qaysi qator hal qiladi?",
         "Robot yerda turgan boʻlsa-yu, sakrashni hech kim bosmagan boʻlsa, u sakrashi kerakmi?",
@@ -171,6 +187,8 @@ const words: WorkshopWords = {
       ],
       success:
         "10 ta botdan kamida 8 tasi barcha tokchalardan oʻtadi, tuzoq-chuqurdan esa havoda oʻtib boʻlmaydi.",
+      learned:
+        "Yaxshi oʻyin biroz yordam beradi: koyot vaqti va sakrash buferi ozgina kech yoki erta bosishni kechiradi.",
       hints: [
         "Bufer nolga teng boʻlsa, qoʻnishdan bir lahza oldin qilingan bosish bilan nima boʻladi?",
         "Chetdan tushib boʻlgach sakrashni bosgan oʻyinchini qaysi slayder qutqaradi?",
@@ -191,6 +209,8 @@ const words: WorkshopWords = {
       ],
       success:
         "yangilar 100 dan kamida 60 holatda oxiriga yetadi, ustalar 95 holatda, yangilar oʻrtacha kamida bir marta halok boʻladi, halokatlar qismdan qismga oʻsadi va hech bir qism ularning yarmidan koʻpini olmaydi.",
+      learned:
+        "Qiyinlik oʻyinchilarda sinaladi: u asta-sekin oshishi kerak, yangi oʻyinchi yiqilsa ham, oxiriga yetib borsin.",
       hints: [
         "Hozir yangilarning koʻpchiligi qayerda halok boʻlyapti va u yerda nimani osonlashtirish mumkin?",
         "Oxirgi qismda halok boʻlgan yangi oʻyinchi uchun nazorat nuqtalari nimani oʻzgartiradi?",
@@ -214,6 +234,8 @@ const words: WorkshopWords = {
       ],
       success:
         "barcha tangalarga yetish mumkin, bot ular boʻylab yashirin chiqishdan chiqadi, qoʻshni tangalar esa bir-biridan 2–4 katak narida yotadi.",
+      learned:
+        "Tangalar — yoʻl koʻrsatkichlari: oʻyinchi keyingi mukofot koʻringan tomonga boradi.",
       hints: [
         "Yetadigan joyda bitta ham tanga qolmasa, bot qayoqqa yuguradi?",
         "Chapdagi eng pastki tokchaga bitta tanga qoʻysangiz, startda bot uchun qaysi tanga eng yaqin boʻladi?",
@@ -235,6 +257,8 @@ const words: WorkshopWords = {
       ],
       success:
         "robot va bayroq har bir tikda kadrda, robot ekran boʻylab bir kadrda 15 % dan koʻp sakramaydi va ekran balandligining kamida 7 % ini egallaydi.",
+      learned:
+        "Kamera ham qahramonni, ham maqsadni koʻrsatadi; silliqlik silkinishni yoʻqotadi, lekin ortiqchasi orqada qoladi.",
       hints: [
         "Kamera robotga mahkam yopishgan boʻlsa, robot orqaga burilganda kamera qaraydigan nuqta bilan nima boʻladi?",
         "Bayroq kadrdan chiqib ketsa, nima yordam beradi: uzoqroqqa turishmi yoki burchakni toraytirishmi?",
@@ -257,6 +281,8 @@ const words: WorkshopWords = {
       ],
       success:
         "portal ranglari 0, 0,5 va 1 s paytlarida barcha nuqtalarda maqsadga mos keladi, yoritilgan robot esa palubadan kamida 3 ga 1 kontrast bilan ajralib turadi.",
+      learned:
+        "Sheyder har bir nuqtaning rangini uning joyi va vaqtdan hisoblaydi: formulaning oʻzi — rasm.",
       hints: [
         "`Math.sin` qanday qiymatlar beradi va `mix` uchun ulush qaysi chegaralarda boʻlishi kerak?",
         "Halqalar joyida turgan boʻlsa, sinus ichida qaysi oʻzgaruvchi yetishmayapti?",
@@ -277,6 +303,8 @@ const words: WorkshopWords = {
       ],
       success:
         "robot bayroqqa yetib boradi, har bir kollayder esa oʻz modeli ustida, uning chetlaridan koʻpi bilan 0,1 m narida yotadi.",
+      learned:
+        "Oʻyinda modellar emas, oddiy koʻrinmas qutilar toʻqnashadi va ular koʻringan narsaga mos kelishi kerak.",
       hints: [
         "Ostida plita chizilgan boʻlsa ham, robot qayerda tushib ketyapti va u yerda kollayder ramkasi nimani koʻrsatyapti?",
         "Yoʻlda hech narsa koʻrinmasa, lavha ostida robotni nima toʻxtatyapti?",
@@ -298,6 +326,8 @@ const words: WorkshopWords = {
       ],
       success:
         "darajadan oʻtish mumkin, qizishdan keyin 500 ta snaryadda bitta ham obyekt yasalmaydi, kadr koʻpi bilan 20 ta chaqiruvda chiziladi va darajadan hujumning eng qizgʻin paytida ham oʻtish mumkin.",
+      learned:
+        "Ortiqcha narsa yaratilmasa, oʻyin silliq ketadi: obyektlar puldan olinib, qaytariladi, bir xillari esa bitta buyruq bilan chiziladi.",
       hints: [
         "Topshirilgan snaryadlarni yana berish uchun qayerda saqlash mumkin?",
         "`acquire` baribir qachon `make` ni chaqirishi kerak?",

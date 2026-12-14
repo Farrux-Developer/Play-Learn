@@ -294,12 +294,18 @@
     opacity: calc(1 - 2 * var(--theme-p));
   }
 
-  /* The hero's still holds both themes (components/hero/hero-illustration.tsx): each shape has the
-     night's colour as its attributes and the day's in --d, which this rule puts in their place by
-     day. A shape drawn without a stroke has a stroke width of 0. */
+  /* The hero's still holds both themes (lib/hero/still-markup.ts): each shape has the night's
+     colour as its attribute and the day's in --d (a shadow, its gradient in --s), which these rules
+     put in its place by day. */
+  .hero-faces > * {
+    fill: currentcolor;
+    stroke: currentcolor;
+  }
   html:not(.dark) .hero-faces > * {
-    fill: var(--d);
-    stroke: var(--d);
+    color: var(--d);
+  }
+  html:not(.dark) .hero-shadows > * {
+    fill: var(--s);
   }
 
   h1,

@@ -3,7 +3,7 @@
 // (components/three/coder-city-scene.tsx) places its orthographic camera by it, so the scene
 // takes over from the picture without a jump. Pure, without Three.js.
 
-import type { Building } from "@/lib/games/city/model";
+import type { Building, CityModel } from "@/lib/games/city/model";
 import { framingFrom } from "@/lib/scene-kit/camera";
 
 export type Vec3 = readonly [number, number, number];
@@ -48,6 +48,51 @@ function project(point: Vec3): [number, number] {
   const offset = minus(point, TARGET);
 
   return [dot(offset, right), -dot(offset, up)];
+}
+
+// From how wide a building is a long one, in units.
+const LONG = 8;
+
+export type CityLabel = {
+  key: string;
+  name: string;
+  at: Vec3;
+  // The same place on the picture, in percent of its width and height.
+  left: number;
+  top: number;
+};
+
+// The names in the city, so that a tag or a class in the code can be found in it: one over the first
+// building of each name, and at the front corner of a piece of land, clear of what stands on it.
+export function labelsOf({ buildings }: CityModel): CityLabel[] {
+  const named = new Set<string>();
+
+  return buildings.flatMap((building) => {
+    const { key, name, kind, x, z, width, depth, base, height, falls } = building;
+    if (falls || named.has(name)) return [];
+    named.add(name);
+    const top = base + height;
+    const at: Vec3 =
+      kind === "plot"
+        ? [x - width / 2 + 1, top, z + depth / 2]
+        : kind === "road"
+          ? [x + width / 2 - 1, top, z]
+          : // Long buildings behind one another take their names at different places along them.
+            width > LONG
+            ? [x + width * (0.28 * (named.size % 3) - 0.28), top, z + depth / 2]
+            : [x, top + 0.3, z];
+    const [across, down] = project(at);
+
+    return [
+      {
+        key,
+        name,
+        at,
+        left: 50 + (across / VIEW_WIDTH) * 100,
+        top: 50 + (down / VIEW_HEIGHT) * 100,
+      },
+    ];
+  });
 }
 
 // How far a point is from the camera, for drawing far things first.

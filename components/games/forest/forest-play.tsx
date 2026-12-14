@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
@@ -54,13 +55,11 @@ const decimals = (value: number) =>
 export function ForestPlay({
   mission,
   words,
-  label,
   isBoss,
   context,
 }: {
   mission: ForestMission;
   words: ForestMissionWords;
-  label: string;
   isBoss: boolean;
   context: MissionPlayContext;
 }) {
@@ -190,8 +189,6 @@ export function ForestPlay({
     <MissionFrame
       game="forest"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={isBoss}
       context={context}
       met={mission.goals.map((_, index) => verdicts?.at(index)?.met)}
@@ -205,6 +202,7 @@ export function ForestPlay({
       )}
       verdict={verdict}
       onCheck={() => void check()}
+      hood={<CodeHood code={hood} isAround={answer.kind === "code"} />}
       drafts={[forestDraftKey(mission.id)]}
       view={
         <>
@@ -247,10 +245,12 @@ export function ForestPlay({
             {scene.stage === "floor" && (
               <>
                 <p className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-sm border bg-background px-2 py-0.5 text-xs">
-                  {t(`features.${scene.axes[0]}`)} →
+                  {t(`features.${scene.axes[0]}`)}
+                  <ArrowRight aria-hidden="true" className="ml-1 inline size-3" />
                 </p>
                 <p className="absolute bottom-10 left-2 rounded-sm border bg-background px-2 py-0.5 text-xs">
-                  ↑ {t(`features.${scene.axes[1]}`)}
+                  <ArrowUp aria-hidden="true" className="mr-1 inline size-3" />
+                  {t(`features.${scene.axes[1]}`)}
                 </p>
               </>
             )}
@@ -309,7 +309,6 @@ export function ForestPlay({
         cards={cards}
         onRun={() => void check()}
       />
-      <CodeHood code={hood} isAround={answer.kind === "code"} />
     </MissionFrame>
   );
 }

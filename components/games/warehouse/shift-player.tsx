@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { cardVariants } from "@/components/card";
 import { SliderRow } from "@/components/games/mission/slider-row";
+import { ShapedText } from "@/components/games/status-shape";
 import type { Sentences } from "@/components/games/warehouse/use-sentences";
 import { type ShiftPlayerClock, speeds } from "@/components/games/warehouse/use-shift-clock";
 import { Button } from "@/components/ui/button";
@@ -207,13 +208,13 @@ export function ShiftPlayer({
       )}
       <ul aria-label={t("lampsLabel")} className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
         <li className="font-medium text-success tabular-nums">
-          {t("lampCounts.ok", { count: lamps.ok })}
+          <ShapedText text={t("lampCounts.ok", { count: lamps.ok })} />
         </li>
         <li className="font-medium text-warning tabular-nums">
-          {t("lampCounts.clientError", { count: lamps.client })}
+          <ShapedText text={t("lampCounts.clientError", { count: lamps.client })} />
         </li>
         <li className="font-medium text-destructive tabular-nums">
-          {t("lampCounts.serverError", { count: lamps.server })}
+          <ShapedText text={t("lampCounts.serverError", { count: lamps.server })} />
         </li>
       </ul>
       {timeline && timeline.count <= TOLD && <Parcels timeline={timeline} tick={tick} />}

@@ -62,8 +62,8 @@ test.describe("by hand", () => {
 
     await page.getByTestId("run-shift").click();
     const player = page.getByTestId("shift-player");
-    await expect(player.getByText("● 2xx: 3", { exact: true })).toBeVisible();
-    await expect(player.getByText("▲ 4xx: 4", { exact: true })).toBeVisible();
+    await expect(player.getByText("2xx: 3", { exact: true })).toBeVisible();
+    await expect(player.getByText("4xx: 4", { exact: true })).toBeVisible();
 
     await checkMission(page, "warehouse", "ru");
     await expect(missionVerdict(page)).toHaveAttribute("data-state", "won");
@@ -121,6 +121,8 @@ test.describe("without JavaScript", () => {
   test("the page reads as the game's syllabus", async ({ page }) => {
     await page.goto("/ru/game/backend");
     await expect(page.getByRole("heading", { level: 1, name: "Склад-Сервер" })).toBeVisible();
+    // The list of the missions unfolds without a script.
+    await page.getByText("Все миссии", { exact: true }).click();
     const words = warehouseWordsIn("ru");
     for (const { id } of warehouseMissions) {
       await expect(

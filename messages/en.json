@@ -325,10 +325,6 @@
         "boss": "The boss"
       },
       "hudLabel": "Coder City’s missions",
-      "progress": "{done, number} of {total, number} missions done",
-      "progressLabel": "Missions done",
-      "missionChip": "Mission {number, number}: {title}",
-      "chipDone": "done",
       "mission": "Mission {number, number} · {world}",
       "bossLabel": "The boss",
       "bug": "Bug inspector",
@@ -345,13 +341,11 @@
       "run": "Run",
       "running": "Running…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "won": "Mission done: {title}!",
       "bossWon": "The Chaos Troll is beaten: the city holds!",
       "next": "Next mission",
       "toIslands": "Back to the islands",
-      "allDone": "Every mission of Coder City is done.",
       "width": "Plot width",
       "widthValue": "{px, number} px",
       "status": "{count, plural, one {# building stands} other {# buildings stand}} in the city.",
@@ -374,7 +368,37 @@
       },
       "missionsTitle": "Every mission",
       "noScript": "The game needs JavaScript; without it, here is what each mission teaches.",
-      "workLabel": "Your code and its check"
+      "workLabel": "Your code and its check",
+      "steps": {
+        "html": {
+          "act": "Press a piece of code under the editor: it goes under the marked line. Click another line to mark it.",
+          "watch": "Watch the city: every tag becomes a building. Wrong place? Press “Undo”."
+        },
+        "css": {
+          "act": "Click the line with the name, such as `.house`, and press a piece: it goes inside that rule.",
+          "watch": "Watch the city: it changes at once, so you see what each line does."
+        },
+        "width": {
+          "act": "Build the `@media` rule from the pieces under the last line: inside it, `.street` puts the houses in a column.",
+          "watch": "Move the width slider under the city: a wide plot needs a row, a narrow one a column."
+        },
+        "bug": {
+          "act": "Read someone else’s code line by line and fix the mistakes right in the editor.",
+          "watch": "Look at the city after each change: it shows whether things got better."
+        },
+        "code": {
+          "act": "Build the code from the pieces under the editor: each goes under the marked line.",
+          "watch": "Run the code with the button below it. If there are buttons under the city, press them: they are clicks in the city."
+        },
+        "bugCode": {
+          "act": "Read someone else’s code line by line: what runs at once, and what waits for a click? Fix it in the editor.",
+          "watch": "Run the code and click the lift with the button under the city."
+        },
+        "boss": {
+          "act": "Press the pieces: each line makes the street stronger. Click `.street` or `.house` to choose where one goes.",
+          "watch": "Every 20 seconds the troll strikes again. Need time to think? Stop the attacks under the city."
+        }
+      }
     },
     "forest": {
       "worlds": {
@@ -392,7 +416,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "The check took too long and was stopped. Try again.",
       "won": "Mission done: {title}!",
@@ -475,7 +498,61 @@
       "stopped": "The code stopped: {message}",
       "floorLegend": "The colour of the ground is the creatures’ opinion: warm where they would eat, cool where they would not.",
       "fireflyLegend": "Across: a firefly’s age. Up: the height it flies at. Each thread is the line’s miss on one firefly.",
-      "valleyLegend": "The ball is the line; the lower it lies in the valley, the smaller the line’s error."
+      "valleyLegend": "The ball is the line; the lower it lies in the valley, the smaller the line’s error.",
+      "steps": {
+        "label": {
+          "act": "Look at the colour of the marked berry and press a basket. The next berry is picked for you.",
+          "watch": "Made a mistake? Press the berry again, in the list or in the forest, and choose the other basket."
+        },
+        "mislabel": {
+          "act": "Find a berry whose colour does not suit its basket, press it and move it.",
+          "watch": "In the forest, berries that are alike lie together: a wrong label stands out among its neighbours."
+        },
+        "centroid": {
+          "act": "Click in the forest: the nearer totem goes there. Or move it with the sliders.",
+          "watch": "A totem belongs in the middle of its own kind of berry, not at the edge."
+        },
+        "knn": {
+          "act": "Choose how many neighbours to ask.",
+          "watch": "The colour of the ground is the creatures’ opinion. Small lonely patches are somebody’s mistakes."
+        },
+        "line": {
+          "act": "Move the two sliders: one tilts the line, the other lifts it.",
+          "watch": "The threads from the fireflies to the line are its misses. Make them shorter."
+        },
+        "descent": {
+          "act": "Choose a learning rate: it is how long a step the ball takes on its way down.",
+          "watch": "See whether the ball reached the bottom, and whether it jumped out of the valley."
+        },
+        "code": {
+          "act": "Build the function from the pieces under the editor: each goes under the marked line.",
+          "watch": "The check compares your function with the right one on five examples and shows where they differ."
+        },
+        "neuron": {
+          "act": "Move the sliders: the weights turn the border, and the bias shifts it.",
+          "watch": "The ground changes colour at once. The border has to pass between the two kinds of berry."
+        },
+        "train": {
+          "act": "Change the training settings. Nobody guesses the right ones at once: you find them by trying.",
+          "watch": "Every check trains the creatures again, and the chart shows how the error fell."
+        },
+        "features": {
+          "act": "Tick what the creatures will look at.",
+          "watch": "Ask yourself: does this feature really tell a poisonous berry apart?"
+        },
+        "gather": {
+          "act": "Tick the groves the drone will fly to, or click them in the forest.",
+          "watch": "Choose groves far from one another: their berries will differ."
+        },
+        "fairness": {
+          "act": "Move the slider: it shares the sample between the two mosses.",
+          "watch": "After the check, compare how often the creatures are right on each moss."
+        },
+        "oracle": {
+          "act": "Read a card and press the hollow it belongs to. Then set the training.",
+          "watch": "After the check the Tree answers new questions, and you see which it did not understand."
+        }
+      }
     },
     "warehouse": {
       "name": "Warehouse-Server",
@@ -493,7 +570,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "Your code ran for more than 5 seconds and was stopped. Is there a loop that never ends?",
       "won": "Mission done: {title}!",
@@ -702,6 +778,36 @@
         },
         "back": "Previous step",
         "forward": "Next step"
+      },
+      "steps": {
+        "build": {
+          "act": "Pick a machine in the tray and press a pad. Then press the machine in the warehouse and set it up.",
+          "watch": "Run a shift: the parcels travel along the belts, and the lamps show the answers."
+        },
+        "code": {
+          "act": "Press the machine that runs code and build its function from the pieces: each goes under the marked line.",
+          "watch": "Run a shift and see which parcels got the wrong answer."
+        },
+        "buildCode": {
+          "act": "Put the machine in: pick it in the tray and press a pad. Then build its function from the pieces.",
+          "watch": "Run a shift: you see where each parcel goes and what answer it gets."
+        },
+        "bug": {
+          "act": "Read someone else’s code line by line and add what they forgot.",
+          "watch": "Run a shift and compare the answers before the price changes and after it."
+        },
+        "sql": {
+          "act": "See which columns the tables have, and build the query from the pieces, top to bottom.",
+          "watch": "After the check two tables stand together: yours and the one that is needed."
+        },
+        "race": {
+          "act": "Read the SQL and think: what if the second robot cuts in between the first one’s steps? Fix the query.",
+          "watch": "After the check, go through the steps one by one: you see the order in which the lamp was sold twice."
+        },
+        "boss": {
+          "act": "Mend the machines one at a time: press one and build its code. You have done all of it in earlier missions.",
+          "watch": "Run a shift after each repair: the list below shows what already holds."
+        }
       }
     },
     "workshop": {
@@ -713,7 +819,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "Your code ran for more than 5 seconds and was stopped. Is there a loop that never ends?",
       "compileFailed": "Your code could not be read: {message}",
@@ -978,6 +1083,40 @@
         "rules": "The rules of the game",
         "own": "My stations’ settings",
         "earth": "Earth’s rules"
+      },
+      "steps": {
+        "tune": {
+          "act": "Move one slider at a time and see what changes in the scene.",
+          "watch": "No luck? Work out what was too much or too little, and change it."
+        },
+        "code": {
+          "act": "Build the function from the pieces under the editor: each goes under the marked line.",
+          "watch": "After the check the robot moves by your code, and you see where it goes wrong."
+        },
+        "bug": {
+          "act": "Press “Check” and see what the robot does wrong. Then find the line that is to blame.",
+          "watch": "Fix one mistake at a time and check again."
+        },
+        "order": {
+          "act": "Reorder the four blocks: drag them or press the arrows.",
+          "watch": "Think what a game has to learn first and what it shows last."
+        },
+        "place": {
+          "act": "Choose the coin in the palette and press cells of the grid to place it.",
+          "watch": "Lay a trail of coins from the start to the secret exit, without big holes."
+        },
+        "shader": {
+          "act": "Build the function from the pieces and set the light with the slider.",
+          "watch": "Compare the two portals: the target is on the left, yours on the right."
+        },
+        "colliders": {
+          "act": "Choose an object and move the edges of its frame with the buttons until it matches the model.",
+          "watch": "The frame is what the robot really bumps into. Do not forget to place two platforms."
+        },
+        "boss": {
+          "act": "Build a level or take a ready one, name your game and publish it into the portal.",
+          "watch": "Build the pool from the pieces, turn on instancing and let the Lag in: the game must not stutter."
+        }
       }
     }
   },
@@ -1078,7 +1217,7 @@
   "GameKit": {
     "mentor": "Mentor",
     "success": "How to tell it worked: {success}",
-    "checklist": "Checklist",
+    "checklist": "Done when",
     "met": "done",
     "unmet": "not yet",
     "unknown": "not checked yet",
@@ -1110,7 +1249,19 @@
     "hoodAround": "This shows where your code stands in a real project, and what calls it.",
     "beat": "{number, number} of {total, number}",
     "beatNext": "Go on",
-    "beatBack": "Back"
+    "beatBack": "Back",
+    "play": "How to play",
+    "playCheck": "Press “Check”: the game tells you what is wrong.",
+    "missing": "Not yet. This is what is left:",
+    "learned": "What you have learnt",
+    "pieces": "Pieces of code",
+    "piecesHint": "Press a piece: it goes under line {line, number}, which is marked. To choose another place, click a line in the editor.",
+    "piecesSwap": "Line {line, number} does not belong here: a piece takes its place.",
+    "piecesDone": "Every piece is in the code. Check that they stand in the right order.",
+    "piecesLeft": "{count, number} left",
+    "piecePlaced": "already in the code",
+    "lineRemove": "Remove line {line, number}",
+    "pieceUndo": "Undo"
   },
   "Footer": {
     "tagline": "Learn IT the way you play.",

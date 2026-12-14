@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { MissionBriefing } from "@/components/games/mission-briefing";
 import { MissionGame } from "@/components/games/mission/mission-game";
+import { useWorkshopSteps } from "@/components/games/mission/use-steps";
 import { BossPlay } from "@/components/games/workshop/boss-play";
 import { CodePlay } from "@/components/games/workshop/code-play";
 import { CollidersPlay } from "@/components/games/workshop/colliders-play";
@@ -22,15 +22,23 @@ import { useWorkshopStore } from "@/store/workshop-store";
 // above the missions.
 export function WorkshopGame({ words }: { words: WorkshopWords }) {
   const t = useTranslations("Game.workshop");
-  const missions = workshopMissions.map((mission) => ({
-    id: mission.id,
-    title: words.missions[mission.id].title,
-    group: words.stations[mission.station],
-  }));
-  const labelOf = (index: number) =>
-    workshopMissions[index]?.id === WORKSHOP_BOSS
-      ? t("bossLabel")
-      : t("mission", { number: index + 1, station: missions[index]?.group ?? "" });
+  const stepsOf = useWorkshopSteps();
+  const missions = workshopMissions.map((mission, index) => {
+    const group = words.stations[mission.station];
+
+    return {
+      id: mission.id,
+      title: words.missions[mission.id].title,
+      group,
+      label:
+        mission.id === WORKSHOP_BOSS
+          ? t("bossLabel")
+          : t("mission", { number: index + 1, station: group }),
+      words: words.missions[mission.id],
+      steps: stepsOf(mission),
+      isBug: mission.isBug === true,
+    };
+  });
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,15 +49,11 @@ export function WorkshopGame({ words }: { words: WorkshopWords }) {
         missions={missions}
         boss={WORKSHOP_BOSS}
         store={useWorkshopStore}
-        opening={
-          <MissionBriefing words={words.missions[workshopMissions[0].id]} label={labelOf(0)} />
-        }
       >
         {(context) => {
           const mission = workshopMissions[context.index];
           const common = {
             words: words.missions[mission.id],
-            label: labelOf(context.index),
             context,
           };
           switch (mission.kind) {

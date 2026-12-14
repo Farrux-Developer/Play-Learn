@@ -19,12 +19,10 @@ import { useDraftStore } from "@/store/draft-store";
 export function PlacePlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: PlaceMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const key = workshopDraftKey(mission.id);
@@ -56,8 +54,6 @@ export function PlacePlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
@@ -65,6 +61,7 @@ export function PlacePlay({
       problems={problems}
       verdict={verdict}
       onCheck={() => void run({ kind: "place", mission, draft: pieces }, hood)}
+      hood={<CodeHood code={hood} />}
       drafts={[key]}
       view={
         <StageView
@@ -78,7 +75,6 @@ export function PlacePlay({
       }
     >
       <PlacementGrid placement={placement} level={mission.level} />
-      <CodeHood code={hood} />
     </MissionFrame>
   );
 }

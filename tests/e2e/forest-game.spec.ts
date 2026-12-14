@@ -112,6 +112,8 @@ test.describe("without JavaScript", () => {
   test("the page reads as the game's syllabus", async ({ page }) => {
     await page.goto("/ru/game/ai");
     await expect(page.getByRole("heading", { level: 1, name: "Нейро-Лес" })).toBeVisible();
+    // The list of the missions unfolds without a script.
+    await page.getByText("Все миссии", { exact: true }).click();
     const words = forestWordsIn("ru");
     for (const { id } of forestMissions) {
       await expect(

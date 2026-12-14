@@ -11,7 +11,7 @@ import { SceneBox } from "@/components/games/mission/scene-box";
 import { useSentences } from "@/components/games/warehouse/use-sentences";
 import { RacksPicture } from "@/components/games/warehouse/warehouse-picture";
 import { DataTable } from "@/components/lesson/check-results";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { SqlMission, WarehouseMissionWords } from "@/content/warehouse-schema";
@@ -91,12 +91,10 @@ function Shelf({ name, mission, place }: { name: string; mission: SqlMission; pl
 export function RackPlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: SqlMission;
   words: WarehouseMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.warehouse");
@@ -158,14 +156,13 @@ export function RackPlay({
     <MissionFrame
       game="warehouse"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={mission.rules.map((_, index) => result?.checks.at(index))}
       problems={problems}
       verdict={verdict}
       onCheck={() => void check()}
+      hood={<CodeHood isAround code={hoodOfQuery(source)} />}
       drafts={[key]}
       view={
         <>
@@ -238,7 +235,7 @@ export function RackPlay({
           <Shelf key={name} name={name} mission={mission} place={sentences.placeOf(name)} />
         ))}
       </div>
-      <CodeEditor
+      <GameEditor
         id="warehouse-sql"
         label={t("inspector.sql")}
         fileName="query.sql"
@@ -248,8 +245,8 @@ export function RackPlay({
           if (verdict.state !== "checking") setVerdict({ state: "idle" });
         }}
         onRun={() => void check()}
+        task={mission.isBug === true ? undefined : mission}
       />
-      <CodeHood isAround code={hoodOfQuery(source)} />
     </MissionFrame>
   );
 }

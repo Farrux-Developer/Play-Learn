@@ -13,6 +13,8 @@ const words: WarehouseWords = {
     ],
     success:
       "all three `GET /users` requests get 200 and the list of users, and the other four get 404.",
+    learned:
+      "A server picks who answers a request by its method and path, and answers 404 to an address it does not know.",
     hints: [
       "Which machine is missing between the dock and the `users` desk?",
       "What method and what path does the request that must reach the desk have?",
@@ -40,6 +42,8 @@ const words: WarehouseWords = {
     ],
     success:
       "each of the eleven requests gets the answer the right gate gives: orders ride to their desks, and the rest get 404.",
+    learned:
+      "A router is a function with conditions: it splits the path into parts and picks a handler.",
     hints: [
       "How many parts does `split` give for `/orders`, and how many for `/orders/12`?",
       "How do `GET /orders` and `POST /orders` differ, if their path is the same?",
@@ -65,6 +69,8 @@ const words: WarehouseWords = {
     ],
     success:
       "the desk answers every request as the right one does: an order found is 200, one not found 404, a good new one 201, a wrong one 400.",
+    learned:
+      "A status code says what happened: 200 is done, 201 is created, 400 is a bad request, 404 is not found.",
     hints: [
       "What does `db.get` return when there is no order with that number, and which code is then more honest than 200?",
       "With which code does a server say “created”, and with which “the request is wrong”?",
@@ -92,6 +98,8 @@ const words: WarehouseWords = {
     ],
     success:
       "customers and the administrator with a pass get through, parcels without one get 401, customers at `/admin` get 403, and no customer’s parcel reaches the administrator’s desk.",
+    learned:
+      "401 means “who are you?” and 403 means “you may not”: first you check who came, then what they may do.",
     hints: [
       "Which of the two refusals does a parcel with no pass at all need, and which a customer at the administrator’s door?",
       "Where in the request is the role, and which of its values may go to `/admin`?",
@@ -123,6 +131,8 @@ const words: WarehouseWords = {
     ],
     success:
       "the query returns the number, item and total of each of Vali’s orders, from the most expensive to the cheapest.",
+    learned:
+      "`SELECT` takes the columns you need, `WHERE` picks the rows, and `ORDER BY … DESC` puts the largest first.",
     hints: [
       "What is Vali’s number in the table `customers`, and in which column of `orders` is that number written?",
       "Which three columns are needed, and what extra does `SELECT *` bring?",
@@ -146,6 +156,7 @@ const words: WarehouseWords = {
     ],
     success:
       "the query returns the order’s number, the customer’s name and the total of each order over 800.",
+    learned: "`JOIN` links two tables by a number they share, so nothing has to be stored twice.",
     hints: [
       "Which column of `orders` says whose order it is, and which column of `customers` must it match?",
       "Why does the starter show `customer_id` rather than a name, and in which table is the name?",
@@ -167,6 +178,8 @@ const words: WarehouseWords = {
     ],
     success:
       "the shelf holds Gulnora’s order of a lamp for 120, order 12 is a rug, order 7 is gone, and everything else is as it was.",
+    learned:
+      "`INSERT` adds, `UPDATE` changes, `DELETE` removes, and without `WHERE` every row would change.",
     hints: [
       "What is Gulnora’s number, and into which three columns does the new order go?",
       "What happens to every order if `UPDATE` has no `WHERE`?",
@@ -190,6 +203,8 @@ const words: WarehouseWords = {
     ],
     success:
       "the robot searches `orders` through an index, and the query returns the same orders as without it.",
+    learned:
+      "An index is like the one at the back of a book: the database goes straight to the rows instead of reading them all.",
     hints: [
       "By which column does the query look for orders?",
       "Which SQL command builds an index, and what comes after the table’s name?",
@@ -214,6 +229,8 @@ const words: WarehouseWords = {
     ],
     success:
       "every answer is right, the average answer takes 600 milliseconds or less, and the rack is asked at most 6 times a shift.",
+    learned:
+      "A cache keeps a ready answer close by: the database is asked the first time, and a copy is given after that.",
     hints: [
       "How many times a shift is the rack asked about `/menu`, and do those answers differ?",
       "What must the shelf check before it goes to the rack?",
@@ -241,6 +258,8 @@ const words: WarehouseWords = {
     ],
     success:
       "after each price change customers get the new price at once, and the rack is asked at most 12 times a shift.",
+    learned:
+      "When the data changes, the old copy in the cache has to go, or people see yesterday’s.",
     hints: [
       "Which request changes a price, and what stays on the shelf at that moment?",
       "What must the shelf do with its copy when a `POST` comes for the same path?",
@@ -267,6 +286,8 @@ const words: WarehouseWords = {
     ],
     success:
       "at 6 and at 10 orders a second no order is lost, and 95 orders of 100 are answered within 2 seconds.",
+    learned:
+      "A queue smooths out a rush: requests wait for a free worker instead of being lost, but too long a queue means a long wait.",
     hints: [
       "How many orders does the wave bring in half a second, and how many of them fit on a belt of 8 places?",
       "How many workers clear the belt now, and how many of their pads stand empty?",
@@ -295,6 +316,8 @@ const words: WarehouseWords = {
     ],
     success:
       "all 48 parcels are served, none is lost, and 95 of 100 are answered within 600 milliseconds.",
+    learned:
+      "A load balancer gives a request to the least busy server, so several servers work like one fast one.",
     hints: [
       "With the starter every parcel goes to server 0. What happens to it after the fourth?",
       "If the parcels take turns, 0, 1, 2, 0, 1, 2, which server falls behind, and why?",
@@ -323,6 +346,8 @@ const words: WarehouseWords = {
     ],
     success:
       "whatever the order of the robots’ steps, the lamp is sold at most once and the stock never drops below zero, and one after the other it is sold exactly once.",
+    learned:
+      "A transaction makes several steps one: while one buys, nobody else can cut in halfway.",
     hints: [
       "What can the second robot do between the first one’s note and its sale?",
       "Can one `UPDATE` make sure by itself that the lamp is still there before it lowers the stock?",
@@ -348,6 +373,8 @@ const words: WarehouseWords = {
     ],
     success:
       "every order is paid, none is charged twice, and one payment calls the supplier at most 10 times.",
+    learned:
+      "Retrying is safe when a request has its own key: the key shows that it is the same payment.",
     hints: [
       "What happens to a payment if the supplier answered “busy” and `send` does not try again?",
       "If you retry at once, how many tries are spent while the supplier is down for two and a half seconds?",
@@ -372,6 +399,8 @@ const words: WarehouseWords = {
       "Try “Pull the plug” on any server during a shift. Engineers call such a tester a chaos monkey: a program that switches servers off on purpose to prove the system survives. The check takes each server down in turn and counts the customers answered.",
     ],
     success: "whichever server falls, at least 90 customers’ parcels of 100 get a 2xx answer.",
+    learned:
+      "A reliable system expects things to break: there is a spare server, and the balancer goes round the dead ones.",
     hints: [
       "How many parcels wait at a fallen server, and why does the balancer think it the freest?",
       "What must the loop in `pick` do when it meets a server whose `down` is `true`?",
@@ -400,6 +429,8 @@ const words: WarehouseWords = {
     ],
     success:
       "at least 95 of 100 customers’ `GET` requests get a 2xx, nothing is sold beyond the stock, every order is paid exactly once, and 95 of 100 customers’ requests are answered within 1.5 seconds.",
+    learned:
+      "A heavy load is carried by everything together: a limiter, a cache, a queue, honest stock and retries with a key.",
     hints: [
       "How many requests a second does a real customer send, and how many a bot, and where do you draw the line between them?",
       "What must the `buy` desk check before it takes a thing off the shelf?",

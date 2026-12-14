@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { SliderRow } from "@/components/games/mission/slider-row";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { RichLine } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 import type { FloorDraft } from "@/content/warehouse-schema";
@@ -18,6 +18,7 @@ import {
   onward,
   runsCode,
 } from "@/lib/games/warehouse/layout";
+import type { CodeTask } from "@/lib/code-pieces";
 import { methods } from "@/lib/games/warehouse/timeline";
 
 const control = "h-11 min-w-0 rounded-sm border bg-background px-2 text-base sm:text-sm";
@@ -135,6 +136,7 @@ export function Inspector({
   draft,
   code,
   canEdit,
+  task,
   onDraft,
   onRun,
 }: {
@@ -145,6 +147,8 @@ export function Inspector({
   // What the machine runs: the learner's own code, or the mission's.
   code: string;
   canEdit: boolean;
+  // What its code is built from, unless there is a mistake to find in it.
+  task: CodeTask | undefined;
   onDraft: (draft: FloorDraft) => void;
   onRun: () => void;
 }) {
@@ -191,7 +195,7 @@ export function Inspector({
               <RichLine text={t(`api.${name}`)} />
             </p>
           ))}
-          <CodeEditor
+          <GameEditor
             id={`code-${node.id}`}
             label={t("inspector.code", { place })}
             fileName={`${node.id}.js`}
@@ -200,6 +204,7 @@ export function Inspector({
               onDraft({ ...draft, code: { ...draft.code, [node.id]: value } });
             }}
             onRun={onRun}
+            task={task}
           />
         </>
       )}

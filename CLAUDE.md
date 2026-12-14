@@ -164,7 +164,8 @@ Languages:
   `placeholder` literals in JSX, and a test rejects Cyrillic anywhere in the application's code.
 - Server Components read every message. Client Components get only what a provider hands to the
   browser (`i18n/messages.ts`): the layout gives the namespaces that every page needs, and the
-  lesson page and the game add their own through `PageMessages`. A Client Component that reads
+  lesson page adds its own through `PageMessages`, and a game's page only its own game's words
+  (`GameMessages`). A Client Component that reads
   another namespace fails `tests/app/i18n.test.ts`; add the namespace where its page hands them
   over.
 - Link with `Link` from `i18n/navigation.ts`, never `next/link`: it adds the language. Build an
@@ -337,10 +338,13 @@ Checking tasks:
 
 - The hero is `components/hero/`. `lib/landmarks/` builds the four landmarks as plain geometry, and
   `lib/hero/` sets them out: the two arrangements (`layout.ts`: `wide`, and `tall` by `TALL_QUERY`),
-  the ring (`carousel.ts`: the spin, a drag with inertia, the chosen island, what the pointer is over,
-  where the names stand), the camera and the light (`view.ts`). On the server,
+  the ring (`carousel.ts`: the spin, 70 seconds a turn and slower under a mouse, a drag with inertia, the
+  chosen island, what the pointer is over, where the names stand), the camera and the light (`view.ts`). On the server,
   `lib/hero/illustration.ts` projects the still level of detail through the resting camera into SVG
-  paths, once per arrangement, cached at build time with `use cache`.
+  paths, once per arrangement. `components/hero/hero-still.tsx` writes them into the HTML only, never
+  into React's data (`lib/hero/still-markup.ts`; the browser's side of `#hero-still` in `package.json`
+  is empty): the picture is most of the page's weight. A visit that comes by a link inside the site
+  fetches `/hero-still.txt`.
   `components/three/islands-scene.tsx` renders the same model in the same pose, so the canvas
   cross-fades in over the picture without a jump. There are no model files.
 - The stage (`components/hero/hero-stage.tsx`) is a size container; each arrangement's frame stands
@@ -425,11 +429,21 @@ The islands' games:
   `content/games/<game>.ts`, the same in every language; their words
   `content/<language>/games/<game>.ts` (`content/games.ts`). Ids are `<game>-<slug>` (`city-`,
   `forest-`, `warehouse-`, `workshop-`): never rename one.
-- `components/games/mission/` is the shell of Neuro-Forest, Warehouse-Server and World Workshop:
-  `MissionGame` (which mission is in play: `?stage=N`, else the first not done), `MissionFrame` (the
-  mentor, the work, Check, the verdict, the hints), `SceneBox` (the still, then the scene) and
-  `CodeHood`, "The code under the hood", which Coder City uses too. Coder City came before it and has
-  its own frame (`components/games/city/`).
+- `components/games/mission/` is the shell of all four games: `MissionGame` (which mission is in play:
+  `?stage=N`, else the first not done), `MissionFrame` (how to play, the world and the mentor, the
+  work, Check, the verdict, the hints), `SceneBox` (the still, then the scene) and `CodeHood`, "The
+  code under the hood". The world, the task and the controls fit on the first screen of a laptop
+  (1366 by 768); Check stays at the bottom of the window while the work is longer. Why, in
+  `docs/superpowers/specs/2026-12-14-playable-games-design.md`.
+- Every kind of mission says how it is played: `lib/games/steps.ts` gives a mission its key,
+  `Game.<game>.steps.<key>` the words (`act`, what to press; `watch`, what to look at). Every
+  mission's words end with `learned`, one sentence that the win shows. A check that fails names the
+  first rule that does not hold.
+- Code can be put together without typing: `GameEditor` (`components/games/game-editor.tsx`) takes a
+  mission's starter and solution (`task`) and hands out the lines the starter lacks, out of order
+  (`lib/code-pieces.ts`). A bug inspector's mission passes none: a piece would point at the mistake.
+  `tests/lib/code-pieces.test.ts` puts every mission together from its pieces: a starter and its
+  solution must differ in whole lines.
 - A mission done is kept in `store/mission-store.ts` (and `store/city-store.ts` for Coder City), in
   this browser only, never synced, with the code that won it. `lib/game/stages.ts` gives the hall each
   island's missions. Drafts are in `store/draft-store.ts`, under each game's own key

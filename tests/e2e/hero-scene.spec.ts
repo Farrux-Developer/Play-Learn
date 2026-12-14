@@ -262,7 +262,9 @@ test.describe("hero 3D scene", () => {
     await expect(scene).toHaveAttribute("data-arrangement", "wide");
   });
 
-  test("turns the ring with its names, and stops under a mouse", async ({ page }) => {
+  test("turns the ring with its names, more slowly under a mouse, until it is paused", async ({
+    page,
+  }) => {
     await page.goto("/ru");
     await startScene(page);
     const names = visibleNames(page);
@@ -286,16 +288,20 @@ test.describe("hero 3D scene", () => {
       await names.nth(0).locator("a").hover({ force: true });
       await expect(hero(page)).toHaveAttribute("data-hovered", "web", { timeout: 1000 });
     }).toPass({ timeout: 20_000 });
-    await page.waitForTimeout(1500);
+    // Under a mouse it slows down, and goes on.
+    const slowed = await places();
+    await expect.poll(places, { timeout: 10_000 }).not.toEqual(slowed);
+
+    await page.getByRole("button", { name: "Остановить карусель" }).click();
+    await page.waitForTimeout(2500);
     const still = await places();
-    await page.waitForTimeout(700);
-    // The islands still bob, which can move a name by a pixel; a turning ring moves it by dozens.
+    await page.waitForTimeout(1500);
+    // The islands still bob, which can move a name by a pixel.
     for (const [index, left] of (await places()).entries()) {
       expect(Math.abs(left - still[index])).toBeLessThanOrEqual(2);
     }
 
-    await page.mouse.move(5, 5);
-    await expect(hero(page)).not.toHaveAttribute("data-hovered");
+    await page.getByRole("button", { name: "Запустить карусель" }).click();
     await expect.poll(places, { timeout: 10_000 }).not.toEqual(still);
   });
 
@@ -309,14 +315,6 @@ test.describe("hero 3D scene", () => {
     await expect(page.getByTestId("fly-in")).toBeVisible();
     await expect(page).toHaveURL(/\/ru\/game\/game-dev$/, { timeout: 20_000 });
     await expect(page.getByTestId("fly-in")).toHaveCount(0);
-  });
-
-  test("can be paused", async ({ page }) => {
-    await page.goto("/ru");
-    await startScene(page);
-    await page.mouse.move(5, 5);
-    await page.getByRole("button", { name: "Остановить карусель" }).click();
-    await expect(page.getByRole("button", { name: "Запустить карусель" })).toBeVisible();
   });
 
   test("does not take a touch for a rest of the pointer", async ({ browser }) => {

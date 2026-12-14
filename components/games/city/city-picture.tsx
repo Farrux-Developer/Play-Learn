@@ -1,6 +1,7 @@
 import { islandColors } from "@/lib/design-tokens";
 import type { CityModel } from "@/lib/games/city/model";
 import { EDGE, FRAME, PLOT, paintOf, shade } from "@/lib/games/city/paint";
+import { SETBACK } from "@/lib/games/city/parts";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "@/lib/games/city/plot";
 import { UNIT } from "@/lib/games/city/model";
 import { VIEW_HEIGHT, VIEW_WIDTH, boxFaces, depthOf, islandRings } from "@/lib/games/city/view";
@@ -82,7 +83,14 @@ export function CityPicture({ model = emptyCity }: { model?: CityModel }) {
       <Box box={{ ...plot, base: 0.1, height: 0.01 }} wall={PLOT} lid={PLOT} />
       {standing.map((building) => {
         const { wall, lid } = paintOf(building);
-        return <Box key={building.key} box={building} wall={wall} lid={lid} />;
+        const back = building.kind === "plot" || building.kind === "road" ? 0 : SETBACK;
+        const box = {
+          ...building,
+          width: Math.max(building.width - back, 0.1),
+          depth: Math.max(building.depth - back, 0.1),
+        };
+
+        return <Box key={building.key} box={box} wall={wall} lid={lid} />;
       })}
     </svg>
   );

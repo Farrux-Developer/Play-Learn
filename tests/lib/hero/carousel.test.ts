@@ -17,7 +17,8 @@ import { ISLAND } from "@/lib/landmarks/strata";
 import { landmarkIds } from "@/lib/landmarks/tones";
 
 const FRAME = 1 / 60;
-const idle = { chosen: null, shown: null, isHeld: false } as const;
+const idle = { chosen: null, shown: null, isHeld: false, isSlowed: false } as const;
+const SPIN_RATE = (2 * Math.PI) / SPIN_SECONDS;
 
 function play(
   carousel: ReturnType<typeof restCarousel>,
@@ -51,18 +52,40 @@ describe("the carousel", () => {
   it("turns by itself, slowly, and comes to its speed without a jump", () => {
     const carousel = restCarousel();
     stepCarousel(carousel, FRAME, idle);
-    expect(carousel.rate).toBeLessThan((2 * Math.PI) / SPIN_SECONDS / 10);
-    play(carousel, 5, idle);
-    expect(carousel.rate).toBeCloseTo((2 * Math.PI) / SPIN_SECONDS, 4);
-    expect(SPIN_SECONDS).toBeGreaterThanOrEqual(30);
+    expect(carousel.rate).toBeLessThan(SPIN_RATE / 10);
+    play(carousel, 10, idle);
+    expect(carousel.rate).toBeCloseTo(SPIN_RATE, 4);
+    expect(SPIN_SECONDS).toBeGreaterThanOrEqual(60);
   });
 
   it("slows to a stop while it is held, and goes on after", () => {
     const carousel = play(restCarousel(), 4, idle);
-    play(carousel, 4, { ...idle, isHeld: true });
+    play(carousel, 5, { ...idle, isHeld: true });
     expect(carousel.rate).toBeLessThan(0.001);
     play(carousel, 4, idle);
-    expect(carousel.rate).toBeGreaterThan(0.1);
+    expect(carousel.rate).toBeGreaterThan(SPIN_RATE * 0.9);
+  });
+
+  it("slows down under a mouse, and never stops there", () => {
+    const carousel = play(restCarousel(), 8, idle);
+    play(carousel, 10, { ...idle, isSlowed: true });
+    expect(carousel.rate).toBeGreaterThan(SPIN_RATE * 0.2);
+    expect(carousel.rate).toBeLessThan(SPIN_RATE * 0.6);
+  });
+
+  it("starts an island on its way to the front softly", () => {
+    const carousel = restCarousel();
+    carousel.angle += 2;
+    const id = landmarkIds[0];
+    const steps = [0, 0, 0].map(() => {
+      const before = carousel.angle;
+      stepCarousel(carousel, FRAME, { ...idle, chosen: id });
+
+      return Math.abs(carousel.angle - before);
+    });
+    expect(steps[0]).toBeLessThan(0.02);
+    expect(steps[1]).toBeGreaterThan(steps[0]);
+    expect(steps[2]).toBeGreaterThan(steps[1]);
   });
 
   it("brings the chosen island to the front, larger, and stands still", () => {
@@ -100,9 +123,9 @@ describe("the carousel", () => {
     expect(carousel.angle).toBeGreaterThan(before);
     expect(carousel.rate).toBeGreaterThan(1);
     dragCarousel(carousel, 900, 1000, 0.001);
-    expect(carousel.rate).toBe(4);
+    expect(carousel.rate).toBe(2.5);
     dragCarousel(carousel, 900, 0, 0.1);
-    expect(carousel.rate).toBe(4);
+    expect(carousel.rate).toBe(2.5);
   });
 
   it("finds the island under a point, and none on empty ground", () => {

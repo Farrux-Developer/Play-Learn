@@ -10,6 +10,8 @@ const words: CityWords = {
       "Teg ochiladi va yopiladi: `<main></main>`. Ularning orasidagi hamma narsa uning ichida boʻladi.",
     ],
     success: "shaharda uchta uchastka bor: header, main va footer, aynan shu tartibda.",
+    learned:
+      "Sahifa teglardan yigʻiladi: `<header>` — tepasi, `<main>` — asosiy qismi, `<footer>` — pasti, koddagi tartib esa sahifadagi tartib boʻladi.",
     hints: [
       "Hozir orolda nechta uchastka bor va qaysi ikkitasi yetishmayapti?",
       "`main`ni ochadigan va yopadigan teglar jufti qanday koʻrinadi?",
@@ -31,6 +33,8 @@ const words: CityWords = {
     ],
     success:
       "headerda uchta chiroqli yoʻl bor, markazda esa ikkita mahalla, har birida uy turibdi.",
+    learned:
+      "Teglar bir-birining ichiga joylanadi: havolalar `<nav>` ichida, `<section>` boʻlimlari esa `<main>` ichida turadi.",
     hints: [
       "`nav` yoʻli qaysi teg ichida boʻlishi kerak?",
       "Havola biror joyga olib borishi uchun unga qaysi atribut kerak?",
@@ -52,6 +56,8 @@ const words: CityWords = {
     ],
     success:
       "header oʻz joyiga qaytdi, ikki mahalla esa bir-birining ichida emas, yonma-yon turibdi.",
+    learned:
+      "Teg nomidagi xato yoki unutilgan yopuvchi teg sahifani buzadi, ularni yuqoridan pastga, qatorma-qator oʻqib topiladi.",
     hints: [
       "Header tegi qanday yoziladi va kodda nima yozilgan?",
       "Nechta `<section>`ning yopuvchi tegi bor?",
@@ -72,6 +78,8 @@ const words: CityWords = {
     ],
     success:
       "uylar va minoraning rangi bor, ranglar har xil, uylarning yumaloqligi esa kamida 8px.",
+    learned:
+      "CSS qoidasi nimani va qanday oʻzgartirishni aytadi: `.house { background: … }` hamma uyni birdan boʻyaydi.",
     hints: [
       "Element fonini qaysi xossa boʻyaydi?",
       "Qaysi selektor minorani, qaysi biri uylarni tanlaydi?",
@@ -94,6 +102,8 @@ const words: CityWords = {
     ],
     success:
       "minora kamida 5 gradusga burilgan, uylarda `transition` bor va derazalar yonib turibdi.",
+    learned:
+      "`transform` elementni buradi va siljitadi, `transition` esa oʻzgarishni silliq qiladi.",
     hints: [
       "Elementni qaysi xossa va qaysi funksiya buradi?",
       "Burilish burchagi qanday birliklarda yoziladi?",
@@ -114,6 +124,7 @@ const words: CityWords = {
       "Bu yerda ikki klassli `.town .house` bir klassli `.lit`ni bosib ketadi, shuning uchun oltin rang koʻrinmaydi.",
     ],
     success: "`.lit` uylar oltin rangda (`gold`), qolgan uylar esa kulrang (`slategray`).",
+    learned: "Ikki qoida bahslashsa, aniqrogʻi yutadi: `.town .lit` oddiy `.lit` dan kuchliroq.",
     hints: [
       "`.town .house` selektorida nechta klass bor, `.lit`da-chi?",
       "Yoritilgan uylarni `.town .house`dan kam boʻlmagan ogʻirlikda qaysi selektor bilan tanlash mumkin?",
@@ -130,6 +141,8 @@ const words: CityWords = {
     ],
     success:
       "uylar pomidor rangida (`tomato`) va kamida 8px yumaloq, minora esa moviy-yashil (`teal`).",
+    learned:
+      "Brauzer xatoli CSS qatorini indamay tashlab ketadi, shuning uchun xossa nomi, qiymat va nuqtali vergulni koʻz bilan tekshiriladi.",
     hints: [
       "Fon xossasi qanday toʻgʻri yoziladi?",
       "Har bir qatorda xossa nomi bilan qiymati orasida nima turadi?",
@@ -149,6 +162,7 @@ const words: CityWords = {
       "`gap: 12px` ular orasida yoʻlak qoldiradi. `gap` boʻlmasa, uylar devorma-devor turadi.",
     ],
     success: "toʻrtta uy koʻcha ichida qatorga turibdi, oralari kamida 8px.",
+    learned: "`display: flex` elementlarni qatorga tizadi, `gap` esa ular orasida joy qoldiradi.",
     hints: [
       "`display` qaysi elementga kerak: koʻchagami yoki uylargami?",
       "`display`ning qaysi qiymati bolalarni qatorga turgʻizadi?",
@@ -168,6 +182,8 @@ const words: CityWords = {
       "`grid-template-columns: repeat(3, 56px)` 56px’lik uchta ustun yaratadi. Ustunlar toʻlgach, uylar oʻzlari yangi qatorga oʻtadi.",
     ],
     success: "oltita uy uchga ikki toʻrda turibdi, bir-biriga tegmaydi va uchastkadan chiqmaydi.",
+    learned:
+      "`display: grid` toʻr quradi, `grid-template-columns` esa unda nechta ustun borligini va ularning kengligini belgilaydi.",
     hints: [
       "`display`ning qaysi qiymati mahallani toʻrga aylantiradi?",
       "Ustunlar soni va kengligini qaysi xossa belgilaydi?",
@@ -188,6 +204,8 @@ const words: CityWords = {
       "`flex-direction: column` flex-konteyner bolalarini qatorga emas, birining ostiga boshqasini qoʻyadi.",
     ],
     success: "480px’da uylar qatorga turadi, 300px’da esa ustunga turadi va uchastkadan chiqmaydi.",
+    learned:
+      "`@media` qoidalarni faqat tor ekranda yoqadi: bitta sayt kompyuterda ham, telefonda ham shunday qulay boʻladi.",
     hints: [
       "Qaysi qoida CSS’ni faqat tor ekranda yoqadi?",
       "Flex-konteynerning qaysi xossasi qator yoʻnalishini oʻzgartiradi?",
@@ -207,6 +225,8 @@ const words: CityWords = {
       "Yoki uylar shunchaki juda keng: `flex-wrap: wrap` sigʻmagan narsani yangi qatorga oʻtkazadi.",
     ],
     success: "toʻrtta uy koʻcha ichida bitta qatorda turibdi, oralari kamida 8px.",
+    learned:
+      "Joylashuvni tuzatishdan oldin ota-elementga qaraladi: qator, koʻchish va oraliqlarni uylar emas, u belgilaydi.",
     hints: [
       "`display` qanday qiymatlarga ega boʻladi va kodda yozilgani ular orasida bormi?",
       "Shu kenglikdagi toʻrtta uy oraliqlar bilan birga qancha joy egallaydi?",
@@ -227,6 +247,8 @@ const words: CityWords = {
       '`lamp.classList.add("on")` `on` klassini qoʻshadi va chiroq yonadi. Kod “Ishga tushirish” yoki “Tekshirish” bilan ishlaydi.',
     ],
     success: "beshala chiroqda ham `on` klassi bor.",
+    learned:
+      "JavaScript sahifadagi elementlarni topib, ularning sinflarini oʻzgartiradi, `forEach` esa buni har biri bilan navbatma-navbat bajaradi.",
     hints: [
       "`lamps` oʻzgaruvchisida hozir nima bor?",
       "Roʻyxatning qaysi metodi amalni har bir chiroq uchun takrorlaydi?",
@@ -244,6 +266,8 @@ const words: CityWords = {
     ],
     success:
       "svetofor qizildan boshlanadi, bosilgandan keyin yashil, ikkinchi bosishdan keyin yana qizil.",
+    learned:
+      "`addEventListener` bosishni kutadi va funksiyangizni ishga tushiradi: sahifa odamning harakatiga shunday javob beradi.",
     hints: [
       "Element bosilganda qaysi hodisa yuz beradi?",
       "`classList`ning qaysi metodi klassni qoʻshish yoki olib tashlashni oʻzi hal qiladi?",
@@ -265,6 +289,8 @@ const words: CityWords = {
       "Yonma-yon bir nechta komponent `<>…</>` ichiga oʻraladi. Har bir favvora oʻzinikini eslab qoladi.",
     ],
     success: "shaharda uchta favvora bor va bosish har birini yoqadi va oʻchiradi.",
+    learned:
+      "React komponenti bir marta yoziladi va koʻp marta qoʻyiladi, har birining `useState` dagi oʻz holati bor.",
     hints: [
       "Qaysi React hooki komponentga xotira beradi?",
       "Favvora klassi `on`ga qanday bogʻliq boʻlishi mumkin?",
@@ -290,6 +316,7 @@ const words: CityWords = {
     ],
     success:
       "lift pastda turadi, bosilgandan keyin tepaga chiqadi, ikkinchi bosishdan keyin tushadi.",
+    learned: "Funksiya qavssiz uzatiladi: qavs bilan u bosilganda emas, darhol bajariladi.",
     hints: [
       "Oxirgi qatordagi `move` qachon chaqiriladi: bosilgandami yoki darhol?",
       "`move()` deb yozilsa, `addEventListener` ikkinchi argument sifatida nima oladi?",
@@ -311,6 +338,8 @@ const words: CityWords = {
     ],
     success:
       "hamma hujumlar bir vaqtda boʻlganda ham har bir uy uchastkada, koʻcha ichida turadi va boshqalarga tegmaydi.",
+    learned:
+      "Mustahkam joylashuv aniq oʻlchamlarga bogʻliq emas: elementlar keyingi qatorga oʻtadi, qisqaradi va ota-element ichida qoladi.",
     hints: [
       "Flex-konteyner bitta qatorga sigʻmagan uylar bilan nima qiladi?",
       "Uyning ramkasi va ichki chekinishi sukut boʻyicha kengligiga kiradimi va buni qanday oʻzgartirish mumkin?",

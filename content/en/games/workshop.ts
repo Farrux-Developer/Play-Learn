@@ -21,6 +21,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the robot clears the gap without touching the beam once and stops on the far ledge.",
+      learned:
+        "A jump is a speed upwards that gravity takes away bit by bit: height and distance both come from the two.",
       hints: [
         "What happens to a jump on the Moon: does the robot rise higher or lower than on the Earth?",
         "On which planet would the robot jump the way you are used to jumping yourself?",
@@ -37,6 +39,8 @@ const words: WorkshopWords = {
         "Right now the ground is nearly ice, and the robot slides off the end. The faster the run, the longer the slide, so the two sliders work together. Under the flag is a strip: the robot must come to rest right on it.",
       ],
       success: "the robot lets go of “run”, slides and comes to rest on the strip under the flag.",
+      learned:
+        "Friction takes speed away once the key is let go: that is how you set whether a hero slides or stands firm.",
       hints: [
         "What happens to the slide if the ground holds the feet more firmly?",
         "Keeping the run speed as it is, what grip stops the robot before the end but not before the flag?",
@@ -54,6 +58,7 @@ const words: WorkshopWords = {
       ],
       success:
         "the crate stops with its middle on the pressure plate, and the robot can still move it.",
+      learned: "Acceleration is force divided by mass: the heavier the crate, the harder you push.",
       hints: [
         "How much faster does the crate speed up if its mass is halved?",
         "Why does a crate of 2 kg pushed with 100 N shoot past the plate?",
@@ -74,6 +79,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the function is right on every hidden case, and with its speed the robot climbs ledges of 1, 2 and 3 metres.",
+      learned:
+        "A jump’s height is not a guess: its speed is worked out by a formula from gravity and height.",
       hints: [
         "If you know the square of the speed, which function of `Math` gives the speed itself?",
         "The robot rises exactly half the height: how many times larger must the number under the root be?",
@@ -94,6 +101,8 @@ const words: WorkshopWords = {
       ],
       success:
         "a key press shows in the same frame, and in no frame does the robot stand in the floor or drop through the plank.",
+      learned:
+        "Every frame a game reads the input, moves the world, checks collisions, and only then draws.",
       hints: [
         "Can a move take account of a key press that nobody has read yet?",
         "What does the player see if the frame is drawn before the robot is pushed out of the floor?",
@@ -115,6 +124,8 @@ const words: WorkshopWords = {
       ],
       success:
         "three robots, at 30, 60 and 144 frames a second, land on the ledge at almost the same moment.",
+      learned:
+        "Speed is multiplied by the frame’s time, `dt`, so a game runs the same on a fast and a slow computer.",
       hints: [
         "How long does a frame last at 144 frames a second, and how long does the code think it lasts?",
         "If a speed is in metres a second, what do you multiply it by to get the metres of this frame?",
@@ -135,6 +146,8 @@ const words: WorkshopWords = {
       ],
       success:
         "three uneven records of frames give the same number of steps and the same place of the robot, and a freeze of 2 seconds costs at most 15 steps.",
+      learned:
+        "Physics moves in equal steps, and the time left over is saved up: then a jump is the same at any frame rate.",
       hints: [
         "What is left in the box after a step if nothing is taken out of it?",
         "Which loop repeats a step for as long as the box holds enough time for one more?",
@@ -154,6 +167,8 @@ const words: WorkshopWords = {
         "Remember the earlier missions: gravity pulls down, and whatever changes per second is multiplied by `dt`. Fix one mistake at a time and run again: that way you see what each fix changed.",
       ],
       success: "the robot jumps the gap, slows down and comes to rest on the strip under the flag.",
+      learned:
+        "You find a bug by what it does: flew up, check gravity’s sign; jumps by itself, check the jump’s condition.",
       hints: [
         "Where does the robot fly off to in the very first moment, and which line decides which way gravity pulls?",
         "Should the robot jump when it stands on the ground and nobody has pressed jump?",
@@ -171,6 +186,8 @@ const words: WorkshopWords = {
       ],
       success:
         "at least 8 of the 10 bots clear every ledge, and nobody walks across the cheat pit on air.",
+      learned:
+        "A good game helps a little: coyote time and a jump buffer forgive a press slightly late or slightly early.",
       hints: [
         "What happens to a press made a moment before landing when the buffer is zero?",
         "Which slider saves a player who pressed jump after stepping off the edge?",
@@ -191,6 +208,8 @@ const words: WorkshopWords = {
       ],
       success:
         "novices finish at least 60 times in 100, experts 95, novices die at least once each on average, the deaths rise from part to part, and no part takes more than half of them.",
+      learned:
+        "Difficulty is tested on players: it should grow bit by bit, so that a novice dies and still reaches the end.",
       hints: [
         "Where do most novices die now, and what could be made easier there?",
         "What do checkpoints change for a novice who dies in the last part?",
@@ -214,6 +233,7 @@ const words: WorkshopWords = {
       ],
       success:
         "every coin can be reached, the bot follows them out through the hidden exit, and neighbouring coins lie 2 to 4 cells apart.",
+      learned: "Coins are signposts: a player goes where the next reward is in sight.",
       hints: [
         "Where does the bot run when no coin is left in its reach?",
         "Which coin would be nearest to the bot at the start if you put one on the lowest ledge on the left?",
@@ -235,6 +255,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the robot and the flag are in the frame at every tick, the robot never jumps more than 15 % of the screen in a frame, and it is at least 7 % of the screen’s height tall.",
+      learned:
+        "A camera shows both the hero and the goal; smoothing removes the jerks, but too much of it lags behind.",
       hints: [
         "What happens to the point the camera looks at when the robot turns round, if the camera sticks to it rigidly?",
         "If the flag drops out of the frame, which helps: stepping back or a narrower view?",
@@ -257,6 +279,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the portal’s colours match the aim at every point at 0, 0.5 and 1 s, and the lit robot stands out from the deck by a contrast of at least 3 to 1.",
+      learned:
+        "A shader works out the colour of every point from its place and the time: the formula is the picture.",
       hints: [
         "What values does `Math.sin` give, and between what values must the share for `mix` be?",
         "If the rings stand still, which variable is missing inside the sine?",
@@ -277,6 +301,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the robot gets to the flag, and every collider lies on its mesh, within 0.1 m of its edges.",
+      learned:
+        "A game collides simple invisible boxes, not the models, and the boxes have to match what is seen.",
       hints: [
         "Where does the robot fall although a slab is drawn under it, and what does the collider’s frame show there?",
         "What stops the robot under the sign when nothing can be seen in its way?",
@@ -298,6 +324,8 @@ const words: WorkshopWords = {
       ],
       success:
         "the level can be beaten, after the warm-up no object is made with 500 projectiles in flight, a frame takes at most 20 draw calls, and the level can be beaten even at the height of the attack.",
+      learned:
+        "A game stays smooth when it makes nothing extra: objects are taken from a pool and given back, and like ones are drawn in one call.",
       hints: [
         "Where can the projectiles that were handed back wait to be given out again?",
         "When must `acquire` still call `make`?",

@@ -13,7 +13,14 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // for a layer over the text: a rail behind a list of modules or levels (`data-decoration`), whose
 // container clips it and which lies beside the text, never under it, and the still picture of a
 // game's world, whose ground runs on past the box that clips it. They are hidden for the scan.
-const decorationHidden = "[data-decoration] { display: none !important; }";
+//
+// The bar with a game's "Check" stays at the bottom of the window (`data-sticky-bar`) and covers the
+// work that is scrolled under it, as any sticky bar does. For the scan it stands in its own place in
+// the page, so that everything under it is judged as well.
+const decorationHidden = `
+  [data-decoration] { display: none !important; }
+  [data-sticky-bar] { position: static !important; }
+`;
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.

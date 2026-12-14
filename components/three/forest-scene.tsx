@@ -281,7 +281,8 @@ function Berries({
     FLOOR_Y +
     radiusOf(berry) +
     (berry.basket === 0 || berry.basket === 1 ? 0.06 : 0) +
-    (index === selected ? 0.28 : 0);
+    (index === selected ? 0.42 : 0);
+  const chosen = selected === undefined ? undefined : berries.at(selected);
 
   const balls = berries.map((berry, index): Item => ({
     at: [berry.x, lifted(berry, index), berry.z],
@@ -318,6 +319,13 @@ function Berries({
     <>
       <Instances geometry={round} material={skin} items={dish(1)} capacity={120} receiveShadow />
       <Instances geometry={square} material={skin} items={dish(0)} capacity={120} receiveShadow />
+      {/* The berry whose turn it is stands out: lifted off the glade, in a bright ring. */}
+      {chosen && (
+        <mesh position={[chosen.x, FLOOR_Y + 0.05, chosen.z]} rotation-x={-Math.PI / 2}>
+          <ringGeometry args={[0.46, 0.62, 40]} />
+          <meshBasicMaterial color="#fff8ea" />
+        </mesh>
+      )}
       {berries.some((berry) => berry.moss) && (
         <Instances geometry={round} material={skin} items={moss} capacity={120} />
       )}

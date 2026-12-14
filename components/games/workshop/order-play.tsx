@@ -154,12 +154,10 @@ function Blocks({
 export function OrderPlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: OrderMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
@@ -177,14 +175,13 @@ export function OrderPlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
       notes={notes}
       verdict={verdict}
       onCheck={() => void run({ kind: "order", mission, draft: order }, hood)}
+      hood={<CodeHood code={hood} />}
       drafts={[key]}
       view={
         <StageView
@@ -204,7 +201,6 @@ export function OrderPlay({
           forget();
         }}
       />
-      <CodeHood code={hood} />
     </MissionFrame>
   );
 }

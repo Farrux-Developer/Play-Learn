@@ -325,10 +325,6 @@
         "boss": "Boshliq"
       },
       "hudLabel": "Koderlar shahri missiyalari",
-      "progress": "{total} missiyadan {done} tasi bajarildi",
-      "progressLabel": "Bajarilgan missiyalar",
-      "missionChip": "{number}-missiya: {title}",
-      "chipDone": "bajarildi",
       "mission": "{number}-missiya · {world}",
       "bossLabel": "Boshliq",
       "bug": "Bag-inspektor",
@@ -345,13 +341,11 @@
       "run": "Ishga tushirish",
       "running": "Ishga tushmoqda…",
       "startOver": "Qaytadan boshlash",
-      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
       "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
       "won": "Missiya bajarildi: {title}!",
       "bossWon": "Xaos-Troll yengildi: shahar bardosh berdi!",
       "next": "Keyingi missiya",
       "toIslands": "Orollarga qaytish",
-      "allDone": "Koderlar shahrining barcha missiyalari bajarildi.",
       "width": "Uchastka kengligi",
       "widthValue": "{px} px",
       "status": "Shaharda {count} ta bino turibdi.",
@@ -374,7 +368,37 @@
       },
       "missionsTitle": "Barcha missiyalar",
       "noScript": "Oʻyinga JavaScript kerak; usiz esa har bir missiya nimani oʻrgatishi keltirilgan.",
-      "workLabel": "Kodingiz va uning tekshiruvi"
+      "workLabel": "Kodingiz va uning tekshiruvi",
+      "steps": {
+        "html": {
+          "act": "Muharrir ostidagi kod boʻlagini bosing: u belgilangan qator ostiga tushadi. Boshqa qatorni bosib belgilash mumkin.",
+          "watch": "Shaharga qarang: har bir teg binoga aylanadi. Joyi notoʻgʻrimi? “Bekor qilish”ni bosing."
+        },
+        "css": {
+          "act": "Nomli qatorni, masalan `.house` ni bosing, keyin boʻlakni bosing: u shu qoida ichiga tushadi.",
+          "watch": "Shaharga qarang: u darhol oʻzgaradi, har bir qator nima qilishi koʻrinadi."
+        },
+        "width": {
+          "act": "Oxirgi qator ostida boʻlaklardan `@media` qoidasini yigʻing: uning ichida `.street` uylarni ustunga tizadi.",
+          "watch": "Shahar ostidagi kenglik slayderini suring: keng uchastkada qator, torida ustun kerak."
+        },
+        "bug": {
+          "act": "Birovning kodini qatorma-qator oʻqing va xatolarni muharrirning oʻzida tuzating.",
+          "watch": "Har bir tuzatishdan keyin shaharga qarang: u ish yaxshilanganini koʻrsatadi."
+        },
+        "code": {
+          "act": "Muharrir ostidagi boʻlaklardan kodni yigʻing: har biri belgilangan qator ostiga tushadi.",
+          "watch": "Kodni ostidagi tugma bilan ishga tushiring. Shahar ostida tugmalar boʻlsa, ularni bosing: bu shahardagi bosishlar."
+        },
+        "bugCode": {
+          "act": "Birovning kodini qatorma-qator oʻqing: nima darhol bajariladi, nima bosishni kutadi? Muharrirning oʻzida tuzating.",
+          "watch": "Kodni ishga tushiring va shahar ostidagi tugma bilan liftni bosing."
+        },
+        "boss": {
+          "act": "Boʻlaklarni bosing: har bir qator koʻchani mustahkamlaydi. Qayerga qoʻyishni `.street` yoki `.house` ni bosib tanlang.",
+          "watch": "Troll har 20 soniyada yana zarba beradi. Oʻylab olish kerakmi? Shahar ostida hujumlarni toʻxtating."
+        }
+      }
     },
     "forest": {
       "worlds": {
@@ -392,7 +416,6 @@
       "check": "Tekshirish",
       "checking": "Tekshirilmoqda…",
       "startOver": "Qaytadan boshlash",
-      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
       "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
       "tooLong": "Tekshiruv juda uzoq davom etdi va toʻxtatildi. Yana urinib koʻring.",
       "won": "Missiya bajarildi: {title}!",
@@ -475,7 +498,61 @@
       "stopped": "Kod toʻxtadi: {message}",
       "floorLegend": "Yerning rangi — jonivorlarning fikri: ular yeydigan joyda iliq, yemaydigan joyda sovuq.",
       "fireflyLegend": "Oʻngga — qoʻngʻizning yoshi, yuqoriga — u uchadigan balandlik. Har bir ip — chiziqning bitta qoʻngʻizdagi xatosi.",
-      "valleyLegend": "Shar — bu chiziq; u vodiyda qanchalik past tursa, chiziqning xatosi shunchalik kichik."
+      "valleyLegend": "Shar — bu chiziq; u vodiyda qanchalik past tursa, chiziqning xatosi shunchalik kichik.",
+      "steps": {
+        "label": {
+          "act": "Belgilangan rezavorning rangiga qarang va savatni bosing. Keyingi rezavor oʻzi tanlanadi.",
+          "watch": "Adashdingizmi? Rezavorni roʻyxatda yoki oʻrmonda yana bosing va boshqa savatni tanlang."
+        },
+        "mislabel": {
+          "act": "Rangi savatiga mos kelmaydigan rezavorni toping, uni bosing va boshqa savatga oʻtkazing.",
+          "watch": "Oʻrmonda oʻxshash rezavorlar yonma-yon yotadi: notoʻgʻri yorliq qoʻshnilari orasida bilinib turadi."
+        },
+        "centroid": {
+          "act": "Oʻrmonni bosing: yaqinroq totem oʻsha yerga boradi. Yoki uni slayderlar bilan suring.",
+          "watch": "Totem oʻz turidagi rezavorlarning chetida emas, oʻrtasida turishi kerak."
+        },
+        "knn": {
+          "act": "Nechta qoʻshnidan soʻrashni tanlang.",
+          "watch": "Yerning rangi — jonivorlarning fikri. Kichik yolgʻiz dogʻlar — kimningdir xatosi."
+        },
+        "line": {
+          "act": "Ikki slayderni suring: biri chiziqni qiyalaydi, boshqasi uni koʻtaradi.",
+          "watch": "Qoʻngʻizlardan chiziqqa tortilgan iplar — xatolar. Ularni qisqartiring."
+        },
+        "descent": {
+          "act": "Oʻrganish tezligini tanlang: bu sharning pastga tushayotgandagi qadami uzunligi.",
+          "watch": "Shar tubga yetdimi va vodiydan sakrab chiqib ketmadimi, qarang."
+        },
+        "code": {
+          "act": "Muharrir ostidagi boʻlaklardan funksiyani yigʻing: har biri belgilangan qator ostiga tushadi.",
+          "watch": "Tekshiruv funksiyangizni beshta misolda toʻgʻrisi bilan solishtiradi va farqni koʻrsatadi."
+        },
+        "neuron": {
+          "act": "Slayderlarni suring: vaznlar chegarani buradi, siljish esa uni suradi.",
+          "watch": "Yerning rangi darhol oʻzgaradi. Chegara ikki turdagi rezavorlar orasidan oʻtishi kerak."
+        },
+        "train": {
+          "act": "Oʻrganish sozlamalarini oʻzgartiring. Toʻgʻrisi birinchi urinishda topilmaydi, u sinab koʻrib topiladi.",
+          "watch": "Har bir tekshiruv jonivorlarni qaytadan oʻrgatadi, grafik esa xato qanday kamayganini koʻrsatadi."
+        },
+        "features": {
+          "act": "Jonivorlar nimaga qarashini belgilang.",
+          "watch": "Oʻzingizdan soʻrang: shu belgiga qarab zaharli rezavorni ajratib boʻladimi?"
+        },
+        "gather": {
+          "act": "Dron uchadigan bogʻlarni belgilang yoki ularni oʻrmonda bosing.",
+          "watch": "Bir-biridan uzoqroq bogʻlarni tanlang: shunda rezavorlar har xil boʻladi."
+        },
+        "fairness": {
+          "act": "Slayderni suring: u tanlanmani ikki mox orasida boʻladi.",
+          "watch": "Tekshiruvdan keyin jonivorlar har bir moxda qanchalik haq ekanini solishtiring."
+        },
+        "oracle": {
+          "act": "Kartochkani oʻqing va unga mos kovakni bosing. Keyin oʻrganishni sozlang.",
+          "watch": "Tekshiruvdan keyin daraxt yangi savollarga javob beradi va qaysilarini tushunmagani koʻrinadi."
+        }
+      }
     },
     "warehouse": {
       "name": "Ombor-server",
@@ -493,7 +570,6 @@
       "check": "Tekshirish",
       "checking": "Tekshirilmoqda…",
       "startOver": "Qaytadan boshlash",
-      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
       "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
       "tooLong": "Kodingiz 5 soniyadan uzoq ishladi va toʻxtatildi. Unda hech qachon tugamaydigan sikl yoʻqmi?",
       "won": "Missiya bajarildi: {title}!",
@@ -702,6 +778,36 @@
         },
         "back": "Oldingi qadam",
         "forward": "Keyingi qadam"
+      },
+      "steps": {
+        "build": {
+          "act": "Patnisdan mashina tanlab, maydonchani bosing. Keyin ombordagi mashinani bosib, uni sozlang.",
+          "watch": "Smenani boshlang: joʻnatmalar lentalar boʻylab yuradi, chiroqlar esa javoblarni koʻrsatadi."
+        },
+        "code": {
+          "act": "Kodli mashinani bosing va funksiyasini boʻlaklardan yigʻing: har biri belgilangan qator ostiga tushadi.",
+          "watch": "Smenani boshlang va qaysi joʻnatmalar notoʻgʻri javob olganini koʻring."
+        },
+        "buildCode": {
+          "act": "Mashinani qoʻying: uni patnisdan tanlab, maydonchani bosing. Keyin funksiyasini boʻlaklardan yigʻing.",
+          "watch": "Smenani boshlang: har bir joʻnatma qayerga borishi va qanday javob olishi koʻrinadi."
+        },
+        "bug": {
+          "act": "Birovning kodini qatorma-qator oʻqing va unutilgan narsani qoʻshing.",
+          "watch": "Smenani boshlang va narx oʻzgarishidan oldingi va keyingi javoblarni solishtiring."
+        },
+        "sql": {
+          "act": "Jadvallarda qaysi ustunlar borligini koʻring va soʻrovni boʻlaklardan yuqoridan pastga yigʻing.",
+          "watch": "Tekshiruvdan keyin ikki jadval yonma-yon turadi: sizniki va kerakligi."
+        },
+        "race": {
+          "act": "SQL ni oʻqing va oʻylang: ikkinchi robot birinchisining qadamlari orasiga suqilsa, nima boʻladi? Soʻrovni tuzating.",
+          "watch": "Tekshiruvdan keyin qadamlarni bittalab koʻring: chiroq qaysi tartibda ikki marta sotilgani koʻrinadi."
+        },
+        "boss": {
+          "act": "Mashinalarni bittalab tuzating: birini bosib, kodini yigʻing. Bularning hammasini oldingi missiyalarda qilgansiz.",
+          "watch": "Har bir tuzatishdan keyin smenani boshlang: pastdagi roʻyxat nima bardosh berganini koʻrsatadi."
+        }
       }
     },
     "workshop": {
@@ -713,7 +819,6 @@
       "check": "Tekshirish",
       "checking": "Tekshirilmoqda…",
       "startOver": "Qaytadan boshlash",
-      "notYet": "Hali emas: nazorat roʻyxati nima yetishmayotganini koʻrsatadi.",
       "checkFailed": "Tekshiruv ishga tushmadi. Yana urinib koʻring.",
       "tooLong": "Kod 5 soniyadan uzoq ishladi va toʻxtatildi. Hech qachon tugamaydigan sikl yoʻqmi?",
       "compileFailed": "Kodni oʻqib boʻlmadi: {message}",
@@ -978,6 +1083,40 @@
         "rules": "Oʻyin qoidalari",
         "own": "Stansiyalarimning sozlamalari",
         "earth": "Yer qoidalari"
+      },
+      "steps": {
+        "tune": {
+          "act": "Har safar bitta slayderni suring va sahnada nima oʻzgarganiga qarang.",
+          "watch": "Chiqmadimi? Nima ortiqcha yoki kam boʻlganini oʻylang va toʻgʻrilang."
+        },
+        "code": {
+          "act": "Muharrir ostidagi boʻlaklardan funksiyani yigʻing: har biri belgilangan qator ostiga tushadi.",
+          "watch": "Tekshiruvdan keyin robot kodingiz boʻyicha harakatlanadi va qayerda adashgani koʻrinadi."
+        },
+        "bug": {
+          "act": "“Tekshirish”ni bosing va robot nimani notoʻgʻri qilayotganiga qarang. Keyin bunga sababchi qatorni toping.",
+          "watch": "Xatolarni bittalab tuzating va qaytadan tekshiring."
+        },
+        "order": {
+          "act": "Toʻrt blokning oʻrnini almashtiring: ularni suring yoki strelkalarni bosing.",
+          "watch": "Oʻyin birinchi boʻlib nimani bilishi va oxirida nimani koʻrsatishi kerakligini oʻylang."
+        },
+        "place": {
+          "act": "Palitradan tangani tanlang va qoʻyish uchun toʻrning kataklarini bosing.",
+          "watch": "Startdan yashirin chiqishgacha tangalardan yoʻlak yotqizing, katta boʻshliq qoldirmang."
+        },
+        "shader": {
+          "act": "Funksiyani boʻlaklardan yigʻing va yorugʻlikni slayder bilan sozlang.",
+          "watch": "Ikki portalni solishtiring: chapda maqsad, oʻngda sizniki."
+        },
+        "colliders": {
+          "act": "Predmetni tanlang va ramkasi modelga mos kelguncha chetlarini tugmalar bilan suring.",
+          "watch": "Robot aslida shu ramkaga uriladi. Ikkita platforma qoʻyishni ham unutmang."
+        },
+        "boss": {
+          "act": "Daraja quring yoki tayyorini oling, oʻyiningizga nom bering va uni portalga eʼlon qiling.",
+          "watch": "Pulni boʻlaklardan yigʻing, instanslashni yoqing va Lagni kiriting: oʻyin duduqlanmasligi kerak."
+        }
       }
     }
   },
@@ -1078,7 +1217,7 @@
   "GameKit": {
     "mentor": "Ustoz",
     "success": "Natijani qanday bilish mumkin: {success}",
-    "checklist": "Nazorat roʻyxati",
+    "checklist": "Nima chiqishi kerak",
     "met": "tayyor",
     "unmet": "hali yoʻq",
     "unknown": "hali tekshirilmagan",
@@ -1110,7 +1249,19 @@
     "hoodAround": "Bu yerda kodingiz haqiqiy loyihada qayerda turishi va uni kim chaqirishi koʻrinadi.",
     "beat": "{number} / {total}",
     "beatNext": "Davomi",
-    "beatBack": "Orqaga"
+    "beatBack": "Orqaga",
+    "play": "Qanday oʻynaladi",
+    "playCheck": "“Tekshirish”ni bosing: oʻyin nima xatoligini aytadi.",
+    "missing": "Hali emas. Mana bu qoldi:",
+    "learned": "Nimani oʻrgandingiz",
+    "pieces": "Kod boʻlaklari",
+    "piecesHint": "Boʻlakni bosing: u belgilangan {line}-qator ostiga tushadi. Boshqa joyni tanlash uchun muharrirdagi qatorni bosing.",
+    "piecesSwap": "{line}-qator bu yerda ortiqcha: boʻlak uning oʻrniga tushadi.",
+    "piecesDone": "Hamma boʻlaklar kodda. Ular toʻgʻri tartibda turganini tekshiring.",
+    "piecesLeft": "yana {count}",
+    "piecePlaced": "kodda bor",
+    "lineRemove": "{line}-qatorni olib tashlash",
+    "pieceUndo": "Bekor qilish"
   },
   "Footer": {
     "tagline": "IT oʻrganishni oʻyindek boshlang.",
