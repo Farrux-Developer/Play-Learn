@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cardVariants } from "@/components/card";
+import { LandmarkPicture } from "@/components/game/landmark-picture";
 import { PageHeader, PageLead, PageShell, PageTitle, SectionRule } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { HallSettings, PlayHall } from "@/components/play/play-hall";
@@ -13,6 +15,7 @@ import { hallNamespaces } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import { pageAlternates } from "@/lib/alternates";
 import { islandOrder } from "@/lib/game/islands";
+import { buildLandmarkStills } from "@/lib/hero/illustration";
 import { gamePath } from "@/lib/games/islands";
 import { LAB_PATH } from "@/lib/play/lab";
 import { cn } from "@/lib/utils";
@@ -28,6 +31,17 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// The four landmarks drawn flat, as the hero draws them: projecting them takes a moment, so the
+// drawing is computed once, at build time.
+async function drawLandmarks() {
+  "use cache";
+  // It only changes with a new build.
+  cacheLife("max");
+
+  // A cached function has to be async, and there is nothing to await here.
+  return Promise.resolve(buildLandmarkStills());
+}
+
 // The hall of the games: the four games, the island they build together and the keepsakes; then the
 // worlds, which teach the lessons by playing, and the yard where the 3D engine is tried.
 export default async function PlayPage() {
@@ -35,10 +49,13 @@ export default async function PlayPage() {
   const t = await getTranslations("Play.hall");
   const tGame = await getTranslations("Game");
   const tWorld = await getTranslations("World");
+  const stills = await drawLandmarks();
   const games = islandOrder.map((slug) => ({
     slug,
     name: tGame(`islands.${slug}.name`),
     href: gamePath(slug),
+    // The same margin round the island as its 3D preview leaves.
+    picture: <LandmarkPicture still={stills[slug]} className="p-10" />,
   }));
 
   return (

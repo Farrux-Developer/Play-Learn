@@ -382,7 +382,7 @@ function joinPaths(paints: readonly StillPaint[]): StillPaint[] {
   return joined;
 }
 
-function stillIsland(projector: Projector, slot: Slot): StillIsland {
+function drawnIsland(projector: Projector, slot: Slot) {
   const drawn = piecesOf(slot).flatMap(({ mesh, glow }) =>
     visibleFaces(mesh, projector.eye).map((face) => drawnFace(projector, face, glow)),
   );
@@ -392,7 +392,51 @@ function stillIsland(projector: Projector, slot: Slot): StillIsland {
     day,
   }));
 
-  return { id: slot.id, paths: joinPaths(paints), faces: drawn.length };
+  return { island: { id: slot.id, paths: joinPaths(paints), faces: drawn.length }, drawn };
+}
+
+function stillIsland(projector: Projector, slot: Slot): StillIsland {
+  return drawnIsland(projector, slot).island;
+}
+
+// One landmark drawn alone, as the hero's wide arrangement sees it, cut to its own box: the
+// picture that the hall's cards and its shared island show before their scenes start, and all they
+// show without WebGL 2 or under reduced motion. `viewBox` is the box round its faces, in the
+// hero's units, with a margin.
+export type LandmarkStill = StillIsland & {
+  readonly viewBox: readonly [number, number, number, number];
+};
+
+const STILL_MARGIN = 4;
+
+function landmarkStill(projector: Projector, slot: Slot): LandmarkStill {
+  const { island, drawn } = drawnIsland(projector, slot);
+  const left = Math.min(...drawn.map(({ box }) => box.left)) - STILL_MARGIN;
+  const top = Math.min(...drawn.map(({ box }) => box.top)) - STILL_MARGIN;
+  const right = Math.max(...drawn.map(({ box }) => box.right)) + STILL_MARGIN;
+  const bottom = Math.max(...drawn.map(({ box }) => box.bottom)) + STILL_MARGIN;
+
+  return {
+    ...island,
+    viewBox: [round(left), round(top), round(right - left), round(bottom - top)],
+  };
+}
+
+export function buildLandmarkStills(): Record<LandmarkId, LandmarkStill> {
+  const projector = projectorFor("wide");
+  const still = (id: LandmarkId) => {
+    const slot = arrangements.wide.slots.find((candidate) => candidate.id === id);
+    if (!slot) throw new Error(`No slot for the landmark ${id}`);
+
+    return landmarkStill(projector, slot);
+  };
+
+  return {
+    web: still("web"),
+    ai: still("ai"),
+    backend: still("backend"),
+    "game-dev": still("game-dev"),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

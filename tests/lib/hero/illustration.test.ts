@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { HERO_BUDGET } from "@/lib/hero/budget";
 import {
   buildIllustration,
+  buildLandmarkStills,
   SHADOW_STOPS,
   STILL_DISC,
   STILL_HEIGHT,
@@ -197,5 +198,35 @@ describe("the still's shared look", () => {
         .reduce((sum, paint) => sum + luminance(paint[key]), 0);
 
     expect(tops(art.wide, "day")).toBeGreaterThan(tops(art.wide, "fill"));
+  });
+});
+
+// Each landmark alone, for the hall's cards and its shared island: the hero's own faces, cut to
+// their own box, so the hall's still is the landmark its preview shows.
+describe("buildLandmarkStills", () => {
+  const stills = buildLandmarkStills();
+
+  it("draws each landmark with the faces the hero draws it with", () => {
+    for (const island of art.wide.rete.islands) {
+      const still = stills[island.id];
+      expect(still.paths).toEqual(island.paths);
+      expect(still.faces).toBe(island.faces);
+    }
+  });
+
+  it("holds every corner of the landmark inside its box", () => {
+    for (const still of Object.values(stills)) {
+      const [x, y, width, height] = still.viewBox;
+      expect(width).toBeGreaterThan(0);
+      expect(height).toBeGreaterThan(0);
+      for (const { d } of still.paths) {
+        for (const corner of points(d)) {
+          expect(corner.x).toBeGreaterThanOrEqual(x);
+          expect(corner.x).toBeLessThanOrEqual(x + width);
+          expect(corner.y).toBeGreaterThanOrEqual(y);
+          expect(corner.y).toBeLessThanOrEqual(y + height);
+        }
+      }
+    }
   });
 });
