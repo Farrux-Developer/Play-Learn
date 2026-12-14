@@ -20,10 +20,11 @@ function Shape({ paint: { d, fill, day } }: { paint: Paint }) {
   return <path d={d} fill={fill} stroke={fill} style={dayOf(day)} />;
 }
 
-// One arrangement's still, drawn in its frame: per rete, far to near, the faint girih disc, the
-// soft shadows, the wood band, its inner ring and its scale, then the islands standing on it.
+// One arrangement's still, drawn in its frame: the faint girih disc, the soft shadows, the wood
+// band, its inner ring and its scale, then the islands standing on it, far to near. Each island is
+// marked with its name, so that the stylesheet can pick out the one a visitor has chosen.
 function Still({ still }: { still: StillArrangement }) {
-  const { arrangement, width, height, retes } = still;
+  const { arrangement, width, height, rete } = still;
   // Each picture keeps its own gradients: one that is not displayed cannot lend them to the other.
   const shadow = (theme: keyof typeof SHADOW_INK) => `hero-${arrangement}-shadow-${theme}`;
 
@@ -52,31 +53,33 @@ function Still({ still }: { still: StillArrangement }) {
           </radialGradient>
         ))}
       </defs>
-      {retes.map((rete, index) => (
-        <g key={index}>
-          <path d={rete.disc} fill={STILL_DISC.color} fillOpacity={STILL_DISC.opacity} />
-          {/* No stroke: by day the stylesheet sets one, and a width of 0 keeps it from showing. */}
-          <g className="hero-faces" strokeWidth="0">
-            {rete.shadows.map(({ id, matrix }) => (
-              <circle
-                key={id}
-                r="1"
-                transform={`matrix(${matrix.join(" ")})`}
-                fill={`url(#${shadow("night")})`}
-                style={dayOf(`url(#${shadow("day")})`)}
-              />
-            ))}
-            <Shape paint={rete.band} />
-            <Shape paint={rete.inner} />
-            <Shape paint={rete.scale} />
-          </g>
-          {/* A hairline in each face's own colour closes the seams between neighbouring faces. */}
-          {rete.islands.map(({ id, paths }) => (
-            <g key={id} className="hero-faces" strokeWidth="0.6" strokeLinejoin="round">
-              {paths.map((paint, path) => (
-                <Shape key={path} paint={paint} />
-              ))}
-            </g>
+      <path d={rete.disc} fill={STILL_DISC.color} fillOpacity={STILL_DISC.opacity} />
+      {/* No stroke: by day the stylesheet sets one, and a width of 0 keeps it from showing. */}
+      <g className="hero-faces" strokeWidth="0">
+        {rete.shadows.map(({ id, matrix }) => (
+          <circle
+            key={id}
+            r="1"
+            transform={`matrix(${matrix.join(" ")})`}
+            fill={`url(#${shadow("night")})`}
+            style={dayOf(`url(#${shadow("day")})`)}
+          />
+        ))}
+        <Shape paint={rete.band} />
+        <Shape paint={rete.inner} />
+        <Shape paint={rete.scale} />
+      </g>
+      {/* A hairline in each face's own colour closes the seams between neighbouring faces. */}
+      {rete.islands.map(({ id, paths }) => (
+        <g
+          key={id}
+          data-island={id}
+          className="hero-faces"
+          strokeWidth="0.6"
+          strokeLinejoin="round"
+        >
+          {paths.map((paint, path) => (
+            <Shape key={path} paint={paint} />
           ))}
         </g>
       ))}

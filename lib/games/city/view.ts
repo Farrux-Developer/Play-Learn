@@ -3,7 +3,8 @@
 // (components/three/coder-city-scene.tsx) places its orthographic camera by it, so the scene
 // takes over from the picture without a jump. Pure, without Three.js.
 
-import type { Building, CityModel } from "@/lib/games/city/model";
+import type { Building } from "@/lib/games/city/model";
+import { framingFrom } from "@/lib/scene-kit/camera";
 
 export type Vec3 = readonly [number, number, number];
 
@@ -12,11 +13,11 @@ export const VIEW_WIDTH = 34;
 const VIEW_ASPECT = 16 / 10;
 export const VIEW_HEIGHT = VIEW_WIDTH / VIEW_ASPECT;
 
-// The island under the plot: its margin round the plot and its thickness.
-export const ISLAND_MARGIN = 1.2;
-export const ISLAND_DEPTH = 1.1;
+// The island under the plot: how far it reaches from the middle, and its thickness.
+export const ISLAND_RADIUS = 17.5;
+const ISLAND_DEPTH = 1.6;
 
-const TARGET: Vec3 = [0, -1.2, 0];
+const TARGET: Vec3 = [0, 0.4, -0.6];
 const DIRECTION: Vec3 = [0.5, 1.05, 1.15];
 const DISTANCE = 40;
 
@@ -35,14 +36,12 @@ const back = normalise(DIRECTION);
 const right = normalise(cross([0, 1, 0], back));
 const up = cross(back, right);
 
-export const camera = {
-  target: TARGET,
-  position: [
-    TARGET[0] + back[0] * DISTANCE,
-    TARGET[1] + back[1] * DISTANCE,
-    TARGET[2] + back[2] * DISTANCE,
-  ] as Vec3,
-};
+// Where the scene's camera rests, and how near and far the learner may take it.
+export const cityFraming = framingFrom(
+  [TARGET[0] + back[0] * DISTANCE, TARGET[1] + back[1] * DISTANCE, TARGET[2] + back[2] * DISTANCE],
+  TARGET,
+  { viewWidth: VIEW_WIDTH, zoom: { min: 0.7, max: 2.6 } },
+);
 
 // A point of the city on the picture, in units from the centre, y down.
 function project(point: Vec3): [number, number] {
@@ -100,15 +99,14 @@ export function boxFaces(
   return faces;
 }
 
-// The island the plot lies on: a slab a little larger than the plot.
-export function islandOf(model: Pick<CityModel, "width" | "depth">) {
-  return {
-    x: 0,
-    z: 0,
-    width: model.width + ISLAND_MARGIN * 2,
-    depth: model.depth + ISLAND_MARGIN * 2,
-    base: -ISLAND_DEPTH,
-    height: ISLAND_DEPTH,
-    turn: 0,
-  };
+// The island the plot lies on, seen from above: its top, and the shade of its edge under it.
+export function islandRings(): [top: [number, number][], edge: [number, number][]] {
+  const ring = (radius: number, y: number) =>
+    Array.from({ length: 8 }, (_, index) => {
+      const angle = ((index + 0.5) / 8) * Math.PI * 2;
+
+      return project([Math.sin(angle) * radius, y, Math.cos(angle) * radius]);
+    });
+
+  return [ring(ISLAND_RADIUS, 0), ring(ISLAND_RADIUS * 0.96, -ISLAND_DEPTH)];
 }

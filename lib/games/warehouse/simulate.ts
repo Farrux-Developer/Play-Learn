@@ -2,8 +2,7 @@
 // the belts of the floor through gates, guards, cache shelves, desks, balancers, queue belts,
 // workers and racks, each running the learner's code or the learner's fields, until each parcel
 // is answered with a status, dropped at a full line or lost at a machine that went down. Pure and
-// deterministic, so the worker runs it in the browser and Node runs it in the tests. It grows Server
-// Dispatcher's routeRun, cacheRun and balanceRun (lib/games/backend/simulate.ts) into one graph.
+// deterministic, so the worker runs it in the browser and Node runs it in the tests.
 
 import { type CodeError, type Functions, call, codeErrorOf, compile } from "@/lib/games/compile";
 import {
@@ -29,14 +28,14 @@ import {
 } from "@/lib/games/warehouse/traffic";
 
 // Ticks: one belt from a machine to the next, and one call to the supplier.
-export const BELT_TICKS = 1;
+const BELT_TICKS = 1;
 // A parcel that has ridden this many belts is on a loop of belts, and is stopped.
 const MAX_HOPS = 64;
-export const CALL_TICKS = 2;
+const CALL_TICKS = 2;
 // `supplier.wait(ms)` waits at most this many ticks a call, and a payment may call the supplier
 // at most this many times: a loop that never gives up still ends.
-export const MAX_WAIT_TICKS = 100;
-export const MAX_CALLS = 20;
+const MAX_WAIT_TICKS = 100;
+const MAX_CALLS = 20;
 
 // A machine that goes down at a tick and stays down: "Pull the plug", the chaos mission's check,
 // the boss's dying replica.
@@ -124,7 +123,7 @@ export type Packet = {
 export type Meter = { held: Uint16Array; load: Float32Array };
 
 // What the supplier did, by order: actual charges, and the calls the payment made.
-export type Ledger = { charges: Record<string, number>; calls: Record<string, number> };
+type Ledger = { charges: Record<string, number>; calls: Record<string, number> };
 
 export type Run = {
   packets: Packet[];
@@ -142,7 +141,7 @@ export type Run = {
 
 // The errors the warehouse throws into the learner's code; their messages are short codes that the
 // code may test (`error.message === "busy"`) and the verdict puts into words.
-export class WarehouseError extends Error {
+class WarehouseError extends Error {
   constructor(
     readonly code: "no-rack" | "rack-down" | "busy" | "timeout" | "too-many-calls",
     readonly fromSupplier = false,

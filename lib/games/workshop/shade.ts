@@ -105,29 +105,36 @@ export function compare(
   };
 }
 
-// Fills `out` with the function's colours on a `size` by `size` grid at time `t`, as RGBA floats
-// for the portal's DataTexture (row 0 at the bottom, as v grows upwards). `out` is reused from one
-// refresh to the next, so a refresh allocates nothing; a sample that is not a colour is black.
-export const TEXTURE_SIZE = 64;
+// What the portal shows: `count` pictures of `size` by `size` pixels, one after another, over one
+// turn of the target's pattern, in RGBA bytes (row 0 at the bottom, as v grows upwards). The worker
+// paints it once with the learner's function and the page only plays it, so code that never ends
+// cannot stop the page.
+export type PortalFilm = { size: number; count: number; pixels: Uint8Array };
 
-export function fillTexture(
-  fragment: Fragment,
-  t: number,
-  out: Float32Array,
-  size = TEXTURE_SIZE,
-): Float32Array {
-  for (let row = 0; row < size; row++) {
-    for (let column = 0; column < size; column++) {
-      const colour = colourOf(fragment((column + 0.5) / size, (row + 0.5) / size, t));
-      const at = 4 * (row * size + column);
-      out[at] = colour?.[0] ?? 0;
-      out[at + 1] = colour?.[1] ?? 0;
-      out[at + 2] = colour?.[2] ?? 0;
-      out[at + 3] = 1;
+const FILM_SIZE = 48;
+const FILM_FRAMES = 24;
+// The rings come round again after this many seconds.
+const FILM_SECONDS = (2 * Math.PI) / 3;
+
+// A sample that is not a colour is black.
+export function paintFilm(fragment: Fragment, size = FILM_SIZE, count = FILM_FRAMES): PortalFilm {
+  const pixels = new Uint8Array(size * size * 4 * count);
+  let at = 0;
+  for (let frame = 0; frame < count; frame++) {
+    const t = (frame / count) * FILM_SECONDS;
+    for (let row = 0; row < size; row++) {
+      for (let column = 0; column < size; column++) {
+        const colour = colourOf(fragment((column + 0.5) / size, (row + 0.5) / size, t));
+        pixels[at] = Math.round((colour?.[0] ?? 0) * 255);
+        pixels[at + 1] = Math.round((colour?.[1] ?? 0) * 255);
+        pixels[at + 2] = Math.round((colour?.[2] ?? 0) * 255);
+        pixels[at + 3] = 255;
+        at += 4;
+      }
     }
   }
 
-  return out;
+  return { size, count, pixels };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -140,7 +147,7 @@ export function fillTexture(
 export const ROBOT: Rgb = [0.857, 0.694, 0.334];
 export const DECK: Rgb = [0.704, 0.384, 0.119];
 // The share of the light that comes from everywhere; the key light gives the rest.
-export const AMBIENT = 0.3;
+const AMBIENT = 0.3;
 
 const linear = (channel: number) =>
   channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;

@@ -98,7 +98,7 @@ function requestOf(mission: WorkshopMission, side: Side): WorkshopRequest {
 const compile = (source: string) =>
   compileSource(esbuild, source, "typescript", sandboxMessages.en);
 
-async function compiled(request: WorkshopRequest): Promise<WorkshopMessage> {
+async function compiled(request: WorkshopRequest): Promise<WorkshopRequest> {
   const result = await compileRequest(request, compile);
   if (!result.ok) throw new Error(result.error);
 
@@ -106,7 +106,7 @@ async function compiled(request: WorkshopRequest): Promise<WorkshopMessage> {
 }
 
 // What check.ts itself says of a compiled request, called the way the solutions test calls it.
-function direct(request: WorkshopMessage): Checked {
+function direct(request: WorkshopRequest): Checked {
   const { mission } = request;
   switch (request.kind) {
     case "tune":
@@ -136,7 +136,7 @@ function direct(request: WorkshopMessage): Checked {
 }
 
 describe("every mission, as the worker and the page check it", () => {
-  const answers = new Map<string, { starter: WorkshopMessage; solution: WorkshopMessage }>();
+  const answers = new Map<string, { starter: WorkshopRequest; solution: WorkshopRequest }>();
 
   beforeAll(async () => {
     for (const mission of workshopMissions) {

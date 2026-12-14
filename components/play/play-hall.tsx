@@ -2,31 +2,45 @@
 
 import { BellIcon, ClockIcon, CogIcon, KeyRoundIcon, LampDeskIcon, LockIcon } from "lucide-react";
 import { type Locale, useTranslations } from "next-intl";
-import { type ComponentType, type SVGProps, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  type MouseEvent,
+  type SVGProps,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { cardVariants } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { IslandPicture } from "@/components/game/island-picture";
+import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { StatusShape } from "@/components/games/status-shape";
+import { HallLeaders } from "@/components/leaders/hall-leaders";
 import { SectionRule } from "@/components/page";
 import { PreviewScene, SharedIslandScene } from "@/components/play/hall-scene";
 import { SettingsButton, SettingsPanel } from "@/components/play/settings-panel";
 import { directionLook } from "@/components/tracks/direction-look";
 import { buttonVariants } from "@/components/ui/button";
+import { isPlainPress, useFlyIn } from "@/hooks/use-fly-in";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 import { missionStores } from "@/lib/game/stages";
 import {
-  emptyParts,
+  hallCounts,
   type HallParts,
   hallParts,
   type PartState,
   PLAY_MINUTES,
+  type PlayLevels,
 } from "@/lib/play/hall";
+import type { Completions } from "@/lib/progress/data";
+import { seedIds } from "@/lib/secrets";
 import { cn } from "@/lib/utils";
 import { completionsOf, useMissionRecords } from "@/store/mission-store";
 import { usePlayProgress } from "@/store/play-progress-store";
-import { useProgressStore } from "@/store/progress-store";
+import { useSecrets } from "@/store/secrets-store";
 
 export type HallGame = { slug: IslandSlug; name: string; href: string };
 
@@ -42,12 +56,27 @@ const shapes = { empty: "pending", begun: "pending", raised: "ok" } as const sat
   string
 >;
 
+// Where everything in the hall stands: each game's part of the island, and its missions done.
+function hallOf(won: Completions, finished: Completions, levels: PlayLevels) {
+  const counts = hallCounts(won);
+  const share = (slug: IslandSlug) => counts[slug].done / counts[slug].total;
+
+  return {
+    parts: hallParts(won, finished, levels),
+    counts,
+    shares: {
+      web: share("web"),
+      ai: share("ai"),
+      backend: share("backend"),
+      "game-dev": share("game-dev"),
+    },
+  };
+}
+
 // How each game stands, from what this browser saved; every one untouched until it is read.
-function useHallParts(): HallParts {
-  const isRead = useHydrated(useProgressStore);
+function useHall() {
   const isPlayRead = useHydrated(usePlayProgress);
   const missions = useMissionRecords(missionStores);
-  const facts = useProgressStore((state) => state.completedGameLevels);
   const { levels, finished } = usePlayProgress();
 
   useEffect(() => {
@@ -59,20 +88,36 @@ function useHallParts(): HallParts {
 
   return useMemo(
     () =>
-      isRead && isPlayRead && missions
-        ? hallParts({ ...facts, ...completionsOf(missions) }, finished, levels)
-        : emptyParts,
-    [isRead, isPlayRead, missions, facts, finished, levels],
+      isPlayRead && missions
+        ? hallOf(completionsOf(missions), finished, levels)
+        : hallOf({}, {}, {}),
+    [isPlayRead, missions, finished, levels],
   );
 }
 
 function GameCard({ game, state }: { game: HallGame; state: PartState }) {
   const t = useTranslations("Play.hall");
   const hoveredRef = useRef<IslandSlug | null>(null);
+  const cardRef = useRef<HTMLLIElement>(null);
+  const flyIn = useFlyIn();
   const { slug, name, href } = game;
+
+  // The camera "flies into" the island of the card: the disc opens from its picture.
+  const enter = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPlainPress(event)) return;
+    event.preventDefault();
+    const card = cardRef.current?.getBoundingClientRect();
+    flyIn({
+      href,
+      island: slug,
+      title: name,
+      from: card && { x: card.left + card.width / 2, y: card.top + card.height * 0.3 },
+    });
+  };
 
   return (
     <li
+      ref={cardRef}
       data-testid={`game-${slug}`}
       data-state={state}
       className={cn(
@@ -105,6 +150,7 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
         </div>
         <Link
           href={href}
+          onClick={enter}
           aria-label={t("playGame", { game: name })}
           className={cn(buttonVariants({ size: "touch" }), "mt-2 w-full")}
         >
@@ -132,7 +178,9 @@ function IslandStill({ parts }: { parts: HallParts }) {
 // together, and the keepsakes. What was played is read from this browser only.
 export function PlayHall({ games }: { games: readonly HallGame[] }) {
   const t = useTranslations("Play.hall");
-  const parts = useHallParts();
+  const { parts, counts, shares } = useHall();
+  const seeds = useSecrets((state) => state.seeds.length);
+  const hasTree = seeds === seedIds.length;
 
   return (
     <>
@@ -145,7 +193,13 @@ export function PlayHall({ games }: { games: readonly HallGame[] }) {
         <SectionRule index={2} label={t("islandFolio")} />
         <div className="grid items-center gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <SharedIslandScene parts={parts} picture={<IslandStill parts={parts} />} />
+            <SharedIslandScene
+              parts={parts}
+              shares={shares}
+              hasTree={hasTree}
+              picture={<IslandStill parts={parts} />}
+            />
+            <p className="mt-2 text-center text-sm text-muted-foreground">{t("turnHint")}</p>
           </div>
           <div className="flex flex-col gap-5 lg:col-span-5">
             <h2 id="shared-island" className="text-heading">
@@ -156,13 +210,27 @@ export function PlayHall({ games }: { games: readonly HallGame[] }) {
               {games.map(({ slug, name }) => (
                 <li key={slug} className="flex items-center gap-3 leading-7">
                   <StatusShape status={shapes[parts[slug]]} className="size-3 shrink-0" />
-                  {t(`islandParts.${parts[slug]}`, { game: name })}
+                  <span className="min-w-0 flex-1">
+                    {t(`islandParts.${parts[slug]}`, { game: name })}
+                  </span>
+                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                    {t("islandShare", counts[slug])}
+                  </span>
                 </li>
               ))}
             </ul>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <HiddenSeed id="hall" className="-ml-3" />
+              {seeds > 0 && (
+                <p data-testid="seeds">
+                  {hasTree ? t("seedsDone") : t("seeds", { found: seeds, total: seedIds.length })}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </section>
+      <HallLeaders games={games} />
       <section aria-labelledby="keepsakes" className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <h2 id="keepsakes" className="text-heading">

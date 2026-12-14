@@ -1,6 +1,6 @@
 // The hero drawn flat, on the server: the four landmarks (their still level of detail), the wood
 // rete under them, its girih disc and the soft shadow discs, seen through the hero's camera at rest
-// (lib/hero/view.ts) in both arrangements, the arc and the 2×2 grid. Every face has the night's
+// (lib/hero/view.ts) in both arrangements, the wide ring and the tall one. Every face has the night's
 // colour and the day's, shaded as the scene shades it at t = 0 (heroShade), so the canvas fades in
 // over the picture without a jump in either theme. It imports no Three.js code.
 //
@@ -71,10 +71,9 @@ export type StillArrangement = {
   // The picture's viewBox is `0 0 width height`: the arrangement's frame.
   readonly width: number;
   readonly height: number;
-  // Far to near: the arc has one; the grid the back row's, then the front row's. Paint each
-  // rete's disc, shadows, band, inner ring and scale, then its islands, before the next rete.
-  readonly retes: readonly StillRete[];
-  // Every face drawn: the islands' faces, and per rete its disc, band, inner ring, scale and a
+  // Paint its disc, shadows, band, inner ring and scale, then its islands.
+  readonly rete: StillRete;
+  // Every face drawn: the islands' faces, and the rete's disc, band, inner ring, scale and a
   // shadow per island. The design document holds it to 1,200 (HERO_BUDGET.stillFaces).
   readonly faces: number;
 };
@@ -476,17 +475,15 @@ function shadowMatrix(projector: Projector, disc: ShadowDisc): StillShadow["matr
   return [round(a, 100), round(b, 100), round(c, 100), round(d, 100), round(e), round(f)];
 }
 
-function stillRete(projector: Projector, arrangement: Arrangement, index: number): StillRete {
-  const layout = arrangements[arrangement];
-  const rete = layout.retes[index];
-  const standing = layout.slots.filter((slot) => layout.standsOn[slot.index] === index);
+function stillRete(projector: Projector, arrangement: Arrangement): StillRete {
+  const { slots, rete } = arrangements[arrangement];
   const discs = shadowDiscs(arrangement);
   const distance = (slot: Slot) => Math.hypot(...sub(slot.position, projector.eye));
   const { band, inner } = RETE;
 
   return {
     disc: loopPath(ringLoop(projector, rete.centre, rete.radius * RETE.disc, 0, RETE.discSegments)),
-    shadows: standing.map((slot) => ({
+    shadows: slots.map((slot) => ({
       id: slot.id,
       matrix: shadowMatrix(projector, discs[slot.index]),
     })),
@@ -499,7 +496,7 @@ function stillRete(projector: Projector, arrangement: Arrangement, index: number
       ...wood(shade(GILT, -0.1)),
     },
     scale: { d: scaleOf(projector, rete), ...wood(shade(GILT, -0.18)) },
-    islands: [...standing]
+    islands: [...slots]
       .sort((one, other) => distance(other) - distance(one))
       .map((slot) => stillIsland(projector, slot)),
   };
@@ -510,31 +507,22 @@ const SHARED_FACES = 4;
 
 function buildStill(arrangement: Arrangement): StillArrangement {
   const projector = projectorFor(arrangement);
-  const { retes } = arrangements[arrangement];
-  // Far to near: the farther rete's centre first.
-  const order = retes
-    .map((rete, index) => ({ index, distance: Math.hypot(...sub(rete.centre, projector.eye)) }))
-    .sort((one, other) => other.distance - one.distance);
-  const drawn = order.map(({ index }) => stillRete(projector, arrangement, index));
+  const rete = stillRete(projector, arrangement);
 
   return {
     arrangement,
     width: projector.width,
     height: projector.height,
-    retes: drawn,
-    faces: drawn.reduce(
-      (sum, rete) =>
-        sum +
-        SHARED_FACES +
-        rete.shadows.length +
-        rete.islands.reduce((total, island) => total + island.faces, 0),
-      0,
-    ),
+    rete,
+    faces:
+      SHARED_FACES +
+      rete.shadows.length +
+      rete.islands.reduce((total, island) => total + island.faces, 0),
   };
 }
 
 // Both arrangements. A server component caches this at build time (`use cache`): it changes only
 // with a new build.
 export function buildIllustration(): Illustration {
-  return { arc: buildStill("arc"), grid: buildStill("grid") };
+  return { wide: buildStill("wide"), tall: buildStill("tall") };
 }

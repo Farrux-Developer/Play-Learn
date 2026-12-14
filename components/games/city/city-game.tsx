@@ -89,7 +89,10 @@ export function CityGame({ words }: { words: CityWords }) {
       <div className="flex flex-col gap-4" aria-busy="true">
         <Skeleton aria-hidden="true" className="h-28 rounded-tile" />
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Skeleton aria-hidden="true" className="aspect-[16/10] w-full rounded-tile" />
+          <Skeleton
+            aria-hidden="true"
+            className="mx-auto aspect-[16/10] w-full max-w-[calc(160svh-8.8rem)] rounded-tile"
+          />
           <section aria-labelledby="mission-title" className={cardVariants()}>
             <MissionBriefing words={words[mission.id]} label={labelOf(0)} />
           </section>

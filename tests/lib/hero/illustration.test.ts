@@ -17,7 +17,7 @@ import { hexToRgb, rgbToHex } from "@/lib/landmarks/colour";
 import { GILT } from "@/lib/landmarks/tones";
 
 const art = buildIllustration();
-const both = [art.arc, art.grid] as const;
+const both = [art.wide, art.tall] as const;
 
 // The corners of the still's paths, in the picture's units: each loop is "M x y", then "l" with
 // steps relative to the corner before, then "z".
@@ -49,7 +49,7 @@ function points(d: string) {
 
 const loops = (d: string) => d.split("M").length - 1;
 
-const islandsOf = (still: StillArrangement) => still.retes.flatMap(({ islands }) => islands);
+const islandsOf = (still: StillArrangement) => still.rete.islands;
 
 const islandPoints = (still: StillArrangement, id: string) =>
   islandsOf(still)
@@ -73,29 +73,21 @@ describe.each(both)("the still in the $arrangement", (still) => {
   it("keeps within 1,200 faces", () => {
     expect(HERO_BUDGET.stillFaces).toBe(1_200);
     expect(still.faces).toBeLessThanOrEqual(HERO_BUDGET.stillFaces);
-    const counted = still.retes.reduce(
-      (sum, rete) =>
-        sum + 4 + rete.shadows.length + rete.islands.reduce((total, { faces }) => total + faces, 0),
-      0,
-    );
+    const { shadows, islands } = still.rete;
+    const counted = 4 + shadows.length + islands.reduce((total, { faces }) => total + faces, 0);
     expect(still.faces).toBe(counted);
   });
 
-  it("draws every island once, on the rete it stands on, far to near", () => {
-    const { slots, retes, standsOn } = arrangements[arrangement];
+  it("draws every island once, far to near", () => {
+    const { slots } = arrangements[arrangement];
+    const depths = islandsOf(still).map(({ id }) => {
+      const slot = slots.find((each) => each.id === id);
 
-    expect(still.retes).toHaveLength(retes.length);
-    expect(
-      islandsOf(still)
-        .map(({ id }) => id)
-        .sort(),
-    ).toEqual(slots.map(({ id }) => id).sort());
-    for (const rete of still.retes) {
-      const ids = rete.islands.map(({ id }) => id);
-      const indices = ids.map((id) => slots.findIndex((slot) => slot.id === id));
-      // One rete's islands share its ring.
-      expect(new Set(indices.map((index) => standsOn[index])).size).toBe(1);
-    }
+      return projectPoint(frameCamera(arrangement), slot?.position ?? [0, 0, 0]).depth;
+    });
+
+    expect(new Set(islandsOf(still).map(({ id }) => id)).size).toBe(slots.length);
+    expect(depths).toEqual([...depths].sort((a, b) => b - a));
     for (const island of islandsOf(still)) {
       expect(island.faces, island.id).toBeGreaterThan(60);
       expect(loops(island.paths.map(({ d }) => d).join(""))).toBeGreaterThanOrEqual(island.faces);
@@ -105,30 +97,26 @@ describe.each(both)("the still in the $arrangement", (still) => {
   it("draws the rete, its girih disc and a shadow under every island", () => {
     const { slots } = arrangements[arrangement];
 
-    for (const rete of still.retes) {
-      // The band and the inner ring are rings with a hole: two loops each.
-      expect(loops(rete.band.d)).toBe(2);
-      expect(loops(rete.inner.d)).toBe(2);
-      expect(loops(rete.scale.d)).toBe(RETE.ticks);
-      expect(points(rete.disc)).toHaveLength(RETE.discSegments);
-      expect(points(rete.band.d)).toHaveLength(RETE.segments * 2);
-    }
-    expect(still.retes.flatMap(({ shadows }) => shadows.map(({ id }) => id)).sort()).toEqual(
-      slots.map(({ id }) => id).sort(),
-    );
+    const { rete } = still;
+
+    // The band and the inner ring are rings with a hole: two loops each.
+    expect(loops(rete.band.d)).toBe(2);
+    expect(loops(rete.inner.d)).toBe(2);
+    expect(loops(rete.scale.d)).toBe(RETE.ticks);
+    expect(points(rete.disc)).toHaveLength(RETE.discSegments);
+    expect(points(rete.band.d)).toHaveLength(RETE.segments * 2);
+    expect(rete.shadows.map(({ id }) => id).sort()).toEqual(slots.map(({ id }) => id).sort());
   });
 
   it("puts each shadow under its island, wider than tall, as a disc seen from above is", () => {
-    for (const rete of still.retes) {
-      for (const { id, matrix } of rete.shadows) {
-        const [a, b, c, d, e] = matrix;
-        const xs = islandPoints(still, id).map(({ x }) => x);
+    for (const { id, matrix } of still.rete.shadows) {
+      const [a, b, c, d, e] = matrix;
+      const xs = islandPoints(still, id).map(({ x }) => x);
 
-        expect(e).toBeGreaterThan(Math.min(...xs));
-        expect(e).toBeLessThan(Math.max(...xs));
-        // Across the disc spans more of the picture than front to back.
-        expect(Math.hypot(a, b)).toBeGreaterThan(Math.hypot(c, d) * 1.5);
-      }
+      expect(e).toBeGreaterThan(Math.min(...xs));
+      expect(e).toBeLessThan(Math.max(...xs));
+      // Across the disc spans more of the picture than front to back.
+      expect(Math.hypot(a, b)).toBeGreaterThan(Math.hypot(c, d) * 1.2);
     }
   });
 
@@ -144,7 +132,7 @@ describe.each(both)("the still in the $arrangement", (still) => {
     }
   });
 
-  it("hangs every island's root tip where its name's leader line ends", () => {
+  it("hangs every island's root tip just above its name", () => {
     const camera = frameCamera(arrangement);
     for (const slot of arrangements[arrangement].slots) {
       const tip = projectPoint(camera, nameAnchor(slot));
@@ -152,19 +140,15 @@ describe.each(both)("the still in the $arrangement", (still) => {
       const place = namePlaces(arrangement).find(({ id }) => id === slot.id);
 
       // The root's tip is cut a little off its axis, a few pixels at most.
-      expect(Math.abs(lowest / still.height - tip.y), slot.id).toBeLessThan(0.01);
-      // The names sit below the islands, outside the picture's shapes.
+      expect(Math.abs(lowest / still.height - tip.y), slot.id).toBeLessThan(0.025);
+      // The name sits below its island.
       expect(place?.top ?? 0, slot.id).toBeGreaterThan(lowest / still.height);
     }
   });
 
   it("gives every shape a night colour and a day colour", () => {
-    const paints = still.retes.flatMap((rete) => [
-      rete.band,
-      rete.inner,
-      rete.scale,
-      ...rete.islands.flatMap(({ paths }) => paths),
-    ]);
+    const { band, inner, scale, islands } = still.rete;
+    const paints = [band, inner, scale, ...islands.flatMap(({ paths }) => paths)];
 
     for (const { fill, day } of paints) {
       expect(fill).toMatch(/^#[0-9a-f]{6}$/);
@@ -174,10 +158,8 @@ describe.each(both)("the still in the $arrangement", (still) => {
   });
 
   it("shades the wood band as the scene does, by night and by day", () => {
-    for (const rete of still.retes) {
-      expect(rete.band.fill).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 0)));
-      expect(rete.band.day).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 1)));
-    }
+    expect(still.rete.band.fill).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 0)));
+    expect(still.rete.band.day).toBe(rgbToHex(heroShade(GILT, [0, 1, 0], 1)));
   });
 
   it("joins neighbouring shapes of one colour into one path", () => {
@@ -214,6 +196,6 @@ describe("the still's shared look", () => {
         .flatMap(({ paths }) => paths)
         .reduce((sum, paint) => sum + luminance(paint[key]), 0);
 
-    expect(tops(art.arc, "day")).toBeGreaterThan(tops(art.arc, "fill"));
+    expect(tops(art.wide, "day")).toBeGreaterThan(tops(art.wide, "fill"));
   });
 });

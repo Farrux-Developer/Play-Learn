@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import { BrandMark } from "@/components/brand-mark";
 import { HeaderLink } from "@/components/header-link";
 import { LocaleSwitcher } from "@/components/locale-switcher";
+import { TourButton } from "@/components/tour/tour-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/i18n/navigation";
 import { siteName } from "@/lib/site";
@@ -22,6 +23,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 w-full max-w-page items-center gap-2 px-3 sm:gap-6 sm:px-4">
         <Link
           href="/"
+          data-logo
           className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2.5 font-heading text-lg whitespace-nowrap"
         >
           <BrandMark />
@@ -32,6 +34,8 @@ export function SiteHeader() {
           <HeaderLink href="/play">{t("learn")}</HeaderLink>
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-3">
+          {/* A phone's bar has no room for it: there the hero has the button. */}
+          <TourButton className="hidden md:inline-flex" />
           <LocaleSwitcher />
           {/* The button's box has room around the icon, so it hangs out a little to line the icon
               up with the page's edge. */}

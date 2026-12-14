@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { PointerEffects } from "@/components/fx/pointer-effects";
+import { LazyGuide } from "@/components/guide/lazy-guide";
 import { Preloader } from "@/components/preloader";
 import { Providers } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
@@ -53,6 +54,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
                   stays still. */}
               {children}
               <SiteFooter />
+              <LazyGuide />
             </Providers>
           </NextIntlClientProvider>
         </ThemeProvider>

@@ -606,3 +606,5 @@ export const workshopMissions = [
   colliders,
   boss,
 ] as const;
+
+export const workshopMissionIds: readonly string[] = workshopMissions.map(({ id }) => id);

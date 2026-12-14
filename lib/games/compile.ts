@@ -1,4 +1,4 @@
-// The learner's code of a game that runs it (Server Dispatcher, Physics Lab), turned into the
+// The learner's code of a game that runs it (Neuro-Forest, Warehouse-Server, World Workshop), turned into the
 // functions it declares. Runs inside the game's worker, after the sandbox's lock-down; Node runs it
 // in the tests.
 

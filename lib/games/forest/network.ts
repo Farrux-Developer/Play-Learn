@@ -1,5 +1,5 @@
 // The creatures' brain in Neuro-Forest: a real, small neural network and the gradient descent that
-// trains it. Generalised from Neuro-Pet's (lib/games/ai/network.ts): any number of inputs (a
+// trains it. Generalised from Neuro-Pet's, the game before this one: any number of inputs (a
 // berry's hue and spots, its size and smell, or the words of a phrase), an optional hidden layer of
 // 0 to 16 tanh neurons, and either one sigmoid neuron for two classes (edible or poisonous) or one
 // softmax neuron per class for more (the Oracle Tree's four intents). Cross-entropy, full-batch

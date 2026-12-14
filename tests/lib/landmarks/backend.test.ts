@@ -67,7 +67,7 @@ const crateAt = (part: MovingPart, copy: number, seconds: number): Vec3 =>
 // A point of the island back in the plan, where the gate looks along +z.
 const inPlan = (point: Vec3): Vec3 => yawed(point, -PLAN_TURN);
 
-describe.each(["arc", "grid"] as const)("the Karvonsaroy in the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the Karvonsaroy in the %s", (arrangement) => {
   const share = landmarkShare(arrangement);
   const index = arrangements[arrangement].slots.findIndex(({ id }) => id === "backend");
 

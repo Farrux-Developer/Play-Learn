@@ -5,8 +5,6 @@ import {
   landmarkPose,
   MAX_FRAME_SECONDS,
   QUICK_TURN_SECONDS,
-  RETE_TURN_SECONDS,
-  reteAngle,
   restTurn,
   restYaw,
   slotTransform,
@@ -43,13 +41,10 @@ describe("landmarkPose", () => {
   });
 
   it("turns slowly: every full turn takes at least 20 seconds", () => {
-    for (const seconds of [TURN_SECONDS, RETE_TURN_SECONDS])
-      expect(seconds).toBeGreaterThanOrEqual(20);
+    expect(TURN_SECONDS).toBeGreaterThanOrEqual(20);
     for (const index of indices) {
       expect(landmarkPose(index, 20).yaw - restYaw(index)).toBeLessThan(2 * Math.PI);
     }
-    expect(reteAngle(20)).toBeLessThan(2 * Math.PI);
-    expect(reteAngle(RETE_TURN_SECONDS)).toBeCloseTo(2 * Math.PI);
   });
 
   it("bobs within BOB_HEIGHT, 0.06, on a 6 second period, neighbours in opposition", () => {
@@ -177,7 +172,7 @@ describe("stepTurn", () => {
 
 describe("slotTransform", () => {
   it("places each landmark at its slot, raised by its bob and turned by its yaw", () => {
-    for (const slot of arrangements.arc.slots) {
+    for (const slot of arrangements.wide.slots) {
       const transform = slotTransform(slot, 1.5);
       const pose = landmarkPose(slot.index, 1.5);
 

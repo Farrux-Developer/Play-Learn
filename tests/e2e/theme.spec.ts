@@ -12,13 +12,19 @@ test("every page sets its theme in a script that comes before its first element"
   request,
 }) => {
   const late: string[] = [];
-  for (const path of sitePages) {
+  const isLate = async (path: string) => {
     const html = await (await request.get(path)).text();
     const body = html.slice(html.indexOf("<body"));
     const script = body.search(/<script[^>]*>[^<]*(?:classList|setAttribute)/);
     const header = body.indexOf("<header");
 
-    if (script === -1 || header === -1 || script > header) late.push(path);
+    return script === -1 || header === -1 || script > header;
+  };
+  // A few pages at a time: there are hundreds of them.
+  for (let first = 0; first < sitePages.length; first += 8) {
+    const paths = sitePages.slice(first, first + 8);
+    const answers = await Promise.all(paths.map(isLate));
+    late.push(...paths.filter((_, index) => answers[index]));
   }
 
   expect(late).toEqual([]);
@@ -138,6 +144,8 @@ const sampleIcon = (page: Page) =>
 // Motion arrives once the visitor has shown interest: the icon holds the variable inline from then.
 async function waitForAnimatedIcon(page: Page) {
   await page.mouse.move(100, 100);
+  // The icon holds the variable before the animation's features arrive, in a chunk of their own.
+  await page.waitForLoadState("networkidle");
   await page.waitForFunction(
     () =>
       document

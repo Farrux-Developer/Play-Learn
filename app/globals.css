@@ -328,6 +328,17 @@
   }
 }
 
+/* iOS zooms the page when a field with text under 16 px takes focus, on a phone held sideways and on
+   a tablet as well: under a finger every field has 16 px, whatever its class says. Outside the
+   layers, so that it wins over the utilities. */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
 /* The language's own utilities. Each one is a token of the design system: components take them by
    name, and tests/app/design-system.test.ts keeps ad-hoc values out. */
 
@@ -502,6 +513,11 @@
     animation-delay: calc(var(--i, 0) * 60ms);
   }
 
+  /* The colour that opens over the tour between two slides (components/tour/tour.tsx). */
+  .tour-cover {
+    animation: tour-cover 520ms cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+
   /* A headline's lines rise one after another out of their own clip (components/fx/rise-lines.tsx;
      `--i` is the line's place). */
   .rise-line {
@@ -549,6 +565,15 @@
   to {
     opacity: 1;
     scale: 1;
+  }
+}
+
+@keyframes tour-cover {
+  from {
+    transform: translateX(-101%);
+  }
+  to {
+    transform: none;
   }
 }
 

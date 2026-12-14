@@ -72,7 +72,7 @@ const originAt = (part: MovingPart, copy: number, seconds: number): Vec3 =>
 
 const inIsland = (point: Vec3): Vec3 => yawed(point, PLAN_TURN);
 
-describe.each(["arc", "grid"] as const)("the workshop in the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the workshop in the %s", (arrangement) => {
   const share = landmarkShare(arrangement);
   const index = arrangements[arrangement].slots.findIndex(({ id }) => id === "game-dev");
 

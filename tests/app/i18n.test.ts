@@ -34,8 +34,13 @@ describe("the application's source", () => {
   });
 
   it("holds no text in Russian: every word of the interface is in messages/", () => {
-    // Russian answers count ё and е as one letter (lib/checks/answers.ts).
-    const expected = new Map([["lib/checks/answers.ts", ["ё", "е"]]]);
+    // Russian answers count ё and е as one letter (lib/checks/answers.ts),
+    // and the leaderboard refuses rude nicknames in every alphabet of the site
+    // (lib/leaders/board.ts).
+    const expected = new Map([
+      ["lib/checks/answers.ts", ["ё", "е"]],
+      ["lib/leaders/board.ts", Array.from("абдезийклнпстухяё")],
+    ]);
     const found = [...sources].flatMap(([file, source]) => {
       const letters = [...new Set(source.match(/[Ѐ-ӿ]/g))];
       const allowed = expected.get(file) ?? [];
@@ -63,7 +68,7 @@ describe("the messages a browser gets", () => {
     },
     {
       namespaces: hallNamespaces as readonly string[],
-      folders: ["components/play/"],
+      folders: ["components/play/", "components/leaders/"],
     },
     {
       namespaces: worldNamespaces as readonly string[],
@@ -71,7 +76,7 @@ describe("the messages a browser gets", () => {
     },
     {
       namespaces: islandNamespaces as readonly string[],
-      folders: ["components/games/", "components/challenge/"],
+      folders: ["components/games/", "components/challenge/", "components/leaders/"],
     },
   ];
   const pages = [

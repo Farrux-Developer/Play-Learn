@@ -168,10 +168,20 @@ for (const { theme, name } of themes) {
         await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
       }).toPass({ timeout: 60_000 });
       await expect(hero.locator("canvas")).toHaveCount(1);
-      // With the pointer resting on a name: its island turns quickly and its leader turns wood.
-      await hero.locator('[data-hero-name="ai"] > span').filter({ visible: true }).hover();
-      await expect(hero).toHaveAttribute("data-hovered", "ai");
+      // With the mouse on a name: the ring stops under it.
+      await expect(async () => {
+        await hero
+          .locator('[data-hero-name="ai"] a')
+          .filter({ visible: true })
+          .hover({ force: true });
+        await expect(hero).toHaveAttribute("data-hovered", "ai", { timeout: 1000 });
+      }).toPass({ timeout: 20_000 });
 
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+
+      await page.mouse.down();
+      await page.mouse.up();
+      await expect(hero).toHaveAttribute("data-chosen", "ai");
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
   });

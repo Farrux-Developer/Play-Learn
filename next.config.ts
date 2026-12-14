@@ -51,6 +51,8 @@ function globalErrorMessages(): string {
 }
 
 const nextConfig: NextConfig = {
+  // The corner of the page belongs to the guide (components/guide/).
+  devIndicators: { position: "top-right" },
   cacheComponents: true,
   partialPrefetching: true,
   env: { GLOBAL_ERROR_MESSAGES: globalErrorMessages() },

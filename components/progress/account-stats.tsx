@@ -28,7 +28,7 @@ function Numbers({ email }: { email: string }) {
 
   return (
     <p className="text-sm text-muted-foreground">
-      {t("stats", { lessons: data.lessons, stages: data.stages, levels: data.levels })}
+      {t("stats", { lessons: data.lessons, levels: data.levels })}
     </p>
   );
 }

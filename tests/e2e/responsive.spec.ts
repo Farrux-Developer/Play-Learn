@@ -9,9 +9,10 @@ import { type Theme, startIn } from "@/tests/e2e/helpers/theme";
 
 const messages = { uz, ru, en };
 
-// A phone, a tablet and a desktop.
+// A phone, held upright and on its side, a tablet and a desktop.
 const screens = [
   { width: 375, height: 812, isMobile: true, hasTouch: true },
+  { width: 812, height: 375, isMobile: true, hasTouch: true },
   { width: 768, height: 1024, isMobile: false, hasTouch: true },
   { width: 1440, height: 900, isMobile: false, hasTouch: false },
 ];
@@ -31,6 +32,9 @@ const pages = [
   "/ru/play",
   "/ru/play/lab",
   "/ru/game/web",
+  "/ru/game/ai",
+  "/ru/game/backend",
+  "/ru/game/game-dev",
   "/ru/no-such-page",
 ];
 

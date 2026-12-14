@@ -1,7 +1,7 @@
 import { Lamp, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { RichText } from "@/components/lesson/rich-text";
+import { RichLine, RichText } from "@/components/lesson/rich-text";
 
 // The words of a mission that the briefing shows: every game's mission words have them.
 export type BriefingWords = {
@@ -23,12 +23,15 @@ export function MissionBriefing({
   label,
   badge,
   titleId = "mission-title",
+  hasBeats = true,
 }: {
   words: BriefingWords;
   label: string;
   // A chip after the label for a kind of mission ("Bug inspector"), with an icon if the game has one.
   badge?: { text: string; icon?: LucideIcon };
   titleId?: string;
+  // Off where the mentor speaks beside the world (components/games/mission/mentor-talk.tsx).
+  hasBeats?: boolean;
 }) {
   const t = useTranslations("GameKit");
   const mentorId = useId();
@@ -53,23 +56,27 @@ export function MissionBriefing({
         </h2>
       </div>
       <RichText text={words.goal} />
-      <section aria-labelledby={mentorId} className="flex flex-col gap-2">
-        <h3
-          id={mentorId}
-          className="flex items-center gap-2 text-label text-muted-foreground uppercase"
-        >
-          <Lamp aria-hidden="true" strokeWidth={1.5} className="size-4 text-wood" />
-          {t("mentor")}
-        </h3>
-        <ol className="flex flex-col gap-2 border-l border-wood pl-4 text-sm leading-6">
-          {words.beats.map((beat, index) => (
-            <li key={index}>
-              <RichText text={beat} />
-            </li>
-          ))}
-        </ol>
-      </section>
-      <p className="text-sm text-muted-foreground">{t("success", { success: words.success })}</p>
+      {hasBeats && (
+        <section aria-labelledby={mentorId} className="flex flex-col gap-2">
+          <h3
+            id={mentorId}
+            className="flex items-center gap-2 text-label text-muted-foreground uppercase"
+          >
+            <Lamp aria-hidden="true" strokeWidth={1.5} className="size-4 text-wood" />
+            {t("mentor")}
+          </h3>
+          <ol className="flex flex-col gap-2 border-l border-wood pl-4 text-sm leading-6">
+            {words.beats.map((beat, index) => (
+              <li key={index}>
+                <RichText text={beat} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      <p className="text-sm leading-6 text-muted-foreground">
+        <RichLine text={t("success", { success: words.success })} />
+      </p>
     </div>
   );
 }

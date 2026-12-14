@@ -1,7 +1,7 @@
-// The rete: the thin wood ring of an astrolabe that the four islands stand on, with a scale of
+// The rete: the thin wooden ring the four islands of the carousel stand on, with a scale of
 // ticks, a faint disc of the girih pattern inside it, and a soft shadow disc under each island.
 // It replaces the glowing paths. As plain data, like the landmarks.
-import { type Arrangement, arrangements, reteUnder, type Vec3 } from "@/lib/hero/layout";
+import { type Arrangement, arrangements, type Vec3 } from "@/lib/hero/layout";
 import { shade } from "@/lib/landmarks/colour";
 import {
   mergeMeshes,
@@ -39,7 +39,7 @@ export const RETE = {
 } as const;
 
 // The ring with its scale, centred on the origin: the scene places it at the arrangement's rete
-// and turns it once per RETE_TURN_SECONDS.
+// and turns it with the carousel.
 export function reteMesh(radius: number): Mesh {
   const { band, inner, ticks, segments } = RETE;
   const tickColour = shade(GILT, -0.18);
@@ -89,38 +89,33 @@ export type ShadowDisc = {
 };
 
 // The soft shadow disc under each island, in the order of the slots: on the plane of the rete it
-// stands on, so the still's ellipses and the scene's instanced quads lie in the same places.
+// stands on at rest, so the still's ellipses and the scene's instanced quads lie in the same places.
 export function shadowDiscs(arrangement: Arrangement): ShadowDisc[] {
-  return arrangements[arrangement].slots.map((slot) => {
-    const rete = reteUnder(arrangement, slot);
+  const { slots, rete } = arrangements[arrangement];
 
-    return {
-      id: slot.id,
-      centre: [slot.position[0], rete.centre[1], slot.position[2]],
-      radius: ISLAND.radius * RETE.shadow,
-      opacity: RETE.shadowOpacity,
-    };
-  });
+  return slots.map((slot) => ({
+    id: slot.id,
+    centre: [slot.position[0], rete.centre[1], slot.position[2]],
+    radius: ISLAND.radius * RETE.shadow,
+    opacity: RETE.shadowOpacity,
+  }));
 }
 
-// What the hero's shared pieces cost the scene: each rete and its girih disc (two draw calls a
-// rete, as each turns about its own centre), and the shadow discs (one instanced quad).
+// What the hero's shared pieces cost the scene: the rete and its girih disc (two draw calls), and
+// the shadow discs (one instanced quad).
 export function sharedSceneCost(arrangement: Arrangement) {
-  const { retes, slots } = arrangements[arrangement];
+  const { rete, slots } = arrangements[arrangement];
 
   return {
     triangles:
-      retes.reduce(
-        (sum, rete) =>
-          sum + triangleCount(reteMesh(rete.radius)) + triangleCount(girihDisc(rete.radius)),
-        0,
-      ) +
+      triangleCount(reteMesh(rete.radius)) +
+      triangleCount(girihDisc(rete.radius)) +
       slots.length * 2,
-    drawCalls: retes.length * 2 + 1,
+    drawCalls: 3,
   };
 }
 
-// The shared pieces as the still draws them: for each rete the band and the inner ring (an
+// The shared pieces as the still draws them: the band and the inner ring (an
 // ellipse each), the scale (one path) and the girih disc; and a shadow ellipse under each island.
 export const stillSharedFaces = (arrangement: Arrangement) =>
-  arrangements[arrangement].retes.length * (2 + 1 + 1) + arrangements[arrangement].slots.length;
+  2 + 1 + 1 + arrangements[arrangement].slots.length;

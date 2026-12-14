@@ -66,11 +66,6 @@ export function submitQuiz(
   return next === data ? data : completeIfReady(next, lesson, now);
 }
 
-// A stage of a Code Islands game counts once, the first time it is won.
-export function winGameLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
-  return record(data, "completedGameLevels", levelId, now);
-}
-
 // A level of a learning world counts once, the first time it is won.
 export function winWorldLevel(data: ProgressData, levelId: string, now: Date): ProgressData {
   return record(data, "completedWorldLevels", levelId, now);

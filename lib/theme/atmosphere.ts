@@ -38,8 +38,8 @@ export const looks = {
   // nearer than the night's dark.
   day: {
     sky: sky.day,
-    ambient: { color: "#fff4e2", scale: 1.15 },
-    sun: { color: "#ffd9a6", scale: 0.95 },
+    ambient: { color: "#fff9f0", scale: 1.2 },
+    sun: { color: "#ffedd2", scale: 1.1 },
     fog: { near: 24, far: 70 },
     stars: 0,
     clouds: 1,

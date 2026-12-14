@@ -8,12 +8,7 @@ import { workshopMissions } from "@/content/games/workshop";
 import { isWon } from "@/lib/games/workshop/judge";
 import { type WorkshopMessage, type WorkshopResponse, answer } from "@/lib/games/workshop/protocol";
 import type { WorkshopRequest } from "@/lib/games/workshop/run";
-import {
-  RUN_LIMIT_MS,
-  RunTimeout,
-  checkWorkshop,
-  runInWorkshop,
-} from "@/lib/games/workshop/runner";
+import { RunTimeout, checkWorkshop, limitOf, runInWorkshop } from "@/lib/games/workshop/runner";
 import type { CodeLanguage } from "@/lib/sandbox/compile";
 import { type SandboxMessages, fill } from "@/lib/sandbox/messages";
 import { sandboxMessages } from "@/tests/helpers/messages";
@@ -119,7 +114,7 @@ describe("runInWorkshop", () => {
     vi.useFakeTimers();
     const running = runInWorkshop(request);
     const caught = running.catch((error: unknown) => error);
-    vi.advanceTimersByTime(RUN_LIMIT_MS - 1);
+    vi.advanceTimersByTime(limitOf(request) - 1);
     expect(FakeWorker.made.at(0)?.terminated).toBe(false);
     vi.advanceTimersByTime(1);
 
@@ -154,9 +149,9 @@ describe("checkWorkshop", () => {
     );
     const worker = await started();
     const posted = worker.posted.at(0);
-    expect(posted?.kind).toBe("code");
-    expect(posted?.draft).not.toBe(delta.solution);
-    expect(posted?.draft).not.toMatch(/: number/);
+    if (posted?.kind !== "code") throw new Error("not the code");
+    expect(posted.draft).not.toBe(delta.solution);
+    expect(posted.draft).not.toMatch(/: number/);
     worker.answer();
 
     const outcome = await checking;
@@ -180,16 +175,14 @@ describe("checkWorkshop", () => {
 
   it("says the code ran too long when the worker is stopped", async () => {
     vi.useFakeTimers();
-    const checking = checkWorkshop(
-      { kind: "place", mission: rewards, draft: rewards.solution },
-      messages,
-    );
-    await vi.advanceTimersByTimeAsync(RUN_LIMIT_MS);
+    const request: WorkshopRequest = { kind: "place", mission: rewards, draft: rewards.solution };
+    const checking = checkWorkshop(request, messages);
+    await vi.advanceTimersByTimeAsync(limitOf(request));
 
     expect(await checking).toEqual({
       kind: "failed",
       reason: "timeout",
-      text: fill(messages.timeout, { seconds: 5 }),
+      text: fill(messages.timeout, { seconds: limitOf(request) / 1000 }),
     });
     expect(FakeWorker.made.at(0)?.terminated).toBe(true);
   });

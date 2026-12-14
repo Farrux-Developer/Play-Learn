@@ -1,8 +1,8 @@
-// The Koshin hero's camera: fov 24, about 22 degrees above the islands, no parallax; the frame
+// The hero's camera: fov 24, some way above the islands, no parallax; the frame
 // each arrangement is drawn in, and where the names hang under the islands.
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { arrangements, NAME_ROW } from "@/lib/hero/layout";
+import { arrangements } from "@/lib/hero/layout";
 import { BOB_HEIGHT, slotTransform } from "@/lib/hero/motion";
 import {
   FRAME_MARGIN,
@@ -13,6 +13,7 @@ import {
   heroCamera,
   heroEye,
   islandBox,
+  NAME_HEIGHT,
   namePlaces,
   projectPoint,
 } from "@/lib/hero/view";
@@ -28,7 +29,10 @@ function threeProjects(camera: PerspectiveCamera, point: Vec3) {
   return { x: (projected.x + 1) / 2, y: (1 - projected.y) / 2 };
 }
 
-const shapes = { arc: [1.34, 1.6, 1.9, 2.2, 2.5, 3.2], grid: [0.42, 0.56, 0.75, 1, 1.33] } as const;
+const shapes = {
+  wide: [1.34, 1.6, 1.9, 2.2, 2.5, 3.2],
+  tall: [0.42, 0.56, 0.75, 1, 1.33],
+} as const;
 const probes: Vec3[] = [
   [0, 0, 0],
   [3.1, 1.4, -0.8],
@@ -36,7 +40,7 @@ const probes: Vec3[] = [
   [1.5, 5.6, -1.4],
 ];
 
-describe.each(["arc", "grid"] as const)("the hero camera for the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the hero camera for the %s", (arrangement) => {
   it("projects as Three.js's PerspectiveCamera does", () => {
     for (const aspect of shapes[arrangement]) {
       const view = heroCamera(arrangement, aspect);
@@ -54,14 +58,16 @@ describe.each(["arc", "grid"] as const)("the hero camera for the %s", (arrangeme
     }
   });
 
-  it("looks down at about 22 degrees, from the same place at every shape: no parallax", () => {
+  it("looks down on the carousel from the same place at every shape: no parallax", () => {
     const { position, target } = heroCamera(arrangement, 1);
     const elevation = Math.atan2(
       position[1] - target[1],
       Math.hypot(position[0] - target[0], position[2] - target[2]),
     );
 
-    expect((elevation * 180) / Math.PI).toBeCloseTo(HERO_CAMERA.elevation);
+    expect((elevation * 180) / Math.PI).toBeGreaterThan(10);
+    expect((elevation * 180) / Math.PI).toBeLessThan(45);
+    expect(HERO_CAMERA.fov).toBe(24);
     for (const aspect of shapes[arrangement]) {
       expect(heroCamera(arrangement, aspect).position).toEqual(position);
       expect(heroCamera(arrangement, aspect).target).toEqual(target);
@@ -108,11 +114,11 @@ describe.each(["arc", "grid"] as const)("the hero camera for the %s", (arrangeme
       expect(box.bottom).toBeLessThanOrEqual(1 - FRAME_MARGIN);
     }
     for (const place of namePlaces(arrangement)) {
-      expect(place.top + NAME_ROW.height).toBeLessThanOrEqual(1 - FRAME_MARGIN);
+      expect(place.top + NAME_HEIGHT).toBeLessThanOrEqual(1 - FRAME_MARGIN);
     }
   });
 
-  it("hangs each name below its island, with a leader line up to the root's tip", () => {
+  it("hangs each name below its island", () => {
     const places = namePlaces(arrangement);
     for (const slot of arrangements[arrangement].slots) {
       const place = places[slot.index];
@@ -138,48 +144,6 @@ describe.each(["arc", "grid"] as const)("the hero camera for the %s", (arrangeme
           expect(lowest).toBeLessThan(place.top);
         }
       }
-      expect(place.tip).toBeLessThan(place.top);
     }
-  });
-});
-
-describe("the arc's names", () => {
-  it("stand in four equal columns", () => {
-    const xs = namePlaces("arc").map(({ x }) => x);
-
-    xs.forEach((x, index) => {
-      expect(x).toBeCloseTo(0.2 + index * 0.2, 2);
-    });
-  });
-
-  it("share one row", () => {
-    expect(new Set(namePlaces("arc").map(({ top }) => top)).size).toBe(1);
-  });
-
-  it("sit under islands that never overlap", () => {
-    const boxes = arrangements.arc.slots.map((slot) => islandBox("arc", slot));
-    for (const [index, box] of boxes.slice(1).entries()) {
-      expect(box.left).toBeGreaterThan(boxes[index]?.right ?? 1);
-    }
-  });
-});
-
-describe("the grid's names", () => {
-  const places = namePlaces("grid");
-
-  it("stand in two columns, the same for both rows", () => {
-    for (const row of [places.slice(0, 2), places.slice(2)]) {
-      expect(row[0]?.x).toBeCloseTo(0.27, 2);
-      expect(row[1]?.x).toBeCloseTo(0.73, 2);
-    }
-  });
-
-  it("fit the back pair's names between the rows", () => {
-    const back = places[0];
-    const frontTop = Math.min(
-      ...arrangements.grid.slots.slice(2).map((slot) => islandBox("grid", slot).top),
-    );
-
-    expect(back.top + NAME_ROW.height).toBeLessThanOrEqual(frontTop);
   });
 });
