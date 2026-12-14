@@ -9,7 +9,7 @@ import { SliderRow } from "@/components/games/mission/slider-row";
 import { StageView } from "@/components/games/workshop/stage-view";
 import { useWorkshopCheck } from "@/components/games/workshop/use-workshop-check";
 import { useWorkshopWords } from "@/components/games/workshop/use-workshop-words";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { RichLine } from "@/components/lesson/rich-text";
 import { sandboxMessages } from "@/components/lesson/sandbox-messages";
 import {
@@ -76,12 +76,10 @@ function FilmCanvas({ film, label }: { film: PortalFilm | undefined; label: stri
 export function ShaderPlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: ShaderMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
@@ -126,8 +124,6 @@ export function ShaderPlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
@@ -135,6 +131,7 @@ export function ShaderPlay({
       problems={problems}
       verdict={verdict}
       onCheck={check}
+      hood={<CodeHood isAround code={hoodOfShader(light)} />}
       drafts={[key]}
       view={
         <StageView
@@ -172,7 +169,7 @@ export function ShaderPlay({
           <RichLine text={t("api.fragment")} />
         </p>
       </details>
-      <CodeEditor
+      <GameEditor
         id="workshop-code"
         label={t("editor")}
         fileName="portal.ts"
@@ -181,8 +178,8 @@ export function ShaderPlay({
           save({ ...draft, source: value });
         }}
         onRun={check}
+        task={{ starter: mission.starter.source, solution: mission.solution.source }}
       />
-      <CodeHood isAround code={hoodOfShader(light)} />
     </MissionFrame>
   );
 }

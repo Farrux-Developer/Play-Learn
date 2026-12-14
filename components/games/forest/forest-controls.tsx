@@ -5,7 +5,7 @@ import { type KeyboardEvent, useId, useRef } from "react";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { BerryIcon } from "@/components/games/forest/berry-icon";
 import { SliderRow, StepsRow } from "@/components/games/mission/slider-row";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { Button } from "@/components/ui/button";
 import {
   type ForestMission,
@@ -444,7 +444,7 @@ export function ForestControls({
   }
   if (answer.kind === "code") {
     return (
-      <CodeEditor
+      <GameEditor
         id={editorId}
         label="JavaScript"
         value={answer.source}
@@ -452,6 +452,7 @@ export function ForestControls({
           onAnswer({ kind: "code", source });
         }}
         onRun={onRun}
+        task={mission.kind === "code" ? mission : undefined}
       />
     );
   }

@@ -27,6 +27,7 @@ const textsOf = (words: WarehouseWords) =>
     mission.title,
     mission.goal,
     mission.success,
+    mission.learned,
     ...mission.beats,
     ...mission.hints,
     ...mission.checks,
@@ -72,6 +73,7 @@ describe.each(languages)("the words of Warehouse-Server in $locale", ({ words })
       expect(mission.beats.length, id).toBeLessThanOrEqual(4);
       for (const beat of mission.beats) expect(beat.length, beat).toBeLessThanOrEqual(280);
       expect(mission.success.length, id).toBeGreaterThan(20);
+      expect(mission.learned, id).toMatch(/^.{40,220}[.!]$/);
     }
   });
 

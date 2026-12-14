@@ -12,7 +12,7 @@ import { SceneBox } from "@/components/games/mission/scene-box";
 import { orderText, useSentences } from "@/components/games/warehouse/use-sentences";
 import { RacePicture } from "@/components/games/warehouse/warehouse-picture";
 import { DataTable } from "@/components/lesson/check-results";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { Button } from "@/components/ui/button";
 import type { RaceMission, WarehouseMissionWords } from "@/content/warehouse-schema";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -44,12 +44,10 @@ const tableOf = ({ columns, rows }: RaceTable): ResultTable => ({
 export function RacePlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: RaceMission;
   words: WarehouseMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.warehouse");
@@ -116,14 +114,13 @@ export function RacePlay({
     <MissionFrame
       game="warehouse"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={mission.rules.map((_, index) => result?.checks.at(index))}
       problems={problems}
       verdict={verdict}
       onCheck={() => void check()}
+      hood={<CodeHood isAround code={hoodOfOrders(source)} />}
       drafts={[key]}
       view={
         <>
@@ -232,7 +229,7 @@ export function RacePlay({
         </>
       }
     >
-      <CodeEditor
+      <GameEditor
         id="warehouse-sql"
         label={t("inspector.sql")}
         fileName="robot.sql"
@@ -242,8 +239,8 @@ export function RacePlay({
           if (verdict.state !== "checking") setVerdict({ state: "idle" });
         }}
         onRun={() => void check()}
+        task={mission.isBug === true ? undefined : mission}
       />
-      <CodeHood isAround code={hoodOfOrders(source)} />
     </MissionFrame>
   );
 }

@@ -19,7 +19,12 @@ export default function CarouselSlide({ isShown, isStill, onReady, onFail }: Sli
   const hoveredRef = useRef<LandmarkId | null>(null);
   const start = useMemo(() => restCarousel(), []);
   const carouselRef = useRef<Carousel>(start);
-  const inputRef = useRef<CarouselInput>({ chosen: null, shown: null, isHeld: false });
+  const inputRef = useRef<CarouselInput>({
+    chosen: null,
+    shown: null,
+    isHeld: false,
+    isSlowed: false,
+  });
 
   useEffect(() => {
     if (!isShown || isStill) return;

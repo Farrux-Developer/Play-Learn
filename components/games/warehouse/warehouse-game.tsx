@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { MissionBriefing } from "@/components/games/mission-briefing";
 import { MissionGame } from "@/components/games/mission/mission-game";
+import { useWarehouseSteps } from "@/components/games/mission/use-steps";
 import { FloorPlay } from "@/components/games/warehouse/floor-play";
 import { RacePlay } from "@/components/games/warehouse/race-play";
 import { RackPlay } from "@/components/games/warehouse/rack-play";
@@ -16,13 +16,20 @@ import { useWarehouseStore } from "@/store/warehouse-store";
 // (docs/superpowers/specs/2026-12-11-warehouse-server-design.md).
 export function WarehouseGame({ words }: { words: WarehouseWords }) {
   const t = useTranslations("Game.warehouse");
-  const missions = warehouseMissions.map((mission) => ({
-    id: mission.id,
-    title: words[mission.id].title,
-    group: t(`worlds.${mission.world}`),
-  }));
-  const labelOf = (index: number) =>
-    t("mission", { number: index + 1, world: missions[index].group });
+  const stepsOf = useWarehouseSteps();
+  const missions = warehouseMissions.map((mission, index) => {
+    const group = t(`worlds.${mission.world}`);
+
+    return {
+      id: mission.id,
+      title: words[mission.id].title,
+      group,
+      label: t("mission", { number: index + 1, world: group }),
+      words: words[mission.id],
+      steps: stepsOf(mission),
+      isBug: mission.isBug === true,
+    };
+  });
 
   return (
     <MissionGame
@@ -31,11 +38,10 @@ export function WarehouseGame({ words }: { words: WarehouseWords }) {
       missions={missions}
       boss={BOSS_WAREHOUSE}
       store={useWarehouseStore}
-      opening={<MissionBriefing words={words[warehouseMissions[0].id]} label={labelOf(0)} />}
     >
       {(context) => {
         const mission = warehouseMissions[context.index];
-        const common = { words: words[mission.id], label: labelOf(context.index), context };
+        const common = { words: words[mission.id], context };
         if (mission.kind === "sql") return <RackPlay mission={mission} {...common} />;
         if (mission.kind === "race") return <RacePlay mission={mission} {...common} />;
 

@@ -8,7 +8,7 @@ import type { MissionPlayContext } from "@/components/games/mission/mission-game
 import { StageView } from "@/components/games/workshop/stage-view";
 import { useWorkshopCheck } from "@/components/games/workshop/use-workshop-check";
 import { useWorkshopWords } from "@/components/games/workshop/use-workshop-words";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { RichLine } from "@/components/lesson/rich-text";
 import type {
   FormulaMission,
@@ -47,12 +47,10 @@ const excerptOf = (source: string) =>
 export function CodePlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: CodeMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
@@ -86,8 +84,6 @@ export function CodePlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
@@ -95,6 +91,7 @@ export function CodePlay({
       problems={problems}
       verdict={verdict}
       onCheck={check}
+      hood={<CodeHood isAround code={hoodOfEngine(mission.fn)} />}
       drafts={[key]}
       view={
         <StageView
@@ -113,7 +110,7 @@ export function CodePlay({
           <RichLine text={t(`api.${mission.fn}`)} />
         </p>
       </details>
-      <CodeEditor
+      <GameEditor
         id="workshop-code"
         label={t("editor")}
         fileName="game.ts"
@@ -123,8 +120,8 @@ export function CodePlay({
           forget();
         }}
         onRun={check}
+        task={mission.isBug === true ? undefined : mission}
       />
-      <CodeHood isAround code={hoodOfEngine(mission.fn)} />
     </MissionFrame>
   );
 }

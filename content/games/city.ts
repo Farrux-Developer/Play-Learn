@@ -39,7 +39,10 @@ const ruins: PageMission[] = [
     world: "ruins",
     kind: "page",
     edits: ["html"],
-    starter: { html: lines("<header></header>", "<main></main>", "<footer></footer>"), css: "" },
+    starter: {
+      html: lines("<header>", "</header>", "<main>", "</main>", "<footer></footer>"),
+      css: "",
+    },
     solution: {
       html: lines(
         "<header>",

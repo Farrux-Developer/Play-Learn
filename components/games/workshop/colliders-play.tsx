@@ -158,12 +158,10 @@ function Colliders({
 export function CollidersPlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: CollidersMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const key = workshopDraftKey(mission.id);
@@ -201,8 +199,6 @@ export function CollidersPlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
@@ -210,6 +206,7 @@ export function CollidersPlay({
       problems={checked ? problems : []}
       verdict={verdict}
       onCheck={() => void run({ kind: "colliders", mission, draft }, hood)}
+      hood={<CodeHood code={hood} />}
       drafts={[key]}
       view={
         <StageView
@@ -233,7 +230,6 @@ export function CollidersPlay({
         }}
       />
       <PlacementGrid placement={placement} level={mission.level} />
-      <CodeHood code={hood} />
     </MissionFrame>
   );
 }

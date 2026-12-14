@@ -13,6 +13,8 @@ const words: WarehouseWords = {
     ],
     success:
       "uchala `GET /users` soʻrovi 200 va foydalanuvchilar roʻyxatini oladi, qolgan toʻrttasi esa 404 oladi.",
+    learned:
+      "Server soʻrovni kimga berishni metod va yoʻlga qarab tanlaydi, notanish manzilga esa 404 deb javob beradi.",
     hints: [
       "Qabul maydoni bilan `users` peshtaxtasi orasida qaysi mashina yetishmayapti?",
       "Peshtaxtaga yetib borishi kerak boʻlgan soʻrovning metodi va yoʻli qanday?",
@@ -40,6 +42,8 @@ const words: WarehouseWords = {
     ],
     success:
       "oʻn bitta soʻrovning har biri toʻgʻri darvoza beradigan javobni oladi: buyurtmalar oʻz peshtaxtalariga boradi, qolganlari 404 oladi.",
+    learned:
+      "Router — shartli funksiya: u yoʻlni qismlarga ajratadi va ishlov beruvchini tanlaydi.",
     hints: [
       "`split` `/orders` uchun nechta qism beradi, `/orders/12` uchun-chi?",
       "Yoʻli bir xil boʻlsa, `GET /orders` bilan `POST /orders` nimasi bilan farq qiladi?",
@@ -65,6 +69,8 @@ const words: WarehouseWords = {
     ],
     success:
       "peshtaxta har bir soʻrovga toʻgʻrisi kabi javob beradi: topilgan buyurtma — 200, topilmagani — 404, yaroqli yangisi — 201, notoʻgʻrisi — 400.",
+    learned:
+      "Javob kodi nima boʻlganini aytadi: 200 — tayyor, 201 — yaratildi, 400 — soʻrovda xato, 404 — topilmadi.",
     hints: [
       "Bunday raqamli buyurtma boʻlmasa, `db.get` nima qaytaradi va unda qaysi kod 200 dan toʻgʻriroq?",
       "Server “yaratildi” degani qaysi kod bilan, “soʻrov notoʻgʻri tuzilgan” degani qaysi kod bilan aytiladi?",
@@ -92,6 +98,8 @@ const words: WarehouseWords = {
     ],
     success:
       "ruxsatnomali xaridorlar va administrator oʻtadi, ruxsatnomasiz joʻnatmalar 401, `/admin` dagi xaridorlar 403 oladi, xaridorning birorta joʻnatmasi administrator peshtaxtasiga yetmaydi.",
+    learned:
+      "401 — “siz kimsiz?”, 403 — “sizga mumkin emas” degani: avval kim kelgani, keyin unga nima mumkinligi tekshiriladi.",
     hints: [
       "Ruxsatnomasi umuman yoʻq joʻnatmaga ikki raddan qaysi biri kerak, administrator eshigi oldidagi xaridorga-chi?",
       "Soʻrovda rol qayerda turadi va uning qaysi qiymati `/admin` ga oʻtkaziladi?",
@@ -123,6 +131,8 @@ const words: WarehouseWords = {
     ],
     success:
       "soʻrov Valining har bir buyurtmasining raqami, mahsuloti va summasini eng qimmatidan eng arzonigacha qaytaradi.",
+    learned:
+      "`SELECT` kerakli ustunlarni oladi, `WHERE` qatorlarni tanlaydi, `ORDER BY … DESC` esa eng kattalarini birinchi qoʻyadi.",
     hints: [
       "`customers` jadvalida Valining raqami qanday va bu raqam `orders` ning qaysi ustuniga yozilgan?",
       "Qaysi uchta ustun kerak va `SELECT *` ortiqcha nima olib keladi?",
@@ -144,6 +154,8 @@ const words: WarehouseWords = {
     ],
     success:
       "soʻrov 800 dan qimmat har bir buyurtmaning raqami, xaridor ismi va summasini qaytaradi.",
+    learned:
+      "`JOIN` ikki jadvalni umumiy raqam boʻyicha birlashtiradi, shunda maʼlumotni ikki marta saqlash shart emas.",
     hints: [
       "`orders` ning qaysi ustunida buyurtma kimniki ekani yozilgan va u `customers` ning qaysi ustuniga mos kelishi kerak?",
       "Nega boshlangʻich kod ism emas, `customer_id` ni koʻrsatadi va ism qaysi jadvalda turadi?",
@@ -167,6 +179,8 @@ const words: WarehouseWords = {
     ],
     success:
       "tokchada Gulnoraning 120 lik chiroq buyurtmasi paydo boʻldi, 12-buyurtma gilam boʻldi, 7-buyurtma yoʻq, qolgan hammasi esa avvalgidek.",
+    learned:
+      "`INSERT` qoʻshadi, `UPDATE` oʻzgartiradi, `DELETE` oʻchiradi, `WHERE` boʻlmasa esa hamma qator oʻzgarardi.",
     hints: [
       "Gulnoraning raqami qanday va yangi buyurtma qaysi uchta ustunga yoziladi?",
       "`UPDATE` da `WHERE` boʻlmasa, hamma buyurtmalar bilan nima boʻladi?",
@@ -190,6 +204,8 @@ const words: WarehouseWords = {
     ],
     success:
       "robot `orders` da indeks boʻyicha qidiradi, soʻrov esa indekssiz qaytargan buyurtmalarni qaytaradi.",
+    learned:
+      "Indeks kitob oxiridagi koʻrsatkichga oʻxshaydi: baza hammasini oʻqimay, kerakli qatorlarga toʻgʻri boradi.",
     hints: [
       "Soʻrov buyurtmalarni qaysi ustun boʻyicha qidiradi?",
       "SQL ning qaysi buyrugʻi indeks quradi va jadval nomidan keyin nima yoziladi?",
@@ -214,6 +230,8 @@ const words: WarehouseWords = {
     ],
     success:
       "har bir javob toʻgʻri, oʻrtacha javob 600 millisekunddan oshmaydi, javondan esa smenada 6 martadan koʻp soʻralmaydi.",
+    learned:
+      "Kesh tayyor javobni yaqinda saqlaydi: birinchi marta bazadan soʻraladi, keyin nusxasi beriladi.",
     hints: [
       "Smenada javondan `/menu` haqida necha marta soʻraladi va bu javoblar bir-biridan farq qiladimi?",
       "Javonga borishdan oldin tokcha nimani tekshirishi kerak?",
@@ -241,6 +259,8 @@ const words: WarehouseWords = {
     ],
     success:
       "har bir narx oʻzgarishidan keyin xaridorlar darhol yangi narxni oladi, javondan esa smenada 12 martadan koʻp soʻralmaydi.",
+    learned:
+      "Maʼlumot oʻzgarsa, keshdagi eski nusxani olib tashlash kerak, aks holda odamlar kechagisini koʻradi.",
     hints: [
       "Qaysi soʻrov narxni oʻzgartiradi va shu paytda tokchada nima qolib ketadi?",
       "Ayni yoʻlga `POST` kelganda tokcha oʻz nusxasi bilan nima qilishi kerak?",
@@ -267,6 +287,8 @@ const words: WarehouseWords = {
     ],
     success:
       "soniyasiga 6 ta buyurtmada ham, 10 tasida ham birortasi yoʻqolmaydi, 100 ta buyurtmadan 95 tasi esa 2 soniyadan kechikmay javob oladi.",
+    learned:
+      "Navbat choʻqqini tekislaydi: soʻrovlar yoʻqolmay, boʻsh ishchini kutadi, lekin juda uzun navbat uzoq kuttiradi.",
     hints: [
       "Toʻlqin yarim soniyada nechta buyurtma olib keladi va ulardan nechtasi 8 oʻrinli lentaga sigʻadi?",
       "Hozir lentani nechta ishchi tarqatyapti va ular uchun nechta maydoncha boʻsh turibdi?",
@@ -295,6 +317,8 @@ const words: WarehouseWords = {
     ],
     success:
       "48 ta joʻnatmaning hammasiga xizmat koʻrsatildi, birortasi yoʻqolmadi, 100 tadan 95 tasi esa 600 millisekunddan kechikmay javob oladi.",
+    learned:
+      "Balanslovchi soʻrovni eng boʻsh serverga beradi, shuning uchun bir necha server bitta tez serverdek ishlaydi.",
     hints: [
       "Boshlangʻich kodda har bir joʻnatma 0-serverga ketadi. Toʻrtinchisidan keyin u bilan nima boʻladi?",
       "Navbat bilan, yaʼni 0, 1, 2, 0, 1, 2 tartibida tarqatilsa, qaysi server orqada qoladi va nega?",
@@ -323,6 +347,8 @@ const words: WarehouseWords = {
     ],
     success:
       "robotlarning qadamlari qanday tartibda boʻlmasin, chiroq bir martadan koʻp sotilmaydi va qoldiq noldan pastga tushmaydi, navbat bilan esa u roppa-rosa bir marta sotiladi.",
+    learned:
+      "Tranzaksiya bir necha qadamni bir butun qiladi: biri sotib olayotganda, boshqasi oʻrtaga suqula olmaydi.",
     hints: [
       "Birinchi robot yozuv qilgani bilan sotgani orasida ikkinchi robot nima qilib ulguradi?",
       "Bitta `UPDATE` buyrugʻi qoldiqni kamaytirishdan oldin chiroq hali borligiga oʻzi ishonch hosil qila oladimi?",
@@ -348,6 +374,8 @@ const words: WarehouseWords = {
     ],
     success:
       "har bir buyurtma toʻlangan, birortasidan ikki marta pul yechilmagan, bitta toʻlov esa yetkazib beruvchiga 10 martadan koʻp murojaat qilmaydi.",
+    learned:
+      "Soʻrovning oʻz kaliti boʻlsa, uni takrorlash xavfsiz: kalitdan bu oʻsha toʻlov ekani bilinadi.",
     hints: [
       "Yetkazib beruvchi “band” deb javob bersa va `send` boshqa urinmasa, toʻlov bilan nima boʻladi?",
       "Darhol qayta urinilsa, yetkazib beruvchi ikki yarim soniya ishlamay turganda nechta urinish sarflanadi?",
@@ -373,6 +401,8 @@ const words: WarehouseWords = {
     ],
     success:
       "qaysi server ishdan chiqmasin, xaridorlarning 100 ta joʻnatmasidan kamida 90 tasi 2xx javob oladi.",
+    learned:
+      "Ishonchli tizim nosozlikka tayyor turadi: zaxira server bor, balanslovchi esa ishdan chiqqanlarini chetlab oʻtadi.",
     hints: [
       "Ishdan chiqqan server oldida nechta joʻnatma kutyapti va nega balanslovchi uni eng boʻsh deb hisoblaydi?",
       "`pick` dagi sikl `down` qiymati `true` boʻlgan serverga duch kelganda nima qilishi kerak?",
@@ -401,6 +431,8 @@ const words: WarehouseWords = {
     ],
     success:
       "xaridorlarning 100 ta `GET` soʻrovidan kamida 95 tasi 2xx oladi, qoldiqdan ortiq hech narsa sotilmaydi, har bir buyurtma roppa-rosa bir marta toʻlanadi, xaridorlarning 100 ta soʻrovidan 95 tasi esa 1,5 soniyadan kechikmay javob oladi.",
+    learned:
+      "Katta yuklamani hammasi birga koʻtaradi: cheklovchi, kesh, navbat, toʻgʻri qoldiq va kalitli takrorlash.",
     hints: [
       "Haqiqiy xaridor soniyasiga nechta soʻrov yuboradi, bot-chi, va ular orasidagi chegarani qayerdan oʻtkazasiz?",
       "Mahsulotni tokchadan olishdan oldin `buy` peshtaxtasi nimani tekshirishi kerak?",

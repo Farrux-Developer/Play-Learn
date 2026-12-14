@@ -20,7 +20,7 @@ import { hoodOfFloor } from "@/lib/games/warehouse/hood";
 import { type MachineKind, type NodeKind, floorOf, nodeOf } from "@/lib/games/warehouse/layout";
 import type { ShiftView } from "@/lib/games/warehouse/protocol";
 import { RunTimeout, runInWarehouse } from "@/lib/games/warehouse/runner";
-import { type FloorMission, codeOf } from "@/lib/games/warehouse/shift";
+import { type FloorMission, codeOf, taskOf } from "@/lib/games/warehouse/shift";
 import type { Failure } from "@/lib/games/warehouse/simulate";
 import { spotOf, yardFraming, yardOf } from "@/lib/games/warehouse/view";
 import { projector } from "@/lib/scene-kit/project";
@@ -62,13 +62,11 @@ function firstPlace(mission: FloorMission): string | undefined {
 export function FloorPlay({
   mission,
   words,
-  label,
   isBoss,
   context,
 }: {
   mission: FloorMission;
   words: WarehouseMissionWords;
-  label: string;
   isBoss: boolean;
   context: MissionPlayContext;
 }) {
@@ -257,14 +255,13 @@ export function FloorPlay({
     <MissionFrame
       game="warehouse"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={isBoss}
       context={context}
       met={mission.rules.map((_, index) => checks?.at(index))}
       problems={problems}
       verdict={verdict}
       onCheck={() => void check()}
+      hood={<CodeHood code={hoodOfFloor(floor)} />}
       drafts={[key]}
       view={
         <>
@@ -359,10 +356,10 @@ export function FloorPlay({
         draft={draft}
         code={chosen ? (codeOf(mission, draft)[chosen.id] ?? "") : ""}
         canEdit={canEdit}
+        task={chosen && mission.isBug !== true ? taskOf(mission, chosen.id) : undefined}
         onDraft={change}
         onRun={() => void check()}
       />
-      <CodeHood code={hoodOfFloor(floor)} />
     </MissionFrame>
   );
 }

@@ -1,12 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
+import { lineAt } from "@/lib/code-pieces";
 import { type EditorState, indent, newLine, outdent } from "@/lib/editor";
 import { cn } from "@/lib/utils";
 
-type CodeEditorProps = {
+export type CodeEditorProps = {
   id: string;
   label: string;
   value: string;
@@ -17,6 +18,13 @@ type CodeEditorProps = {
   // The name of the file the code would live in, "index.html", shown in the panel's strip. Code,
   // the same in every language.
   fileName?: string;
+  // A line to mark, from 0: where the games put the next piece of code.
+  markedLine?: number;
+  // The line the learner has put the cursor in.
+  onLine?: (line: number) => void;
+  // What belongs to the editor and stands right under its panel: the games' pieces of code, with
+  // which the panel is only as tall as its code.
+  children?: ReactNode;
 };
 
 const MIN_LINES = 6;
@@ -39,6 +47,9 @@ export function CodeEditor({
   onRun,
   onFocus,
   fileName,
+  markedLine,
+  onLine,
+  children,
 }: CodeEditorProps) {
   const t = useTranslations("Lesson");
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -46,6 +57,7 @@ export function CodeEditor({
   const selection = useRef<EditorState | null>(null);
   // After Escape, Tab moves on to the next control instead of indenting.
   const leaving = useRef(false);
+  const [scrolled, setScrolled] = useState(0);
 
   useEffect(() => {
     const next = selection.current;
@@ -86,7 +98,7 @@ export function CodeEditor({
   const lines = value.split("\n").length;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className={cn("flex flex-col", children === undefined ? "gap-1.5" : "gap-3")}>
       <div
         data-editor-panel
         className={cn(cardVariants({ padding: "none" }), "dark flex flex-col text-foreground")}
@@ -101,13 +113,27 @@ export function CodeEditor({
             </span>
           )}
         </div>
-        <div className="flex">
+        <div className="relative flex overflow-hidden">
+          {markedLine !== undefined && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-3 h-6 border-b-2 border-wood bg-wood/15"
+              // As tall as a line of the text area (leading-6), which scrolls by itself.
+              style={{
+                transform: `translateY(${String(markedLine * 1.5)}rem) translateY(${String(-scrolled)}px)`,
+              }}
+            />
+          )}
           <span aria-hidden="true" className="my-3 w-0.5 shrink-0 bg-dir" />
           <textarea
             ref={ref}
             id={id}
             value={value}
-            rows={Math.min(Math.max(lines + 1, MIN_LINES), MAX_LINES)}
+            rows={
+              children === undefined
+                ? Math.min(Math.max(lines + 1, MIN_LINES), MAX_LINES)
+                : Math.min(Math.max(lines, 3), MAX_LINES)
+            }
             spellCheck={false}
             autoCapitalize="off"
             autoComplete="off"
@@ -118,15 +144,25 @@ export function CodeEditor({
               onChange(event.target.value);
             }}
             onKeyDown={handleKey}
+            onKeyUp={(event) => {
+              onLine?.(lineAt(event.currentTarget.value, event.currentTarget.selectionStart));
+            }}
+            onClick={(event) => {
+              onLine?.(lineAt(event.currentTarget.value, event.currentTarget.selectionStart));
+            }}
+            onScroll={(event) => {
+              setScrolled(event.currentTarget.scrollTop);
+            }}
             onFocus={() => {
               leaving.current = false;
               onFocus?.();
             }}
             // 16px on a phone: iOS zooms the page when a smaller field takes focus.
-            className="w-full min-w-0 flex-1 resize-y rounded-tile bg-transparent px-4 py-3 font-mono text-base leading-6 [tab-size:2] focus-visible:-outline-offset-4 sm:text-sm"
+            className="relative w-full min-w-0 flex-1 resize-y rounded-tile bg-transparent px-4 py-3 font-mono text-base leading-6 [tab-size:2] focus-visible:-outline-offset-4 sm:text-sm"
           />
         </div>
       </div>
+      {children}
       <p id={`${id}-keys`} className="text-xs text-muted-foreground">
         {t("editorKeys")}
       </p>

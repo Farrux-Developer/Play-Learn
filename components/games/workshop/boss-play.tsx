@@ -10,7 +10,7 @@ import { PlacementGrid, usePlacement } from "@/components/games/workshop/placeme
 import { StageView } from "@/components/games/workshop/stage-view";
 import { useWorkshopCheck } from "@/components/games/workshop/use-workshop-check";
 import { useWorkshopWords } from "@/components/games/workshop/use-workshop-words";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
 import { RichLine } from "@/components/lesson/rich-text";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,12 +102,10 @@ function ShareLink({ link }: { link: string }) {
 export function BossPlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: BossMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
@@ -261,8 +259,6 @@ export function BossPlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={false}
       isBoss
       context={context}
       met={met}
@@ -270,6 +266,7 @@ export function BossPlay({
       problems={level ? problems : note === "" ? [] : [note]}
       verdict={verdict}
       onCheck={check}
+      hood={<CodeHood code={hoodOfGame(settings, pieces, start, flag)} />}
       drafts={[key]}
       view={
         <StageView
@@ -386,7 +383,6 @@ export function BossPlay({
           {note}
         </p>
         {published && <ShareLink link={published.link} />}
-        <CodeHood code={hoodOfGame(settings, pieces, start, flag)} />
       </section>
       <section aria-label={t("lag.name")} className="flex min-w-0 flex-col gap-4">
         <h3 className="text-base font-medium">{t("lag.name")}</h3>
@@ -437,7 +433,7 @@ export function BossPlay({
             <RichLine text={t("api.createPool")} />
           </p>
         </details>
-        <CodeEditor
+        <GameEditor
           id="workshop-code"
           label={t("editor")}
           fileName="pool.ts"
@@ -446,6 +442,7 @@ export function BossPlay({
             save({ source: value });
           }}
           onRun={check}
+          task={{ starter: mission.starter.source, solution: mission.solution.source }}
         />
       </section>
     </MissionFrame>

@@ -1,26 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { cacheLife } from "next/cache";
 import { RiseLines } from "@/components/fx/rise-lines";
-import { HeroIllustration } from "@/components/hero/hero-illustration";
 import type { HeroDirection, HeroNamesFrame } from "@/components/hero/hero-names";
 import { HeroStage } from "@/components/hero/hero-stage";
 import { gamePath } from "@/lib/games/islands";
-import { buildIllustration } from "@/lib/hero/illustration";
 import type { Arrangement } from "@/lib/hero/layout";
 import { frameAspect, namePlaces } from "@/lib/hero/view";
 import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
 import { siteName } from "@/lib/site";
-
-// Projecting four landmarks in two arrangements takes over a second. Cached, the drawing is
-// computed once, at build time.
-async function drawHero() {
-  "use cache";
-  // It only changes with a new build.
-  cacheLife("max");
-
-  // A cached function has to be async, and there is nothing to await here.
-  return Promise.resolve(buildIllustration());
-}
 
 const frameOf = (arrangement: Arrangement): HeroNamesFrame => ({
   aspect: frameAspect(arrangement),
@@ -32,7 +18,6 @@ const frameOf = (arrangement: Arrangement): HeroNamesFrame => ({
 export async function HeroSection() {
   const t = await getTranslations("Hero");
   const tGame = await getTranslations("Game.islands");
-  const art = await drawHero();
   // Not typed by annotation: a contextual type makes next-intl's `t` ask for arguments.
   const names = {
     web: t("directions.web"),
@@ -69,7 +54,6 @@ export async function HeroSection() {
             </p>
           </header>
         }
-        illustration={<HeroIllustration art={art} />}
         frames={{ wide: frameOf("wide"), tall: frameOf("tall") }}
         directions={directions}
         words={{

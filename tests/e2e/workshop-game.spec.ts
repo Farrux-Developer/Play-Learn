@@ -196,6 +196,8 @@ test.describe("without JavaScript", () => {
   test("the page reads as the game's syllabus", async ({ page }) => {
     await page.goto("/ru/game/game-dev");
     await expect(page.getByRole("heading", { level: 1, name: "Мастерская Миров" })).toBeVisible();
+    // The list of the missions unfolds without a script.
+    await page.getByText("Все миссии", { exact: true }).click();
     const words = workshopWordsIn("ru");
     for (const { id } of workshopMissions) {
       await expect(

@@ -1,5 +1,5 @@
 // The home page's carousel as plain numbers: the four islands stand a quarter turn apart on one
-// ring, which turns by itself. A visitor may turn it by hand, hold it by resting on a name, and
+// ring, which turns by itself. A visitor may turn it by hand, slow it by resting on an island, and
 // choose an island: the ring brings it to the front and stops, the island comes forward and grows,
 // and the others step back. No React and no Three.js, so Node tests it; the scene steps it once a
 // frame, and the names follow the same places.
@@ -11,16 +11,19 @@ import { ISLAND } from "@/lib/landmarks/strata";
 import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
 
 // One turn of the carousel by itself, in seconds: slow enough to read a name on its way past.
-export const SPIN_SECONDS = 44;
+export const SPIN_SECONDS = 70;
 const SPIN_RATE = (2 * Math.PI) / SPIN_SECONDS;
+// Under a mouse it turns this much of its speed: easy to press, and still turning.
+const SLOWED = 0.35;
 
-// How quickly the ring changes speed, and how quickly a chosen island comes to the front (time
-// constants, in seconds).
-const RATE_EASE = 0.5;
-const BRING_EASE = 0.38;
+// How quickly the ring changes speed (a time constant, in seconds), and how stiffly a chosen island is
+// drawn to the front: a critically damped spring, which starts and ends softly and never overshoots
+// from rest.
+const RATE_EASE = 0.9;
+const BRING = 3.2;
 const SHARE_EASE = 0.34;
 // A throw of the ring by hand never turns it faster than this, in radians per second.
-const THROW_LIMIT = 4;
+const THROW_LIMIT = 2.5;
 
 // How the chosen island stands: at this share of the ring's radius in front of its middle, this
 // much higher and this much larger. The others shrink and step back by as much of the radius.
@@ -38,8 +41,10 @@ export type CarouselInput = {
   chosen: LandmarkId | null;
   // An island to bring to the front without choosing it: a name that has the keyboard's focus.
   shown: LandmarkId | null;
-  // Nothing turns: the pointer rests on a name, a finger holds the ring, or it was paused.
+  // Nothing turns: a finger holds the ring, or it was paused.
   isHeld: boolean;
+  // It turns more slowly: a mouse rests on an island or on its name.
+  isSlowed: boolean;
 };
 
 export type Carousel = {
@@ -76,10 +81,11 @@ export function stepCarousel(carousel: Carousel, deltaSeconds: number, input: Ca
   const delta = Math.min(Math.max(deltaSeconds, 0), MAX_FRAME_SECONDS);
   const front = input.chosen ?? input.shown;
   if (front !== null) {
-    carousel.angle += turnLeft(carousel, front) * (1 - Math.exp(-delta / BRING_EASE));
-    carousel.rate = 0;
+    carousel.rate += (BRING * turnLeft(carousel, front) - 2 * carousel.rate) * BRING * delta;
+    carousel.angle += carousel.rate * delta;
   } else {
-    carousel.rate = ease(carousel.rate, input.isHeld ? 0 : SPIN_RATE, delta, RATE_EASE);
+    const rate = input.isHeld ? 0 : input.isSlowed ? SPIN_RATE * SLOWED : SPIN_RATE;
+    carousel.rate = ease(carousel.rate, rate, delta, RATE_EASE);
     carousel.angle += carousel.rate * delta;
   }
   for (const [index, id] of landmarkIds.entries()) {

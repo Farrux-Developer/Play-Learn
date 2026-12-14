@@ -3,20 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LazyForestGame } from "@/components/games/forest/lazy-forest-game";
 import { LazyCityGame } from "@/components/games/city/lazy-city-game";
-import { MissionList } from "@/components/games/city/mission-list";
 import { MissionOverview } from "@/components/games/mission/mission-overview";
 import { LazyWarehouseGame } from "@/components/games/warehouse/lazy-warehouse-game";
 import { LazyWorkshopGame } from "@/components/games/workshop/lazy-workshop-game";
-import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
+import { PageLead, PageShell } from "@/components/page";
 import { GameLeaders } from "@/components/leaders/game-leaders";
-import { PageMessages } from "@/components/page-messages";
+import { GameMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { cityWordsIn, forestWordsIn, warehouseWordsIn, workshopWordsIn } from "@/content/games";
+import { BOSS_MISSION, cityMissions } from "@/content/games/city";
 import { forestMissions } from "@/content/games/forest";
 import { warehouseMissions } from "@/content/games/warehouse";
 import { workshopMissions } from "@/content/games/workshop";
 import { WORKSHOP_BOSS } from "@/content/workshop-schema";
-import { islandNamespaces } from "@/i18n/messages";
 import { pageAlternates } from "@/lib/alternates";
 import { gameIslands, gamePath, hasGame } from "@/lib/games/islands";
 
@@ -59,28 +58,28 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
   const t = await getTranslations("Game");
   const tWorkshop = await getTranslations("Game.workshop");
   const workshop = workshopWordsIn(locale);
+  const tCity = await getTranslations("Game.city");
   const tForest = await getTranslations("Game.forest");
   const tWarehouse = await getTranslations("Game.warehouse");
-  const tHeader = await getTranslations("Header");
 
   return (
-    <PageShell>
-      <PageHeader folio={tHeader("learn")}>
+    <PageShell className="gap-3 py-3">
+      {/* One line, so that the game itself is on the first screen. */}
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        <h1 className="text-heading">{t(`islands.${island}.game`)}</h1>
         <Breadcrumbs
           items={[
             { label: t("host.islands"), href: "/play" },
             { label: t(`islands.${island}.name`) },
           ]}
         />
-        <PageTitle>{t(`islands.${island}.game`)}</PageTitle>
-        <PageLead>{t(`islands.${island}.description`)}</PageLead>
-      </PageHeader>
+      </header>
       {island === "ai" ? (
         <>
-          <PageMessages namespaces={islandNamespaces}>
+          <GameMessages island={island}>
             <LazyForestGame words={forestWordsIn(locale)} />
             <GameLeaders game={island} />
-          </PageMessages>
+          </GameMessages>
           <MissionOverview
             title={tForest("missionsTitle")}
             noScript={tForest("noScript")}
@@ -89,15 +88,16 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
               label: tForest("mission", { number: index + 1, world: tForest(`worlds.${world}`) }),
               title: forestWordsIn(locale)[id].title,
               goal: forestWordsIn(locale)[id].goal,
+              success: forestWordsIn(locale)[id].success,
             }))}
           />
         </>
       ) : island === "backend" ? (
         <>
-          <PageMessages namespaces={islandNamespaces}>
+          <GameMessages island={island}>
             <LazyWarehouseGame words={warehouseWordsIn(locale)} />
             <GameLeaders game={island} />
-          </PageMessages>
+          </GameMessages>
           <MissionOverview
             title={tWarehouse("missionsTitle")}
             noScript={tWarehouse("noScript")}
@@ -109,15 +109,16 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
               }),
               title: warehouseWordsIn(locale)[id].title,
               goal: warehouseWordsIn(locale)[id].goal,
+              success: warehouseWordsIn(locale)[id].success,
             }))}
           />
         </>
       ) : island === "game-dev" ? (
         <>
-          <PageMessages namespaces={islandNamespaces}>
+          <GameMessages island={island}>
             <LazyWorkshopGame words={workshop} />
             <GameLeaders game={island} />
-          </PageMessages>
+          </GameMessages>
           <MissionOverview
             title={tWorkshop("missionsTitle")}
             noScript={tWorkshop("noScript")}
@@ -132,18 +133,33 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
                     }),
               title: workshop.missions[id].title,
               goal: workshop.missions[id].goal,
+              success: workshop.missions[id].success,
             }))}
           />
         </>
       ) : (
         <>
-          <PageMessages namespaces={islandNamespaces}>
+          <GameMessages island={island}>
             <LazyCityGame words={cityWordsIn(locale)} />
             <GameLeaders game={island} />
-          </PageMessages>
-          <MissionList words={cityWordsIn(locale)} />
+          </GameMessages>
+          <MissionOverview
+            title={tCity("missionsTitle")}
+            noScript={tCity("noScript")}
+            missions={cityMissions.map(({ id, world }, index) => ({
+              id,
+              label:
+                id === BOSS_MISSION
+                  ? tCity("bossLabel")
+                  : tCity("mission", { number: index + 1, world: tCity(`worlds.${world}`) }),
+              title: cityWordsIn(locale)[id].title,
+              goal: cityWordsIn(locale)[id].goal,
+              success: cityWordsIn(locale)[id].success,
+            }))}
+          />
         </>
       )}
+      <PageLead>{t(`islands.${island}.description`)}</PageLead>
     </PageShell>
   );
 }

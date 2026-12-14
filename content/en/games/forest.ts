@@ -10,6 +10,7 @@ const words: ForestWords = {
       "The old forager tells you: here edible berries are reddish and poisonous ones bluish. Look at the colour of each berry and put it in its basket.",
     ],
     success: "at least 11 of the 12 berries are in the right basket.",
+    learned: "Training data is examples with labels: the right answers, put there by a person.",
     hints: [
       "What colour are the berries the forager called edible?",
       "Which berries are not in any basket yet?",
@@ -27,6 +28,8 @@ const words: ForestWords = {
     ],
     success:
       "each totem stands in the middle of its cloud, and the creatures judge at least 90 of 100 new berries right.",
+    learned:
+      "The simplest model remembers only the middle of each kind and puts a new thing with the nearest one.",
     hints: [
       "Where do the edible berries lie thickest, and where the poisonous ones?",
       "If more berries of a kind lie on the left than on the right, which way does their middle move?",
@@ -46,6 +49,8 @@ const words: ForestWords = {
       "With `k = 1` a creature listens to one neighbour and repeats its mistake. The more neighbours, the less one mistake weighs, but too large a `k` blurs the border between the kinds.",
     ],
     success: "the creatures judge at least 90 of 100 berries they have never seen right.",
+    learned:
+      "The nearest-neighbour method lets similar examples vote: one neighbour is easily wrong, several are wrong less often.",
     hints: [
       "What happens if the only neighbour of a new berry is labelled wrong?",
       "When there are many neighbours, how many wrong ones does it take to outvote the rest?",
@@ -63,6 +68,7 @@ const words: ForestWords = {
     ],
     success:
       "all 24 berries are in the right baskets, and creatures taught on them judge at least 97 of 100 new berries right.",
+    learned: "A model repeats the mistakes in its labels, so data is checked before training.",
     hints: [
       "Which berry is surrounded by berries of the other kind?",
       "What colour are the edible berries of this forest, and how spotted are they?",
@@ -82,6 +88,8 @@ const words: ForestWords = {
       "The thread from a firefly to the line is the residual, the line’s mistake on that example. The squares of all the residuals are added up and divided by how many there are: the mean squared error, MSE.",
     ],
     success: "the line’s mean squared error is 0.005 or less.",
+    learned:
+      "Linear regression draws the line whose misses, over all the points, are the smallest.",
     hints: [
       "Which way do the residual threads point, up or down, and what does that say about the line?",
       "If the line is below the cloud on the left and above it on the right, what should change: the slope or the start?",
@@ -98,6 +106,8 @@ const words: ForestWords = {
       "Too small a step, and the ball never gets there. Too big, and it jumps over the bottom, higher each time, until it flies out of the valley.",
     ],
     success: "after forty steps the error is 0.006 or less, and it never grew on any step.",
+    learned:
+      "Training goes down the error in small steps: too big a step jumps over the bottom, too small a one never gets there.",
     hints: [
       "Did the ball reach the bottom in forty steps, or is it stuck on the slope?",
       "What does the error curve show when the step is too big?",
@@ -114,6 +124,8 @@ const words: ForestWords = {
       "The miss is squared: a minus becomes a plus, and big misses weigh more. The squares are added into `total`, and at the end divided by the number of fireflies.",
     ],
     success: "the function gives the same error as the reference on all five hidden cases.",
+    learned:
+      "Mean squared error is simple: square each miss, add them all up, and divide by how many points there are.",
     hints: [
       "What happens to `total` inside the loop right now?",
       "Which operation turns a minus into a plus and also makes a big miss count for more than a small one?",
@@ -130,6 +142,8 @@ const words: ForestWords = {
       "The neuron’s border on the ground is a straight line. Right now the neuron looks only at the spots, and in this clearing the hue matters more.",
     ],
     success: "all 12 berries of the clearing are on the right side of the border.",
+    learned:
+      "A neuron multiplies the features by weights, adds a bias, and so draws a straight border between yes and no.",
     hints: [
       "Which feature best separates the edible berries from the poisonous ones in this clearing?",
       "What happens to the border when the weight of hue is bigger than the weight of spots?",
@@ -146,6 +160,8 @@ const words: ForestWords = {
       "There are only fifty steps. With too timid a learning rate, the loss hardly has time to fall.",
     ],
     success: "at the end of training the loss on the meadow’s berries is 0.22 or less.",
+    learned:
+      "You find a learning rate by trying, and by watching the loss curve: it should fall fast and without jumps.",
     hints: [
       "How far did the loss curve fall in fifty steps?",
       "What happens if every step is made several times bigger?",
@@ -162,6 +178,8 @@ const words: ForestWords = {
       "With too few neurons the circle comes out angular. Add them one at a time and watch the map of opinions on the ground.",
     ],
     success: "all 24 berries of the clearing are judged right.",
+    learned:
+      "One neuron can draw only a straight line; a hidden layer joins several of them into a curved border.",
     hints: [
       "Why can one straight line not separate a circle from the ring around it?",
       "How many straight planks does it take to fence in a patch on every side?",
@@ -178,6 +196,8 @@ const words: ForestWords = {
       "Creatures that look at noise learn an accident and err in the new forest. Try sets of features and compare how many new berries each one judges right.",
     ],
     success: "the creatures judge at least 90 of 100 new berries right.",
+    learned:
+      "A model sees only the features you give it: useful ones help, and useless ones mislead.",
     hints: [
       "How many new berries are judged right when the creatures look at hue alone?",
       "Which feature, once added, makes the result in the new forest worse rather than better?",
@@ -195,6 +215,8 @@ const words: ForestWords = {
     ],
     success:
       "the flock judges at least 88 of 100 berries of the Fog Forest it has never seen right.",
+    learned:
+      "Overfitting is knowing the examples by heart and not understanding anything new; a simpler model and stopping in time cure it.",
     hints: [
       "At which moment does the curve on new berries stop falling?",
       "Which pays off better here: training longer or stopping earlier?",
@@ -212,6 +234,8 @@ const words: ForestWords = {
     ],
     success:
       "berries were gathered from at least three groves, and the flock judges at least 75 of 100 new berries right.",
+    learned:
+      "Varied examples are worth more than many alike: a model knows only the places its data came from.",
     hints: [
       "Which part of the circle’s edge can you see from one grove?",
       "Which groves lie far apart from each other?",
@@ -232,6 +256,8 @@ const words: ForestWords = {
     ],
     success:
       "each moss is judged right at least 85 % of the time, and the gap between them is 10 points or less.",
+    learned:
+      "When the data has few of one group, the model is wrong about it more often, so accuracy is measured for each group.",
     hints: [
       "How many berries from red moss are in the sample now?",
       "What happens to blue moss if the whole sample goes to red?",
@@ -250,6 +276,8 @@ const words: ForestWords = {
       "Then the creatures ask twelve questions the Tree has never seen. Careful: some cards look alike yet mean different things.",
     ],
     success: "the Tree understands at least 10 of the 12 new questions right.",
+    learned:
+      "A language model learns from labelled phrases and tells the intent from the words, even in a question it has never seen.",
     hints: [
       "Which cards say hello and which say goodbye, even when they start the same?",
       "Which word of a card tells the most about its intent?",

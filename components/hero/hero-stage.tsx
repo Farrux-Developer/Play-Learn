@@ -13,6 +13,7 @@ import {
 } from "react";
 import { arrangementList } from "@/components/hero/hero-frame";
 import { type HeroDirection, HeroNames, type HeroNamesFrame } from "@/components/hero/hero-names";
+import { HeroStill } from "@/components/hero/hero-still";
 import { HeroPanel, type HeroWords } from "@/components/hero/hero-panel";
 import { LazyIslandsScene } from "@/components/three/lazy-islands-scene";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
@@ -36,8 +37,6 @@ import { supportsWebGL2 } from "@/lib/webgl";
 type HeroStageProps = {
   // The page's <h1> and the line under it.
   title: ReactNode;
-  // The flat picture of both arrangements, drawn on the server.
-  illustration: ReactNode;
   // Each arrangement's frame and the names placed in it.
   frames: Record<Arrangement, HeroNamesFrame>;
   directions: readonly HeroDirection[];
@@ -80,14 +79,7 @@ function moveNames(
 // has not asked for less motion. Pressing an island, or its name, brings it to the front and stops
 // the ring, and the button under it goes into its game. Everything but the turning works on the
 // still as well.
-export function HeroStage({
-  title,
-  illustration,
-  frames,
-  directions,
-  words,
-  description,
-}: HeroStageProps) {
+export function HeroStage({ title, frames, directions, words, description }: HeroStageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const learnRef = useRef<HTMLAnchorElement>(null);
@@ -106,7 +98,12 @@ export function HeroStage({
   const [isPaused, setPaused] = useState(false);
   const [isEntering, setEntering] = useState(false);
   const carouselRef = useRef<Carousel>(restCarousel());
-  const inputRef = useRef<CarouselInput>({ chosen: null, shown: null, isHeld: false });
+  const inputRef = useRef<CarouselInput>({
+    chosen: null,
+    shown: null,
+    isHeld: false,
+    isSlowed: false,
+  });
   const hoveredRef = useRef<LandmarkId | null>(null);
   const dragRef = useRef<Drag | null>(null);
   const pausedRef = useRef(false);
@@ -114,8 +111,10 @@ export function HeroStage({
   const chosen = directions.find(({ id }) => id === chosenId);
 
   const hold = useCallback(() => {
-    inputRef.current.isHeld =
-      pausedRef.current || hoveredRef.current !== null || dragRef.current !== null;
+    inputRef.current.isHeld = pausedRef.current || dragRef.current !== null;
+    // Over an island it only slows down: the islands fill the stage, and a ring that stood still
+    // under the mouse would seldom turn at all.
+    inputRef.current.isSlowed = hoveredRef.current !== null;
   }, []);
 
   // The island a mouse rests on, for the scene (which reads it every frame) and, as `data-hovered`
@@ -290,7 +289,7 @@ export function HeroStage({
               isSceneVisible && "opacity-0 motion-safe:transition-opacity motion-safe:duration-600",
             )}
           >
-            {illustration}
+            <HeroStill />
           </div>
           {showScene && (
             <SceneErrorBoundary onError={handleFail}>

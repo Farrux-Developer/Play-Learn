@@ -177,6 +177,8 @@ export type WarehouseMissionWords = {
   beats: readonly string[];
   // The criterion of success, in words.
   success: string;
+  // What the learner has learnt by the win, in one sentence.
+  learned: string;
   // Free questions that lead to the answer without giving it away.
   hints: readonly [string, string, string];
   // One sentence per rule, in their order: the checklist.

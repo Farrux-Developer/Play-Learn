@@ -1,7 +1,7 @@
 "use client";
 
 import { type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { type RefObject, useEffect, useMemo, useRef } from "react";
 import {
   BoxGeometry,
   type BufferGeometry,
@@ -18,6 +18,7 @@ import { assign } from "@/components/three/code-islands/mutate";
 import { GroundIsland, Landmark } from "@/components/three/kit/diorama";
 import { GameStage } from "@/components/three/kit/game-stage";
 import { Instances, type Item, useModel } from "@/components/three/kit/instances";
+import { type LabelPoint, LabelTracker } from "@/components/three/kit/labels";
 import { useToon } from "@/components/three/kit/toon";
 import type { Building, CityModel } from "@/lib/games/city/model";
 import { FRAME, LINE, PLOT } from "@/lib/games/city/paint";
@@ -464,6 +465,8 @@ export type CoderCitySceneProps = {
   onTarget: (index: number) => void;
   // The Chaos Troll's attack level, on the boss's mission.
   troll?: number;
+  // The names over the buildings: the page's elements, and where each belongs.
+  labels?: { layer: RefObject<HTMLElement | null>; points: readonly LabelPoint[] };
   onReady: () => void;
   onFail: () => void;
 };
@@ -477,6 +480,7 @@ export function CoderCityScene({
   targets,
   onTarget,
   troll,
+  labels,
   onReady,
   onFail,
 }: CoderCitySceneProps) {
@@ -495,6 +499,7 @@ export function CoderCityScene({
       <PlanLines model={model} />
       <Buildings model={model} still={still} targets={targets} onTarget={onTarget} />
       {troll !== undefined && <Troll level={troll} model={model} still={still} />}
+      {labels && <LabelTracker layer={labels.layer} points={labels.points} />}
     </GameStage>
   );
 }

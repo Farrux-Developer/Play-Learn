@@ -1,9 +1,16 @@
 "use client";
 
+import { Bug } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useState } from "react";
+import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { type MissionGameId, useGameWords } from "@/components/games/mission/use-game-words";
+import {
+  type BriefingWords,
+  MissionBriefing,
+  MissionSteps,
+} from "@/components/games/mission-briefing";
+import type { StepWords } from "@/components/games/mission/use-steps";
 import { TileRow } from "@/components/games/tile-row";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -19,6 +26,11 @@ type MissionItem = {
   readonly title: string;
   // The name of the mission's world or station: its tiles stand together.
   readonly group: string;
+  // Where it stands: "Mission 3 · Ruins".
+  readonly label: string;
+  readonly words: BriefingWords;
+  readonly steps: StepWords;
+  readonly isBug: boolean;
 };
 
 // What a mission in play gets from its game.
@@ -45,23 +57,12 @@ type MissionGameProps = {
   missions: readonly MissionItem[];
   boss: string;
   store: MissionStore;
-  // The first mission's briefing, which the page arrives with.
-  opening: ReactNode;
   children: (context: MissionPlayContext) => ReactNode;
 };
 
 // A game of missions: the row of tiles, which mission is in play (the one the address names, else
-// the first not done), and what is kept of a win, in this browser only. Neuro-Forest,
-// Warehouse-Server and World Workshop run in it; Coder City came before it and has its own.
-export function MissionGame({
-  game,
-  island,
-  missions,
-  boss,
-  store,
-  opening,
-  children,
-}: MissionGameProps) {
+// the first not done), and what is kept of a win, in this browser only. All four games run in it.
+export function MissionGame({ game, island, missions, boss, store, children }: MissionGameProps) {
   const t = useGameWords(game);
   const tKit = useTranslations("GameKit");
   const isHydrated = useHydrated(store);
@@ -95,68 +96,87 @@ export function MissionGame({
   if (isHydrated && opened === undefined) setOpened(opens - 1);
   const index = chosen ?? opened;
 
-  if (index === undefined) {
-    return (
-      <div className="flex flex-col gap-4" aria-busy="true">
-        <Skeleton aria-hidden="true" className="h-24 rounded-tile" />
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Skeleton
-            aria-hidden="true"
-            className="mx-auto aspect-[16/10] w-full max-w-[calc(160svh-8.8rem)] rounded-tile"
-          />
-          <section aria-labelledby="mission-title" className={cardVariants()}>
-            {opening}
-          </section>
-        </div>
-      </div>
-    );
-  }
-
   const goTo = (next: number) => {
     setChosen(next);
     setRound((value) => value + 1);
     setMoves((value) => value + 1);
     window.history.replaceState(null, "", `${window.location.pathname}?stage=${String(next + 1)}`);
   };
-  const mission = missions[index];
+  // Until what is saved has been read, the page stands as it arrived: at the first mission.
+  const shown = missions[index ?? 0];
   const won = missions.filter(({ id }) => Object.hasOwn(done, id)).length;
 
   return (
-    <div className="flex flex-col gap-4" data-testid={`${game}-game`} data-mission={mission.id}>
+    <div
+      className="flex flex-col gap-3"
+      data-testid={`${game}-game`}
+      data-mission={index === undefined ? undefined : shown.id}
+    >
       <div
         data-testid="mission-hud"
-        className={cn(cardVariants({ padding: "compact" }), "flex flex-col gap-2")}
+        className={cn(
+          cardVariants({ padding: "none" }),
+          "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
+        )}
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <p className="text-sm font-medium">{mission.group}</p>
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {tKit("tilesDone", { done: won, total: missions.length })}
-          </p>
-        </div>
         <TileRow
           island={island}
           missions={missions}
           records={done}
           boss={boss}
-          current={mission.id}
+          current={shown.id}
           onPick={goTo}
           label={t("hudLabel")}
         />
+        <p className="text-sm text-muted-foreground tabular-nums sm:ml-auto">
+          {tKit("tilesDone", { done: won, total: missions.length })}
+        </p>
       </div>
-      <div key={`${mission.id}-${String(round)}`}>
-        {children({
-          index,
-          next: index + 1 < missions.length ? index + 1 : undefined,
-          onPick: goTo,
-          onWon: (excerpt) => {
-            finish(mission.id, excerpt);
-          },
-          onStartOver: (drafts) => {
-            const { clearDraft } = useDraftStore.getState();
-            for (const key of drafts) clearDraft(key);
-            setRound((value) => value + 1);
-          },
-        })}
+      {/* What the page arrives with stays: the text is drawn once, and nothing moves when the mission
+          takes the skeleton's place. */}
+      <div
+        aria-busy={index === undefined}
+        className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_auto_1fr]"
+      >
+        <MissionSteps
+          steps={shown.steps}
+          className="order-2 lg:order-none lg:col-span-2 lg:row-start-1"
+        />
+        <section
+          aria-labelledby="mission-title"
+          className={cn(
+            cardVariants({ padding: "compact" }),
+            "order-1 lg:col-start-2 lg:row-start-2",
+          )}
+        >
+          <MissionBriefing
+            words={shown.words}
+            label={shown.label}
+            badge={shown.isBug ? { text: t("bug"), icon: Bug } : undefined}
+          />
+        </section>
+        {index === undefined ? (
+          <Skeleton
+            aria-hidden="true"
+            className="order-3 mx-auto aspect-[16/10] w-full max-w-[calc(160svh-8.8rem)] rounded-tile lg:col-start-1 lg:row-span-2 lg:row-start-2"
+          />
+        ) : (
+          <Fragment key={`${shown.id}-${String(round)}`}>
+            {children({
+              index,
+              next: index + 1 < missions.length ? index + 1 : undefined,
+              onPick: goTo,
+              onWon: (excerpt) => {
+                finish(shown.id, excerpt);
+              },
+              onStartOver: (drafts) => {
+                const { clearDraft } = useDraftStore.getState();
+                for (const key of drafts) clearDraft(key);
+                setRound((value) => value + 1);
+              },
+            })}
+          </Fragment>
+        )}
       </div>
     </div>
   );

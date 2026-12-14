@@ -26,7 +26,7 @@ export function Checklist({
 
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-2">
-      <h3 id={headingId} className="text-label text-muted-foreground uppercase">
+      <h3 id={headingId} className="text-sm font-medium">
         {t("checklist")}
       </h3>
       <ul className="flex flex-col gap-2 text-sm" data-testid={testId}>
@@ -46,7 +46,8 @@ export function Checklist({
               <div className="min-w-0">
                 <RichText text={check} />
                 <p className="flex flex-wrap items-baseline gap-x-3 text-muted-foreground">
-                  <span className="text-label uppercase">
+                  {/* Before the first check the hollow shape says enough for the eye. */}
+                  <span className={state === undefined ? "sr-only" : "text-label uppercase"}>
                     {state === true ? t("met") : state === false ? t("unmet") : t("unknown")}
                   </span>
                   {note !== undefined && <span className="tabular-nums">{note}</span>}

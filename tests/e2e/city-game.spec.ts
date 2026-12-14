@@ -15,7 +15,7 @@ import { startIn } from "@/tests/e2e/helpers/theme";
 
 const words = { uz, ru, en };
 
-const verdict = (page: Page) => page.getByTestId("city-verdict");
+const verdict = (page: Page) => page.getByTestId("mission-verdict");
 
 async function open(page: Page, locale: Locale, number: number) {
   await page.goto(`/${locale}/game/web?stage=${String(number)}`);
@@ -61,9 +61,7 @@ for (const locale of languages) {
         }
         await check(page, locale);
         await expect(verdict(page)).toHaveAttribute("data-state", "won", { timeout: 30_000 });
-        await expect(page.getByTestId("city-checklist").locator("li[data-met=false]")).toHaveCount(
-          0,
-        );
+        await expect(page.getByTestId("checklist").locator("li[data-met=false]")).toHaveCount(0);
       });
     });
   });
@@ -71,16 +69,16 @@ for (const locale of languages) {
 
 test("a mission done is kept, counted, and leads to the next", async ({ page }) => {
   await open(page, "ru", 1);
-  await expect(page.getByTestId("city-progress")).toHaveText("Пройдено 0 из 16 миссий");
+  await expect(page.getByTestId("mission-hud")).toContainText("Пройдено 0 из 16 миссий");
   const [first] = cityMissions;
   for (const [part, text] of Object.entries(solutionOf(first))) {
     await page.locator(`[id="city-editor-${part}"]`).fill(text);
   }
   // The checklist ticks while the learner types, before any check.
-  await expect(page.getByTestId("city-checklist").locator("li[data-met=true]")).toHaveCount(3);
+  await expect(page.getByTestId("checklist").locator("li[data-met=true]")).toHaveCount(3);
   await check(page, "ru");
   await expect(verdict(page)).toHaveAttribute("data-state", "won");
-  await expect(page.getByTestId("city-progress")).toHaveText("Пройдено 1 из 16 миссий");
+  await expect(page.getByTestId("mission-hud")).toContainText("Пройдено 1 из 16 миссий");
 
   await page.getByRole("button", { name: "Следующая миссия" }).click();
   await expect(page).toHaveURL(/\/ru\/game\/web\?stage=2$/);
@@ -89,6 +87,27 @@ test("a mission done is kept, counted, and leads to the next", async ({ page }) 
   // Opened again without a mission in the address: the first one not done.
   await page.goto("/ru/game/web");
   await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", "city-streets");
+});
+
+test("a mission can be won by pressing pieces of code, and says what was learnt", async ({
+  page,
+}) => {
+  await open(page, "ru", 1);
+  await expect(page.getByTestId("steps").getByRole("listitem")).toHaveCount(3);
+  const pieces = page.getByTestId("pieces");
+  await pieces.getByRole("button", { name: "<footer></footer>" }).click();
+  await check(page, "ru");
+  // The verdict names what is missing, and hints at nothing else.
+  await expect(verdict(page)).toContainText("Есть один <main> на верхнем уровне.");
+
+  await page.locator('[id="city-editor-html"]').press("Control+Home");
+  await pieces.getByRole("button", { name: "<main></main>" }).click();
+  await expect(page.locator('[id="city-editor-html"]')).toHaveValue(
+    /<header><\/header>\s*<main><\/main>\s*<footer><\/footer>/,
+  );
+  await check(page, "ru");
+  await expect(verdict(page)).toHaveAttribute("data-state", "won");
+  await expect(page.getByTestId("learned")).toContainText("Чему вы научились");
 });
 
 test("a click in the city is the learner's own: the traffic light turns green", async ({
@@ -101,7 +120,7 @@ test("a click in the city is the learner's own: the traffic light turns green", 
   if (mission.kind !== "code") throw new Error("The traffic light is a code mission.");
   await page.locator(`[id="city-editor-${mission.language}"]`).fill(mission.solution);
   await page.getByRole("button", { name: "Запустить" }).click();
-  await expect(page.getByText("Нажмите «Запустить»")).toHaveCount(0, { timeout: 60_000 });
+  await expect(page.getByText(ru.Game.city.notRun)).toHaveCount(0, { timeout: 60_000 });
   await page.getByRole("button", { name: "Щёлкнуть по светофору" }).click();
   await expect(verdict(page)).not.toHaveAttribute("data-state", "stopped");
 });
@@ -160,7 +179,9 @@ test.describe("without JavaScript", () => {
   test("the page reads as the game's syllabus, with the city's picture", async ({ page }) => {
     await page.goto("/ru/game/web");
     await expect(page.getByRole("heading", { level: 1, name: "Сити Кодеров" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Миссия 1: Фундамент" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Хаос-Тролль/ }).first()).toBeVisible();
+    // The list of the missions unfolds without a script.
+    await page.getByText("Все миссии", { exact: true }).click();
+    await expect(page.getByRole("heading", { level: 3, name: "Фундамент" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3, name: "Хаос-Тролль" })).toBeVisible();
   });
 });

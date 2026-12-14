@@ -56,12 +56,10 @@ function Curve({ settings }: { settings: Settings }) {
 export function TunePlay({
   mission,
   words,
-  label,
   context,
 }: {
   mission: TuneMission;
   words: WorkshopMissionWords;
-  label: string;
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
@@ -107,8 +105,6 @@ export function TunePlay({
     <MissionFrame
       game="workshop"
       words={words}
-      label={label}
-      isBug={mission.isBug === true}
       isBoss={false}
       context={context}
       met={met}
@@ -116,6 +112,7 @@ export function TunePlay({
       problems={checked ? problems : []}
       verdict={verdict}
       onCheck={() => void run({ kind: "tune", mission, draft: settings }, hood)}
+      hood={<CodeHood code={hood} />}
       drafts={[key]}
       view={
         <StageView
@@ -153,7 +150,6 @@ export function TunePlay({
         })}
       </div>
       {mission.bots && <Curve settings={settings} />}
-      <CodeHood code={hood} />
     </MissionFrame>
   );
 }

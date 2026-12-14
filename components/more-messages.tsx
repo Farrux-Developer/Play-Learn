@@ -9,7 +9,8 @@ export function MoreMessages({
   messages,
   children,
 }: {
-  messages: Partial<Messages>;
+  // A namespace may come in part: a game's page brings its own words of Game.
+  messages: { [Key in keyof Messages]?: Partial<Messages[Key]> };
   children: ReactNode;
 }) {
   const locale = useLocale();

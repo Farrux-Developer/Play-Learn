@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { ForestPlay } from "@/components/games/forest/forest-play";
-import { MissionBriefing } from "@/components/games/mission-briefing";
 import { MissionGame } from "@/components/games/mission/mission-game";
+import { useForestSteps } from "@/components/games/mission/use-steps";
 import type { ForestWords } from "@/content/forest-schema";
 import { BOSS_FOREST, forestMissions } from "@/content/games/forest";
 import { useForestStore } from "@/store/forest-store";
@@ -13,13 +13,20 @@ import { useForestStore } from "@/store/forest-store";
 // (docs/superpowers/specs/2026-12-11-neuro-forest-design.md).
 export function ForestGame({ words }: { words: ForestWords }) {
   const t = useTranslations("Game.forest");
-  const missions = forestMissions.map((mission) => ({
-    id: mission.id,
-    title: words[mission.id].title,
-    group: t(`worlds.${mission.world}`),
-  }));
-  const labelOf = (index: number) =>
-    t("mission", { number: index + 1, world: missions[index].group });
+  const stepsOf = useForestSteps();
+  const missions = forestMissions.map((mission, index) => {
+    const group = t(`worlds.${mission.world}`);
+
+    return {
+      id: mission.id,
+      title: words[mission.id].title,
+      group,
+      label: t("mission", { number: index + 1, world: group }),
+      words: words[mission.id],
+      steps: stepsOf(mission),
+      isBug: mission.isBug === true,
+    };
+  });
 
   return (
     <MissionGame
@@ -28,7 +35,6 @@ export function ForestGame({ words }: { words: ForestWords }) {
       missions={missions}
       boss={BOSS_FOREST}
       store={useForestStore}
-      opening={<MissionBriefing words={words[forestMissions[0].id]} label={labelOf(0)} />}
     >
       {(context) => {
         const mission = forestMissions[context.index];
@@ -37,7 +43,6 @@ export function ForestGame({ words }: { words: ForestWords }) {
           <ForestPlay
             mission={mission}
             words={words[mission.id]}
-            label={labelOf(context.index)}
             isBoss={mission.id === BOSS_FOREST}
             context={context}
           />

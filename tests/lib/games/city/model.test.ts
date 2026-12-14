@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { UNIT, cityOf } from "@/lib/games/city/model";
 import { partsOf } from "@/lib/games/city/parts";
 import type { CityNode, CitySnapshot } from "@/lib/games/city/snapshot";
+import { labelsOf } from "@/lib/games/city/view";
 
 function node(overrides: Partial<CityNode> = {}): CityNode {
   return {
@@ -181,5 +182,26 @@ describe("the pieces of a building", () => {
 
     expect(partsOf(off).map((part) => part.shape)).not.toContain("glowCylinder");
     expect(partsOf(on).map((part) => part.shape)).toContain("glowCylinder");
+  });
+});
+
+describe("the names in the city", () => {
+  it("stand once for each class or tag, and not over what has fallen", () => {
+    const city = cityOf(
+      snapshot([
+        node({ tag: "header", width: 480, height: 40 }),
+        node({ tag: "div", nth: 2, classes: ["house"], y: 60 }),
+        node({ tag: "div", nth: 3, classes: ["house"], y: 120 }),
+        node({ tag: "footer", nth: 4, y: 900 }),
+      ]),
+    );
+    const labels = labelsOf(city);
+    expect(labels.map(({ name }) => name)).toEqual(["header", ".house"]);
+    for (const { left, top } of labels) {
+      expect(left).toBeGreaterThan(0);
+      expect(left).toBeLessThan(100);
+      expect(top).toBeGreaterThan(0);
+      expect(top).toBeLessThan(100);
+    }
   });
 });

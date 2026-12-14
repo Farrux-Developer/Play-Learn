@@ -101,7 +101,9 @@ const GESTURES: Record<GuideNews, Gesture> = {
 // right, where lines of text end, and covers less of them.
 export default function GuideRobot() {
   const t = useTranslations("Guide");
-  const place = guidePlaceOf(usePathname());
+  const pathname = usePathname();
+  const place = guidePlaceOf(pathname);
+  const isInGame = pathname.startsWith("/game/");
   const news = useGuideStore((state) => state.news);
   const hints = useGuideStore((state) => state.hints);
   const isStill = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -122,8 +124,8 @@ export default function GuideRobot() {
     if (isHidden || remembered("sessionStorage", MET_KEY)) return;
     const timer = setTimeout(() => {
       remember("sessionStorage", MET_KEY, true);
-      // Over a phone's small screen it only waves.
-      if (window.innerWidth >= 1024) {
+      // Over a phone's small screen, and over a game's world, it only waves.
+      if (window.innerWidth >= 1024 && !isInGame) {
         // Someone who has asked it already keeps the answer.
         setLine((shown) => shown ?? { text: t(`hello.${dayPart(readHour())}`), isLasting: false });
       }
@@ -133,7 +135,7 @@ export default function GuideRobot() {
     return () => {
       clearTimeout(timer);
     };
-  }, [act, isHidden, t]);
+  }, [act, isHidden, isInGame, t]);
 
   // It answers what has just happened.
   const [heard, setHeard] = useState(news);

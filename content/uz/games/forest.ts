@@ -10,6 +10,8 @@ const words: ForestWords = {
       "Keksa terimchi aytadi: bu yerda yeyiladigan rezavorlar qizgʻish, zaharlilari esa koʻkimtir. Har bir rezavorning rangiga qarang va uni oʻz savatiga soling.",
     ],
     success: "12 ta rezavordan kamida 11 tasi toʻgʻri savatda.",
+    learned:
+      "Oʻrganish uchun maʼlumotlar — yorliqli misollar, yaʼni odam qoʻygan toʻgʻri javoblar.",
     hints: [
       "Terimchi yeyiladigan degan rezavorlar qanday rangda?",
       "Qaysi rezavorlar hali hech bir savatga solinmagan?",
@@ -27,6 +29,8 @@ const words: ForestWords = {
     ],
     success:
       "har bir totem oʻz bulutining oʻrtasida turibdi va jonivorlar 100 ta yangi rezavordan kamida 90 tasini toʻgʻri baholaydi.",
+    learned:
+      "Eng oddiy model har bir turning faqat oʻrtasini eslaydi va yangisini eng yaqiniga qoʻshadi.",
     hints: [
       "Yeyiladigan rezavorlar qayerda eng zich joylashgan, zaharlilari esa qayerda?",
       "Bir turdagi rezavorlar chapda oʻngdagidan koʻproq boʻlsa, ularning oʻrtasi qayoqqa siljiydi?",
@@ -46,6 +50,8 @@ const words: ForestWords = {
       "`k = 1` boʻlsa, jonivor bitta qoʻshnini tinglaydi va uning xatosini takrorlaydi. Qoʻshnilar koʻp boʻlsa, bitta xatoning taʼsiri kamayadi, lekin juda katta `k` turlar orasidagi chegarani xiralashtiradi.",
     ],
     success: "jonivorlar oldin koʻrmagan 100 ta rezavordan kamida 90 tasini toʻgʻri baholaydi.",
+    learned:
+      "Qoʻshnilar usuli oʻxshash misollarning ovozi bilan hal qiladi: bitta qoʻshni oson adashadi, bir nechtasi kamroq adashadi.",
     hints: [
       "Yangi rezavorning yagona qoʻshnisi xato yorliqli boʻlsa, nima boʻladi?",
       "Qoʻshnilar koʻp boʻlsa, qolganlarini yengish uchun nechta xato qoʻshni kerak?",
@@ -63,6 +69,8 @@ const words: ForestWords = {
     ],
     success:
       "24 ta rezavorning hammasi toʻgʻri savatda va ulardan oʻrgangan jonivorlar 100 ta yangi rezavordan kamida 97 tasini toʻgʻri baholaydi.",
+    learned:
+      "Model yorliqlardagi xatolarni takrorlaydi, shuning uchun maʼlumotlar oʻrganishdan oldin tekshiriladi.",
     hints: [
       "Qaysi rezavorni boshqa turdagi rezavorlar oʻrab olgan?",
       "Bu oʻrmonda yeyiladigan rezavorlar qanday rangda va ularda dogʻ koʻpmi?",
@@ -82,6 +90,8 @@ const words: ForestWords = {
       "Qoʻngʻizdan chiziqqacha boʻlgan ip — qoldiq, yaʼni chiziqning shu misoldagi xatosi. Hamma qoldiqlarning kvadratlari qoʻshilib, ularning soniga boʻlinadi: bu oʻrtacha kvadratik xato, MSE.",
     ],
     success: "chiziqning oʻrtacha kvadratik xatosi 0,005 dan oshmaydi.",
+    learned:
+      "Chiziqli regressiya hamma nuqtalargacha boʻlgan xatolari yigʻindisi eng kichik chiziqni tortadi.",
     hints: [
       "Qoldiq iplari qayoqqa choʻzilgan: yuqoriga yoki pastga, bu chiziq haqida nima deydi?",
       "Chapda chiziq bulutdan pastda, oʻngda esa yuqorida boʻlsa, nimani oʻzgartirish kerak: qiyalikni yoki boshlanishini?",
@@ -98,6 +108,8 @@ const words: ForestWords = {
       "Qadam juda kichik boʻlsa, shar tubga yetib bormaydi. Juda katta boʻlsa, tubdan sakrab oʻtadi, har safar balandroq, va oxiri vodiydan uchib chiqadi.",
     ],
     success: "qirq qadamdan keyin xato 0,006 dan oshmaydi va hech bir qadamda oʻsmaydi.",
+    learned:
+      "Oʻrganish — xato boʻylab kichik qadamlar bilan pastga tushish: juda katta qadam tubdan oshib ketadi, juda kichigi yetib bormaydi.",
     hints: [
       "Shar qirq qadamda tubga yetdimi yoki qiyalikda qolib ketdimi?",
       "Qadam juda katta boʻlsa, xato egri chizigʻida nima koʻrinadi?",
@@ -118,6 +130,8 @@ const words: ForestWords = {
     ],
     success:
       "funksiya beshta yashirin tekshiruvning hammasida namunadagi bilan bir xil xatoni beradi.",
+    learned:
+      "Oʻrtacha kvadratik xato shunday hisoblanadi: har bir xatoni kvadratga koʻtarib, hammasini qoʻshib, nuqtalar soniga boʻlinadi.",
     hints: [
       "Hozir sikl ichida `total` bilan nima boʻlyapti?",
       "Qaysi amal minusni plusga aylantiradi va katta xatoni kichigidan koʻproq hisobga oladi?",
@@ -136,6 +150,8 @@ const words: ForestWords = {
       "Neyronning yerdagi chegarasi — toʻgʻri chiziq. Hozir neyron faqat dogʻlarga qaraydi, bu yalanglikda esa rang muhimroq.",
     ],
     success: "yalanglikdagi 12 ta rezavorning hammasi chegaraning toʻgʻri tomonida.",
+    learned:
+      "Neyron belgilarni vaznlarga koʻpaytirib, siljishni qoʻshadi va shu bilan “ha” va “yoʻq” orasida toʻgʻri chegara tortadi.",
     hints: [
       "Bu yalanglikda qaysi belgi yeyiladigan rezavorlarni zaharlilaridan eng yaxshi ajratadi?",
       "Rang vazni dogʻlar vaznidan katta boʻlsa, chegara bilan nima boʻladi?",
@@ -152,6 +168,8 @@ const words: ForestWords = {
       "Qadamlar bor-yoʻgʻi ellikta. Oʻrganish tezligi juda kichik boʻlsa, yoʻqotish tushishga ulgurmaydi.",
     ],
     success: "oʻrganish oxirida oʻtloqdagi rezavorlar boʻyicha yoʻqotish 0,22 dan oshmaydi.",
+    learned:
+      "Oʻrganish tezligi sinab koʻrib tanlanadi va yoʻqotish egri chizigʻiga qaraladi: u tez va sakramasdan tushishi kerak.",
     hints: [
       "Ellik qadamda yoʻqotish egri chizigʻi qanchalik tushdi?",
       "Har bir qadamni bir necha baravar kattalashtirsangiz nima boʻladi?",
@@ -168,6 +186,8 @@ const words: ForestWords = {
       "Neyronlar juda kam boʻlsa, doira burchakli chiqadi. Ularni bittadan qoʻshing va yerdagi fikrlar xaritasiga qarang.",
     ],
     success: "yalanglikdagi 24 ta rezavorning hammasi toʻgʻri baholanadi.",
+    learned:
+      "Bitta neyron faqat toʻgʻri chiziq torta oladi, yashirin qatlam esa bir necha chiziqdan egri chegara yasaydi.",
     hints: [
       "Nega bitta toʻgʻri chiziq doirani uning atrofidagi halqadan ajrata olmaydi?",
       "Biror joyni har tomondan oʻrab olish uchun nechta toʻgʻri taxta kerak?",
@@ -184,6 +204,8 @@ const words: ForestWords = {
       "Shovqinga qaraydigan jonivorlar tasodifni oʻrganib oladi va yangi oʻrmonda adashadi. Turli toʻplamlarni sinab koʻring va har biri nechta yangi rezavorni toʻgʻri baholashini solishtiring.",
     ],
     success: "jonivorlar 100 ta yangi rezavordan kamida 90 tasini toʻgʻri baholaydi.",
+    learned:
+      "Model faqat unga berilgan belgilarni koʻradi: foydalilari yordam beradi, keraksizlari chalgʻitadi.",
     hints: [
       "Faqat rangga qaralsa, nechta yangi rezavor toʻgʻri baholanadi?",
       "Qaysi belgi qoʻshilganda yangi oʻrmondagi natija yaxshilanish oʻrniga yomonlashadi?",
@@ -201,6 +223,8 @@ const words: ForestWords = {
     ],
     success:
       "gala oldin koʻrmagan tumanli oʻrmonning 100 ta rezavoridan kamida 88 tasini toʻgʻri baholaydi.",
+    learned:
+      "Ortiqcha oʻrganish — misollarni yodlab, yangisini tushunmaslik; uni soddaroq model va oʻz vaqtida toʻxtash davolaydi.",
     hints: [
       "Yangi rezavorlardagi egri chiziq qaysi paytda tushishdan toʻxtaydi?",
       "Bu yerda nima foydaliroq: uzoqroq oʻrganishmi yoki ertaroq toʻxtashmi?",
@@ -218,6 +242,8 @@ const words: ForestWords = {
     ],
     success:
       "rezavorlar kamida uchta bogʻdan yigʻilgan va gala 100 ta yangi rezavordan kamida 75 tasini toʻgʻri baholaydi.",
+    learned:
+      "Xilma-xil misollar koʻp bir xil misoldan foydaliroq: model faqat maʼlumot yigʻilgan joylarni biladi.",
     hints: [
       "Bitta bogʻdan doira chegarasining qaysi qismi koʻrinadi?",
       "Qaysi bogʻlar bir-biridan uzoqda joylashgan?",
@@ -238,6 +264,8 @@ const words: ForestWords = {
     ],
     success:
       "har bir mox kamida 85 % hollarda toʻgʻri baholanadi, ular orasidagi farq esa 10 foiz punktidan oshmaydi.",
+    learned:
+      "Maʼlumotda biror guruh kam boʻlsa, model unda koʻproq adashadi, shuning uchun aniqlik har bir guruh uchun alohida hisoblanadi.",
     hints: [
       "Hozir tanlanmada qizil moxdan nechta rezavor bor?",
       "Tanlanmani butunlay qizil moxga bersangiz, koʻk mox bilan nima boʻladi?",
@@ -256,6 +284,8 @@ const words: ForestWords = {
       "Keyin jonivorlar daraxt koʻrmagan oʻn ikkita savol beradi. Ehtiyot boʻling: baʼzi kartochkalar bir-biriga oʻxshaydi, lekin maʼnosi boshqa.",
     ],
     success: "daraxt 12 ta yangi savoldan kamida 10 tasini toʻgʻri tushunadi.",
+    learned:
+      "Til modeli yorliqli iboralardan oʻrganadi va niyatni soʻzlardan taniydi, hatto aynan shunday savolni koʻrmagan boʻlsa ham.",
     hints: [
       "Qaysi kartochkalar salomlashadi, qaysilari xayrlashadi, hatto bir xil boshlansa ham?",
       "Kartochkadagi qaysi soʻz uning niyati haqida eng koʻp gapiradi?",

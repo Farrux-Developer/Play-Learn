@@ -15,7 +15,8 @@ remembers, and for at least six features of the site's own, done well rather tha
   island, what the pointer is over, and where each name stands. The scene and the names read the same
   object each frame, so nothing renders again while it turns.
 - Two arrangements, `wide` and `tall`, by the shape of the stage (`TALL_QUERY`).
-- The ring stops under a mouse, while it is dragged, while a name has the focus, and on its own pause
+- The ring slows down under a mouse (it stopped at first; see
+  `2026-12-14-playable-games-design.md`), and stops while it is dragged, while a name has the focus, and on its own pause
   button. Under reduced motion it never turns; choosing works on the still.
 - The names are links to the games, so the page works without scripts.
 
