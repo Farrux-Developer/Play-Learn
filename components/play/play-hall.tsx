@@ -5,6 +5,7 @@ import { type Locale, useTranslations } from "next-intl";
 import {
   type ComponentType,
   type MouseEvent,
+  type ReactNode,
   type SVGProps,
   useEffect,
   useMemo,
@@ -13,7 +14,6 @@ import {
 } from "react";
 import { cardVariants } from "@/components/card";
 import { Chip } from "@/components/chip";
-import { IslandPicture } from "@/components/game/island-picture";
 import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { StatusShape } from "@/components/games/status-shape";
 import { HallLeaders } from "@/components/leaders/hall-leaders";
@@ -25,7 +25,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { isPlainPress, useFlyIn } from "@/hooks/use-fly-in";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { type IslandSlug, islandOrder } from "@/lib/game/islands";
+import type { IslandSlug } from "@/lib/game/islands";
 import { missionStores } from "@/lib/game/stages";
 import {
   hallCounts,
@@ -42,7 +42,13 @@ import { completionsOf, useMissionRecords } from "@/store/mission-store";
 import { usePlayProgress } from "@/store/play-progress-store";
 import { useSecrets } from "@/store/secrets-store";
 
-export type HallGame = { slug: IslandSlug; name: string; href: string };
+export type HallGame = {
+  slug: IslandSlug;
+  name: string;
+  href: string;
+  // The island as the hero draws it on the server (components/game/landmark-picture.tsx).
+  picture: ReactNode;
+};
 
 const keepsakes: Record<IslandSlug, ComponentType<SVGProps<SVGSVGElement>>> = {
   web: KeyRoundIcon,
@@ -100,7 +106,7 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
   const hoveredRef = useRef<IslandSlug | null>(null);
   const cardRef = useRef<HTMLLIElement>(null);
   const flyIn = useFlyIn();
-  const { slug, name, href } = game;
+  const { slug, name, href, picture } = game;
 
   // The camera "flies into" the island of the card: the disc opens from its picture.
   const enter = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -132,11 +138,7 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
         hoveredRef.current = null;
       }}
     >
-      <PreviewScene
-        island={slug}
-        hoveredRef={hoveredRef}
-        picture={<IslandPicture island={slug} />}
-      />
+      <PreviewScene island={slug} hoveredRef={hoveredRef} picture={picture} />
       <div className="flex flex-1 flex-col gap-3 p-5 pt-0 sm:p-7 sm:pt-0">
         <h2 className="text-heading">{name}</h2>
         <p className="flex-1 leading-7 text-muted-foreground">{t(`games.${slug}`)}</p>
@@ -161,13 +163,13 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
   );
 }
 
-// The shared island before its scene: the four islands side by side, pale until their game begins.
-function IslandStill({ parts }: { parts: HallParts }) {
+// The shared island before its scene: the four landmarks side by side, pale until their game begins.
+function IslandStill({ parts, games }: { parts: HallParts; games: readonly HallGame[] }) {
   return (
-    <div className="grid size-full grid-cols-2 gap-2 p-6">
-      {islandOrder.map((slug) => (
-        <div key={slug} className={cn("min-h-0", parts[slug] === "empty" && "opacity-30")}>
-          <IslandPicture island={slug} />
+    <div className="grid size-full grid-cols-2 gap-4 p-6">
+      {games.map(({ slug, picture }) => (
+        <div key={slug} className={cn("min-h-0", parts[slug] === "empty" && "opacity-40")}>
+          {picture}
         </div>
       ))}
     </div>
@@ -197,7 +199,7 @@ export function PlayHall({ games }: { games: readonly HallGame[] }) {
               parts={parts}
               shares={shares}
               hasTree={hasTree}
-              picture={<IslandStill parts={parts} />}
+              picture={<IslandStill parts={parts} games={games} />}
             />
             <p className="mt-2 text-center text-sm text-muted-foreground">{t("turnHint")}</p>
           </div>
