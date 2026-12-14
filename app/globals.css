@@ -596,7 +596,7 @@ html.lenis body {
     animation: drift 24s ease-in-out infinite alternate;
   }
 
-  .marquee-track {
+  .marquee[data-ready] .marquee-track {
     animation: marquee var(--marquee-duration, 40s) linear infinite;
   }
 

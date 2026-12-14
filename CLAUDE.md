@@ -182,7 +182,9 @@ Theme:
   Motion (`components/theme-toggle-motion.tsx`, a lazy chunk that loads after the scene start
   rule) animates the variable inline. Under `prefers-reduced-motion` it jumps. If the chunk fails
   to load the still icon stays (`SceneErrorBoundary`). Its label is `Theme.toggle`, in all three
-  languages.
+  languages. Its click stops CSS transitions for the switch (`lib/theme/pause-transitions.ts`);
+  next-themes' own `disableTransitionOnChange` stays off, because it also ran on every page load and
+  made the browser restyle the whole page twice.
 - The 3D scenes ease one number, the day (0 night to 1 day), toward the class
   (`components/three/atmosphere.tsx`: `useDayRef`, `DayEasing`, `useLook`). Everything the scene
   shows follows it by mutation in the frame: lights (`SceneLights`), the stars and clouds

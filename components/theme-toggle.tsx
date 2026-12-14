@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useThemeMode } from "@/hooks/use-theme-mode";
 import { whenSceneMayStart } from "@/lib/scene-start";
+import { pauseTransitions } from "@/lib/theme/pause-transitions";
 
 function StillIcon() {
   return (
@@ -53,6 +54,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         aria-label={t("toggle")}
         aria-pressed={mode === undefined ? undefined : mode === "dark"}
         onClick={() => {
+          pauseTransitions();
           setTheme(mode === "dark" ? "light" : "dark");
         }}
       >

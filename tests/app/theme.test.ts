@@ -4,6 +4,7 @@ import { layoutNamespaces } from "@/i18n/messages";
 
 const layout = readFileSync("app/[locale]/layout.tsx", "utf8");
 const provider = readFileSync("components/theme-provider.tsx", "utf8");
+const toggle = readFileSync("components/theme-toggle.tsx", "utf8");
 
 describe("the theme provider", () => {
   it("marks <html> with suppressHydrationWarning and the dark class a visitor gets without scripts", () => {
@@ -24,7 +25,13 @@ describe("the theme provider", () => {
     expect(provider).toContain('attribute="class"');
     expect(provider).toContain('defaultTheme="dark"');
     expect(provider).toMatch(/\benableSystem\b/);
-    expect(provider).toMatch(/\bdisableTransitionOnChange\b/);
+  });
+
+  // The library's own pause ran on every page load and restyled the whole page twice; the button
+  // pauses the transitions for the switch itself.
+  it("stops the transitions only when the button switches the theme", () => {
+    expect(provider).not.toMatch(/\bdisableTransitionOnChange\b/);
+    expect(toggle).toMatch(/pauseTransitions\(\);\s*setTheme\(/);
   });
 
   it("hands the Theme messages to the browser on every page", () => {
