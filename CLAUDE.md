@@ -510,7 +510,8 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
 - As text on the dark background, `primary` and `secondary` fall short of the 4.5:1 contrast that
   small text needs. Use them for fills, borders, and large text.
 - Inter (`font-sans`) sets body text and Unbounded (`font-heading`) sets headings; `h1` to `h6`
-  use the heading font by default. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
+  use the heading font by default. Unbounded comes in one static weight, 600 (`app/fonts.ts`): the
+  variable file is 82 KB against 33, and it is preloaded on every page. Both have the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) in their
   `latin` subset (checked in the files Google serves), and both have a `cyrillic` subset, so
   every language's headings are set in Unbounded. A browser test fails if a font without them
   takes their place (`tests/e2e/home.spec.ts`). Headings are sized by fluid `clamp()` tokens:

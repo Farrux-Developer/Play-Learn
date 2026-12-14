@@ -15,7 +15,7 @@ export function ProgressBadge() {
   if (!stats) return <Skeleton className="h-5 w-32" />;
 
   return (
-    <Tooltip content={t("badgeHint")}>
+    <Tooltip content={t("badgeHint")} align="start">
       <p
         // Focusable, so that the tooltip is reached from the keyboard too.
         tabIndex={0}

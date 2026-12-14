@@ -45,12 +45,11 @@ export function ThemeToggle({ className }: { className?: string }) {
   );
 
   return (
-    <Tooltip content={t("hint")}>
+    <Tooltip content={t("hint")} align="end" className={className}>
       <Button
         type="button"
         variant="ghost"
         size="icon-touch"
-        className={className}
         aria-label={t("toggle")}
         aria-pressed={mode === undefined ? undefined : mode === "dark"}
         onClick={() => {

@@ -20,7 +20,7 @@ export function SoundToggle() {
   }, []);
 
   return (
-    <Tooltip content={enabled ? t("on") : t("off")}>
+    <Tooltip content={enabled ? t("on") : t("off")} align="end">
       <Button
         type="button"
         variant="ghost"

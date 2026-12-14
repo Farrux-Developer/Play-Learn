@@ -11,8 +11,15 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", 
 // that Google Fonts serves (docs/superpowers/specs/2026-12-07-soft-visual-language-design.md). So
 // a heading is set in one face in every language, and next/font's metric-matched stand-in may stay:
 // it only fills the moment before the face arrives, and keeps the heading from jumping when it does.
+//
+// One static weight, 600, the headings' own: its two files are 33 KB, where the variable font that
+// holds every weight is 82 KB, and the fonts are preloaded on every page, ahead of its text. With
+// them in place before the first paint no heading swaps and moves. A heading marked bold takes the
+// nearest weight, the same 600 (with a face of 600 the browser does not thicken it either). Two
+// weights would make Google serve the variable file again.
 const unbounded = Unbounded({
   subsets: ["latin", "cyrillic"],
+  weight: "600",
   variable: "--font-unbounded",
   display: "swap",
 });
