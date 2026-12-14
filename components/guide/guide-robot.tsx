@@ -235,7 +235,7 @@ export default function GuideRobot() {
     <aside
       aria-label={t("label")}
       data-testid="guide"
-      className="pointer-events-none fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-row-reverse items-end gap-2 sm:right-auto sm:bottom-4 sm:left-4 sm:flex-row print:hidden"
+      className="pointer-events-none fixed right-2 bottom-2 z-40 flex max-w-[calc(100vw-1rem)] flex-col-reverse items-end gap-1 sm:right-auto sm:bottom-4 sm:left-4 sm:items-start lg:flex-row lg:items-end lg:gap-2 print:hidden"
     >
       <button
         type="button"
@@ -246,11 +246,11 @@ export default function GuideRobot() {
       >
         <GuideFace ref={face} />
       </button>
-      <div role="status" className="pointer-events-auto mb-4 min-w-0 empty:hidden sm:mb-10">
+      <div role="status" className="pointer-events-auto min-w-0 empty:hidden lg:mb-10">
         {line && (
           <div
             className={cn(
-              "flex w-72 max-w-full flex-col gap-2 rounded-tile border bg-popover p-3 text-sm leading-6 text-popover-foreground shadow-lifted",
+              "flex w-60 max-w-full flex-col gap-2 rounded-tile border bg-popover p-3 text-sm leading-6 text-popover-foreground shadow-lifted xl:w-72",
               "tile-lay",
             )}
           >

@@ -53,7 +53,7 @@ export function SceneBox({ picture, scene, status, className, children }: SceneB
         data-testid="world"
         data-scene={isReady ? "ready" : "static"}
         className={cn(
-          "relative aspect-[4/3] max-h-[calc(100svh-5.5rem)] w-full overflow-hidden rounded-tile border bg-linear-to-b from-sky-top to-sky-horizon sm:aspect-[16/10]",
+          "relative mx-auto aspect-[4/3] w-full max-w-[calc(160svh-8.8rem)] overflow-hidden rounded-tile border bg-linear-to-b from-sky-top to-sky-horizon sm:aspect-[16/10]",
           className,
         )}
       >

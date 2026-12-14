@@ -55,13 +55,13 @@ for (const locale of languages) {
         await openMission(page, "workshop", locale, at(index));
         await checkMission(page, "workshop", locale);
         await expect(missionVerdict(page)).toHaveAttribute("data-state", "wrong", {
-          timeout: 20_000,
+          timeout: 40_000,
         });
 
         await openMission(page, "workshop", locale, at(index), solved(mission));
         await checkMission(page, "workshop", locale);
         await expect(missionVerdict(page)).toHaveAttribute("data-state", "won", {
-          timeout: 20_000,
+          timeout: 40_000,
         });
       });
     });

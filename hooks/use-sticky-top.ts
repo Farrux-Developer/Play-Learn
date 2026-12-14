@@ -17,10 +17,11 @@ export function useStickyTop(ref: RefObject<HTMLElement | null>) {
       const top = Math.min(HEADER, window.innerHeight - column.offsetHeight - AIR);
       column.style.top = `${String(top)}px`;
     };
+    // The observer calls once as it starts, after the browser's own layout: measuring here, in the
+    // effect, would make the browser lay out the whole game twice.
     const observer = new ResizeObserver(place);
     observer.observe(column);
     window.addEventListener("resize", place);
-    place();
 
     return () => {
       observer.disconnect();
