@@ -69,7 +69,8 @@ export function GameHost({ island, words, bossName, picture }: GameHostProps) {
   const [verdict, setVerdict] = useState<Verdict>(idle);
   const [progress, setProgress] = useState<{ done: number; total: number }>();
   const [hintsOpen, setHintsOpen] = useState(0);
-  const [hasClock, setClock] = useState(true);
+  // The boss's clock is off until the learner asks for it: a beginner learns better without one.
+  const [hasClock, setClock] = useState(false);
   // Seconds since the stage was mounted, while the boss's clock runs.
   const [elapsed, setElapsed] = useState(0);
   const [announcement, setAnnouncement] = useState("");

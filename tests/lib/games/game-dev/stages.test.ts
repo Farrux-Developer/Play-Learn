@@ -50,16 +50,12 @@ describe("stage 2, friction", () => {
 });
 
 describe("stage 3, frame rate", () => {
-  it("starts with per-frame steps that land at different moments", () => {
+  it("starts with one per-frame step, which lands the robots at different moments", () => {
     const result = runCode(frameRate, frameRate.starter);
     expect(result.error).toBeNull();
-    const kinds = problemsOf(frameRate, result).map((problem) =>
-      problem.kind === "run" ? [problem.rate, problem.outcome.kind] : null,
-    );
-    expect(kinds).toEqual([
-      [30, "late"],
-      [120, "early"],
-    ]);
+    const problems = problemsOf(frameRate, result);
+    expect(problems).not.toEqual([]);
+    expect(problems.every((problem) => problem.kind === "run")).toBe(true);
   });
 
   it("is solved by steps of dt, at every rate", () => {
@@ -87,9 +83,8 @@ describe("the boss, a broken engine", () => {
     expect(problemsOf(boss, runCode(boss, boss.solution))).toEqual([]);
   });
 
-  it("fails with any one of its three fixes left out", () => {
+  it("fails with either of its two fixes left out", () => {
     const fixes = [
-      ["body.vy += GRAVITY * dt", "body.vy -= GRAVITY * dt"],
       ["body.vx - FRICTION)", "body.vx - FRICTION * dt)"],
       ["input.jump || body.onGround", "input.jump && body.onGround"],
     ] as const;

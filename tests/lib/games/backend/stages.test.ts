@@ -42,16 +42,20 @@ describe.each(backendStages.map((stage) => [stage.kind, stage] as const))(
 );
 
 describe("routing", () => {
-  it("sends most requests wrong from the starter, with examples of where they went", () => {
+  it("sends the orders to notFound from the starter, which routes the menu already", () => {
     const problems = problemsOf(routeStage, run(routeStage, routeStage.starter));
-    expect(problems[0]).toEqual({
+    expect(problems[0]).toMatchObject({
       kind: "misrouted",
-      method: "GET",
-      path: "/menu/tea",
       answer: "notFound",
-      expected: "menu",
+      expected: "orders",
     });
-    expect(problems.at(-1)).toEqual({ kind: "more", count: 5 });
+    expect(
+      problems.every(
+        (problem) =>
+          problem.kind === "more" ||
+          (problem.kind === "misrouted" && problem.expected === "orders"),
+      ),
+    ).toBe(true);
   });
 
   it("is not solved by the path alone: POST /menu must not reach the menu", () => {
@@ -108,30 +112,27 @@ describe("the load balancer", () => {
 });
 
 describe("the DDoS wave", () => {
-  const fix = (source: string, ...fixes: ("count" | "second" | "pick")[]) => {
+  const fix = (source: string, ...fixes: ("count" | "pick")[]) => {
     let fixed = source;
     if (fixes.includes("count")) fixed = fixed.replace("return true;", "return count <= LIMIT;");
-    if (fixes.includes("second")) {
-      fixed = fixed.replace(
-        "const key = request.client;",
-        'const key = request.client + " " + second;',
-      );
-    }
     if (fixes.includes("pick")) fixed = fixed.replace("waiting > servers", "waiting < servers");
 
     return fixed;
   };
 
-  it("needs all three fixes: any two of them are not enough", () => {
+  it("needs both fixes: either one alone is not enough", () => {
     const { starter } = ddosStage;
-    expect(solved(ddosStage, fix(starter, "count", "second", "pick"))).toBe(true);
-    expect(solved(ddosStage, fix(starter, "count", "second"))).toBe(false);
-    expect(solved(ddosStage, fix(starter, "count", "pick"))).toBe(false);
-    expect(solved(ddosStage, fix(starter, "second", "pick"))).toBe(false);
+    expect(solved(ddosStage, fix(starter, "count", "pick"))).toBe(true);
+    expect(solved(ddosStage, fix(starter, "count"))).toBe(false);
+    expect(solved(ddosStage, fix(starter, "pick"))).toBe(false);
   });
 
   it("explains a limit that counts the whole run: real users are turned away", () => {
-    const problems = problemsOf(ddosStage, run(ddosStage, fix(ddosStage.starter, "count", "pick")));
+    const wholeRun = ddosStage.solution.replace(
+      'const key = request.client + " " + second;',
+      "const key = request.client;",
+    );
+    const problems = problemsOf(ddosStage, run(ddosStage, wholeRun));
     expect(problems.map((problem) => problem.kind)).toEqual(["users", "usersRejected"]);
   });
 

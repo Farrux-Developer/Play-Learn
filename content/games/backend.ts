@@ -29,8 +29,11 @@ export type BackendStage = {
   timeLimit?: number;
 };
 
+// Each starter is the solution less one line (the boss: less two fixes), with a marker made of
+// code alone, the same in every language, where the line goes: a newcomer adds one line at a time.
 const routeStarter = `function route(request) {
-  if (request.path === "/menu") return "menu";
+  if (request.method === "GET" && request.path.startsWith("/menu")) return "menu";
+  // "/orders" → "orders"
   return "notFound";
 }
 `;
@@ -43,7 +46,9 @@ const routeSolution = `function route(request) {
 `;
 
 const cacheStarter = `function handle(request, cache, db) {
+  // cache.has(...) → return cache.get(...)
   const answer = db.query(request.path);
+  cache.set(request.path, answer);
   return answer;
 }
 `;
@@ -57,7 +62,11 @@ const cacheSolution = `function handle(request, cache, db) {
 `;
 
 const balanceStarter = `function pick(servers, request) {
-  return 0;
+  let best = 0;
+  for (let i = 1; i < servers.length; i++) {
+    // servers[i].waiting ... servers[best].waiting → best = i
+  }
+  return best;
 }
 `;
 
@@ -74,7 +83,7 @@ const ddosStarter = `const LIMIT = 4;
 
 function allow(request, counts) {
   const second = Math.floor(request.time / 1000);
-  const key = request.client;
+  const key = request.client + " " + second;
   const count = (counts.get(key) ?? 0) + 1;
   counts.set(key, count);
   return true;
@@ -115,7 +124,7 @@ export const backendStages: readonly [BackendStage, BackendStage, BackendStage, 
     starter: routeStarter,
     solution: routeSolution,
     goal: {},
-    keyLines: ['request.path.startsWith("/orders")', 'request.method === "GET"'],
+    keyLines: ['request.path.startsWith("/orders")'],
   },
   {
     kind: "cache",
@@ -123,7 +132,7 @@ export const backendStages: readonly [BackendStage, BackendStage, BackendStage, 
     starter: cacheStarter,
     solution: cacheSolution,
     goal: { averageMs: 300 },
-    keyLines: ["cache.set(request.path, answer)", "cache.get(request.path)"],
+    keyLines: ["if (cache.has(request.path)) return cache.get(request.path);"],
   },
   {
     kind: "balance",
@@ -139,7 +148,7 @@ export const backendStages: readonly [BackendStage, BackendStage, BackendStage, 
     starter: ddosStarter,
     solution: ddosSolution,
     goal: { usersServed: 34 },
-    keyLines: ["count <= LIMIT", 'request.client + " " + second'],
-    timeLimit: 180,
+    keyLines: ["count <= LIMIT"],
+    timeLimit: 300,
   },
 ];

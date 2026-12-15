@@ -16,7 +16,7 @@ const backend: GameWords = {
       hints: [
         "Tayyorlama qaysi soʻrovlarni, ular uchun servis boʻla turib, `notFound`ga yuboryapti?",
         "`/orders/12` va `/orders` bir xil boshlanadi. Matn nima bilan boshlanishini qaysi satr metodi tekshiradi?",
-        "`POST /menu` menyuni oʻzgartirmoqchi, bu yerda esa buni hech kim qila olmaydi. Menyu qoidasi yoʻldan tashqari yana nimaga qarashi kerak?",
+        "Menyu qoidasi allaqachon tayyor. Buyurtmalar uchun qoida chiqishi uchun unda nimani oʻzgartirish kerak?",
       ],
     },
     {
@@ -31,8 +31,8 @@ const backend: GameWords = {
         "Har bir javob maʼlumotlar bazasidagi bilan bir xil, oʻrtacha javob esa 300 millisekunddan oshmaydi.",
       hints: [
         "Yurgizish paytida maʼlumotlar bazasiga qarang: u yerda nechta soʻrov kutyapti va ulardan nechtasi bir xil narsani soʻrayapti?",
-        "Bazadan soʻrashdan oldin server nimani tekshirishi mumkin va bazadan kelgan javob bilan nima qilishi kerak?",
-        "Agar hammasi bitta kalit ostida yozilsa, `/menu`dan keyin `/prices/tea` soʻrovi nima oladi? Soʻrovdagi qaysi narsa javoblarni bir-biridan ajratadi?",
+        "Bazadan kelgan javob allaqachon yozib qoʻyilyapti. Server bazadan soʻrashdan oldin nimani tekshirishi kerak?",
+        "`Map`ning qaysi metodi kalit ostida yozuv bor-yoʻqligini aytadi va qaysi biri uni oʻqiydi?",
       ],
     },
     {
@@ -56,13 +56,13 @@ const backend: GameWords = {
       goal: "Foydalanuvchilar botlar toʻlqinidan oʻtishi uchun cheklovchi va balansirovkachini tuzating.",
       beats: [
         "DDoS toʻlqini yaqinlashmoqda: ikkita bot serverni har qanday odamnikidan bir necha baravar koʻp soʻrovlar bilan bosib ketmoqda. Serverlar botlarning soʻrovlari bilan toʻladi, haqiqiy foydalanuvchilar esa yoʻqoladi.",
-        "Tezlik cheklovi har bir manzildan soniyasiga bir nechta soʻrovnigina oʻtkazadi, qolganlarini 429 kodi bilan rad etadi. Xatolar uchta: ikkitasi `allow`da, bittasi `pick`da. Sizda uch daqiqa bor.",
+        "Tezlik cheklovi har bir manzildan soniyasiga bir nechta soʻrovnigina oʻtkazadi, qolganlarini 429 kodi bilan rad etadi. Xatolar ikkita: bittasi `allow`da, bittasi `pick`da.",
       ],
       success:
         "Vaqt tugashidan oldin, botlarga qaramay, foydalanuvchilarning 36 ta soʻrovidan kamida 34 tasiga xizmat koʻrsatildi.",
       hints: [
         "`allow` soʻrovlarni sanaydi, lekin u qaytaradigan narsa shu hisobga umuman bogʻliqmi?",
-        "Cheklov soniyaga hisoblanadi. `second` oʻzgaruvchisi hisoblanyapti, lekin biror joyda ishlatilyaptimi? Hisobi hech qachon qaytadan boshlanmaydigan foydalanuvchiga nima boʻladi?",
+        "`LIMIT` — bitta manzildan soniyasiga nechta soʻrov oʻtishi mumkinligi. Hisobni u bilan qanday taqqoslash mumkin?",
         "`pick`da taqqoslash qaysi server gʻolib boʻlishini hal qiladi. U eng kam soʻrov kutayotgan serverni tanlayaptimi yoki eng koʻpini?",
       ],
     },

@@ -58,7 +58,8 @@ export const aiStages: readonly [NeuronStage, TrainStage, TrainStage, TrainStage
   {
     kind: "neuron",
     fruit: orchard,
-    starter: { colour: 0, softness: 1, bias: 0 },
+    // Softness and bias start where they belong: a newcomer finds one weight, the colour's.
+    starter: { colour: 0, softness: 1, bias: -0.2 },
     solution: { colour: 2, softness: 1, bias: -0.2 },
     keyLines: ["2", "-0.2"],
   },

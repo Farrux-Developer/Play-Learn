@@ -95,7 +95,7 @@ for (const locale of languages) {
 
     await page.getByRole("button", { name: words[locale].Game.host.toBoss }).click();
     await expect(stageRoot(page)).toHaveAttribute("data-stage", "4");
-    await expect(page.getByTestId("game-clock")).toBeVisible();
+    await expect(page.getByTestId("game-clock")).toHaveCount(0);
     await expectRefused(page, locale);
     await slide(
       page,

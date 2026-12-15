@@ -73,7 +73,7 @@ for (const locale of languages) {
       const number = index + 1;
       await expect(stageRoot(page)).toHaveAttribute("data-stage", String(number));
       if (stage.timeLimit) {
-        await expect(page.getByTestId("game-clock")).toBeVisible();
+        await expect(page.getByTestId("game-clock")).toHaveCount(0);
       }
       await expect(editor(page)).toHaveValue(stage.starter);
       await expectRefused(page, locale);

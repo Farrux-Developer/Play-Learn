@@ -104,10 +104,12 @@ const course: Course = {
   goal: { platform: 1, left: 12.5, right: 13.5 },
 };
 
+// The starter moves by a sixtieth of a speed in one line only: a newcomer fixes that line, after
+// the two that already show how.
 const moveStarter = `function move(body, dt) {
   body.vy -= 9.8 / 60;
-  body.x += body.vx / 60;
-  body.y += body.vy / 60;
+  body.x += body.vx * dt;
+  body.y += body.vy * dt;
 }
 `;
 
@@ -132,7 +134,7 @@ function update(body, input, dt) {
   if (input.jump || body.onGround) {
     body.vy = JUMP;
   }
-  body.vy += GRAVITY * dt;
+  body.vy -= GRAVITY * dt;
   body.x += body.vx * dt;
   body.y += body.vy * dt;
 }
@@ -185,7 +187,7 @@ export const physicsStages: readonly [TuneStage, TuneStage, CodeStage, CodeStage
     rates: [30, 60, 120],
     starter: moveStarter,
     solution: moveSolution,
-    keyLines: ["body.x += body.vx * dt", "body.vy -= 9.8 * dt"],
+    keyLines: ["body.vy -= 9.8 * dt"],
   },
   {
     kind: "code",
@@ -195,7 +197,7 @@ export const physicsStages: readonly [TuneStage, TuneStage, CodeStage, CodeStage
     rates: [60],
     starter: engineStarter,
     solution: engineSolution,
-    keyLines: ["body.vy -= GRAVITY * dt", "body.vx - FRICTION * dt", "input.jump && body.onGround"],
-    timeLimit: 180,
+    keyLines: ["body.vx - FRICTION * dt", "input.jump && body.onGround"],
+    timeLimit: 300,
   },
 ];

@@ -1146,7 +1146,7 @@ html[data-preload="leaving"] .preloader {
     );
 }
 
-/* The headline: as large as its column lets "профессия." stand whole, never hyphenated. */
+/* The headline: as large as its column lets its longest word stand whole, never hyphenated. */
 .hero-headline {
   font-size: clamp(2.4rem, 3.4vw + 0.6rem, 4.5rem);
   line-height: 1.02;

@@ -79,7 +79,8 @@ for (const locale of languages) {
     for (const [index, stage] of physicsStages.entries()) {
       const number = index + 1;
       await expect(stageRoot(page)).toHaveAttribute("data-stage", String(number));
-      await expect(page.getByTestId("game-clock")).toHaveCount(number === 4 ? 1 : 0);
+      // The boss's clock is off until asked for.
+      await expect(page.getByTestId("game-clock")).toHaveCount(0);
       await expectRefused(page, locale);
       if (stage.kind === "tune") {
         for (const knob of stage.knobs) {

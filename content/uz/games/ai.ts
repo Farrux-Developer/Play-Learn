@@ -5,7 +5,7 @@ const ai: GameWords = {
   stages: [
     {
       title: "Qoʻlda sozlangan neyron",
-      goal: "Uy hayvoningiz neyronining uchta vaznini har bir mevani toʻgʻri baholaydigan qilib sozlang.",
+      goal: "Uy hayvoni har bir mevani toʻgʻri baholashi uchun rang vaznini top: qolgan ikkitasi allaqachon joyida.",
       beats: [
         "Uy hayvoningiz bilan tanishing. U qaysi mevalar pishganini bilmoqchi, miyasi esa bitta neyron: kichkina kalkulyator. U koʻrgan narsalarini vaznlarga koʻpaytiradi, siljish bilan qoʻshadi va yigʻindi noldan katta boʻlsa “pishgan” deydi.",
         "Uy hayvoni ikki narsani koʻradi: rangni (yashildan qizilgacha) va yumshoqlikni (qattiqdan yumshoqqacha). Katta vazn “bu juda muhim” degani, manfiy vazn esa “bu pishganlikka qarshi” degani.",

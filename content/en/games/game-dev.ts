@@ -46,21 +46,21 @@ const gameDev: GameWords = {
         "At 30, 60 and 120 frames a second the robot lands on the far platform at the same moment, give or take 0.15 seconds.",
       hints: [
         "Which robot lands first, and which one last? What is different between them?",
-        "How far does the robot move in one second at 30 frames a second, if every frame it moves `body.vx / 60`?",
+        "Two lines already multiply by `dt`. Which line still divides by 60, and what happens to it at 30 frames a second?",
         "`dt` is the time of one frame. What do you get when you multiply a speed in metres a second by a time in seconds?",
       ],
     },
     {
       title: "Broken Engine",
-      goal: "Fix the three bugs in `update` so that the robot jumps the gap and stops on the flag.",
+      goal: "Fix the two bugs in `update` so that the robot jumps the gap and stops on the flag.",
       beats: [
         "This is a whole engine in a few lines: `update` runs every frame, reads the buttons in `input` and changes the robot’s speeds and position. The robot runs, jumps at the first line, lands, lets go at the second and must come to rest on the flag.",
-        "Three bugs broke it: one in gravity, one in friction and one in the jump. Run the robot, watch what goes wrong and fix one bug at a time. You have three minutes.",
+        "Two bugs broke it: one in friction and one in the jump. Run the robot, watch what goes wrong and fix one bug at a time.",
       ],
       success: "The robot jumps the gap, lands, lets go at the line and comes to rest on the flag.",
       hints: [
-        "The robot rises from the very first frame and never comes down. Which way does gravity pull, and which way does the code push?",
-        "Once gravity is right, the robot keeps bouncing. When should it jump: when the button is pressed, when it stands on the ground, or only when both are true?",
+        "The robot bounces again and again, though no one pressed the button. Which condition starts a jump?",
+        "When should it jump: when the button is pressed, when it stands on the ground, or only when both are true?",
         "After the landing the robot stops almost at once. Remember the last stage: how much speed should friction take away in one frame?",
       ],
     },

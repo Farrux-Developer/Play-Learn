@@ -122,7 +122,7 @@ describe("the stages of Physics Lab", () => {
       null,
       null,
       undefined,
-      180,
+      300,
     ]);
   });
 });

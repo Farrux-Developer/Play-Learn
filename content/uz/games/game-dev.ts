@@ -46,22 +46,22 @@ const gameDev: GameWords = {
         "Soniyasiga 30, 60 va 120 kadrda robot uzoqdagi platformaga bir xil paytda, koʻpi bilan 0,15 soniya farq bilan qoʻnadi.",
       hints: [
         "Qaysi robot birinchi, qaysi biri oxirgi boʻlib qoʻnadi? Ular nimasi bilan farq qiladi?",
-        "Agar robot har kadrda `body.vx / 60` ga siljisa, soniyasiga 30 kadrda u bir soniyada qancha uzoqqa boradi?",
+        "Ikki qator allaqachon `dt` ga koʻpaytiryapti. Qaysi qator hali ham 60 ga boʻlyapti va soniyasiga 30 kadrda unga nima boʻladi?",
         "`dt` — bitta kadrning vaqti. Metr/soniyadagi tezlikni soniyadagi vaqtga koʻpaytirsangiz, nima hosil boʻladi?",
       ],
     },
     {
       title: "Buzilgan dvijok",
-      goal: "Robot jarlikdan sakrab oʻtib, bayroq yonida toʻxtashi uchun `update` dagi uchta xatoni tuzating.",
+      goal: "Robot jarlikdan sakrab oʻtib, bayroq yonida toʻxtashi uchun `update` dagi ikkita xatoni tuzating.",
       beats: [
         "Bu bir necha qatorli dvijok: `update` har kadrda chaqiriladi, `input` dan tugmalarni oʻqiydi va robotning tezliklari hamda joylashuvini oʻzgartiradi. Robot yuguradi, birinchi chiziqda sakraydi, qoʻnadi, ikkinchisida yugurishni qoʻyib yuboradi va bayroq yonida toʻxtashi kerak.",
-        "Uni uchta xato buzgan: gravitatsiyada, ishqalanishda va sakrashda. Robotni ishga tushiring, nima notoʻgʻri ketayotganini kuzating va xatolarni bittadan tuzating. Sizda uch daqiqa bor.",
+        "Uni ikkita xato buzgan: ishqalanishda va sakrashda. Robotni ishga tushiring, nima notoʻgʻri ketayotganini kuzating va xatolarni bittadan tuzating.",
       ],
       success:
         "Robot jarlikdan sakrab oʻtadi, qoʻnadi, chiziqda yugurishni qoʻyib yuboradi va bayroq yonida toʻxtaydi.",
       hints: [
-        "Robot birinchi kadrdanoq koʻtariladi va boshqa tushmaydi. Gravitatsiya qayoqqa tortadi, kod esa qayoqqa itaradi?",
-        "Gravitatsiya tuzatilgach, robot toʻxtovsiz sakrayveradi. U qachon sakrashi kerak: tugma bosilganda, yerda turganda yoki faqat ikkalasi ham toʻgʻri boʻlganda?",
+        "Robot hech kim tugmani bosmasa ham qayta-qayta sakrayveradi. Sakrashni qaysi shart boshlaydi?",
+        "U qachon sakrashi kerak: tugma bosilganda, yerda turganda yoki faqat ikkalasi ham toʻgʻri boʻlganda?",
         "Qoʻngandan keyin robot deyarli darhol toʻxtaydi. Oldingi bosqichni eslang: ishqalanish bitta kadrda qancha tezlikni olib qoʻyishi kerak?",
       ],
     },

@@ -16,7 +16,7 @@ const backend: GameWords = {
       hints: [
         "Which requests does the starter send to `notFound` although a service exists for them?",
         "`/orders/12` and `/orders` start the same way. Which string method checks how a text begins?",
-        "`POST /menu` tries to change the menu, which no one may do here. What besides the path must the menu’s rule look at?",
+        "The menu’s rule is already there. What would you change in it to make a rule for the orders?",
       ],
     },
     {
@@ -31,8 +31,8 @@ const backend: GameWords = {
         "Every answer is the one the database holds, and the average answer takes 300 milliseconds or less.",
       hints: [
         "Watch the database in the run: how many requests wait there, and how many of them ask for the same thing?",
-        "Before asking the database, what could the server check first, and what should it do with an answer that did come from the database?",
-        "If everything is written under one key, what does a request for `/prices/tea` get after one for `/menu`? What in the request tells the answers apart?",
+        "The answer from the database is already written down. What should the server check before asking the database?",
+        "Which `Map` method tells whether something is written under a key, and which one reads it?",
       ],
     },
     {
@@ -55,13 +55,13 @@ const backend: GameWords = {
       goal: "Fix the limit and the balancer so that the users get through the bots’ wave.",
       beats: [
         "A DDoS wave is coming: two bots flood the server with requests, many times more than any person sends. The servers fill up with the bots’ requests, and the real users are dropped.",
-        "A rate limit lets each address send only so many requests a second and turns the rest away with code 429. There are three bugs: two in `allow` and one in `pick`. You have three minutes.",
+        "A rate limit lets each address send only so many requests a second and turns the rest away with code 429. There are two bugs: one in `allow` and one in `pick`.",
       ],
       success:
         "At least 34 of the 36 users’ requests are served before the time is up, the bots notwithstanding.",
       hints: [
         "`allow` counts the requests, but does what it returns depend on the count at all?",
-        "The limit is per second. The variable `second` is computed: is it used anywhere? What happens to a user whose count never starts again?",
+        "`LIMIT` is how many requests a second one address may send. How do you compare the count with it?",
         "In `pick`, the comparison decides which server wins. Does it choose the server with the fewest waiting requests, or the most?",
       ],
     },

@@ -5,7 +5,7 @@ const ai: GameWords = {
   stages: [
     {
       title: "A neuron by hand",
-      goal: "Set the three weights of the pet’s neuron so that it judges every fruit right.",
+      goal: "Find the colour’s weight so that the pet judges every fruit right: the other two are already set.",
       beats: [
         "Meet your pet. It wants to know which fruit are ripe, and its brain is one neuron: a tiny calculator that multiplies each thing it sees by a weight, adds them up with a bias and says “ripe” when the sum is above zero.",
         "The pet sees two things: the colour (from green to red) and the softness (from hard to soft). A big weight means “this matters a lot”; a negative weight means “this speaks against ripe”.",

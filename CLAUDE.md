@@ -439,8 +439,10 @@ evaluate, hint }`. A game mounts its own React root into the element the host gi
   first not won), the HUD (`game-hud.tsx`: stages, crown on the boss, the boss's clock, the
   progress bar), Check and its verdict, the hints (`HintLadder`,
   `components/challenge/hint-ladder.tsx`, shared with the worlds) and the facts. The boss's clock
-  is announced at 60, 30 and 10 seconds, starts the stage over when it runs out, and can be
-  switched off ("No time limit"); the win counts the same.
+  is off until the learner switches it on (unticks "No time limit"); then it is announced at 60,
+  30 and 10 seconds and starts the stage over when it runs out. The win counts the same. Each code
+  stage's starter is its solution less one line (the bosses: less two fixes), so a newcomer writes
+  one line at a time.
 - A stage won is `winGameLevel(quest-<island>-<n>)`, the boss being 4 (`BOSS_LEVEL`,
   `lib/game/ids.ts`); winning it again records nothing new. Every hint is free (`HINT_COUNT`,
   `lib/games/hints.ts`, is all that is left of their rules). The boss earns an island's crown
