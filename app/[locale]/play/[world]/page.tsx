@@ -13,6 +13,7 @@ import { MapLevelState } from "@/components/world/level-states";
 import { worldsIn } from "@/content/worlds";
 import { routing } from "@/i18n/routing";
 import { pageAlternates } from "@/lib/alternates";
+import { realmOf } from "@/lib/realms";
 import { cn } from "@/lib/utils";
 import { PLAY_PATH, findWorld, levelPath, worldDirection, worldPath } from "@/lib/worlds";
 
@@ -54,7 +55,7 @@ export default async function WorldPage({ params }: PageProps<"/[locale]/play/[w
   const last = world.levels.length - 1;
 
   return (
-    <PageShell className={directionLook(direction).dir}>
+    <PageShell realm={realmOf(direction)} className={directionLook(direction).dir}>
       <PageHeader folio={t("folio.world")}>
         <Breadcrumbs items={[{ label: t("folio.hub"), href: PLAY_PATH }, { label: world.title }]} />
         <PageTitle>{world.title}</PageTitle>

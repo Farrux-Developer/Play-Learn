@@ -15,7 +15,7 @@ function TheoryTable({ className, ...props }: ComponentProps<"table">) {
 
   return (
     <div
-      className="my-6 overflow-x-auto rounded-tile border shadow-clay"
+      className="my-6 overflow-x-auto rounded-tile border shadow-glass"
       tabIndex={0}
       role="group"
       aria-label={t("table")}

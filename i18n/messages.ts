@@ -7,10 +7,12 @@ import type { Messages } from "next-intl";
 // of the lesson page and of the game are most of all there is, so each of those pages adds its
 // own (components/page-messages.tsx), and no other page carries them.
 export const layoutNamespaces = [
+  "Guide",
   "LocaleSwitcher",
   "RouteError",
   "Sync",
   "Theme",
+  "Tour",
   "Tracks",
 ] as const satisfies readonly (keyof Messages)[];
 

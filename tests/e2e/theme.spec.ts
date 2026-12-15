@@ -24,38 +24,38 @@ test("every page sets its theme in a script that comes before its first element"
   expect(late).toEqual([]);
 });
 
-test("a page without a saved theme starts light, as its HTML says", async ({ request }) => {
+test("a page without a saved theme starts at night, as its HTML says", async ({ request }) => {
   const source = await (await request.get("/uz")).text();
 
-  expect(/<html[^>]*class="[^"]*\bdark\b/.exec(source)).toBeNull();
+  expect(/<html[^>]*class="[^"]*\bdark\b/.exec(source)).not.toBeNull();
 });
 
-test("starts in the light theme, with nothing saved", async ({ page }) => {
+test("starts in the night theme, with nothing saved", async ({ page }) => {
   await page.goto(ru("/"));
 
-  await expect(html(page)).toHaveClass(/\blight\b/);
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(html(page)).toHaveClass(/\bdark\b/);
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   expect(await savedTheme(page)).toBeNull();
 });
 
-test("the button switches to night and back, and the choice survives a reload", async ({
+test("the button switches to the dawn and back, and the choice survives a reload", async ({
   page,
 }) => {
   await page.goto(ru("/"));
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
-
-  await toggle(page).click();
-  await expect(html(page)).toHaveClass(/\bdark\b/);
-  await expect(html(page)).not.toHaveClass(/\blight\b/);
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
-  expect(await savedTheme(page)).toBe("dark");
-
-  await page.reload();
-  await expect(html(page)).toHaveClass(/\bdark\b/);
   await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
 
   await toggle(page).click();
   await expect(html(page)).toHaveClass(/\blight\b/);
+  await expect(html(page)).not.toHaveClass(/\bdark\b/);
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  expect(await savedTheme(page)).toBe("light");
+
+  await page.reload();
+  await expect(html(page)).toHaveClass(/\blight\b/);
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+
+  await toggle(page).click();
+  await expect(html(page)).toHaveClass(/\bdark\b/);
 });
 
 test("the saved theme is on the page before any script has run", async ({ page }) => {
@@ -101,15 +101,22 @@ test("the button is named in each language", async ({ page }) => {
 
 test("the keyboard switches it", async ({ page }) => {
   await page.goto(ru("/"));
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
 
   await toggle(page).focus();
   await page.keyboard.press("Space");
-  await expect(html(page)).toHaveClass(/\bdark\b/);
+  await expect(html(page)).toHaveClass(/\blight\b/);
 
   await page.keyboard.press("Enter");
-  await expect(html(page)).toHaveClass(/\blight\b/);
+  await expect(html(page)).toHaveClass(/\bdark\b/);
 });
+
+// The tests of the icon's turn go from the sun to the moon, so they start in the day, saved.
+const startInTheDay = (page: Page) =>
+  page.addInitScript(() => {
+    if (!sessionStorage.getItem("started")) localStorage.setItem("theme", "light");
+    sessionStorage.setItem("started", "1");
+  });
 
 // One sample per frame of the icon's variable, with the theme the page was in at that frame.
 const sampleIcon = (page: Page) =>
@@ -151,6 +158,7 @@ async function waitForAnimatedIcon(page: Page) {
 test("the icon turns into the moon: its variable moves through the values between", async ({
   page,
 }) => {
+  await startInTheDay(page);
   await page.goto(ru("/"));
   await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await waitForAnimatedIcon(page);
@@ -169,6 +177,7 @@ test.describe("with reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
 
   test("the icon is at its end state at once", async ({ page }) => {
+    await startInTheDay(page);
     await page.goto(ru("/"));
     await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
     await waitForAnimatedIcon(page);
@@ -193,7 +202,7 @@ test("the button is 44 px and inside the header", async ({ page }) => {
 // the page around it carries on: a failed chunk must not take the page to its error screen.
 test("the button still works when the animation's scripts cannot load", async ({ page }) => {
   await page.goto(ru("/tracks"));
-  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   let blocked = 0;
   await page.route("**/*.js", (route) => {
     blocked += 1;

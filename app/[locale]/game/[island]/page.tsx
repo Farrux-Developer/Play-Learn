@@ -11,6 +11,7 @@ import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
 import { cityWordsIn, gameWordsIn } from "@/content/games";
 import { islandNamespaces } from "@/i18n/messages";
+import { realmOf } from "@/lib/realms";
 import { pageAlternates } from "@/lib/alternates";
 import { gameIslands, gamePath, hasGame, isHosted } from "@/lib/games/islands";
 
@@ -55,7 +56,7 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
   const tHeader = await getTranslations("Header");
 
   return (
-    <PageShell>
+    <PageShell realm={realmOf(island)}>
       <PageHeader folio={tHeader("learn")}>
         <Breadcrumbs
           items={[

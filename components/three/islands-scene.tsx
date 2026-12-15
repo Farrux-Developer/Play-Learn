@@ -2,7 +2,14 @@
 
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { PerspectiveCamera } from "three";
 import { DayEasing, useDayRef } from "@/components/three/atmosphere";
 import { HeroRete, ShadowDiscs } from "@/components/three/hero-rete";
@@ -45,6 +52,13 @@ export type IslandsSceneProps = {
   onFail: () => void;
   // The island whose name a fine pointer rests on: it turns quickly and its trim brightens.
   hoveredRef?: RefObject<LandmarkId | null>;
+  // The arrangement to draw, whatever the viewport's shape; else the one GRID_QUERY calls for.
+  arrangement?: Arrangement;
+  // More of the scene: dust, stars, anything that only decorates.
+  children?: ReactNode;
+  // The rings the islands stand on and the soft shadows under them: right over a light page; over
+  // a painted night sky the islands float free, and the rings would only hang askew between them.
+  withGround?: boolean;
 };
 
 // Counts the seconds of motion that everything in the scene follows. It starts once the canvas has
@@ -154,9 +168,11 @@ function World({
   clockRef,
   dayRef,
   hoveredRef,
+  withGround,
 }: {
   arrangement: Arrangement;
   built: number;
+  withGround: boolean;
   clockRef: RefObject<HeroClock>;
   dayRef: RefObject<number>;
   hoveredRef: RefObject<LandmarkId | null>;
@@ -167,10 +183,11 @@ function World({
   return (
     <SceneKit dayRef={dayRef}>
       <HeroLights dayRef={dayRef} />
-      {retes.map((rete, index) => (
-        <HeroRete key={`${arrangement}-${String(index)}`} rete={rete} clockRef={clockRef} />
-      ))}
-      <ShadowDiscs arrangement={arrangement} dayRef={dayRef} />
+      {withGround &&
+        retes.map((rete, index) => (
+          <HeroRete key={`${arrangement}-${String(index)}`} rete={rete} clockRef={clockRef} />
+        ))}
+      {withGround && <ShadowDiscs arrangement={arrangement} dayRef={dayRef} />}
       {slots.map((slot) => (
         <Island key={slot.id} slot={slot} clockRef={clockRef} hoveredRef={hoveredRef} />
       ))}
@@ -209,12 +226,16 @@ export function IslandsScene({
   onReady,
   onFail,
   hoveredRef = nobody,
+  arrangement: chosen,
+  children,
+  withGround = true,
 }: IslandsSceneProps) {
   const clockRef = useRef<HeroClock>({ seconds: 0, step: 0 });
   const dayRef = useDayRef();
   const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
   // The same question the CSS asks to show the grid's still and names.
-  const arrangement: Arrangement = useMediaQuery(GRID_QUERY) ? "grid" : "arc";
+  const isNarrow = useMediaQuery(GRID_QUERY);
+  const arrangement: Arrangement = chosen ?? (isNarrow ? "grid" : "arc");
   const built = useBuiltIslands();
   const [maxDpr, setMaxDpr] = useState<number>(DPR.max);
   const lowerResolution = () => {
@@ -257,7 +278,9 @@ export function IslandsScene({
           clockRef={clockRef}
           dayRef={dayRef}
           hoveredRef={hoveredRef}
+          withGround={withGround}
         />
+        {children}
         <Lifecycle isComplete={built >= ISLANDS} onReady={onReady} onFail={onFail} />
         {/* Mounted only while rendering every frame, and only once the islands are built and on
             screen, so that neither a pause nor the frames that build them count as slow. */}

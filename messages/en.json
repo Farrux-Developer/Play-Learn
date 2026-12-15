@@ -20,16 +20,51 @@
     }
   },
   "Hero": {
-    "start": "Start learning",
-    "islands": "Floating islands of the learning directions: {titles}",
+    "start": "Start the journey",
     "directions": {
       "web": "Web development",
       "ai": "AI engineering",
       "backend": "Backend",
       "gameDev": "Game development"
     },
-    "subtitle": "Learn an IT craft by playing.",
-    "more": "Four directions, in your language."
+    "subtitle": "Learn IT by playing: write real code and watch a world come alive.",
+    "headline": "Four worlds. <accent>One craft.</accent>",
+    "choose": "Try the code",
+    "scene": "Four island worlds turn slowly on a golden ring: the Firuza dome, the observatory, the caravanserai and the workshop.",
+    "worlds": {
+      "folio": "Worlds",
+      "title": "Choose your world",
+      "enter": "Enter the world",
+      "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+      "game": "Game: {name}"
+    },
+    "sandbox": {
+      "folio": "Code",
+      "title": "Try it right here",
+      "hint": "Change the text or a colour: the result is on the right.",
+      "code": "Code",
+      "result": "Result",
+      "greeting": "Hello, world!"
+    }
+  },
+  "Realms": {
+    "web": {
+      "place": "Sky Citadel",
+      "mood": "A floating glass city at dawn. You build its streets from HTML, CSS and JavaScript."
+    },
+    "ai": {
+      "place": "Neural Grove",
+      "mood": "A misty forest whose trees are neural networks, their nodes lighting up as the model learns."
+    },
+    "backend": {
+      "place": "Deep Forge",
+      "mood": "A cavern underground: server furnaces, steam, copper and emerald. What every site stands on is forged here."
+    },
+    "game": {
+      "place": "Pixel Frontier",
+      "mood": "A canyon at sunset among the ruins of old arcades. Here you write the laws of physics."
+    },
+    "label": "World"
   },
   "Sync": {
     "title": "Progress sync",
@@ -1417,5 +1452,149 @@
       "physicsFixed": "In this game the level sets the physics: gravity {gravity}, jump {jump}.",
       "physicsNote": "The world is computed 60 times a second, so physics is the same on every device."
     }
+  },
+  "Guide": {
+    "label": "Guide",
+    "ask": "Ask Lantern",
+    "call": "Call Lantern",
+    "close": "Close",
+    "more": "More",
+    "hide": "Hide me",
+    "seed": "A hidden seed",
+    "hello": {
+      "morning": "Good morning! I am Lantern. Press me if you need a hint.",
+      "day": "Good afternoon! I am Lantern. Press me if you need a hint.",
+      "evening": "Good evening! I am Lantern. Press me if you need a hint.",
+      "night": "Can’t sleep? I am Lantern, and I glow all night. Press me if you need a hint."
+    },
+    "news": {
+      "won": "You did it! Your island in the hall has a little more life now.",
+      "boss": "The boss is beaten! Look into the hall: a new building stands there.",
+      "wrong": "Almost. Press me and I will ask you a question that helps.",
+      "seed": "You found a seed! There are five, each hidden on a different page.",
+      "allSeeds": "All five seeds! A golden tree has grown in the middle of your island in the hall.",
+      "konami": "The old code still works! A festival of lanterns: a whole day in ten seconds.",
+      "knocks": "Knock, knock! The secret of the logo: its four shapes are the four games. And five seeds are hidden on the site.",
+      "tour": "Sit back, I will show you everything!"
+    },
+    "tips": {
+      "home": {
+        "one": "Press any island: it stops and tells you what it teaches.",
+        "two": "The light on the islands is the light outside your window: rosy in the morning, golden in the evening.",
+        "three": "Short of time? The “60 seconds” button at the top shows every game by itself."
+      },
+      "hall": {
+        "one": "All four games start from zero. Not sure which to take first? Try the city.",
+        "two": "You can turn the island below with the mouse. Every mission adds something to it.",
+        "three": "Play in any order and stop halfway if you like: everything is saved."
+      },
+      "lab": {
+        "one": "Run with W A S D, jump with the space bar, turn the camera with the mouse.",
+        "two": "Hold the space bar for a longer jump.",
+        "three": "Too slow? The settings have a low quality."
+      },
+      "web": {
+        "one": "Every tag you write turns into a building.",
+        "two": "The checklist under the editor ticks what is already right.",
+        "three": "Turn the city with the mouse to see it from every side."
+      },
+      "ai": {
+        "one": "A neural network learns from examples. Bad examples make a bad pupil.",
+        "two": "Open “Code under the hood”: it is exactly what your sliders do.",
+        "three": "Did the network get it wrong? Look for what its examples were missing."
+      },
+      "backend": {
+        "one": "A parcel is a request, and the warehouse is a server.",
+        "two": "If the queue keeps growing, look for the slowest place.",
+        "three": "Open “Code under the hood” to see real server code."
+      },
+      "game-dev": {
+        "one": "Change one number at a time, and you will see what it does.",
+        "two": "The Debug button shows the bodies’ edges and the path of the jump.",
+        "three": "You feel a good jump with your hands: play it yourself, without the bot."
+      },
+      "worlds": {
+        "one": "Listen to the mentor first, then solve: everything you need is there.",
+        "two": "Hints are free. Open them without a second thought.",
+        "three": "The lesson linked under the task explains the same thing in more detail."
+      },
+      "lessons": {
+        "one": "A lesson is the reference for the games. Read a piece, then try it in a game.",
+        "two": "The code of the tasks is checked right in the browser. Nothing can break.",
+        "three": "Progress is kept in this browser. You need an email only to go on with another device."
+      }
+    }
+  },
+  "Tour": {
+    "open": "60 seconds",
+    "openLabel": "60 seconds: the site at a glance",
+    "pause": "Pause the show",
+    "resume": "Go on with the show",
+    "next": "Next",
+    "close": "Close the show",
+    "slides": {
+      "carousel": {
+        "kicker": "Play-Learn",
+        "title": "IT you learn by playing",
+        "text": "Four directions, four islands. Their light changes with the time of day outside your window."
+      },
+      "web": {
+        "kicker": "Web development",
+        "title": "A city made of code",
+        "text": "A tag puts up a building, CSS paints it and lines up the street, JavaScript lights the lamps."
+      },
+      "ai": {
+        "kicker": "AI engineering",
+        "title": "Neuro-Forest",
+        "text": "A real neural network learns right in the browser, and the creatures try it out on the berries."
+      },
+      "backend": {
+        "kicker": "Backend",
+        "title": "Warehouse-Server",
+        "text": "Parcels are requests. Routes, a cache and a load balancer get through Black Friday."
+      },
+      "game-dev": {
+        "kicker": "Game development",
+        "title": "World Workshop",
+        "text": "Gravity, the jump and collisions run on your code, and at the end your own game has a link."
+      },
+      "island": {
+        "kicker": "The shared island",
+        "title": "Progress you can see",
+        "text": "Every mission adds a tree, a house or a lamp. Four games build a whole town."
+      }
+    },
+    "end": {
+      "title": "Now it is your turn",
+      "text": "Nothing to install, no account to make. The first mission takes a couple of minutes.",
+      "play": "Choose a game",
+      "again": "Show it again"
+    }
+  },
+  "Leaders": {
+    "title": "The game’s board",
+    "hallTitle": "Who got furthest",
+    "lead": "More missions done stands higher; among equals, less time played. No account, only a nickname.",
+    "choose": "Choose a game",
+    "place": "Place",
+    "name": "Nickname",
+    "missions": "Missions",
+    "time": "Time",
+    "of": "{done, number} of {total, number}",
+    "minutes": "{minutes, number} min",
+    "moment": "< 1 min",
+    "you": "that’s you",
+    "empty": "Nobody is here yet. Take the first line!",
+    "local": "The shared board is not connected on this site yet, so this shows only the result of this browser.",
+    "failed": "The board is not answering right now. Your progress in the game is still saved.",
+    "retry": "Try again",
+    "playFirst": "Finish the first mission, and you can put your nickname here.",
+    "nameLabel": "Your nickname",
+    "join": "Join the board",
+    "rename": "Save the nickname",
+    "leave": "Remove me",
+    "badName": "A nickname has 2 to 16 characters: letters, digits, spaces, hyphens. No rude words.",
+    "joined": "Done, {name}! From now on the board updates by itself.",
+    "left": "You are no longer on the board."
   }
 }

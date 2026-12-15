@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { islandColors, neutrals, palette, sky } from "@/lib/design-tokens";
-import { parseColor, themeTokens, toHex } from "@/tests/helpers/color";
+import { flatten, parseColor, themeTokens, toHex } from "@/tests/helpers/color";
 
 const css = readFileSync("app/globals.css", "utf8");
 const night = themeTokens(css, "night");
@@ -25,7 +25,11 @@ function drifted(
     const token = tokens[name];
     const hex = hexes[name];
 
-    return token === undefined || hex === undefined || !sameColor(toHex(token.rgb), hex);
+    if (token === undefined || hex === undefined) return true;
+    // A translucent token (the night's glass) as it looks on the page's own background.
+    const background = tokens.background?.rgb ?? [0, 0, 0];
+
+    return !sameColor(toHex(flatten(token, background)), hex);
   });
 }
 
@@ -36,7 +40,7 @@ describe("the colour helper", () => {
 });
 
 describe("the mirror of app/globals.css", () => {
-  it("has the night's palette: the glazed key, the second button, wood and the status colours", () => {
+  it("has the night's palette: the key, the second button, the accent and the status colours", () => {
     expect(Object.keys(palette).sort()).toEqual(
       ["destructive", "wood", "primary", "secondary", "success", "warning"].sort(),
     );

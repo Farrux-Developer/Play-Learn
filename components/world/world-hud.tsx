@@ -28,7 +28,7 @@ export function WorldHud({ step, total, beats }: WorldHudProps) {
       role="status"
       aria-label={t("player.hud")}
       className={cn(
-        cardVariants({ surface: "band", padding: "none" }),
+        cardVariants({ surface: "hud", padding: "none" }),
         "flex w-fit max-w-full items-center gap-4 px-3 pt-3 pb-2 sm:px-4",
       )}
     >

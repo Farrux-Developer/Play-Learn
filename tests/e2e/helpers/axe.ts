@@ -8,23 +8,25 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". The page itself is one solid colour in Koshin, with no glow, grain or
-// sky behind it, so nearly all text is judged as it is. What is left is decoration that axe takes
-// for a layer over the text: a rail behind a list of modules or levels (`data-decoration`), whose
-// container clips it and which lies beside the text, never under it. It is hidden for the scan.
+// such text as "incomplete". Four Worlds puts a world's picture behind every page and under the
+// panorama, so every picture is decoration (`data-decoration`, components/realm/), hidden for the
+// scan: axe then judges the text on the page's own colour under its glass. The pictures lie under
+// veils whose worst case is worked out in app/globals.css and recomputed from the tokens by
+// tests/app/theme-contrast.test.ts, which is why that is honest. The rails behind a list of
+// modules or levels are decoration as well.
 const decorationHidden = "[data-decoration] { display: none !important; }";
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
 const checkedByHand = [
-  // The hero's four names, over its still and, once it has taken over, its 3D canvas: the rete and
-  // the shadow discs pass behind them, and axe may take the picture for a layer, or call the index
-  // ("01") too short to judge. Each name stands on a plate of --background, opaque, so nothing the
-  // picture or the scene shows reaches its letters: the worst case is the plate itself. The name
-  // is --foreground on it, 16.3:1 at night and 15.1:1 by day; the index --muted-foreground, 10.1:1
-  // at night and 6.5:1 by day (tests/app/theme-contrast.test.ts holds both above 4.5:1). The
-  // button lies below the stage, outside the still and the canvas, and axe judges it as it is.
-  "[data-hero-name]",
+  // The key (`realm-key`): night ink on a gradient of the world's two colours. Its worst case,
+  // the ink on the darker end of any world's gradient (#ff6a4d), is 6.8:1, and
+  // tests/app/theme-contrast.test.ts holds the ink at 4.5:1 on both ends of every gradient.
+  ".realm-key",
+  // The one fragment of a headline drawn through the world's gradient (`text-realm`). By night its
+  // darkest end, #ff6a4d, reads at 6.1:1 on the lightest sky behind a headline (#151a38); by day it
+  // is plain accent ink, which axe judges itself.
+  ".text-realm",
   // The labels of Server Dispatcher's room: a server's number, "429", "+12" beside a pile. axe
   // calls them too short to judge. They are --foreground on the room (--muted) or on a box
   // (--card, or --muted for the slow server), and packets never cover them; foreground reaches
@@ -66,11 +68,17 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   }
   const hidden = await page.addStyleTag({ content: decorationHidden });
   // Colours that are still changing are judged once they settle, as a person ends up seeing them.
-  // An endless animation is not waited for, and nothing longer than two seconds.
+  // An endless animation is not waited for, nor one that follows the scroll (the backdrop's
+  // parallax, a card's reveal), which ends only when the page is scrolled to its end; and nothing
+  // longer than two seconds.
   await page.evaluate(async () => {
     const running = document
       .getAnimations()
-      .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+      .filter(
+        (animation) =>
+          animation.effect?.getTiming().iterations !== Infinity &&
+          animation.timeline instanceof DocumentTimeline,
+      );
     await Promise.race([
       Promise.all(running.map((animation) => animation.finished.catch(() => undefined))),
       new Promise((resolve) => setTimeout(resolve, 2000)),

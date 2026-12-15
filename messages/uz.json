@@ -20,16 +20,51 @@
     }
   },
   "Hero": {
-    "start": "Oʻqishni boshlash",
-    "islands": "Yoʻnalishlarning muallaq orollari: {titles}",
+    "start": "Yoʻlni boshlash",
     "directions": {
       "web": "Veb-dasturlash",
       "ai": "Sunʼiy intellekt",
       "backend": "Backend",
       "gameDev": "Oʻyin dasturlash"
     },
-    "subtitle": "IT kasbini oʻyin orqali oʻrganing.",
-    "more": "Toʻrt yoʻnalish, oʻz tilingizda."
+    "subtitle": "IT ni oʻynab oʻrgan: haqiqiy kod yoz va olam qanday jonlanishini koʻr.",
+    "headline": "Toʻrt olam. <accent>Bitta kasb.</accent>",
+    "choose": "Kodni sinash",
+    "scene": "Toʻrt orol-olam oltin halqada sekin aylanadi: Firuza gumbazi, rasadxona, karvonsaroy va ustaxona.",
+    "worlds": {
+      "folio": "Olamlar",
+      "title": "Oʻz olamingni tanla",
+      "enter": "Olamga kirish",
+      "lessons": "{count} ta dars",
+      "game": "Oʻyin: {name}"
+    },
+    "sandbox": {
+      "folio": "Kod",
+      "title": "Shu yerda sinab koʻr",
+      "hint": "Matn yoki rangni oʻzgartir: natija oʻngda.",
+      "code": "Kod",
+      "result": "Natija",
+      "greeting": "Salom, dunyo!"
+    }
+  },
+  "Realms": {
+    "web": {
+      "place": "Samoviy qalʼa",
+      "mood": "Tongda muallaq turgan shisha shahar. Uning koʻchalarini HTML, CSS va JavaScript bilan quraysiz."
+    },
+    "ai": {
+      "place": "Neyron bogʻ",
+      "mood": "Tumanli oʻrmon: daraxtlari — neyron tarmoqlar, model oʻrganganda ularning tugunlari yonadi."
+    },
+    "backend": {
+      "place": "Chuqur temirxona",
+      "mood": "Yer ostidagi gʻor: server-oʻchoqlar, bugʻ, mis va zumrad. Saytlar tayanadigan narsa shu yerda yasaladi."
+    },
+    "game": {
+      "place": "Piksel chegarasi",
+      "mood": "Quyosh botayotgan kanyon va eski arkadalar xarobalari. Bu yerda fizika qonunlarini siz yozasiz."
+    },
+    "label": "Olam"
   },
   "Sync": {
     "title": "Natijalarni sinxronlash",
@@ -1417,5 +1452,149 @@
       "physicsFixed": "Bu oʻyinda fizikani bosqich belgilaydi: gravitatsiya {gravity}, sakrash {jump}.",
       "physicsNote": "Dunyo sekundiga 60 marta hisoblanadi, shuning uchun fizika har qanday qurilmada bir xil."
     }
+  },
+  "Guide": {
+    "label": "Yoʻlboshlovchi",
+    "ask": "Chiroqchadan soʻrash",
+    "call": "Chiroqchani chaqirish",
+    "close": "Yopish",
+    "more": "Yana",
+    "hide": "Meni yashirish",
+    "seed": "Yashirilgan urugʻ",
+    "hello": {
+      "morning": "Xayrli tong! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "day": "Xayrli kun! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "evening": "Xayrli kech! Men Chiroqchaman. Maslahat kerak boʻlsa, meni bosing.",
+      "night": "Uyqu kelmayaptimi? Men Chiroqchaman, tuni bilan yonaman. Maslahat kerak boʻlsa, meni bosing."
+    },
+    "news": {
+      "won": "Uddaladingiz! Zaldagi orolingizda hayot biroz koʻpaydi.",
+      "boss": "Boss yengildi! Zalga qarang: u yerda yangi bino qad rostladi.",
+      "wrong": "Ozgina qoldi. Meni bosing, yoʻl koʻrsatuvchi savol beraman.",
+      "seed": "Urugʻ topdingiz! Ular beshta, har biri boshqa sahifada yashiringan.",
+      "allSeeds": "Beshala urugʻ ham topildi! Zaldagi orolingiz oʻrtasida oltin daraxt oʻsib chiqdi.",
+      "konami": "Eski kod hali ham ishlaydi! Chiroqlar bayrami: oʻn soniyada butun bir kun oʻtadi.",
+      "knocks": "Taq-taq! Logotip siri: undagi toʻrt shakl toʻrt oʻyinni bildiradi. Saytda yana beshta urugʻ yashiringan.",
+      "tour": "Bemalol oʻtiring, hozir hammasini koʻrsataman!"
+    },
+    "tips": {
+      "home": {
+        "one": "Istalgan orolni bosing: u toʻxtaydi va nimani oʻrgatishini aytadi.",
+        "two": "Orollardagi yorugʻlik derazangiz ortidagi bilan bir xil: ertalab pushti, kechqurun tillarang.",
+        "three": "Vaqt kammi? Yuqoridagi “60 soniya” tugmasi barcha oʻyinlarni oʻzi koʻrsatadi."
+      },
+      "hall": {
+        "one": "Toʻrtala oʻyin ham noldan boshlanadi. Qaysi biridan boshlashni bilmasangiz, shaharni sinab koʻring.",
+        "two": "Pastdagi orolni sichqoncha bilan aylantirish mumkin. Har bir missiyadan keyin unda yangi narsa paydo boʻladi.",
+        "three": "Oʻyinlarni istalgan tartibda oʻynang va yarmida toʻxtating: hammasi saqlanadi."
+      },
+      "lab": {
+        "one": "Yugurish: W A S D. Sakrash: boʻsh joy tugmasi. Kamera sichqoncha bilan buriladi.",
+        "two": "Boʻsh joy tugmasini bosib tursangiz, sakrash uzunroq boʻladi.",
+        "three": "Sekin ishlayaptimi? Sozlamalarda past sifat bor."
+      },
+      "web": {
+        "one": "Siz yozgan har bir teg binoga aylanadi.",
+        "two": "Muharrir ostidagi roʻyxat nima toʻgʻri ekanini oʻzi belgilab boradi.",
+        "three": "Shaharni sichqoncha bilan aylantirib, har tomondan koʻrish mumkin."
+      },
+      "ai": {
+        "one": "Neyrotarmoq misollardan oʻrganadi. Misol yomon boʻlsa, oʻquvchi ham yomon.",
+        "two": "“Kapot ostidagi kod”ni oching: slayderlaringiz aynan shuni bajaradi.",
+        "three": "Tarmoq xato qildimi? Misollarida nima yetishmaganiga qarang."
+      },
+      "backend": {
+        "one": "Posilka — bu soʻrov, ombor esa — server.",
+        "two": "Navbat oʻsayotgan boʻlsa, eng sekin joyni qidiring.",
+        "three": "Haqiqiy server kodini koʻrish uchun “Kapot ostidagi kod”ni oching."
+      },
+      "game-dev": {
+        "one": "Har safar bitta sonni oʻzgartiring, shunda uning taʼsiri koʻrinadi.",
+        "two": "Debug tugmasi jismlar chegarasini va sakrash yoʻlini koʻrsatadi.",
+        "three": "Yaxshi sakrash qoʻl bilan his qilinadi: botsiz, oʻzingiz oʻynab koʻring."
+      },
+      "worlds": {
+        "one": "Avval ustozni tinglang, keyin yeching: kerakli hamma narsa oʻsha yerda.",
+        "two": "Maslahatlar bepul. Bemalol oching.",
+        "three": "Topshiriq ostidagi dars havolasi shu mavzuni batafsilroq tushuntiradi."
+      },
+      "lessons": {
+        "one": "Dars — oʻyinlar uchun maʼlumotnoma. Bir boʻlagini oʻqing va oʻyinda sinab koʻring.",
+        "two": "Topshiriqlardagi kod brauzerning oʻzida tekshiriladi, hech narsa buzilmaydi.",
+        "three": "Natijalar shu brauzerda saqlanadi. Pochta faqat boshqa qurilmada davom ettirish uchun kerak."
+      }
+    }
+  },
+  "Tour": {
+    "open": "60 soniya",
+    "openLabel": "60 soniya: sayt bilan tanishuv",
+    "pause": "Namoyishni toʻxtatish",
+    "resume": "Namoyishni davom ettirish",
+    "next": "Keyingisi",
+    "close": "Namoyishni yopish",
+    "slides": {
+      "carousel": {
+        "kicker": "Play-Learn",
+        "title": "Oʻynab oʻrganiladigan IT",
+        "text": "Toʻrt yoʻnalish, toʻrt orol. Ulardagi yorugʻlik derazangiz ortidagi vaqt bilan birga oʻzgaradi."
+      },
+      "web": {
+        "kicker": "Veb-dasturlash",
+        "title": "Koddan qurilgan shahar",
+        "text": "Teg bino quradi, CSS uni boʻyab, koʻchani tekislaydi, JavaScript esa chiroqlarni yoqadi."
+      },
+      "ai": {
+        "kicker": "Sunʼiy intellekt",
+        "title": "Neyro-Oʻrmon",
+        "text": "Haqiqiy neyrotarmoq brauzerning oʻzida oʻrganadi, jonivorlar esa uni mevalarda sinab koʻradi."
+      },
+      "backend": {
+        "kicker": "Backend",
+        "title": "Ombor-Server",
+        "text": "Posilkalar — bu soʻrovlar. Marshrutlar, kesh va balanslagich Qora jumaga dosh beradi."
+      },
+      "game-dev": {
+        "kicker": "Oʻyin dasturlash",
+        "title": "Dunyolar ustaxonasi",
+        "text": "Gravitatsiya, sakrash va toʻqnashuvlar sizning kodingizda, oxirida esa havolali oʻz oʻyiningiz."
+      },
+      "island": {
+        "kicker": "Umumiy orol",
+        "title": "Koʻzga koʻrinadigan natija",
+        "text": "Har bir missiya daraxt, uy yoki chiroq qoʻshadi. Toʻrt oʻyin butun bir shahar quradi."
+      }
+    },
+    "end": {
+      "title": "Endi navbat sizniki",
+      "text": "Oʻrnatish ham, roʻyxatdan oʻtish ham shart emas. Birinchi missiya bir necha daqiqa oladi.",
+      "play": "Oʻyin tanlash",
+      "again": "Yana koʻrsatish"
+    }
+  },
+  "Leaders": {
+    "title": "Oʻyin jadvali",
+    "hallTitle": "Kim eng uzoqqa yetdi",
+    "lead": "Koʻproq missiya bajargan yuqorida turadi, teng boʻlsa, kamroq vaqt oʻynagan. Roʻyxatdan oʻtish shart emas, taxallus kifoya.",
+    "choose": "Oʻyinni tanlash",
+    "place": "Oʻrin",
+    "name": "Taxallus",
+    "missions": "Missiyalar",
+    "time": "Vaqt",
+    "of": "{total} dan {done}",
+    "minutes": "{minutes} daq",
+    "moment": "< 1 daq",
+    "you": "bu siz",
+    "empty": "Hozircha bu yerda hech kim yoʻq. Birinchi qatorni egallang!",
+    "local": "Bu saytda umumiy jadval hali ulanmagan, shuning uchun faqat shu brauzerdagi natija koʻrinadi.",
+    "failed": "Jadval hozir javob bermayapti. Oʻyindagi yutuqlaringiz baribir saqlanadi.",
+    "retry": "Qayta urinish",
+    "playFirst": "Birinchi missiyani bajaring, shunda bu yerga taxallusingizni yozishingiz mumkin boʻladi.",
+    "nameLabel": "Taxallusingiz",
+    "join": "Jadvalga qoʻshilish",
+    "rename": "Taxallusni saqlash",
+    "leave": "Meni olib tashlash",
+    "badName": "Taxallus 2–16 belgidan iborat: harflar, raqamlar, boʻsh joy, chiziqcha. Qoʻpol soʻzlarsiz.",
+    "joined": "Tayyor, {name}! Endi jadval oʻzi yangilanadi.",
+    "left": "Siz endi jadvalda yoʻqsiz."
   }
 }

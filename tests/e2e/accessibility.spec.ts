@@ -153,25 +153,11 @@ for (const { theme, name } of themes) {
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
 
-    test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
+    test("the home page, with the pointer on a world's panel, has no accessibility problems", async ({
       page,
     }) => {
-      test.setTimeout(120_000);
-      const hero = page.getByTestId("hero");
       await page.goto("/ru");
-
-      // The scene starts on a sign of interest, such as the pointer moving over the hero.
-      let step = 0;
-      await expect(async () => {
-        step += 1;
-        await page.mouse.move(200 + (step % 2) * 10, 200);
-        await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
-      }).toPass({ timeout: 60_000 });
-      await expect(hero.locator("canvas")).toHaveCount(1);
-      // With the pointer resting on a name: its island turns quickly and its leader turns wood.
-      await hero.locator('[data-hero-name="ai"] > span').filter({ visible: true }).hover();
-      await expect(hero).toHaveAttribute("data-hovered", "ai");
-
+      await page.locator(".world-panel").nth(1).hover();
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
   });

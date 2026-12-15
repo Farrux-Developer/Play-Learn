@@ -89,7 +89,10 @@ export function CodeEditor({
     <div className="flex flex-col gap-1.5">
       <div
         data-editor-panel
-        className={cn(cardVariants({ padding: "none" }), "dark flex flex-col text-foreground")}
+        className={cn(
+          cardVariants({ surface: "scrim", padding: "none" }),
+          "dark flex flex-col text-foreground",
+        )}
       >
         <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b px-4 py-2">
           <label htmlFor={id} className="text-sm font-medium">

@@ -2,8 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { type Color, type Rgb, contrast, flatten, themeTokens } from "@/tests/helpers/color";
 
-// Koshin's palette (docs/superpowers/specs/2026-12-11-redesign-design.md, section 2), measured
-// exactly in sRGB: every text pair at 4.5:1 and the focus ring at 3:1, in both themes.
+// Four Worlds' palette (docs/superpowers/specs/2026-12-15-four-realms-design.md), measured exactly
+// in sRGB: every text pair at 4.5:1 and the focus ring at 3:1, in both themes. Glass tokens are
+// translucent and are judged as they look over the page's colour.
 const css = readFileSync("app/globals.css", "utf8");
 const themes = ["night", "day"] as const;
 type Theme = (typeof themes)[number];
@@ -66,9 +67,14 @@ for (const theme of themes) {
       expect(ratio("secondary-foreground", "secondary")).toBeGreaterThan(TEXT);
     });
 
-    it("sets the key's face apart from the base it sits on", () => {
-      // The base is the shadow under the key, a non-text part of the control.
-      expect(ratio("primary-base", "background")).toBeGreaterThan(NON_TEXT);
+    it("reads the key's night ink at 4.5:1 on both ends of every world's gradient", () => {
+      // The key (`realm-key`) is a gradient from --realm-1 to --realm-2: the site's own coral to
+      // amber, or a world's two colours. tests/e2e/helpers/axe.ts hands its label to this test.
+      const ends = ["realm-1", "realm-2"];
+      for (const direction of directions) ends.push(`island-${direction}`, `island-${direction}-2`);
+      for (const end of ends) {
+        expect(ratio("primary-foreground", end), `the key's ink on ${end}`).toBeGreaterThan(TEXT);
+      }
     });
 
     it("reads wood as text at 4.5:1 on the background, the card and muted", () => {
@@ -116,17 +122,30 @@ for (const theme of themes) {
       }
     });
 
-    it("reads text on the hero's girih disc, at its strongest", () => {
-      // The disc is a line pattern at --girih-opacity over the page. Where its lines cross, the
-      // whole of a glyph could lie on them; in foreground or in wood, text still reads.
-      const opacity = number("girih-opacity");
-      expect(opacity).toBeGreaterThan(0);
-      expect(opacity).toBeLessThanOrEqual(0.04);
-      for (const line of ["foreground", "wood"]) {
-        const disc = flatten({ rgb: token(line).rgb, alpha: opacity }, solid("background"));
-        for (const text of ["foreground", "muted-foreground"]) {
-          expect(ratio(text, disc), `${text} on the disc in ${line}`).toBeGreaterThan(TEXT);
+    it("reads text on a glass card over the veiled backdrop, at its brightest", () => {
+      // The backdrop is a world's picture, softened but neither dimmed nor brightened, under a veil
+      // of --veil at --veil-top or more (app/globals.css, `.realm-veil-ambient`). The worst pixel
+      // is white by night and black by day; a glass card lies over it.
+      const veil = number("veil-top");
+      const worst: Rgb = theme === "night" ? [255, 255, 255] : [0, 0, 0];
+      const veiled = flatten({ rgb: token("veil").rgb, alpha: veil }, worst);
+      const card = flatten(token("card"), veiled);
+      const inks = directions.map((direction) => `island-${direction}-ink`);
+      for (const surface of [veiled, card]) {
+        for (const text of ["foreground", "muted-foreground", "wood", ...inks]) {
+          const ink = flatten(token(text), surface);
+          expect(contrast(ink, surface), `${text} over the backdrop`).toBeGreaterThan(TEXT);
         }
+      }
+    });
+
+    it("reads the night's text on the scrim over the brightest picture", () => {
+      // Text over a sharp picture stands on the scrim, with the night's colours in both themes.
+      const { token: nightToken } = read("night");
+      const scrim = flatten(token("scrim"), [255, 255, 255]);
+      for (const text of ["foreground", "muted-foreground"]) {
+        const ink = flatten(nightToken(text), scrim);
+        expect(contrast(ink, scrim), `${text} on the scrim`).toBeGreaterThan(TEXT);
       }
     });
 

@@ -179,7 +179,7 @@ export function TileRow({
                     "block border",
                     isBoss ? "size-4 rotate-45" : "size-5 rounded-xs",
                     isDone
-                      ? "border-dir-ink bg-dir shadow-clay"
+                      ? "border-dir-ink bg-dir shadow-glass"
                       : "border-muted-foreground bg-transparent",
                     isLaid && "tile-lay",
                   )}
