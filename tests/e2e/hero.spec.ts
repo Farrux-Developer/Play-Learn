@@ -43,10 +43,19 @@ test.describe("the opening of the four worlds", () => {
     await expect(page).toHaveURL(/\/ru\/play$/);
   });
 
-  test("opens a world's track, which repaints the site in the world's colours", async ({
+  test("opens a chosen world's panel with Play, and its lessons in the world's colours", async ({
     page,
   }) => {
-    await page.getByRole("link", { name: "Нейронная роща" }).click();
+    await page.getByRole("button", { name: "Нейронная роща" }).click();
+    await expect(page.getByTestId("hero")).toHaveAttribute("data-chosen", "ai");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Тренер нейро-питомца" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Поиграть" })).toHaveAttribute(
+      "href",
+      "/ru/game/ai",
+    );
+    await page.getByRole("link", { name: "Уроки" }).click();
 
     await expect(page).toHaveURL(/\/ru\/tracks\/ai$/);
     await expect(page.locator("html")).toHaveAttribute("data-realm", "ai");

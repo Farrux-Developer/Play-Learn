@@ -6,15 +6,15 @@ test.describe("home page", () => {
     await page.goto("/ru");
   });
 
-  test("holds the opening, the code to try and the worlds", async ({ page }) => {
+  test("holds the opening alone: the headline, the button and the wheel of the worlds", async ({
+    page,
+  }) => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Четыре мира. Одна профессия." }),
     ).toBeVisible();
     await expect(page.getByText(/^Учись IT, играя/)).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-      "Попробуй прямо здесь",
-      "Выбери свой мир",
-    ]);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Пиксельный рубеж" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Начать путь" })).toBeVisible();
     await expect(page.getByRole("contentinfo")).toContainText("PlayLearn");
   });

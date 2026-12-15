@@ -135,7 +135,6 @@ describe("the design system", () => {
     expect(where((name) => name === "max-w-page").sort()).toEqual([
       "app/global-error.tsx: max-w-page",
       "components/home/home-hero.tsx: max-w-page",
-      "components/home/try-section.tsx: max-w-page",
       "components/home/world-panels.tsx: max-w-page",
       "components/page.tsx: max-w-page",
       "components/page.tsx: max-w-page",

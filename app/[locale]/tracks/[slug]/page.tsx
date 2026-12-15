@@ -64,14 +64,19 @@ export default async function TrackPage({ params }: PageProps<"/[locale]/tracks/
   const lastModule = track.modules.length - 1;
 
   return (
-    // The world fills the window first: its picture, sharp, and on it a pane of dark glass with the
+    // The world fills the window first: its picture, sharp, and on it a pane in the theme with the
     // track's name, which the track's card on the catalog travels into. The modules follow in the
     // page's column, over the same world blurred.
     <PageShell realm={realm} className={cn("max-w-none gap-0 px-0 py-0", dir)}>
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end">
         <RealmBackground realm={realm} variant="scene" priority className="-z-10" />
         <PageColumn className="py-10 sm:py-14">
-          <PageHeader className="dark max-w-reading gap-4 rounded-tile border scrim p-6 text-foreground sm:gap-5 sm:p-8">
+          <PageHeader
+            className={cn(
+              cardVariants({ surface: "hud", padding: "none" }),
+              "max-w-reading gap-4 p-6 text-foreground shadow-lifted sm:gap-5 sm:p-8",
+            )}
+          >
             <Breadcrumbs
               items={[{ label: t("tracks"), href: "/tracks" }, { label: track.title }]}
             />

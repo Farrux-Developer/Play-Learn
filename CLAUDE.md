@@ -27,11 +27,14 @@ without JavaScript, and indexed. The design is in
 
 The site is Four Worlds: each direction is a world of its own, with a picture, a name and two
 colours. Web is the Sky Citadel, AI the Neural Grove, Backend the Deep Forge, Game Dev the Pixel
-Frontier. The home page is short on purpose: the headline, one line, "Start the journey" (to
-`/play`) and "Try the code", over the panorama, with the four worlds as 3D islands turning beside
-them; then a playground of real HTML that redraws as the visitor types; then the four worlds'
-panels, each a link to its track. The guide robot (`components/guide/`, mounted by the layout)
-comes with the visitor's first move, and a hidden seed lies on the page. A
+Frontier. The home page is its opening alone: the headline, one line and "Start the journey" (to
+`/play`), and the wheel of the four worlds, four 3D islands turning on a gilt ring. Pressing an
+island (or its name under the wheel) brings it forward, larger, repaints the opening in that
+world's colours and picture, and opens a panel with its game, how a game is played in three steps,
+"Play" and the world's lessons. Fireflies and bits of code drift behind it. The guide robot
+(`components/guide/`, mounted by the layout) comes with the visitor's first move, and a hidden seed
+lies on the page. Each game's page opens with "How to play" (`components/games/how-to-play.tsx`):
+four steps for that game and its key word explained, for someone new to IT. A
 track's page is its world, full-screen. Every page stands on a world's picture, blurred and
 darkened, and takes that world's colours. The design is
 `docs/superpowers/specs/2026-12-15-four-realms-design.md`.
@@ -357,12 +360,13 @@ Checking tasks:
 - Moving between worlds is a journey: the backdrops have view-transition names, so the old world's
   picture pans out and the new one pans in, and `RealmShare` (`components/realm/realm-share.tsx`)
   carries a catalog card's title into the track page's title.
-- The opening (`components/home/home-hero.tsx`) is a Server Component: the panorama is fetched
-  first (`fetchPriority="high"`) behind a veil, and nothing scrolls sideways. Its 3D islands are
-  `components/three/home-worlds-scene.tsx`, the tour's `IslandsScene` in its grid without the
-  rings and shadows (`withGround={false}`), with stars and sparkles; until it starts, and without
-  WebGL, four soft discs stand where the islands will. The playground
-  (`components/home/try-code.tsx`) draws into a `sandbox` frame without scripts.
+- The opening (`components/home/home-hero.tsx`) is a Server Component and follows the theme (a
+  night veil or a dawn one, `--hero-ink`): the panorama is fetched first (`fetchPriority="high"`),
+  and each world's picture, fetched 160 px wide, fades in when its island is chosen
+  (`data-chosen` on the section). The wheel is `components/home/hero-carousel.tsx` (the names, the
+  panel, the drag) over `components/three/home-worlds-scene.tsx`; its motion is plain numbers in
+  `lib/hero/carousel.ts`, after main's carousel. Until the scene starts, and without WebGL, four
+  soft discs stand where the islands will, and the names still open the panel.
 - No scene starts while the page loads: with three.js running at startup, the home page scored 74
   to 76 on mobile Lighthouse instead of 92 to 96. `hooks/use-deferred-scene.ts` (timing in
   `lib/scene-start.ts`) sets `hasStarted` once the element is on screen and the visitor has
@@ -669,7 +673,7 @@ components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ The catalog's progress card, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
-components/home/    The home page: the opening, the playground, the worlds' panels
+components/home/    The home page: the opening and the wheel of the four worlds
 components/guide/   The guide robot, the secrets and the hidden seeds
 components/realm/   The worlds' pictures, the backdrop behind every page, the world's colours
 components/play/    The hall of the games, and the 3D games' shell: HUD, pause, settings, touch controls

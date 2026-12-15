@@ -27,24 +27,19 @@
       "backend": "Backend",
       "gameDev": "Oʻyin dasturlash"
     },
-    "subtitle": "IT ni oʻynab oʻrgan: haqiqiy kod yoz va olam qanday jonlanishini koʻr.",
+    "subtitle": "IT ni oʻynab oʻrgan. Orolni tanla va olamingni kod bilan qur.",
     "headline": "Toʻrt olam. <accent>Bitta kasb.</accent>",
-    "choose": "Kodni sinash",
-    "scene": "Toʻrt orol-olam oltin halqada sekin aylanadi: Firuza gumbazi, rasadxona, karvonsaroy va ustaxona.",
-    "worlds": {
-      "folio": "Olamlar",
-      "title": "Oʻz olamingni tanla",
-      "enter": "Olamga kirish",
-      "lessons": "{count} ta dars",
-      "game": "Oʻyin: {name}"
-    },
-    "sandbox": {
-      "folio": "Kod",
-      "title": "Shu yerda sinab koʻr",
-      "hint": "Matn yoki rangni oʻzgartir: natija oʻngda.",
-      "code": "Kod",
-      "result": "Natija",
-      "greeting": "Salom, dunyo!"
+    "scene": "Toʻrt olam gʻildiragi: Feruza gumbazi, rasadxona, karvonsaroy va ustaxona sekin aylanmoqda.",
+    "carousel": {
+      "hint": "Orolni bos yoki gʻildirakni sur",
+      "play": "Oʻynash",
+      "lessons": "Darslar",
+      "back": "Barcha olamlarga",
+      "howTitle": "Qanday oʻynaladi",
+      "step1": "Daraja maqsadini oʻqi",
+      "step2": "Yordamchi soʻragan ishni bajar",
+      "step3": "“Tekshirish”ni bos va olam jonlanishini koʻr",
+      "chosen": "Tanlangan olam:"
     }
   },
   "Realms": {
@@ -1177,6 +1172,39 @@
       "problems": {
         "missing": "`{name}` funksiyasini eʼlon qiling: dvijok uni har bir kadrdan oldin chaqiradi.",
         "thrown": "Kod xato bilan toʻxtadi: {reason}"
+      }
+    },
+    "howTo": {
+      "title": "Qanday oʻynaladi",
+      "lead": "Toʻrt qadam. Tajriba kerak emas: hammasi yoʻl-yoʻlakay tushuntiriladi.",
+      "term": "Bu nima degani",
+      "web": {
+        "step1": "Topshiriqni oʻqi: shaharda nima qurish kerak.",
+        "step2": "Muharrirda HTML yoz: har bir teg binoga aylanadi.",
+        "step3": "Maqsadlar roʻyxati sen yozayotganingda oʻzi belgilanadi.",
+        "step4": "“Tekshirish”ni bos. Qotib qoldingmi? Maslahatni och: ular bepul.",
+        "term": "HTML — sahifada nima turishini tasvirlaydigan til: sarlavhalar, tugmalar, bloklar."
+      },
+      "ai": {
+        "step1": "Maqsadni oʻqi: uy hayvoni pishgan mevani xom mevadan ajrata olishi kerak.",
+        "step2": "Slayderlarni sur: unda nechta neyron bor va u qanchalik tez oʻrganadi.",
+        "step3": "“Tekshirish”ni bos: uy hayvoning koʻz oldingda mashq qiladi.",
+        "step4": "Xatoga qara: agar u kamaysa, demak u oʻrganyapti.",
+        "term": "Neyron tarmoq — tayyor qoidalar emas, misollar orqali oʻrganadigan dastur."
+      },
+      "backend": {
+        "step1": "Maqsadni oʻqi: qaysi soʻrovlar serverlarga yetib borishi kerak.",
+        "step2": "JavaScriptda kichik funksiyani yozib tugat: u soʻrov qayerga borishini hal qiladi.",
+        "step3": "“Tekshirish”ni bos va soʻrov nuqtalari server xonasi boʻylab qanday yugurishini koʻr.",
+        "step4": "Savatdagi nuqtalar — yoʻqolgan soʻrovlar. Kodni tuzat va yana urinib koʻr.",
+        "term": "Server — saytlar va ilovalarning soʻrovlariga javob beradigan kompyuter."
+      },
+      "game-dev": {
+        "step1": "Maqsadni oʻqi: robot marraga yetib borishi kerak.",
+        "step2": "Avval tortishish va ishqalanish slayderlarini sur, keyin harakat kodini yoz.",
+        "step3": "“Tekshirish”ni bos: robot trassadan sening qoidalaring boʻyicha yuguradi.",
+        "step4": "Chiqmadimi? U qayerda yiqilganiga qara va bitta sonni oʻzgartir.",
+        "term": "Oʻyindagi fizika — narsalar qanday tushishi, sirpanishi va sakrashi qoidalari."
       }
     }
   },

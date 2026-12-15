@@ -601,13 +601,13 @@
     );
 }
 
-/* Over a sharp world: clear at the top, the night gathering toward the foot, where the page
+/* Over a sharp world: clear at the top, the page's own colour gathering toward the foot, where the page
    begins. Text never lies on this alone: it stands on a `scrim`. */
 .realm-veil-scene {
   background: linear-gradient(
     to bottom,
-    oklch(0.155 0.035 275 / 10%),
-    oklch(0.155 0.035 275 / 25%) 45%,
+    color-mix(in oklab, var(--veil) 10%, transparent),
+    color-mix(in oklab, var(--veil) 25%, transparent) 45%,
     var(--background)
   );
 }
@@ -1067,16 +1067,41 @@ html[data-preload="leaving"] .preloader {
   }
 }
 
-/* The home page (components/home/). Its opening is always the night: the painted panorama of the
-   four worlds under a veil that is darkest where the words stand (the left on a wide screen, the
-   whole picture on a narrow one). The worst case behind the headline is the picture as white
-   under 72% of #0a0d1c, rgb(78, 81, 92): starlight text there is 6.9:1, before the shadow under
-   it. The backdrop and the 3D stage drift a little against each other with a fine pointer
-   (`--px`, `--py`, from -1 to 1, components/home/hero-parallax.tsx). */
+/* The home page (components/home/). Its opening follows the theme: by night the painted panorama
+   under the night's veil, by day under a veil of the dawn, so the words read in either: the veil
+   is thickest where the words stand (the left on a wide screen, the whole picture on a narrow
+   one). The backdrop and the stage drift a little against each other with a fine pointer (`--px`,
+   `--py`, -1 to 1, components/home/hero-parallax.tsx). */
+:root {
+  --hero-ink: oklch(0.97 0.012 280);
+}
+
+.dark {
+  --hero-ink: oklch(0.155 0.035 275);
+}
+
+.home-hero {
+  min-height: calc(100svh - 4.25rem);
+}
+
 .hero-bg {
   object-position: 50% 40%;
   scale: 1.08;
   translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px);
+  will-change: transform;
+}
+
+/* A chosen world's picture, fetched small and stretched: a soft wash of that world. */
+.hero-world-bg {
+  opacity: 0;
+  scale: 1.12;
+}
+
+.home-hero[data-chosen="web"] .hero-world-bg[data-world="web"],
+.home-hero[data-chosen="ai"] .hero-world-bg[data-world="ai"],
+.home-hero[data-chosen="backend"] .hero-world-bg[data-world="backend"],
+.home-hero[data-chosen="game-dev"] .hero-world-bg[data-world="game-dev"] {
+  opacity: 1;
 }
 
 .hero-stage {
@@ -1085,14 +1110,13 @@ html[data-preload="leaving"] .preloader {
 
 .hero-veil {
   background:
-    linear-gradient(to bottom, transparent 70%, var(--background)),
+    linear-gradient(to bottom, transparent 72%, var(--background)),
     linear-gradient(
       90deg,
-      oklch(0.155 0.035 275 / 92%) 0%,
-      oklch(0.155 0.035 275 / 84%) 38%,
-      oklch(0.155 0.035 275 / 72%) 52%,
-      oklch(0.155 0.035 275 / 40%) 78%,
-      oklch(0.155 0.035 275 / 30%) 100%
+      color-mix(in oklab, var(--hero-ink) 92%, transparent) 0%,
+      color-mix(in oklab, var(--hero-ink) 84%, transparent) 36%,
+      color-mix(in oklab, var(--hero-ink) 55%, transparent) 60%,
+      color-mix(in oklab, var(--hero-ink) 35%, transparent) 100%
     );
 }
 
@@ -1100,72 +1124,76 @@ html[data-preload="leaving"] .preloader {
   .hero-veil {
     background:
       linear-gradient(to bottom, transparent 75%, var(--background)),
-      linear-gradient(oklch(0.155 0.035 275 / 86%), oklch(0.155 0.035 275 / 72%));
+      linear-gradient(
+        color-mix(in oklab, var(--hero-ink) 88%, transparent),
+        color-mix(in oklab, var(--hero-ink) 66%, transparent)
+      );
   }
 }
 
-/* The headline and the line under it keep a soft shadow of the night, so no bright patch of the
-   painting can come close to them. */
-.hero-title,
-.hero-lead {
-  text-shadow: 0 2px 28px oklch(0.155 0.035 275 / 70%);
+/* A glow of the page's world behind the wheel: coral and amber, or the chosen world's colours. */
+.hero-glow {
+  background:
+    radial-gradient(
+      34% 42% at 70% 52%,
+      color-mix(in oklab, var(--realm-1) 32%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      26% 30% at 78% 70%,
+      color-mix(in oklab, var(--realm-2) 22%, transparent),
+      transparent
+    );
 }
 
 /* The headline: as large as its column lets "профессия." stand whole, never hyphenated. */
 .hero-headline {
-  font-size: clamp(2.5rem, 4.6vw + 0.5rem, 5.25rem);
+  font-size: clamp(2.4rem, 3.4vw + 0.6rem, 4.5rem);
   line-height: 1.02;
   letter-spacing: -0.01em;
   hyphens: manual;
   text-wrap: balance;
 }
 
-/* Where each island will stand, until the 3D scene takes over (or for good without it): a soft
-   disc of its world's colour. */
+.hero-accent {
+  color: var(--wood);
+}
+
+/* The headline and the line under it keep a soft shadow of the veil's own colour, so no bright
+   patch of the painting can come close to them. */
+.hero-title,
+.hero-lead {
+  text-shadow: 0 2px 28px color-mix(in oklab, var(--hero-ink) 70%, transparent);
+}
+
+/* Where each island stands on the wheel, until the 3D scene takes over (or for good without it):
+   a soft disc of its world's colour. */
 .hero-orb {
   position: absolute;
-  width: 34%;
+  width: 30%;
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 999px;
   background: radial-gradient(circle, var(--dir) 0%, transparent 68%);
-  opacity: 0.32;
+  opacity: 0.4;
 }
 
-/* A world's panel: its painting comes alive under a resting pointer or focus, drawing nearer and
-   losing the dusk laid over it. The story at its foot always lies on the panel's own night: the
-   shade is solid under it, so it reads at full contrast. */
-.world-panel-art::after {
-  content: "";
+/* Fireflies and rising code: decoration, still where motion is not wanted. */
+.hero-firefly {
   position: absolute;
-  inset: 0;
-  background: oklch(0.155 0.035 275);
-  opacity: 0.35;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--island-game-dev-2);
+  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--island-game-dev-2) 60%, transparent);
+  opacity: 0.5;
 }
 
-.world-panel-shade {
-  background: linear-gradient(
-    to top,
-    oklch(0.155 0.035 275) 0%,
-    oklch(0.155 0.035 275 / 96%) 42%,
-    oklch(0.155 0.035 275 / 55%) 62%,
-    transparent 85%
-  );
-}
-
-.world-panel:hover,
-.world-panel:focus-within {
-  border-color: var(--dir);
-}
-
-.world-panel:hover .world-panel-art::after,
-.world-panel:focus-within .world-panel-art::after {
+.hero-ember {
+  position: absolute;
+  bottom: -2rem;
+  font-size: 0.95rem;
   opacity: 0;
-}
-
-.world-panel:hover .realm-image,
-.world-panel:focus-within .realm-image {
-  scale: 1.08;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1174,11 +1202,129 @@ html[data-preload="leaving"] .preloader {
     transition: translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .world-panel-art::after {
-    transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* The panorama breathes: it draws nearer and back over forty seconds. */
+  .hero-bg {
+    animation: hero-breathe 40s ease-in-out infinite alternate;
   }
 
-  .world-panel .realm-image {
-    transition: scale 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  .hero-world-bg {
+    transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hero-firefly {
+    animation: hero-firefly 9s ease-in-out infinite alternate;
+  }
+
+  .hero-ember {
+    animation: hero-ember 16s linear infinite;
+  }
+
+  /* The opening comes in: the headline, then the line, then the button and the wheel. */
+  .hero-title {
+    animation: hero-in 900ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-lead {
+    animation: hero-in 900ms 120ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-cta {
+    animation: hero-in 900ms 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-stage {
+    animation: hero-rise 1200ms 150ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* A chosen world's panel opens out of its island. */
+  .hero-panel {
+    animation: hero-panel 520ms cubic-bezier(0.2, 0, 0, 1) both;
+    transform-origin: 50% 0%;
+  }
+
+  .hero-hint-hand {
+    animation: hero-hand 2.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hero-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07) translateY(-1%);
+  }
+}
+
+@keyframes hero-firefly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(28px, -40px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes hero-ember {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-105svh);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-hand {
+  from {
+    transform: translateX(-3px) rotate(-8deg);
+  }
+  to {
+    transform: translateX(3px) rotate(8deg);
   }
 }

@@ -6,6 +6,7 @@ import { MissionList } from "@/components/games/city/mission-list";
 import { GameHost } from "@/components/games/game-host";
 import { GamePicture } from "@/components/games/game-picture";
 import { GameStages } from "@/components/games/game-stages";
+import { HowToPlay } from "@/components/games/how-to-play";
 import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { Breadcrumbs } from "@/components/tracks/breadcrumbs";
@@ -67,6 +68,7 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
         <PageTitle>{t(`islands.${island}.game`)}</PageTitle>
         <PageLead>{t(`islands.${island}.description`)}</PageLead>
       </PageHeader>
+      <HowToPlay island={island} />
       {isHosted(island) ? (
         <>
           <PageMessages namespaces={islandNamespaces}>
