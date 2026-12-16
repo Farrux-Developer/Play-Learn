@@ -27,10 +27,7 @@ test("the hero's button starts the games", async ({ page }) => {
   await page.goto(ru("/"));
 
   // The choice of an island (docs/superpowers/specs/2026-12-11-redesign-design.md, section 3).
-  await expect(page.getByRole("link", { name: "Начать обучение" })).toHaveAttribute(
-    "href",
-    "/ru/play",
-  );
+  await expect(page.getByRole("link", { name: "Начать путь" })).toHaveAttribute("href", "/ru/play");
 });
 
 test("the hall opens the Web world", async ({ page }) => {

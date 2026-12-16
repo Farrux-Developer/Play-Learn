@@ -6,11 +6,11 @@ const layout = readFileSync("app/[locale]/layout.tsx", "utf8");
 const provider = readFileSync("components/theme-provider.tsx", "utf8");
 
 describe("the theme provider", () => {
-  it("marks <html> with suppressHydrationWarning and no theme class, so a visitor without scripts gets the day", () => {
+  it("marks <html> with suppressHydrationWarning and the class dark, so a visitor without scripts gets the night", () => {
     const html = /<html[^>]*>/.exec(layout)?.[0] ?? "";
 
     expect(html).toContain("suppressHydrationWarning");
-    expect(html).toContain("className={fontVariables}");
+    expect(html).toContain("className={`${fontVariables} dark`}");
   });
 
   it("is the first element in <body>, so that its script runs before anything paints", () => {
@@ -22,7 +22,7 @@ describe("the theme provider", () => {
 
   it("is set up as the request has it", () => {
     expect(provider).toContain('attribute="class"');
-    expect(provider).toContain('defaultTheme="light"');
+    expect(provider).toContain('defaultTheme="dark"');
     expect(provider).toMatch(/\benableSystem\b/);
     expect(provider).toMatch(/\bdisableTransitionOnChange\b/);
   });

@@ -7,8 +7,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Link } from "@/i18n/navigation";
 import { siteName } from "@/lib/site";
 
-// The header of every page: the root layout mounts it once. An opaque bar in the page's own colour
-// with a hairline under it: the mark, "Home", "Learn", the language and the day and night switch.
+// The header of every page: the root layout mounts it once. A bar of glass over the page's world,
+// blurred behind it, with a hairline under it. It scrolls away with the page: kept at the top, its
+// glass would pass over the home page's night panorama, where the dawn's ink no longer reads: the mark, "Home", "Learn", the language and the day and night switch.
 // It holds one row at every width, 64 px tall, and nothing in it depends on what the browser loads
 // later: the fonts arrive inside boxes of fixed height, and the scripts change only attributes (the
 // current link, the theme button's state), so the page under it never jumps.
@@ -19,7 +20,7 @@ export function SiteHeader() {
   const t = useTranslations("Header");
 
   return (
-    <header className="border-b bg-background">
+    <header className="relative z-10 border-b bg-background/72 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex h-16 w-full max-w-page items-center gap-2 px-3 sm:gap-6 sm:px-4">
         <Link
           href="/"

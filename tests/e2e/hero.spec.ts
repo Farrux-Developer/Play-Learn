@@ -1,110 +1,100 @@
-import { expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { tabTo } from "@/tests/e2e/helpers/focus";
 
-// The four names beneath the islands, in Russian (messages/ru.json, Hero.directions).
-const names = ["Веб-разработка", "AI-инженерия", "Бэкенд", "Разработка игр"];
-
-test.describe("hero section", () => {
+test.describe("the opening of the four worlds", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/ru");
   });
 
-  test("shows the title, the four islands with their names, and one main button", async ({
+  test("shows the headline with its one fragment in the world's gradient, and one button", async ({
     page,
   }) => {
     const hero = page.getByTestId("hero");
 
-    // The site's name is the page's heading, visually hidden where the header shows it.
-    await expect(hero.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeAttached();
-    await expect(hero.getByRole("link", { name: "Начать обучение" })).toBeVisible();
-    // The names lead to their games, so that the page works without scripts too.
-    await expect(hero.getByRole("link")).toHaveCount(5);
-
-    const islands = hero.getByRole("img", { name: new RegExp(names.join(", ")) });
-    await expect(islands.locator("svg path").first()).toBeVisible();
-    // Each arrangement has its names; the one the stage's shape calls for shows.
-    for (const name of names) await expect(hero.getByRole("link", { name })).toBeVisible();
+    await expect(
+      hero.getByRole("heading", { level: 1, name: "Четыре мира. Одна профессия." }),
+    ).toBeVisible();
+    await expect(hero.locator("[data-realm-accent]")).toHaveText("Одна профессия.");
+    await expect(hero.getByRole("link", { name: "Начать путь" })).toBeVisible();
+    await expect(hero.getByRole("button")).toHaveCount(0);
   });
 
-  test("sets each name beneath its island, the nearest the lowest", async ({ page }) => {
-    const hero = page.getByTestId("hero");
-
-    for (const id of ["web", "ai", "backend", "game-dev"]) {
-      const name = hero.locator(`[data-hero-name="${id}"]`).filter({ visible: true });
-      await expect(name).toHaveCount(1);
-    }
-    // The ring at rest: one island in front, one at each side, one behind.
-    const tops = await hero
-      .locator("[data-hero-name]")
-      .filter({ visible: true })
-      .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
-    expect(tops[0]).toBe(Math.max(...tops));
-    expect(new Set(tops.map(Math.round)).size).toBeGreaterThan(1);
-  });
-
-  test("brings the island a visitor presses to the front, and back", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    // Until the page's scripts run, a name simply opens its game.
-    await page.waitForLoadState("networkidle");
-    const hero = page.getByTestId("hero");
-    await hero.getByRole("link", { name: "AI-инженерия" }).click();
-
-    await expect(hero).toHaveAttribute("data-chosen", "ai");
-    const learn = hero.getByRole("link", { name: /^Учиться: AI-инженерия/ });
-    await expect(learn).toBeFocused();
-    await expect(learn).toHaveAttribute("href", "/ru/game/ai");
-    await page.keyboard.press("Escape");
-    await expect(hero).not.toHaveAttribute("data-chosen");
-
-    await hero.getByRole("link", { name: "Бэкенд" }).click();
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/game\/backend$/);
+  test("shows the four worlds as 3D islands, described for people who cannot see them", async ({
+    page,
+  }) => {
+    const stage = page.getByRole("img", { name: /купол Фируза/ });
+    await expect(stage).toBeVisible();
+    await page.mouse.move(300, 300);
+    await expect(stage).toHaveAttribute("data-scene", "ready", { timeout: 30_000 });
+    await expect(stage.locator("canvas")).toHaveCount(1);
   });
 
   test("leads to the choice of a game from the button", async ({ page }) => {
-    await page.getByRole("link", { name: "Начать обучение" }).click();
+    await page.getByRole("link", { name: "Начать путь" }).click();
 
     await expect(page).toHaveURL(/\/ru\/play$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("can be used from the keyboard", async ({ page }) => {
-    // The header's links come first in the Tab order, then the four names, then the button.
-    await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
+    await tabTo(page, page.getByRole("link", { name: "Начать путь" }));
 
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/ru\/play$/);
   });
 
-  for (const viewport of [
-    { width: 360, height: 640 },
-    { width: 1366, height: 650 },
-  ]) {
-    test(`fits the first screen at ${String(viewport.width)}×${String(viewport.height)}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-
-      const button = page.getByRole("link", { name: "Начать обучение" });
-      await expect(button).toBeInViewport({ ratio: 1 });
-      for (const name of names) {
-        const shown = page.getByTestId("hero").getByRole("link", { name });
-        await expect(shown).toBeInViewport({ ratio: 1 });
-      }
-      const sideways = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(sideways).toBeLessThanOrEqual(0);
-    });
-  }
-
-  test("shows the site's name above the stage on a phone, whose header has no room for it", async ({
+  test("opens a chosen world's panel with Play, and its lessons in the world's colours", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 360, height: 640 });
-    const title = page.getByTestId("hero").getByRole("heading", { level: 1 });
+    await page.getByRole("button", { name: "Нейронная роща" }).click();
+    await expect(page.getByTestId("hero")).toHaveAttribute("data-chosen", "ai");
+    await expect(
+      page.getByRole("heading", { level: 2, name: "Тренер нейро-питомца" }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: "Поиграть" })).toHaveAttribute(
+      "href",
+      "/ru/game/ai",
+    );
+    await page.getByRole("link", { name: "Уроки" }).click();
 
-    await expect(title).toBeVisible();
-    expect((await title.boundingBox())?.height).toBeGreaterThan(10);
+    await expect(page).toHaveURL(/\/ru\/tracks\/ai$/);
+    await expect(page.locator("html")).toHaveAttribute("data-realm", "ai");
+    const accent = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue("--realm-1").trim(),
+    );
+    expect(accent).toBe("#a98bff");
+  });
+
+  test("never scrolls sideways on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+
+    const sideways = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(sideways).toBeLessThanOrEqual(0);
+    await expect(page.getByRole("link", { name: "Начать путь" })).toBeInViewport();
+  });
+
+  test("shows the panorama at once, and the world's picture behind every page", async ({
+    page,
+  }) => {
+    const panorama = page.locator(".hero-bg");
+    await expect(panorama).toHaveAttribute("fetchpriority", "high");
+    await expect
+      .poll(() => panorama.evaluate((image: HTMLImageElement) => image.complete))
+      .toBe(true);
+
+    // The map of the four worlds stands behind a page that belongs to none; a world's page shows
+    // its own picture, and only that one is displayed.
+    const shown = (page: Page) =>
+      page
+        .locator(".realm-backdrop > [data-realm-background]")
+        .filter({ visible: true })
+        .evaluateAll((elements) =>
+          elements.map((element) => element.getAttribute("data-realm-background")),
+        );
+    expect(await shown(page)).toEqual(["hub"]);
+    await page.goto("/ru/tracks/backend");
+    expect(await shown(page)).toEqual(["backend"]);
   });
 });

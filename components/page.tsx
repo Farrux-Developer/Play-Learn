@@ -1,13 +1,37 @@
 import type { ComponentProps, ReactNode } from "react";
 import { RiseLines } from "@/components/fx/rise-lines";
+import { RealmSync } from "@/components/realm/realm-sync";
+import type { Realm } from "@/lib/realms";
 import { cn } from "@/lib/utils";
 
 // The frame every page shares: one column as wide as the header, the same padding around it and
-// the same gap between its sections.
-export function PageShell({ className, ...props }: ComponentProps<"main">) {
+// the same gap between its sections. `realm` names the world the page belongs to: the whole
+// interface takes its colours and the backdrop shows its picture (app/globals.css reads
+// `data-realm` from this <main>, before any script runs), and <html> carries the name too.
+export function PageShell({
+  className,
+  realm,
+  children,
+  ...props
+}: ComponentProps<"main"> & { realm?: Realm }) {
   return (
     <main
+      data-realm={realm}
       className={cn("mx-auto flex w-full max-w-page flex-col gap-8 px-4 py-8", className)}
+      {...props}
+    >
+      {realm && <RealmSync realm={realm} />}
+      {children}
+    </main>
+  );
+}
+
+// A column as wide as the page's, for a page that reaches the window's edges in places (the home
+// page's panorama, a world's opening) and keeps the rest of its content in the column.
+export function PageColumn({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("mx-auto flex w-full max-w-page flex-col gap-8 px-4", className)}
       {...props}
     />
   );
@@ -22,14 +46,14 @@ type SectionRuleProps = {
   className?: string;
 };
 
-// The section rule, which opens every section of a page: a hairline with a short wooden peg at its
-// start, then the folio, "01 — Yoʻnalishlar". The line and the peg are decoration; the folio is
+// The section rule, which opens every section of a page: a hairline with a short accent peg at
+// its start, then the folio, "01 — Yoʻnalishlar". The line and the peg are decoration; the folio is
 // read, and the heading after it names the section.
 export function SectionRule({ label, index, className }: SectionRuleProps) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <div aria-hidden="true" className="flex items-center gap-2">
-        <span className="h-1.5 w-6 shrink-0 rounded-sm bg-wood" />
+        <span className="h-1.5 w-6 shrink-0 rounded-full bg-linear-to-r from-realm-1 to-realm-2" />
         <span className="h-px flex-1 bg-border" />
       </div>
       {label !== undefined && (

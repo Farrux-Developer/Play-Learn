@@ -2,11 +2,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-// The warm diorama (docs/superpowers/specs/2026-12-13-diorama-design-system.md): one radius scale,
-// two shadows, one card, no glass, and two widths. This reads the source of every file that sets
-// the look of a page, components/ui/ included: a shadcn component added later comes with
-// `rounded-md` and `shadow-xs`, which the cleared scales would draw square and flat without a
-// word. Its one exception is the theme button's round hit area in components/ui/button.tsx.
+// Four Worlds (docs/superpowers/specs/2026-12-15-four-realms-design.md): one radius scale with the
+// pill, two shadows, one surface (glass), the world's gradient only on the key and one fragment of
+// a headline, and two widths. This reads the source of every file that sets the look of a page,
+// components/ui/ included: a shadcn component added later comes with `rounded-md` and
+// `shadow-xs`, which the cleared scales would draw square and flat without a word.
 const files = ["app", "components"]
   .flatMap((root) =>
     readdirSync(root, { recursive: true, encoding: "utf8" }).map((file) => path.join(root, file)),
@@ -44,11 +44,11 @@ describe("the design system", () => {
     expect(uses.length).toBeGreaterThan(500);
   });
 
-  it("rounds corners on one scale: inline code, chips, tiles, and square rules", () => {
-    // `rounded-xs` inline code; `rounded-sm` chips, fields and swatches; `rounded-tile` (12 px cut
-    // straight where the browser can) cards, panels, editors, buttons and HUDs; `rounded-none`
-    // rules and bands. A side or a corner may take one of them (`rounded-tl-none`).
-    const scale = new Set(["-xs", "-sm", "-tile", "-none"]);
+  it("rounds corners on one scale: inline code, chips, panes, pills, and square rules", () => {
+    // `rounded-xs` inline code; `rounded-sm` chips, fields and swatches (12 px); `rounded-tile`
+    // (26 px) cards, panels, editors and HUDs; `rounded-full` pills (buttons, the worlds' labels)
+    // and round swatches; `rounded-none` rules and bands. A side or a corner may take one of them.
+    const scale = new Set(["-xs", "-sm", "-tile", "-full", "-none"]);
     const off = where((name) => {
       const match = /^rounded(?:-(?:t|b|l|r|s|e|x|y|tl|tr|bl|br|ss|se|es|ee)(?=-|$))?(.*)$/.exec(
         name,
@@ -57,18 +57,14 @@ describe("the design system", () => {
       return match !== null && !scale.has(match[1]);
     });
 
-    // The theme button's round hit area, which the next test pins to its one place.
-    expect(off.filter((use) => use !== "components/ui/button.tsx: rounded-full")).toEqual([]);
+    expect(off).toEqual([]);
   });
 
-  it("keeps the pill out: a round hit area is the theme button's alone", () => {
-    // Pills leave with the soft language. The one round shape left is the hit area of an icon
-    // button in the ghost style (components/ui/button.tsx), which the theme button is.
+  it("makes every button a pill", () => {
+    // Every variant of components/ui/button.tsx is round-ended, but the bare link.
     const ui = readFileSync("components/ui/button.tsx", "utf8");
-    expect(ui.match(/rounded-full/g)).toHaveLength(1);
-    expect(ui).toMatch(
-      /variant: "ghost",\s*size: \[[^\]]*"icon-touch"[^\]]*\],\s*className: "rounded-full/,
-    );
+    expect(ui).not.toMatch(/rounded-tile/);
+    expect(ui.match(/rounded-full/g)?.length).toBeGreaterThanOrEqual(5);
   });
 
   it("clears Tailwind's own radius and shadow scales, so no other step can creep back", () => {
@@ -77,13 +73,13 @@ describe("the design system", () => {
     const radii = [...css.matchAll(/--radius-([\w-]+):/g)].map((match) => match[1]).sort();
     expect(radii).toEqual(["sm", "xs"]);
     const shadows = [...css.matchAll(/--shadow-([\w-]+):/g)].map((match) => match[1]).sort();
-    expect(shadows).toEqual(["clay", "lifted"]);
+    expect(shadows).toEqual(["glass", "lifted"]);
   });
 
   it("gives depth with the two shadows of the tokens, and nothing else", () => {
-    // `shadow-clay`, a resting tile; `shadow-lifted`, a popover or a callout.
+    // `shadow-glass`, a resting pane; `shadow-lifted`, a popover or a callout.
     // `shadow-camera` is not a class: it is where Three.js keeps the camera of a light's shadow.
-    const allowed = new Set(["shadow-clay", "shadow-lifted", "shadow-none", "shadow-camera"]);
+    const allowed = new Set(["shadow-glass", "shadow-lifted", "shadow-none", "shadow-camera"]);
     const shadows = where((name) => /^(drop-|inset-|text-)?shadow(-|$)/.test(name));
 
     expect(shadows.length).toBeGreaterThan(5);
@@ -108,32 +104,38 @@ describe("the design system", () => {
     expect(adHoc).toEqual([]);
   });
 
-  it("builds every card with cardVariants", () => {
-    // The card colour and the tile band are the surfaces of cardVariants. The keys of
-    // components/ui/ may take the card's colour: the outline button is a key, not a surface.
-    for (const surface of ["bg-card", "tile-band"]) {
+  it("builds every card with cardVariants, out of glass", () => {
+    // Glass and the world's band are the surfaces of cardVariants. Two other surfaces exist: the
+    // scrim (dark glass under text over a sharp picture) and the bars of the header and footer.
+    for (const surface of ["glass", "tile-band"]) {
       const users = filesWith(surface).filter((file) => !file.startsWith("components/ui/"));
       expect(users, surface).toEqual(["components/card.ts"]);
     }
+    expect(css).toMatch(/@utility glass\b[^}]*backdrop-filter: blur\(18px\)/);
   });
 
-  it("has no glass, no washed card, no gradient edge and no gradient text", () => {
-    // The soft language's surfaces are gone, utilities and users alike.
-    for (const name of ["glass", "bg-dir-wash", "border-gradient", "text-gradient", "lift"]) {
-      expect(filesWith(name), name).toEqual([]);
-      expect(css, name).not.toMatch(new RegExp(`@utility ${name}\\b`));
-    }
+  it("keeps the world's gradient for the key and one fragment of a headline", () => {
+    // `realm-key` is the primary button; `text-realm` the one fragment of a headline. Neither is
+    // written by hand elsewhere.
+    // app/global-error.tsx writes its buttons out, as it imports no component.
+    expect(filesWith("realm-key")).toEqual(["app/global-error.tsx", "components/ui/button.tsx"]);
+    // Nor drawn through text: `text-realm` is the one gradient text, and only the home page's
+    // headline and a world's name take it.
+    expect(filesWith("text-realm").sort()).toEqual(["app/[locale]/tracks/[slug]/page.tsx"]);
+    expect(where((name) => /^bg-clip-text$/.test(name))).toEqual([]);
   });
 
-  it("has no grain and no glowing backdrop behind the page", () => {
+  it("lays the grain over the worlds' pictures at 6%, and nowhere else", () => {
+    expect(css).toMatch(/\.realm-grain\s*\{[^}]*opacity:\s*0\.06;/);
     expect(css).not.toMatch(/body::before/);
-    expect(css).not.toMatch(/--(backdrop|grain-opacity|glow|aurora-[\w-]+|glass[\w-]*):/);
   });
 
   it("gives the header and every page one width", () => {
     // app/global-error.tsx stands alone: it is built from no component of the app.
     expect(where((name) => name === "max-w-page").sort()).toEqual([
       "app/global-error.tsx: max-w-page",
+      "components/home/home-hero.tsx: max-w-page",
+      "components/page.tsx: max-w-page",
       "components/page.tsx: max-w-page",
       "components/site-footer.tsx: max-w-page",
       "components/site-header.tsx: max-w-page",

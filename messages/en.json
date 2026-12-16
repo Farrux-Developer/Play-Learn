@@ -20,27 +20,46 @@
     }
   },
   "Hero": {
-    "start": "Start learning",
-    "islands": "Floating islands of the learning directions: {titles}",
+    "start": "Start the journey",
     "directions": {
       "web": "Web development",
       "ai": "AI engineering",
       "backend": "Backend",
       "gameDev": "Game development"
     },
-    "subtitle": "Learn an IT craft by playing.",
-    "hint": "Spin the carousel and press an island.",
-    "learn": "Learn",
-    "learnLabel": "Learn: {direction}, the game {game}",
-    "back": "Put the island back on the carousel",
-    "pause": "Stop the carousel",
-    "resume": "Start the carousel",
-    "games": {
-      "web": "{game}: rebuild a grey city with HTML, CSS and JavaScript.",
-      "ai": "{game}: teach the forest’s creatures to tell an edible berry from a poisonous one.",
-      "backend": "{game}: run a warehouse whose robots work by your code.",
-      "game-dev": "{game}: put together a world where everything moves by your rules."
+    "subtitle": "Learn IT by playing. Pick an island and build your world with code.",
+    "headline": "Four worlds. <accent>One craft.</accent>",
+    "scene": "The wheel of four worlds: the Firuza dome, the observatory, the caravanserai and the workshop slowly turning.",
+    "carousel": {
+      "hint": "Tap an island or drag the wheel",
+      "play": "Play",
+      "lessons": "Lessons",
+      "back": "Back to all worlds",
+      "howTitle": "How to play",
+      "step1": "Read the level’s goal",
+      "step2": "Do what the guide asks",
+      "step3": "Press “Check” and watch the world come alive",
+      "chosen": "World chosen:"
     }
+  },
+  "Realms": {
+    "web": {
+      "place": "Sky Citadel",
+      "mood": "A floating glass city at dawn. You build its streets from HTML, CSS and JavaScript."
+    },
+    "ai": {
+      "place": "Neural Grove",
+      "mood": "A misty forest whose trees are neural networks, their nodes lighting up as the model learns."
+    },
+    "backend": {
+      "place": "Deep Forge",
+      "mood": "A cavern underground: server furnaces, steam, copper and emerald. What every site stands on is forged here."
+    },
+    "game": {
+      "place": "Pixel Frontier",
+      "mood": "A canyon at sunset among the ruins of old arcades. Here you write the laws of physics."
+    },
+    "label": "World"
   },
   "Sync": {
     "title": "Progress sync",
@@ -1117,6 +1136,39 @@
           "act": "Build a level or take a ready one, name your game and publish it into the portal.",
           "watch": "Build the pool from the pieces, turn on instancing and let the Lag in: the game must not stutter."
         }
+      }
+    },
+    "howTo": {
+      "title": "How to play",
+      "lead": "Four steps. No experience needed: everything is explained along the way.",
+      "term": "What it means",
+      "web": {
+        "step1": "Read the task: what to build in the city.",
+        "step2": "Write HTML in the editor: every tag becomes a building.",
+        "step3": "The list of goals ticks itself while you type.",
+        "step4": "Press “Check”. Stuck? Open a hint: hints are free.",
+        "term": "HTML is the language that says what stands on a page: headings, buttons, blocks."
+      },
+      "ai": {
+        "step1": "Read the goal: the pet must tell ripe fruit from unripe.",
+        "step2": "Move the sliders: how many neurons it has and how fast it learns.",
+        "step3": "Press “Check”: the pet trains before your eyes.",
+        "step4": "Watch the error: if it falls, the pet is learning.",
+        "term": "A neural network is a program that learns from examples, not from ready-made rules."
+      },
+      "backend": {
+        "step1": "Read the goal: which requests must reach the servers.",
+        "step2": "Finish a small JavaScript function: it decides where a request goes.",
+        "step3": "Press “Check” and watch the request dots run through the server room.",
+        "step4": "Dots in the bin are lost requests. Fix the code and try again.",
+        "term": "A server is a computer that answers the requests of websites and apps."
+      },
+      "game-dev": {
+        "step1": "Read the goal: the robot must reach the finish.",
+        "step2": "First move the gravity and friction sliders, then write the code that moves it.",
+        "step3": "Press “Check”: the robot runs the course by your rules.",
+        "step4": "Didn’t work? See where it fell, and change one number.",
+        "term": "Physics in a game is the rules by which things fall, slide and jump."
       }
     }
   },

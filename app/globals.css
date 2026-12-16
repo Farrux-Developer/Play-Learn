@@ -4,51 +4,50 @@
 @import "shadcn/tailwind.css";
 
 /* shadcn/ui components style their dark look with `dark:` utilities. next-themes puts the `dark`
-   class on <html> before the page paints; the variant matches the root itself and everything in it. */
+   class on <html> before the page paints; the variant matches the root itself and everything in it,
+   and any part of a page that is always night (the home page's opening) by a `dark` of its own. */
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens, in oklch, once for each theme: a warm diorama, like a well-made board game under
-   soft daylight. Matte clay, wood and plastic; rounded forms; soft shadows; nothing glows. `:root`
-   is the day, sand and cream with graphite ink, and the default; `.dark` is the evening, warm
-   graphite with cream text. See docs/superpowers/specs/2026-12-13-diorama-design-system.md.
-   tests/app/theme-contrast.test.ts holds every text pair to 4.5:1 in both themes, and the focus
-   ring to 3:1.
+/* Four Worlds (docs/superpowers/specs/2026-12-15-four-realms-design.md). Every direction of learning
+   is a world with its own picture, colours and mood: Web the Sky Citadel, AI the Neural Grove,
+   Backend the Deep Forge, Game Dev the Pixel Frontier. The page is a night sky over them; its
+   surfaces are glass; and the world a page belongs to (`data-realm` on <html>, or on the page's
+   <main> before a script has run) repaints the accent of the whole interface: buttons, rings,
+   borders that light up, progress. Without a world the site's own accent stands in, coral to amber.
 
-   Colour has a strict job list. The four directions own the chromatic colour: coral (Web), deep
-   teal (AI), amber (Backend), moss (Game Dev). Wood is the one accent: keylines, the focus ring,
-   the active state. The status colours mean status and always come with a shape and a word.
-   Everything else is warm neutral. */
+   `.dark` is the night, the default. `:root` is the dawn over the same worlds, for a visitor who
+   chose the day. tests/app/theme-contrast.test.ts holds every text pair to 4.5:1 in both, and the
+   focus ring to 3:1; the pictures stay under veils whose worst case is worked out at `realm-veil`. */
 :root {
   color-scheme: light;
 
-  /* Neutrals: cream paper, sand, and graphite ink. */
-  --background: oklch(0.955 0.02 82);
-  --foreground: oklch(0.28 0.014 60);
-  --card: oklch(0.983 0.012 85);
+  /* Neutrals: a pale dawn sky with deep ink. Surfaces are white glass over it. */
+  --background: #eef0f8;
+  --foreground: #121528;
+  --card: oklch(1 0 0 / 62%);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: #fbfbfe;
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.918 0.028 80);
-  --muted-foreground: oklch(0.45 0.025 60);
+  --muted: oklch(1 0 0 / 45%);
+  --muted-foreground: #444860;
   /* A surface under the pointer. */
-  --accent: oklch(0.93 0.026 80);
+  --accent: oklch(1 0 0 / 78%);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.28 0.014 60 / 13%);
-  --input: oklch(0.28 0.014 60 / 24%);
+  --border: oklch(0.2 0.04 280 / 14%);
+  --input: oklch(0.2 0.04 280 / 26%);
 
-  /* The clay key: graphite matte plastic by day. Its base is the static block the face sits on
-     and presses into; it carries no text. */
-  --primary: oklch(0.31 0.015 60);
-  --primary-foreground: oklch(0.97 0.014 85);
-  --primary-base: oklch(0.19 0.012 60);
-  --secondary: oklch(0.915 0.032 78);
+  /* The key: a pill in the world's gradient (`realm-key`) with night ink on it. */
+  --primary: #ff9a50;
+  --primary-foreground: #0a0d1c;
+  --secondary: oklch(1 0 0 / 70%);
   --secondary-foreground: var(--foreground);
 
-  /* Wood, the site's one accent, and the focus ring drawn in it. */
-  --wood: oklch(0.49 0.085 58);
+  /* The accent line: keylines, the focus ring, the active state, a link's underline. Its value
+     is the world's colour as it reads on the page; the name is the token's old one. */
+  --wood: #7a3409;
   --ring: var(--wood);
 
-  /* Status: leaf, honey, brick. lib/design-tokens.ts mirrors the evening's for the 3D scenes,
+  /* Status: leaf, honey, brick. lib/design-tokens.ts mirrors the night's for the 3D scenes,
      and a test keeps the two in step. */
   --success: oklch(0.47 0.095 145);
   --warning: oklch(0.5 0.1 62);
@@ -56,63 +55,82 @@
   --success-foreground: oklch(0.98 0.01 85);
   --warning-foreground: oklch(0.98 0.01 85);
 
-  /* Studio light on matte clay: caught on the top edge, shade gathered under the belly, and a
-     soft shadow in warm brown on the table below. */
-  --clay-light: oklch(1 0 0 / 70%);
-  --clay-dark: oklch(0.45 0.05 65 / 16%);
-  --clay-cast: oklch(0.42 0.06 60 / 26%);
-  --girih-opacity: 0.03;
+  /* Glass: its edge, the light caught along its top, and the soft shadow it casts. */
+  --glass-edge: oklch(1 0 0 / 70%);
+  --glass-light: oklch(1 0 0 / 80%);
+  --glass-cast: oklch(0.25 0.05 280 / 22%);
+  /* The dark glass that text over a sharp picture stands on, in both themes. */
+  --scrim: oklch(0.155 0.035 275 / 78%);
 
-  /* The four directions, the same in both themes: the top of an island, its side, and the rock
-     under it. lib/design-tokens.ts mirrors them for the 3D scenes, and a test keeps the two in
-     step. */
-  --island-web: oklch(0.72 0.12 35);
-  --island-web-side: oklch(0.56 0.11 32);
-  --island-web-rock: oklch(0.38 0.055 35);
-  --island-ai: oklch(0.55 0.08 205);
-  --island-ai-side: oklch(0.42 0.065 210);
-  --island-ai-rock: oklch(0.3 0.04 215);
-  --island-backend: oklch(0.8 0.125 80);
-  --island-backend-side: oklch(0.63 0.11 68);
-  --island-backend-rock: oklch(0.42 0.065 60);
-  --island-game-dev: oklch(0.63 0.085 130);
-  --island-game-dev-side: oklch(0.49 0.075 132);
-  --island-game-dev-rock: oklch(0.33 0.04 125);
-  /* A direction as text: the one step of its colour that reads at 4.5:1 in this theme. */
-  --island-web-ink: oklch(0.48 0.12 32);
-  --island-ai-ink: oklch(0.43 0.07 210);
-  --island-backend-ink: oklch(0.47 0.09 68);
-  --island-game-dev-ink: oklch(0.44 0.08 133);
+  /* The four worlds, the same in both themes: the world's first colour (its islands, its band),
+     its second (where its gradient goes), the side and the rock of its island in the 3D scenes.
+     lib/design-tokens.ts mirrors them, and a test keeps the two in step. */
+  --island-web: #5ab7ff;
+  --island-web-2: #ffc9a8;
+  --island-web-side: #2f7fc4;
+  --island-web-rock: #24405f;
+  --island-ai: #a98bff;
+  --island-ai-2: #f08cff;
+  --island-ai-side: #6f55cc;
+  --island-ai-rock: #33295c;
+  --island-backend: #36d6a0;
+  --island-backend-2: #e0903c;
+  --island-backend-side: #1e9a72;
+  --island-backend-rock: #1c3f36;
+  --island-game-dev: #ff6a4d;
+  --island-game-dev-2: #ffb547;
+  --island-game-dev-side: #c2452e;
+  --island-game-dev-rock: #5a2a20;
+  /* A world as text: the one step of its colour that reads at 4.5:1 in this theme. */
+  --island-web-ink: #185a98;
+  --island-ai-ink: #5c3fc0;
+  --island-backend-ink: #0b6447;
+  --island-game-dev-ink: #a12d14;
+  /* A world's ground: the colour its backdrop rests on while the picture loads. */
+  --island-web-ground: #e3eefb;
+  --island-ai-ground: #ece6fb;
+  --island-backend-ground: #e2f2ec;
+  --island-game-dev-ground: #f8e8e2;
 
-  /* The sky of the worlds' pictures and scenes: a warm morning, whose horizon is the page. */
-  --sky-top: oklch(0.9 0.035 75);
+  /* The site's own accent, where no world is chosen: coral to amber. A world replaces it. */
+  --realm-1: #ff7a59;
+  --realm-2: #ffb547;
+  --realm-bg: var(--background);
+
+  /* The veils over a backdrop: how much of the page's colour lies over the picture, at the top
+     and at the foot of the screen. */
+  --veil: oklch(0.96 0.012 280);
+  --veil-top: 90%;
+  --veil-foot: 94%;
+
+  /* The sky of the worlds' pictures and scenes, whose horizon is the page. */
+  --sky-top: #e4e7f4;
   --sky-horizon: var(--background);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Warm graphite, the table in the evening, with cream text. */
-  --background: oklch(0.215 0.009 60);
-  --foreground: oklch(0.945 0.018 82);
-  --card: oklch(0.255 0.012 60);
+  /* The night: a deep blue-black sky, starlight text, and glass for every surface. */
+  --background: #0a0d1c;
+  --foreground: #f4f1ff;
+  --card: oklch(1 0 0 / 7%);
   --card-foreground: var(--foreground);
-  --popover: var(--card);
+  --popover: #171a2c;
   --popover-foreground: var(--foreground);
-  --muted: oklch(0.292 0.014 60);
-  --muted-foreground: oklch(0.79 0.024 76);
-  --accent: oklch(0.31 0.016 60);
+  --muted: oklch(1 0 0 / 5%);
+  --muted-foreground: oklch(0.963 0.017 296 / 68%);
+  --accent: oklch(1 0 0 / 11%);
   --accent-foreground: var(--foreground);
-  --border: oklch(0.945 0.018 82 / 12%);
-  --input: oklch(0.945 0.018 82 / 20%);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 22%);
 
-  --primary: oklch(0.93 0.03 82);
-  --primary-foreground: oklch(0.24 0.012 60);
-  --primary-base: oklch(0.69 0.04 75);
-  --secondary: oklch(0.31 0.016 60);
+  --primary: #ff9a50;
+  --primary-foreground: #0a0d1c;
+  --secondary: oklch(1 0 0 / 10%);
   --secondary-foreground: var(--foreground);
 
-  --wood: oklch(0.79 0.08 68);
+  --wood: #ffb547;
   --ring: var(--wood);
 
   --success: oklch(0.79 0.1 145);
@@ -121,47 +139,101 @@
   --success-foreground: var(--background);
   --warning-foreground: var(--background);
 
-  --clay-light: oklch(0.95 0.018 82 / 8%);
-  --clay-dark: oklch(0.1 0.005 60 / 35%);
-  --clay-cast: oklch(0.08 0.005 60 / 55%);
-  --girih-opacity: 0.025;
+  --glass-edge: oklch(1 0 0 / 14%);
+  --glass-light: oklch(1 0 0 / 20%);
+  --glass-cast: oklch(0.05 0.02 275 / 60%);
 
-  --island-web-ink: oklch(0.79 0.1 35);
-  --island-ai-ink: oklch(0.8 0.075 200);
-  --island-backend-ink: oklch(0.83 0.11 82);
-  --island-game-dev-ink: oklch(0.8 0.085 128);
+  /* By night a world's own colour reads as text, a step lighter for the two deepest ones, so that
+     it holds 4.5:1 on glass over the brightest backdrop. */
+  --island-web-ink: #5ab7ff;
+  --island-ai-ink: #bba4ff;
+  --island-backend-ink: #36d6a0;
+  --island-game-dev-ink: #ff9278;
+  --island-web-ground: #0b1730;
+  --island-ai-ground: #140e2c;
+  --island-backend-ground: #08201a;
+  --island-game-dev-ground: #24100c;
 
-  --sky-top: oklch(0.17 0.01 60);
+  --veil: #0a0d1c;
+  --veil-top: 84%;
+  --veil-foot: 90%;
+
+  --sky-top: #151a38;
   --sky-horizon: var(--background);
 }
 
-/* Expose the tokens as Tailwind utilities: bg-primary, text-wood, font-heading, shadow-clay... */
+/* A world chosen: the page's <main> names it before a script has run, and <html> once one has
+   (components/realm/realm-sync.tsx). A <main> that Next.js keeps hidden after the visitor left its
+   page (React's Activity sets `display: none` on it, inline) names nothing. The accent of the whole interface follows. `--ring` is
+   written again, not left to follow `--wood`: a custom property resolves where it is declared. */
+:root:is([data-realm="web"], :has(main[data-realm="web"]:not([style*="display: none"]))),
+[data-realm="web"] {
+  --realm-1: var(--island-web);
+  --realm-2: var(--island-web-2);
+  --realm-bg: var(--island-web-ground);
+  --primary: var(--island-web);
+  --wood: var(--island-web-ink);
+  --ring: var(--island-web-ink);
+}
+:root:is([data-realm="ai"], :has(main[data-realm="ai"]:not([style*="display: none"]))),
+[data-realm="ai"] {
+  --realm-1: var(--island-ai);
+  --realm-2: var(--island-ai-2);
+  --realm-bg: var(--island-ai-ground);
+  --primary: var(--island-ai);
+  --wood: var(--island-ai-ink);
+  --ring: var(--island-ai-ink);
+}
+:root:is([data-realm="backend"], :has(main[data-realm="backend"]:not([style*="display: none"]))),
+[data-realm="backend"] {
+  --realm-1: var(--island-backend);
+  --realm-2: var(--island-backend-2);
+  --realm-bg: var(--island-backend-ground);
+  --primary: var(--island-backend);
+  --wood: var(--island-backend-ink);
+  --ring: var(--island-backend-ink);
+}
+:root:is([data-realm="game"], :has(main[data-realm="game"]:not([style*="display: none"]))),
+[data-realm="game"] {
+  --realm-1: var(--island-game-dev);
+  --realm-2: var(--island-game-dev-2);
+  --realm-bg: var(--island-game-dev-ground);
+  --primary: var(--island-game-dev);
+  --wood: var(--island-game-dev-ink);
+  --ring: var(--island-game-dev-ink);
+}
+
+/* Expose the tokens as Tailwind utilities: bg-primary, text-wood, font-heading, shadow-glass... */
 @theme inline {
-  /* next/font sets --font-onest and --font-comfortaa in the root layout (app/fonts.ts). Comfortaa,
-     round as a moulded piece, sets the headings at weight 700; Onest sets the text, and its
-     tabular figures (`tabular-nums`) the counts and clocks. Both have the Uzbek signs ʻ and ʼ and
-     Cyrillic. Code takes the system's monospace, which covers Cyrillic comments. */
+  /* next/font sets --font-onest and --font-unbounded in the root layout (app/fonts.ts). Unbounded,
+     wide and playful, sets the headings; Onest sets the text, and its tabular figures
+     (`tabular-nums`) the counts and clocks. Both carry the Uzbek signs ʻ and ʼ in their latin
+     files and Cyrillic in their cyrillic ones, which are preloaded. Their other files (Cyrillic
+     Uzbek among them) are fetched only by a page that writes one of their letters; the system's
+     face ends the stacks in case one fails. Code takes the system's monospace, which covers
+     Cyrillic comments. */
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-comfortaa), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-unbounded), var(--font-onest), ui-sans-serif, system-ui, sans-serif;
 
   /* One spacing scale, in steps of 4 px: `p-1` is one step. */
   --spacing: 0.25rem;
 
-  /* A major third on a 16 px base, fluid from a phone to a desktop without a breakpoint. */
-  --text-display: clamp(2.5rem, 1.4rem + 4.6vw, 5.5rem);
+  /* Fluid from a phone to a desktop without a breakpoint. The hero's line is the brief's own:
+     clamp(2.6rem, 7vw, 6.5rem), set solid. */
+  --text-display: clamp(2.6rem, 7vw, 6.5rem);
   --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.025em;
-  --text-title: clamp(1.9rem, 1.4rem + 2vw, 3rem);
+  --text-display--letter-spacing: -0.03em;
+  --text-title: clamp(2rem, 1.3rem + 2.8vw, 3.6rem);
   --text-title--line-height: 1.05;
-  --text-heading: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+  --text-heading: clamp(1.2rem, 1.05rem + 0.6vw, 1.55rem);
   --text-heading--line-height: 1.2;
   /* Labels: indices ("01 — Veb") and small captions, set in capitals by the component. Uzbek runs
      about a fifth longer, so a label may wrap to two lines. */
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.12em;
+  --text-label--letter-spacing: 0.14em;
 
-  /* Two curves, neither overshooting: `soft` settles like a piece set down (entrances, hover),
+  /* Two curves, neither overshooting: `soft` settles like glass set down (entrances, hover),
      `press` for what answers a finger. */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-press: cubic-bezier(0.3, 0, 0.2, 1);
@@ -176,7 +248,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-base: var(--primary-base);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-wood: var(--wood);
@@ -192,6 +263,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* The world's two colours (bg-realm-1), wherever the page is. */
+  --color-realm-1: var(--realm-1);
+  --color-realm-2: var(--realm-2);
   /* The colour of the direction an element belongs to (`dir-web`... set --dir): bg-dir, and
      text-dir-ink, the step of it that reads as text in the theme. `dir-deep` is its island's
      side, for the worlds' still pictures; never text. */
@@ -213,25 +287,23 @@
   --color-island-game-dev-side: var(--island-game-dev-side);
   --color-island-game-dev-rock: var(--island-game-dev-rock);
 
-  /* Two shadows, and Tailwind's own scale cleared. `clay`, a resting piece: lit from above,
-     shaded below, casting softly on the table. `lifted`, a piece picked up: a popover, a modal. */
+  /* Two shadows, and Tailwind's own scale cleared. `glass`, a resting pane: light along its top
+     edge and a soft shadow under it. `lifted`, a pane picked up: a popover, a modal. */
   --shadow-*: initial;
-  --shadow-clay:
-    inset 0 1px 0 var(--clay-light), inset 0 -2px 0 var(--clay-dark),
-    0 10px 22px -14px var(--clay-cast);
-  --shadow-lifted: inset 0 1px 0 var(--clay-light), 0 28px 48px -20px var(--clay-cast);
+  --shadow-glass: inset 0 1px 0 var(--glass-light), 0 24px 48px -28px var(--glass-cast);
+  --shadow-lifted: inset 0 1px 0 var(--glass-light), 0 32px 64px -24px var(--glass-cast);
 
   /* Two widths for the whole site. The header and every page share `max-w-page`, so their edges
      line up; text that is read at length, lesson theory, stays within `max-w-reading`. */
-  --container-page: 72rem;
+  --container-page: 76rem;
   --container-reading: 48rem;
 
-  /* Radii: `rounded-xs` inline code, `rounded-sm` chips, fields and swatches, `rounded-tile` (a
-     utility below) cards, panels, editors, buttons and HUDs, `rounded-none` rules and bands. No
-     other step exists: Tailwind's own scale is cleared. */
+  /* Radii: `rounded-xs` inline code, `rounded-sm` chips, fields and swatches (12 px),
+     `rounded-tile` (26 px) cards, panels, editors and HUDs, `rounded-full` the pills: buttons and
+     the labels of the worlds. `rounded-none` rules and bands. Tailwind's own scale is cleared. */
   --radius-*: initial;
-  --radius-xs: 5px;
-  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --radius-sm: 12px;
 }
 
 @layer base {
@@ -239,11 +311,9 @@
     @apply border-border;
   }
 
-  /* One focus indicator for everything that takes focus from the keyboard: a 2 px wood outline,
-     2 px out, at 3:1 or more on the background, the card and muted in both themes. An outline
-     follows the element's radius and corner shape, so a bevelled tile gets a bevelled ring. A
-     task's preview gets it while focus is inside the frame, which no selector can see
-     (hooks/use-frame-focus.ts). */
+  /* One focus indicator for everything that takes focus from the keyboard: a 2 px outline in the
+     world's accent, 2 px out, at 3:1 or more on every surface in both themes. A task's preview gets
+     it while focus is inside the frame, which no selector can see (hooks/use-frame-focus.ts). */
   :focus-visible,
   iframe[data-focused] {
     outline: 2px solid var(--ring);
@@ -254,9 +324,9 @@
     @apply font-sans;
   }
 
-  /* Lucide's icons, as rounded as the pieces around them. */
+  /* Lucide's icons, round at their ends like the pills around them. */
   .lucide {
-    stroke-width: 2;
+    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -294,43 +364,19 @@
     opacity: calc(1 - 2 * var(--theme-p));
   }
 
-  /* The hero's still holds both themes (lib/hero/still-markup.ts): each shape has the night's
-     colour as its attribute and the day's in --d (a shadow, its gradient in --s), which these rules
-     put in its place by day. */
-  .hero-faces > * {
-    fill: currentcolor;
-    stroke: currentcolor;
-  }
-  html:not(.dark) .hero-faces > * {
-    color: var(--d);
-  }
-  html:not(.dark) .hero-shadows > * {
-    fill: var(--s);
-  }
-
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    @apply font-heading font-bold;
-    letter-spacing: -0.01em;
+    @apply font-heading font-semibold;
+    letter-spacing: -0.015em;
     text-wrap: balance;
-    /* A long Uzbek word breaks rather than widens its box. */
+    /* Unbounded is wide: a long word is hyphenated where the language allows (the page's `lang`),
+       and breaks anywhere only as a last resort, rather than widen its box. */
+    hyphens: auto;
     overflow-wrap: anywhere;
-  }
-
-  /* app/fonts.ts loads Comfortaa at weight 700 alone. A heading that asks for another weight keeps
-     700 rather than one the browser would fake. */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  .font-heading {
-    font-synthesis-weight: none;
   }
 }
 
@@ -349,52 +395,82 @@
    name, and tests/app/design-system.test.ts keeps ad-hoc values out. */
 
 /* A direction's colour for the element and everything in it: `dir-web`, `dir-ai`, `dir-backend`,
-   `dir-game-dev`. `--dir` is the island's colour (bg-dir), `--dir-ink` the step of it that reads as
-   text in the theme (text-dir-ink), and `--dir-deep` its side. Nothing is written on `--dir` itself:
-   a chip leads with a 6 px swatch of it, and a tile carries it as a band. */
+   `dir-game-dev`. `--dir` is the world's colour (bg-dir), `--dir-2` its second, `--dir-ink` the
+   step of it that reads as text in the theme (text-dir-ink), and `--dir-deep` its island's side. */
 @utility dir-web {
   --dir: var(--island-web);
+  --dir-2: var(--island-web-2);
   --dir-deep: var(--island-web-side);
   --dir-ink: var(--island-web-ink);
 }
 @utility dir-ai {
   --dir: var(--island-ai);
+  --dir-2: var(--island-ai-2);
   --dir-deep: var(--island-ai-side);
   --dir-ink: var(--island-ai-ink);
 }
 @utility dir-backend {
   --dir: var(--island-backend);
+  --dir-2: var(--island-backend-2);
   --dir-deep: var(--island-backend-side);
   --dir-ink: var(--island-backend-ink);
 }
 @utility dir-game-dev {
   --dir: var(--island-game-dev);
+  --dir-2: var(--island-game-dev-2);
   --dir-deep: var(--island-game-dev-side);
   --dir-ink: var(--island-game-dev-ink);
 }
 
-/* The piece: the generous round of a moulded game tile. */
+/* A pane: cards, panels, editors and HUDs. 26 px, between the brief's 24 and 28. */
 @utility rounded-tile {
-  border-radius: 20px;
+  border-radius: 26px;
 }
 
-/* A card's direction: a solid strip of its colour along the top edge, as a painted rim on a wooden
-   piece. It follows the card's round corners and lies over no text. */
+/* Glass, the one surface of the site (components/card.ts): a faint white fill that blurs what lies
+   behind it, a hairline edge, light along its top. Text on it is judged on the page's colour under
+   the fill (tests/app/theme-contrast.test.ts); behind it there is only the veiled backdrop, whose
+   worst case is worked out at `realm-veil`. */
+@utility glass {
+  background-color: var(--card);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: var(--shadow-glass);
+}
+
+/* The dark glass under text that lies over a sharp picture: the panorama's names, a world's
+   opening. Night ink of 78% over the brightest pixel a picture can have, #fff, flattens to
+   rgb(64, 65, 76); starlight text on it is 9.0:1 and the night's muted text 5.2:1. Put `dark` on
+   it, or on a parent, so the text in it takes the night's colours in both themes. */
+@utility scrim {
+  background-color: var(--scrim);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--shadow-glass);
+}
+
+/* A card's world: a band of its two colours along the top edge, cut to the card's round corners.
+   It is a border drawn with an image, not a background: axe-core treats a pseudo-element with a
+   background as a layer that may lie under text and stops judging that text's contrast, and a
+   border it does not count. The pseudo-element covers the card and is clipped to its 26 px
+   corners (`rounded-tile`); only its top border shows. */
 @utility tile-band {
   position: relative;
   &::before {
     content: "";
     position: absolute;
     inset: -1px;
-    border-radius: inherit;
-    border-top: 7px solid var(--dir, var(--wood));
+    border-top: 6px solid transparent;
+    border-image: linear-gradient(90deg, var(--dir, var(--realm-1)), var(--dir-2, var(--realm-2))) 1;
+    clip-path: inset(0 round 26px);
     pointer-events: none;
   }
 }
 
-/* A card that is a link as a whole rises by 2 px on hover and while focus is inside it; its border
-   turns wood (components/card.ts). `transform`, not `translate`, which `.reveal` animates. It is the
-   box of the link stretched over the whole card (`after:absolute after:inset-0`). */
+/* A card that is a link as a whole rises by 4 px on hover and while focus is inside it; its border
+   takes the accent (components/card.ts). `transform`, not `translate`, which `.reveal` animates. */
 @utility tile-rise {
   position: relative;
   @media (prefers-reduced-motion: no-preference) {
@@ -406,63 +482,59 @@
   }
 }
 
-/* The clay key (components/ui/button.tsx, the primary button): a matte piece lit from above, set on
-   a static base 4 px below its face. Pressed, the face travels onto the base, which stays where it
-   is. The face is the element's own background, so the label's contrast is judged on it; the base
-   is drawn by a shadow of an empty layer, which lies over no text. `--mx` and `--my` are the pull
-   of the pointer (components/fx/pointer.tsx), 0 without it. */
-@utility clay-key {
+/* The key (components/ui/button.tsx, the primary button): a pill in the world's gradient, night
+   ink on it, light along its top and a soft shadow of its own colour under it. axe cannot judge
+   text on a gradient, so tests/e2e/helpers/axe.ts lists it, with its worst case: #0a0d1c on the
+   darkest end of any world's gradient, #ff6a4d, is 6.8:1. `--mx` and `--my` are the pull of the
+   pointer (components/fx/pointer.tsx), 0 without it. */
+@utility realm-key {
   position: relative;
   translate: var(--mx, 0px) var(--my, 0px);
+  background-color: var(--realm-1);
+  background-image: linear-gradient(115deg, var(--realm-1), var(--realm-2));
+  color: var(--primary-foreground);
   box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
-    inset 0 -3px 0 color-mix(in oklab, black 14%, transparent);
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    box-shadow:
-      0 4px 0 var(--primary-base),
-      0 12px 20px -8px var(--clay-cast);
-    pointer-events: none;
-  }
+    inset 0 1px 0 oklch(1 0 0 / 45%),
+    0 12px 28px -14px var(--realm-1);
   &:hover {
-    filter: brightness(1.08);
+    filter: brightness(1.06) saturate(1.06);
   }
   &:active {
-    translate: var(--mx, 0px) calc(var(--my, 0px) + 4px);
-  }
-  &:active::before {
-    translate: 0 -4px;
-    opacity: 0;
+    translate: var(--mx, 0px) calc(var(--my, 0px) + 1px);
   }
   @media (prefers-reduced-motion: no-preference) {
     & {
       transition: translate 140ms cubic-bezier(0.3, 0, 0.2, 1);
     }
-    &::before {
-      transition:
-        translate 140ms cubic-bezier(0.3, 0, 0.2, 1),
-        opacity 140ms cubic-bezier(0.3, 0, 0.2, 1);
-    }
   }
 }
 
-/* What a skeleton is made of (components/ui/skeleton.tsx): a matte block with soft ribs. */
+/* The one fragment of a headline in the world's gradient. axe cannot judge text drawn through a
+   gradient, so tests/e2e/helpers/axe.ts lists it. By night it is the gradient, whose darkest end
+   (#ff6a4d) reads at 6.1:1 on the night's lightest sky; by day it is the accent as ink. */
+@utility text-realm {
+  color: var(--wood);
+  :where(.dark) & {
+    background-image: linear-gradient(100deg, var(--realm-1), var(--realm-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* What a skeleton is made of (components/ui/skeleton.tsx): a faint pane with soft ribs. */
 @utility ikat {
   background-color: var(--muted);
   background-image: repeating-linear-gradient(
     90deg,
     transparent 0 14px,
-    color-mix(in oklab, var(--foreground) 4%, transparent) 20px 26px,
+    color-mix(in oklab, var(--foreground) 5%, transparent) 20px 26px,
     transparent 32px 40px
   );
 }
 
-/* A wood hairline under a link, drawn from the left on hover and focus, and kept drawn under the
-   link to the part of the site that is open: a scaled line, so nothing reflows. It sits 10 px
-   under the middle of the box, below the descenders of a 14 px line. */
+/* An accent hairline under a link, drawn from the left on hover and focus, and kept drawn under
+   the link to the part of the site that is open: a scaled line, so nothing reflows. */
 @utility link-underline {
   position: relative;
   &::after {
@@ -487,6 +559,125 @@
       transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
     }
   }
+}
+
+/* The backdrop (components/realm/). A world's picture lies behind every page, under a veil of the
+   page's colour and a vignette, with a fine grain over it so the painting feels alive.
+
+   The worst case, by night: the picture is not dimmed, so its brightest pixel is white; the veil
+   lays 84% of #0a0d1c over it, which leaves rgb(49, 52, 64) at most. A glass card adds 7% of
+   white: rgb(63, 66, 77). Starlight text on that is 9.0:1, the muted text 5.2:1. By day the veil
+   lays 90% of the dawn over it: the darkest it can be is rgb(216, 217, 224), where ink is 12.6:1, the muted
+   text 6.4:1 and every accent 5.1:1 or more. The scan hides the backdrop (`data-decoration`) and
+   judges the text on the page's colour; these numbers, which tests/app/theme-contrast.test.ts
+   recomputes from the tokens, are why that is honest. */
+.realm-background {
+  background-color: var(--realm-bg);
+}
+
+.realm-image {
+  object-position: var(--focus, 50%) 50%;
+}
+
+/* The backdrop's softness is the picture's own: it is fetched about 48 px wide
+   (components/realm/realm-background.tsx) and the browser stretches it over the screen, which
+   looks like a blur of some 24 px and costs nothing to draw. A CSS `filter: blur()` on a picture
+   the size of the screen is redrawn on every frame of every animation of the page, and on a phone
+   (or in headless Chrome, which draws on the CPU) it held a headline's 640 ms rise to five
+   seconds. The darkening is the veil's. The picture and the grain are layers of their own, drawn
+   once and moved by the compositor. */
+.realm-image-ambient {
+  scale: 1.08;
+  will-change: transform;
+}
+
+.realm-veil-ambient,
+.realm-veil-scene,
+.realm-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.realm-veil-ambient {
+  background:
+    radial-gradient(
+      120% 90% at 50% 30%,
+      transparent 40%,
+      color-mix(in oklab, var(--veil) 50%, transparent)
+    ),
+    linear-gradient(
+      color-mix(in oklab, var(--veil) var(--veil-top), transparent),
+      color-mix(in oklab, var(--veil) var(--veil-foot), transparent)
+    );
+}
+
+/* Over a sharp world: clear at the top, the page's own colour gathering toward the foot, where the page
+   begins. Text never lies on this alone: it stands on a `scrim`. */
+.realm-veil-scene {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--veil) 10%, transparent),
+    color-mix(in oklab, var(--veil) 25%, transparent) 45%,
+    var(--background)
+  );
+}
+
+/* Film grain, at 6%: an SVG noise tile, the same everywhere, drawn once on its own layer. */
+.realm-grain {
+  opacity: 0.06;
+  will-change: transform;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Which backdrop shows: the page's world, else the map of all four. The others are not displayed,
+   so their lazy pictures are never fetched. */
+.realm-backdrop > [data-realm-background] {
+  display: none;
+}
+.realm-backdrop > [data-realm-background="hub"] {
+  display: block;
+}
+:root:is([data-realm], :has(main[data-realm]:not([style*="display: none"])))
+  .realm-backdrop
+  > [data-realm-background="hub"] {
+  display: none;
+}
+:root:is([data-realm="web"], :has(main[data-realm="web"]:not([style*="display: none"])))
+  .realm-backdrop
+  > [data-realm-background="web"],
+:root:is([data-realm="ai"], :has(main[data-realm="ai"]:not([style*="display: none"])))
+  .realm-backdrop
+  > [data-realm-background="ai"],
+:root:is([data-realm="backend"], :has(main[data-realm="backend"]:not([style*="display: none"])))
+  .realm-backdrop
+  > [data-realm-background="backend"],
+:root:is([data-realm="game"], :has(main[data-realm="game"]:not([style*="display: none"])))
+  .realm-backdrop
+  > [data-realm-background="game"] {
+  display: block;
+}
+
+/* Each backdrop is its own element in a view transition, so going from one world to another pans
+   the old picture away and the new one in (the keyframes below). Staying in a world, the same
+   picture is on both sides and nothing moves. */
+.realm-backdrop > [data-realm-background="hub"] {
+  view-transition-name: realm-hub;
+}
+.realm-backdrop > [data-realm-background="web"] {
+  view-transition-name: realm-web;
+}
+.realm-backdrop > [data-realm-background="ai"] {
+  view-transition-name: realm-ai;
+}
+.realm-backdrop > [data-realm-background="backend"] {
+  view-transition-name: realm-backend;
+}
+.realm-backdrop > [data-realm-background="game"] {
+  view-transition-name: realm-game;
+}
+.realm-backdrop > [data-realm-background] {
+  view-transition-class: realm-pan;
 }
 
 /* Motion, all of it on transform and opacity, and none of it under prefers-reduced-motion. */
@@ -847,5 +1038,318 @@ html[data-preload="leaving"] .preloader {
 
   .preloader-bar span {
     transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* The backdrop drifts a little against the page as it scrolls, where the browser can tie an
+   animation to the scroll: the parallax of a world seen from a moving deck. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .realm-image-ambient {
+      animation: realm-parallax linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  /* From one world to another: the old picture pans away to the left as the new one comes in from
+     the right, like a journey across the map. */
+  ::view-transition-old(.realm-pan):only-child {
+    animation: 520ms cubic-bezier(0.22, 1, 0.36, 1) both realm-pan-out;
+  }
+
+  ::view-transition-new(.realm-pan):only-child {
+    animation: 620ms cubic-bezier(0.22, 1, 0.36, 1) both realm-pan-in;
+  }
+
+  /* A card that becomes the head of the page it opens (the world's name, its glyph) travels there:
+     the browser morphs its box. Only the timing is set here. */
+  ::view-transition-group(.realm-share) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@keyframes realm-parallax {
+  from {
+    transform: translateY(3%);
+  }
+  to {
+    transform: translateY(-3%);
+  }
+}
+
+@keyframes realm-pan-out {
+  to {
+    opacity: 0;
+    transform: translateX(-8%);
+  }
+}
+
+@keyframes realm-pan-in {
+  from {
+    opacity: 0;
+    transform: translateX(8%);
+  }
+}
+
+/* The home page (components/home/). Its opening follows the theme: by night the painted panorama
+   under the night's veil, by day under a veil of the dawn, so the words read in either: the veil
+   is thickest where the words stand (the left on a wide screen, the whole picture on a narrow
+   one). The backdrop and the stage drift a little against each other with a fine pointer (`--px`,
+   `--py`, -1 to 1, components/home/hero-parallax.tsx). */
+:root {
+  --hero-ink: oklch(0.97 0.012 280);
+}
+
+.dark {
+  --hero-ink: oklch(0.155 0.035 275);
+}
+
+.home-hero {
+  min-height: calc(100svh - 4.25rem);
+}
+
+.hero-bg {
+  object-position: 50% 40%;
+  scale: 1.08;
+  translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px);
+  will-change: transform;
+}
+
+/* A chosen world's picture, fetched small and stretched: a soft wash of that world. */
+.hero-world-bg {
+  opacity: 0;
+  scale: 1.12;
+}
+
+.home-hero[data-chosen="web"] .hero-world-bg[data-world="web"],
+.home-hero[data-chosen="ai"] .hero-world-bg[data-world="ai"],
+.home-hero[data-chosen="backend"] .hero-world-bg[data-world="backend"],
+.home-hero[data-chosen="game-dev"] .hero-world-bg[data-world="game-dev"] {
+  opacity: 1;
+}
+
+.hero-stage {
+  translate: calc(var(--px, 0) * 10px) calc(var(--py, 0) * 6px);
+}
+
+.hero-veil {
+  background:
+    linear-gradient(to bottom, transparent 72%, var(--background)),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--hero-ink) 92%, transparent) 0%,
+      color-mix(in oklab, var(--hero-ink) 84%, transparent) 36%,
+      color-mix(in oklab, var(--hero-ink) 55%, transparent) 60%,
+      color-mix(in oklab, var(--hero-ink) 35%, transparent) 100%
+    );
+}
+
+@media (max-width: 1023px) {
+  .hero-veil {
+    background:
+      linear-gradient(to bottom, transparent 75%, var(--background)),
+      linear-gradient(
+        color-mix(in oklab, var(--hero-ink) 88%, transparent),
+        color-mix(in oklab, var(--hero-ink) 66%, transparent)
+      );
+  }
+}
+
+/* A glow of the page's world behind the wheel: coral and amber, or the chosen world's colours. */
+.hero-glow {
+  background:
+    radial-gradient(
+      34% 42% at 70% 52%,
+      color-mix(in oklab, var(--realm-1) 32%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      26% 30% at 78% 70%,
+      color-mix(in oklab, var(--realm-2) 22%, transparent),
+      transparent
+    );
+}
+
+/* The headline: as large as its column lets its longest word stand whole, never hyphenated. */
+.hero-headline {
+  font-size: clamp(2.4rem, 3.4vw + 0.6rem, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  hyphens: manual;
+  text-wrap: balance;
+}
+
+.hero-accent {
+  color: var(--wood);
+}
+
+/* The headline and the line under it keep a soft shadow of the veil's own colour, so no bright
+   patch of the painting can come close to them. */
+.hero-title,
+.hero-lead {
+  text-shadow: 0 2px 28px color-mix(in oklab, var(--hero-ink) 70%, transparent);
+}
+
+/* Where each island stands on the wheel, until the 3D scene takes over (or for good without it):
+   a soft disc of its world's colour. */
+.hero-orb {
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(circle, var(--dir) 0%, transparent 68%);
+  opacity: 0.4;
+}
+
+/* Fireflies and rising code: decoration, still where motion is not wanted. */
+.hero-firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--island-game-dev-2);
+  box-shadow: 0 0 10px 3px color-mix(in oklab, var(--island-game-dev-2) 60%, transparent);
+  opacity: 0.5;
+}
+
+.hero-ember {
+  position: absolute;
+  bottom: -2rem;
+  font-size: 0.95rem;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-bg,
+  .hero-stage {
+    transition: translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* The panorama breathes: it draws nearer and back over forty seconds. */
+  .hero-bg {
+    animation: hero-breathe 40s ease-in-out infinite alternate;
+  }
+
+  .hero-world-bg {
+    transition: opacity 900ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .hero-firefly {
+    animation: hero-firefly 9s ease-in-out infinite alternate;
+  }
+
+  .hero-ember {
+    animation: hero-ember 16s linear infinite;
+  }
+
+  /* The opening comes in: the headline, then the line, then the button and the wheel. */
+  .hero-title {
+    animation: hero-in 900ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-lead {
+    animation: hero-in 900ms 120ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-cta {
+    animation: hero-in 900ms 240ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  .hero-stage {
+    animation: hero-rise 1200ms 150ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  /* A chosen world's panel opens out of its island. */
+  .hero-panel {
+    animation: hero-panel 520ms cubic-bezier(0.2, 0, 0, 1) both;
+    transform-origin: 50% 0%;
+  }
+
+  .hero-hint-hand {
+    animation: hero-hand 2.4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes hero-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07) translateY(-1%);
+  }
+}
+
+@keyframes hero-firefly {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(28px, -40px);
+    opacity: 0.2;
+  }
+}
+
+@keyframes hero-ember {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.55;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-105svh);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-hand {
+  from {
+    transform: translateX(-3px) rotate(-8deg);
+  }
+  to {
+    transform: translateX(3px) rotate(8deg);
   }
 }

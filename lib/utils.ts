@@ -3,7 +3,8 @@
 //
 // The `cn` package knows Tailwind's own scales, not the ones `app/globals.css` adds. It reads
 // `text-heading` as a colour, so `cn("text-heading text-foreground")` dropped the size, and it
-// does not see that `rounded-tile` and `rounded-full` set the same corners. Its `cn/config`
+// does not see that `rounded-tile` and `rounded-full` set the same corners, nor that `max-w-none`
+// replaces `max-w-page`. Its `cn/config`
 // could be taught them, but that ships some 57 KB of configuration to every page. Instead the
 // few custom classes are set aside here: a later class of the same kind (custom or Tailwind's)
 // replaces one, and one replaces any earlier Tailwind class of its kind.
@@ -12,12 +13,14 @@ import { clsx, cn as merge, type ClassValue } from "cn";
 const CUSTOM: Readonly<Record<string, RegExp>> = {
   "font-size": /^text-(?:display|title|heading|label)$/,
   radius: /^rounded-tile$/,
+  "max-width": /^max-w-(?:page|reading)$/,
 };
 
 // Tailwind's own classes of the same kinds, so that the custom ones can replace them.
 const BUILT_IN: Readonly<Record<string, RegExp>> = {
   "font-size": /^text-(?:xs|sm|base|lg|[2-9]?xl)$/,
   radius: /^rounded(?:-(?:none|xs|sm|md|lg|[2-4]?xl|full))?$/,
+  "max-width": /^max-w-(?:none|full|screen|xs|sm|md|lg|[2-7]?xl|prose)$/,
 };
 
 type Kind = { key: string; custom: boolean };

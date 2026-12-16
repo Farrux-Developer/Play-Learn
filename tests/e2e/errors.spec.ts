@@ -62,7 +62,9 @@ test("a page that fails while rendering gives way to the error page, and can be 
   await page.evaluate("window.repair()");
   await page.getByRole("button", { name: "Попробовать снова" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Play-Learn" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Четыре мира. Одна профессия." }),
+  ).toBeVisible();
   await expect(errorTitle(page)).toHaveCount(0);
 });
 
@@ -104,7 +106,7 @@ test("a failure in the layout itself gives way to a page with its own document",
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   // The day's page, the theme of a first visit.
   await expectColor(page.locator("body"), "background-color", rgbOfHex(sky.day.horizon));
-  await expect(errorTitle(page)).toHaveCSS("font-family", /Comfortaa/);
+  await expect(errorTitle(page)).toHaveCSS("font-family", /Unbounded/);
 
   await page.evaluate("window.repair()");
   await page.getByRole("button", { name: "Попробовать снова" }).click();

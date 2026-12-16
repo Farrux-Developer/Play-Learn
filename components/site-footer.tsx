@@ -6,13 +6,12 @@ import { credits } from "@/lib/credits";
 const footerName = "PlayLearn";
 
 // The small block that closes every page: the mark, the name, one line, and what the site is made
-// of, folded. It is opaque: the hero's drawing reaches under it, clipped by its stage, which a
-// contrast check cannot tell.
+// of, folded, on a bar of glass over the page's world.
 export function SiteFooter() {
   const t = useTranslations("Footer");
 
   return (
-    <footer className="relative mt-auto border-t bg-background">
+    <footer className="relative mt-auto border-t bg-background/72 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-page flex-col gap-2 px-4 py-6">
         <div className="flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-between sm:text-left">
           <p className="flex items-center gap-2.5 font-heading text-base">

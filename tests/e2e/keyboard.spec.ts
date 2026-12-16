@@ -89,7 +89,7 @@ test("the home page's button leads to the choice of a game", async ({ page }) =>
   await page.goto("/ru");
   await page.waitForLoadState("networkidle");
 
-  await tabTo(page, page.getByRole("link", { name: "Начать обучение" }));
+  await tabTo(page, page.getByRole("link", { name: "Начать путь" }));
   await page.keyboard.press("Enter");
 
   await expect(page).toHaveURL(/\/ru\/play$/);

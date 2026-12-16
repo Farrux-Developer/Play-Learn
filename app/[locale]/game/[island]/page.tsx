@@ -17,6 +17,7 @@ import { warehouseMissions } from "@/content/games/warehouse";
 import { workshopMissions } from "@/content/games/workshop";
 import { WORKSHOP_BOSS } from "@/content/workshop-schema";
 import { pageAlternates } from "@/lib/alternates";
+import { realmOf } from "@/lib/realms";
 import { gameIslands, gamePath, hasGame } from "@/lib/games/islands";
 
 export function generateStaticParams() {
@@ -63,7 +64,7 @@ export default async function IslandGamePage({ params }: PageProps<"/[locale]/ga
   const tWarehouse = await getTranslations("Game.warehouse");
 
   return (
-    <PageShell className="gap-3 py-3">
+    <PageShell realm={realmOf(island)} className="gap-3 py-3">
       {/* One line, so that the game itself is on the first screen. */}
       <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
         <h1 className="text-heading">{t(`islands.${island}.game`)}</h1>

@@ -175,8 +175,8 @@ export function TileRow({
                   className={cn(
                     "relative grid size-8 place-items-center rounded-sm border text-sm font-medium tabular-nums",
                     isDone
-                      ? "border-dir-ink bg-dir/20 shadow-clay"
-                      : "border-muted-foreground bg-background",
+                      ? "border-dir-ink bg-dir shadow-glass"
+                      : "border-muted-foreground bg-transparent",
                     isCurrent && "border-2 border-wood bg-accent",
                     isLaid && "tile-lay",
                   )}

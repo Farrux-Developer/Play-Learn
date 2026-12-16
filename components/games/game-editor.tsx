@@ -92,7 +92,7 @@ function PieceEditor({ task, ...editor }: EditorProps & { task: CodeTask }) {
                 onClick={() => {
                   apply(placePiece(task, value, line, text));
                 }}
-                className="flex min-h-11 max-w-full items-center gap-2 rounded-sm border bg-background px-3 py-2 text-left font-mono text-xs leading-5 shadow-clay hover:border-wood disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
+                className="flex min-h-11 max-w-full items-center gap-2 rounded-sm border bg-background px-3 py-2 text-left font-mono text-xs leading-5 shadow-glass hover:border-wood disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none"
               >
                 <span className="min-w-0 break-words">{text}</span>
                 {left[index] > 1 && (

@@ -28,11 +28,10 @@ function addressLocale(): Locale {
   return routing.locales.find((locale) => locale === first) ?? routing.defaultLocale;
 }
 
-// The site's two buttons, written out: the clay key and the plain tile (components/ui/button.tsx).
-// Focus is the wood outline of app/globals.css, as everywhere. The key's face travels onto its
-// base in the `clay-key` utility itself.
+// The site's two buttons, written out: the key and the glass pill (components/ui/button.tsx).
+// Focus is the accent outline of app/globals.css, as everywhere.
 const button =
-  "inline-flex min-h-11 items-center justify-center rounded-tile border px-4 text-sm font-medium";
+  "inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-sm font-medium";
 
 // Shown when the root layout itself fails, the header for one. It replaces the layout, so it
 // brings its own document, styles and fonts. It is built from plain elements, with no component
@@ -57,7 +56,7 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
         <title>{`${t?.metaTitle ?? ""} — ${siteName}`}</title>
         <main className="mx-auto flex min-h-[60vh] w-full max-w-page flex-col justify-center gap-6 px-4 py-8">
           <div className="flex flex-col gap-3">
-            {/* The section rule, as components/page.tsx draws it: a wooden peg, then the hairline. */}
+            {/* The section rule, as components/page.tsx draws it: a short accent peg, then the hairline. */}
             <div aria-hidden="true" className="flex items-center gap-2">
               <span className="h-1.5 w-6 shrink-0 rounded-sm bg-wood" />
               <span className="h-px flex-1 bg-border" />
@@ -73,7 +72,7 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className={`${button} clay-key border-transparent bg-primary font-heading text-primary-foreground`}
+              className={`${button} realm-key border-transparent font-semibold`}
               onClick={() => {
                 retry();
               }}

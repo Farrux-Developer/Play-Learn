@@ -3,9 +3,10 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { fontVariables } from "@/app/fonts";
 import { PointerEffects } from "@/components/fx/pointer-effects";
-import { LazyGuide } from "@/components/guide/lazy-guide";
 import { Preloader } from "@/components/preloader";
+import { LazyGuide } from "@/components/guide/lazy-guide";
 import { Providers } from "@/components/providers";
+import { RealmBackdrop } from "@/components/realm/realm-backdrop";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -37,14 +38,16 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   const locale = await getLocale();
 
   return (
-    // The day is the theme of a visitor without scripts, and of one who has not chosen.
+    // The night is the theme of a visitor without scripts, and of one who has not chosen.
     // next-themes' script, the first thing in <body>, adds the saved theme's class before the page
     // paints, which is why React is told that the class may differ from what it rendered.
-    <html lang={locale} className={fontVariables} suppressHydrationWarning>
+    <html lang={locale} className={`${fontVariables} dark`} suppressHydrationWarning>
       <body className="flex min-h-svh flex-col antialiased">
         <ThemeProvider>
           <Preloader />
           <PointerEffects />
+          {/* The world behind every page: its picture, blurred and veiled, fixed under the page. */}
+          <RealmBackdrop />
           {/* The messages that Client Components may use on any page. */}
           <NextIntlClientProvider messages={pickMessages(await getMessages(), layoutNamespaces)}>
             <Providers>

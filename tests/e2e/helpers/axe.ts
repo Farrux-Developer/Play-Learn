@@ -8,11 +8,12 @@ const axeSource = path.join(process.cwd(), "node_modules", "axe-core", "axe.min.
 const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe cannot judge the contrast of text over a gradient, an image or another element: it files
-// such text as "incomplete". The page itself is one solid colour, with no glow, grain or
-// sky behind it, so nearly all text is judged as it is. What is left is decoration that axe takes
-// for a layer over the text: a rail behind a list of modules or levels (`data-decoration`), whose
-// container clips it and which lies beside the text, never under it, and the still picture of a
-// game's world, whose ground runs on past the box that clips it. They are hidden for the scan.
+// such text as "incomplete". Four Worlds puts a world's picture behind every page and under the
+// panorama, so every picture is decoration (`data-decoration`, components/realm/), hidden for the
+// scan: axe then judges the text on the page's own colour under its glass. The pictures lie under
+// veils whose worst case is worked out in app/globals.css and recomputed from the tokens by
+// tests/app/theme-contrast.test.ts, which is why that is honest. The rails behind a list of
+// modules or levels are decoration as well.
 //
 // The bar with a game's "Check" stays at the bottom of the window (`data-sticky-bar`) and covers the
 // work that is scrolled under it, as any sticky bar does. For the scan it stands in its own place in
@@ -25,12 +26,14 @@ const decorationHidden = `
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
 const checkedByHand = [
-  // The hero's four names, over its still and, once it has taken over, its 3D canvas: the islands
-  // and the ring pass behind them, and axe may take the picture for a layer. Each name stands on a
-  // plate of --background, opaque, so nothing the picture or the scene shows reaches its letters:
-  // the worst case is --foreground on the plate itself, which tests/app/theme-contrast.test.ts holds
-  // above 4.5:1 in both themes.
-  "[data-hero-name]",
+  // The key (`realm-key`): night ink on a gradient of the world's two colours. Its worst case,
+  // the ink on the darker end of any world's gradient (#ff6a4d), is 6.8:1, and
+  // tests/app/theme-contrast.test.ts holds the ink at 4.5:1 on both ends of every gradient.
+  ".realm-key",
+  // The one fragment of a headline drawn through the world's gradient (`text-realm`). By night its
+  // darkest end, #ff6a4d, reads at 6.1:1 on the lightest sky behind a headline (#151a38); by day it
+  // is plain accent ink, which axe judges itself.
+  ".text-realm",
 ];
 
 // The page's window once axe-core's script has run in it.
@@ -67,11 +70,17 @@ export async function findAccessibilityProblems(page: Page): Promise<string[]> {
   }
   const hidden = await page.addStyleTag({ content: decorationHidden });
   // Colours that are still changing are judged once they settle, as a person ends up seeing them.
-  // An endless animation is not waited for, and nothing longer than two seconds.
+  // An endless animation is not waited for, nor one that follows the scroll (the backdrop's
+  // parallax, a card's reveal), which ends only when the page is scrolled to its end; and nothing
+  // longer than two seconds.
   await page.evaluate(async () => {
     const running = document
       .getAnimations()
-      .filter((animation) => animation.effect?.getTiming().iterations !== Infinity);
+      .filter(
+        (animation) =>
+          animation.effect?.getTiming().iterations !== Infinity &&
+          animation.timeline instanceof DocumentTimeline,
+      );
     await Promise.race([
       Promise.all(running.map((animation) => animation.finished.catch(() => undefined))),
       new Promise((resolve) => setTimeout(resolve, 2000)),

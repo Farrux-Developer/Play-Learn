@@ -30,6 +30,7 @@ import {
   trackLessons,
   trackPath,
 } from "@/lib/tracks";
+import { realmOf } from "@/lib/realms";
 import { cn } from "@/lib/utils";
 import { levelForLesson, levelPath } from "@/lib/worlds";
 
@@ -117,7 +118,7 @@ export default async function LessonPage({
   const { dir, Icon } = directionLook(track.id);
 
   return (
-    <PageShell className={dir}>
+    <PageShell realm={realmOf(track.slug)} className={dir}>
       <PageHeader className={cn(cardVariants({ surface: "band" }), "gap-4 sm:gap-5")}>
         <Breadcrumbs
           items={[

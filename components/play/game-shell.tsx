@@ -275,7 +275,7 @@ function Stage({ module, onLanguage, onLost, onRestart, onExit }: StageProps) {
             className="absolute inset-x-0 top-0 flex flex-col gap-2 pt-[max(0.75rem,env(safe-area-inset-top))] pr-[max(0.75rem,env(safe-area-inset-right))] pl-[max(0.75rem,env(safe-area-inset-left))]"
           >
             <div className="flex items-start justify-between gap-3">
-              <div className="pointer-events-auto max-w-sm rounded-tile border bg-background px-4 py-2 shadow-clay">
+              <div className="pointer-events-auto max-w-sm rounded-tile border bg-background px-4 py-2 shadow-glass">
                 <p className="font-heading">{words.title}</p>
                 <p className="text-sm text-muted-foreground max-sm:sr-only">{words.goal}</p>
               </div>

@@ -25,11 +25,17 @@ free. Only the Web world exists, with five levels. The lessons stay as the refer
 without JavaScript, and indexed. The design is in
 `docs/superpowers/specs/2026-12-06-learning-worlds-design.md`.
 
-The home page opens on a carousel of four floating islands, one per learning direction (Web, AI,
-Backend, Game Dev), each an Uzbek landmark, on a wooden ring that turns by itself. Pressing an island
-or its name brings it to the front, and the button "Learn" flies into its game; "Start learning" leads
-to the hall. The server draws the islands as an SVG at once, and a procedural React Three Fiber scene
-takes over once the visitor shows interest.
+The site is Four Worlds: each direction is a world of its own, with a picture, a name and two
+colours. Web is the Sky Citadel, AI the Neural Grove, Backend the Deep Forge, Game Dev the Pixel
+Frontier. The home page is its opening alone: the headline, one line and "Start the journey" (to
+`/play`), and the wheel of the four worlds, four 3D islands turning on a gilt ring. Pressing an
+island (or its name under the wheel) brings it forward, larger, repaints the opening in that
+world's colours and picture, and opens a panel with its game, how a game is played in three steps,
+"Play" and the world's lessons. Fireflies and bits of code drift behind it. The guide robot
+(`components/guide/`, mounted by the layout) comes with the visitor's first move, and a hidden seed
+lies on the page. A track's page is its world, full-screen. Every page stands on a world's picture, blurred and
+darkened, and takes that world's colours. The design is
+`docs/superpowers/specs/2026-12-15-four-realms-design.md`.
 
 Each direction is played as a game of its own at `/game/<island>`, learned by doing, never by
 choosing an answer. A game is fifteen or sixteen missions, the last one a boss, and its progress stays
@@ -336,25 +342,34 @@ Checking tasks:
 
 3D scenes:
 
-- The hero is `components/hero/`. `lib/landmarks/` builds the four landmarks as plain geometry, and
-  `lib/hero/` sets them out: the two arrangements (`layout.ts`: `wide`, and `tall` by `TALL_QUERY`),
-  the ring (`carousel.ts`: the spin, 70 seconds a turn and slower under a mouse, a drag with inertia, the
-  chosen island, what the pointer is over, where the names stand), the camera and the light (`view.ts`). On the server,
-  `lib/hero/illustration.ts` projects the still level of detail through the resting camera into SVG
-  paths, once per arrangement. `components/hero/hero-still.tsx` writes them into the HTML only, never
-  into React's data (`lib/hero/still-markup.ts`; the browser's side of `#hero-still` in `package.json`
-  is empty): the picture is most of the page's weight. A visit that comes by a link inside the site
-  fetches `/hero-still.txt`.
-  `components/three/islands-scene.tsx` renders the same model in the same pose, so the canvas
-  cross-fades in over the picture without a jump. There are no model files.
-- The stage (`components/hero/hero-stage.tsx`) is a size container; each arrangement's frame stands
-  whole and centred in it (`hero-frame.ts`), and CSS shows the one that fits. The four names are links
-  to the games on plates of the page's colour (`hero-names.tsx`), moved with their islands by a
-  transform each frame, outside React. The ring and the names share one mutable object
-  (`carouselRef`). The hero carries `data-hovered` and `data-chosen` for the tests. `hero-panel.tsx`
-  holds the buttons under it, and `hooks/use-fly-in.ts` is the way into a game, here and in the hall.
-- The light of every scene follows the visitor's hour (`lib/theme/daylight.ts`, `useDaylight`): a
-  tint and a turn of the theme's own light, from noon, the light of the still.
+- The worlds' pictures are files in `Maps/` (`hero-panorama`, `realm-<world>`, `hub-map`),
+  imported statically in `components/realm/realm-images.ts`, so next/image serves them as AVIF or
+  WebP with a blurred placeholder. Replace a file under the same name to change a picture; a phone
+  version (9:16) and the panorama's depth layers are optional entries there. No other code names a
+  file.
+- `RealmBackground` (`components/realm/realm-background.tsx`) draws a world's picture: `scene`, sharp
+  in its box (a track's first screen, a catalog card), or `ambient`, fixed behind the page, soft and
+  dark under a veil and a vignette. Its softness is its size: the picture is fetched about 48 px
+  wide and stretched, never blurred with CSS `filter`, which redraws the whole screen on every frame
+  of every animation (it held a 640 ms headline to five seconds in headless Chrome). The layout mounts `RealmBackdrop`, the hub and the
+  four ambient pictures, and CSS shows the page's one. All of them are decoration (`aria-hidden`,
+  `data-decoration`).
+- A page names its world with `PageShell realm` (`lib/realms.ts`: `web`, `ai`, `backend`, `game`;
+  `realmOf` maps a track's or an island's slug). `<main data-realm>` sets `--realm-1`, `--realm-2`
+  and `--realm-bg` through `:root:has(main[data-realm=…])` before any script runs, and `RealmSync`
+  copies it to `<html data-realm>`. The selector skips a `<main>` that React keeps hidden after a
+  navigation (`display: none`), or the last world's colours would stay.
+- Moving between worlds is a journey: the backdrops have view-transition names, so the old world's
+  picture pans out and the new one pans in, and `RealmShare` (`components/realm/realm-share.tsx`)
+  carries a catalog card's title into the track page's title.
+- The opening (`components/home/home-hero.tsx`) is a Server Component and follows the theme (a
+  night veil or a dawn one, `--hero-ink`): the panorama is fetched first (`fetchPriority="high"`),
+  and each world's picture, fetched 160 px wide, fades in when its island is chosen
+  (`data-chosen` on the section). The wheel is `components/home/hero-carousel.tsx` (the names, the
+  panel, the drag) over `components/three/home-worlds-scene.tsx`; its motion is plain numbers in
+  `lib/hero/wheel.ts`. `lib/hero/carousel.ts` is the tour's ring of the landmarks
+  (`components/tour/carousel-slide.tsx` over `components/three/islands-scene.tsx`). Until the scene starts, and without WebGL, four
+  soft discs stand where the islands will, and the names still open the panel.
 - No scene starts while the page loads: with three.js running at startup, the home page scored 74
   to 76 on mobile Lighthouse instead of 92 to 96. `hooks/use-deferred-scene.ts` (timing in
   `lib/scene-start.ts`) sets `hasStarted` once the element is on screen and the visitor has
@@ -362,12 +377,6 @@ Checking tasks:
   visible tab. A scene mounts on `hasStarted` and renders with `frameloop="always"` while active
   and `"demand"` otherwise. Every scene of the worlds and the games uses the same hook; so should
   any new scene.
-- The illustration holds both themes in its markup (each shape's night colour as its attributes,
-  its day colour in `--d`), and CSS shows the one that matches the class, so a visitor who chose
-  the day never sees the night first, scripts or not.
-- The illustration stays, and the page keeps working, without WebGL 2 (`lib/webgl.ts`), under
-  `prefers-reduced-motion`, after a lost WebGL context, and when the scene's scripts fail to load
-  (`components/three/scene-error-boundary.tsx`).
 - Only `components/three/` and Server Components import Three.js code. Client Components elsewhere
   take only types, and the Three-free `lib/hero/layout.ts`, from `lib/hero/`. A browser test keeps
   the scripts that the hero scene downloads under 1.5 MB (`tests/e2e/hero-scene.spec.ts`).
@@ -545,62 +554,89 @@ the tests are what counts.
   same in both themes, in `:root`; the game's biomes, the hall and the robot's island paints
   take them. `tests/app/theme-contrast.test.ts` reads both blocks and fails when a
   text token falls under 4.5:1 on the background, the card, its tint or the sky in either theme.
-- A first visit is the day (`defaultTheme="light"`); the
-  button sets `light` or `dark` explicitly, and a saved choice wins on every later visit. To
-  override a `dark:` utility inside a shadcn/ui component, use a `dark:` class as well.
-- Colour has a strict job list. The four directions own the chromatic colour: Web coral, AI deep teal,
-  Backend amber, Game Dev moss. `wood` is the one accent: the focus ring, the active state. `success`,
-  `warning` and `destructive` mean status and nothing else, and always come with a shape and a word.
-  Everything else is neutral: cream and sand with graphite ink by day, warm graphite by night.
-- Onest (`font-sans`) sets body text and Comfortaa 700 (`font-heading`) headings. Both have the Uzbek
-  signs ʻ (U+02BB) and ʼ (U+02BC) and Cyrillic; a browser test fails if a font without them takes their
-  place (`tests/e2e/home.spec.ts`). Headings are sized by fluid `clamp()` tokens: `text-display`,
-  `text-title`, `text-heading`; `text-label` sets small capitals. The `cn` package does not know these
-  sizes or `rounded-tile`, so import `cn` from `lib/utils.ts`, never from the package.
-- Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/` and build
-  on Base UI (see `components.json`).
-- Two widths, as tokens in `app/globals.css`: `max-w-page` (72rem) for the header and every page, and
-  `max-w-reading` (48rem) for lesson theory.
-- Each direction has a class, `dir-web`, `dir-ai`, `dir-backend`, `dir-game-dev`, which sets `--dir`
-  (its colour, `bg-dir`) and `--dir-ink` (the step of it that reads as text, `text-dir-ink`) on an
-  element. `directionLook` (`components/tracks/direction-look.tsx`) gives a track's class and glyph.
-- Lucide's icons take their stroke from one rule of `app/globals.css` (`.lucide`: 1.5 wide,
+- The root layout puts `dark` on `<html>`. A first visit is the night (`defaultTheme="dark"`); the
+  button sets `light` (the dawn over the same worlds) or `dark` explicitly, and a saved choice wins
+  on every later visit. To override a `dark:` utility inside a shadcn/ui component, use a `dark:`
+  class as well.
+- The look is glass over illustrated worlds: the night `#0a0d1c`, text `#f4f1ff` and muted text at
+  68 %, panes of glass (`glass`: a 7 % white fill, a blur of 18 px, a 1 px edge at 14 %, light along
+  the top edge), an SVG grain at 6 % over the pictures, no bright neon glow. `scrim` is a dark pane
+  for text over a picture.
+- Colour: each world owns two colours (`--island-<slug>` and `-2`, the same in both themes), and the
+  page's world sets `--realm-1` and `--realm-2`, which the key, the accent (`wood`), the focus ring
+  and the section rule's peg take. A page of no world takes coral to amber (`#ff7a59` to
+  `#ffb547`). The gradient fills only the main button (`realm-key`) and one fragment of a headline
+  (`text-realm`, the gradient by night, the accent ink by day). `success`, `warning` and
+  `destructive` mean status and nothing else, and always come with a shape and a word.
+- Onest (`font-sans`) sets text and its tabular figures; Unbounded (`font-heading`) sets headings,
+  and `h1` to `h6` use it by default, with hyphenation so that a long word never overflows a card.
+  Both load `latin` and `cyrillic`, which hold the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC) and the
+  Russian alphabet; their other files load only for a page that writes one of their letters. A
+  browser test checks the signs (`tests/e2e/home.spec.ts`). Headings are sized by fluid `clamp()`
+  tokens: `text-display` (the panorama's headline, `clamp(2.6rem, 7vw, 6.5rem)`, line-height 1),
+  `text-title`, `text-heading`; `text-label` sets the folios in capitals. The `cn` package does not
+  know these sizes or `rounded-tile`, so `lib/utils.ts` sets them aside before it merges: import
+  `cn` from there, never from the package.
+- Add shadcn/ui components with `npx shadcn@latest add <name>`. They land in `components/ui/`
+  and build on Base UI (see `components.json`). `tw-animate-css` and `shadcn/tailwind.css`, both
+  imported by `app/globals.css`, are what those components animate and vary with: keep them.
+- Two widths, as tokens in `app/globals.css`: `max-w-page` (76rem) for the header and every page,
+  so that their edges line up, and `max-w-reading` (48rem) for lesson theory. Asymmetry comes from
+  column spans of a 12-column grid (5/7, 4/8), never from bento mosaics.
+- Each direction has a class, `dir-web`, `dir-ai`, `dir-backend`, `dir-game-dev`, which sets
+  `--dir` (its colour, `bg-dir`) and `--dir-ink` (the step of it that reads as text in the theme,
+  `text-dir-ink`) on an element. `directionLook` (`components/tracks/direction-look.tsx`) gives a
+  track's class and its glyph (`components/direction-glyph.tsx`: a dome, an armillary tree, a
+  caravanserai gate, a water wheel).
+- Lucide's icons take the site's stroke from one rule of `app/globals.css` (`.lucide`: 1.5 wide,
   square caps, mitred joins), so an icon needs no stroke prop.
 - Status colours (`success`, `warning`, `destructive`) mean status and nothing else, and a status
   is a shape and a word, never colour alone (`components/games/status-shape.tsx`: ● done, ▲ check
   this, ■ error). A track's difficulty is a neutral chip, and a track's progress bar takes its
   direction's colour (`ProgressBar` with `tone="direction"`).
 - A bordered surface is `cardVariants` (`components/card.ts`), with `roomy`, `compact` or no
-  padding; `surface` `solid` (the tile) or `band` (the tile with its direction's 6 px band across
-  the top, the girih cut into it: the card or its parent names the direction); and `interactive`
-  for a card that is a link (its border turns wood and it rises by 2 px; no tilt, no glow). A row
-  that holds a radio or a checkbox is a `ChoiceRow` (`components/choice-row.tsx`).
-- Radii: `rounded-xs` (5 px) for inline code, `rounded-sm` (10 px) for chips, fields and swatches,
-  `rounded-tile` (20 px) for cards, panels, editors, buttons and HUDs, `rounded-none` for rules.
-  Tailwind's own scale is cleared, so `rounded-lg` and the rest make nothing.
-- Shadows: `shadow-clay` (a resting tile) and `shadow-lifted` (a popover, a menu, a dialog);
-  Tailwind's own scale is cleared too.
-- The primary button is the clay key (`clay-key`, `components/ui/button.tsx`), a face that presses into
-  its base. Nothing may clip it (`overflow-hidden`) or paint its `::before` and `::after`.
-- `components/fx/` holds the page transition (React's `<ViewTransition>`), the lines that rise, the
-  pointer's own cursor (mouse only) and Lenis (`smooth-scroll.tsx`, the home page and the catalog). A
-  win is the tile laid (`tile-lay`), never confetti.
-- Three curves: `ease-soft`, `ease-press`, `ease-turn`; no bounce and no overshoot. CSS animates only
-  transform and opacity, and every animation and transition sits inside
-  `@media (prefers-reduced-motion: no-preference)`; a component that animates with Motion follows the
-  visitor's setting. `tests/app/motion.test.ts` checks the stylesheet, that every Tailwind `animate-*`
-  and `transition*` class carries `motion-safe:` (or a `motion-reduce:` override), and that nothing
-  spins, bounces or pings.
+  padding; `surface` `solid` (glass), `band` (glass with its world's 6 px band of two colours across
+  the top: the card or its parent names the direction), `hud` (an opaque pane with the band, for a
+  HUD over a picture or a canvas) or `scrim` (dark glass, with `dark` on the card, for an editor);
+  and `interactive` for a card that is a link (its edge takes the accent and it rises by 4 px). A
+  row that holds a radio or a checkbox is a `ChoiceRow` (`components/choice-row.tsx`).
+- Every page section opens with `SectionRule` (`components/page.tsx`): a hairline with a peg in the
+  world's two colours at its start, then the folio. `PageHeader` draws it only with a `folio`.
+- Radii: `rounded-xs` (6 px) for inline code, `rounded-sm` (12 px) for chips, fields and swatches,
+  `rounded-tile` (26 px) for cards, panels, editors and HUDs, `rounded-full` for buttons (pills) and
+  round marks, `rounded-none` for rules and bands. Tailwind's own scale is cleared
+  (`--radius-*: initial`), so `rounded-lg` and the rest make nothing.
+- Shadows: `shadow-glass` (a resting pane: light along its top edge, a soft shadow under it) and
+  `shadow-lifted` (a popover, a menu, a callout); Tailwind's own scale is cleared too.
+- The primary button is the key (`realm-key`, `components/ui/button.tsx`): a pill in the world's
+  gradient with the night's ink, which reads at 6.8:1 or more on every world's gradient.
+- `components/fx/` holds `PageTransition` alone: React's `<ViewTransition>`, a 160 ms cross-fade.
+  A win is the tile laid (`tile-lay`: the success notice of a lesson, a level or a stage), never
+  confetti.
+- Motion is a turning astrolabe: enter 200 ms, hover 120 ms, both on `ease-astrolabe`
+  (`cubic-bezier(0.2, 0, 0, 1)`), no bounce and no overshoot. CSS animates only transform and
+  opacity (or `translate`, `scale`, `rotate`), and every animation and transition sits inside
+  `@media (prefers-reduced-motion: no-preference)`; a component that animates with Motion follows
+  the visitor's setting (`reducedMotion="user"` or `useReducedMotion`). The keyframes are
+  `shimmer` (the skeleton), `tile-lay` and `star-segment` (the win moment), `fade-in` (`.appear`),
+  `slide-up` and the page transition's. Scroll reveals are CSS scroll-driven animations (`.reveal`
+  slides a card without fading it, so its text never drops under 4.5:1 while it is half in view),
+  which leave content whole where the browser has none. `tests/app/motion.test.ts` checks the
+  stylesheet (the keyframes, transform and opacity only, no overshoot, every animation and
+  transition inside `no-preference`), that every Tailwind `animate-*` and `transition*` class of a
+  component carries `motion-safe:` (or a `motion-reduce:` override), that nothing spins, bounces or
+  pings, and that Motion follows the visitor's setting; the durations are not checked. GSAP is not used, and the page scrolls natively: no smooth-scrolling library.
 - The site makes no sound.
 - The app's own buttons take `size="touch"` (or `icon-touch`): 44 px, a finger's target. Text
   fields are 16 px on a phone (`text-base sm:text-sm`), because iOS zooms the page for less.
 - `tests/app/design-system.test.ts` reads the source and fails on a radius or a shadow outside
-  the scales above, a pill, a colour, radius or shadow written as an arbitrary value, a card
-  surface outside `components/card.ts`, any glass, washed card, gradient edge or gradient text, a
-  grain or a backdrop, a third page width, or a page without `PageShell`.
-  `tests/app/theme-contrast.test.ts` judges every text token on the background, the card, muted,
-  the status tints, the hero's disc and the worlds' sky, wood as text and as the focus ring,
-  and the key's label, in both themes.
+  the scales above, a colour, radius or shadow written as an arbitrary value, glass outside
+  `components/card.ts`, the key outside the button, gradient text outside the panorama and the
+  track page, a grain other than 6 %, a third page width, or a page without `PageShell`.
+  `tests/app/theme-contrast.test.ts` judges every text token on the background, on glass over the
+  veiled picture in its worst case, and on the scrim, the inks of the four worlds, the accent as
+  text and as the focus ring, and the key's ink on both ends of every world's gradient, in both
+  themes.
 
 ### Next.js 16
 
@@ -627,7 +663,9 @@ components/lesson/  The lesson page: editor, task cards, quiz, MDX callouts
 components/progress/ The catalog's progress card, sync manager, sign-in card
 components/theme-*.tsx The theme provider, the header's sun/moon button, its icon and its animation
 components/tracks/  Track cards, breadcrumbs, lesson states, and the link to a course page
-components/hero/    The home-page hero: the stage, its still, the names, the button
+components/home/    The home page: the opening and the wheel of the four worlds
+components/guide/   The guide robot, the secrets and the hidden seeds
+components/realm/   The worlds' pictures, the backdrop behind every page, the world's colours
 components/play/    The hall of the games, and the 3D games' shell: HUD, pause, settings, touch controls
 components/game/    What the hall and the games share: the islands' still pictures, dialogs
 components/tour/    The site in a minute
@@ -639,7 +677,7 @@ components/world/   The worlds outside the canvas: the level player, its panels,
 components/three/   3D scenes (React Three Fiber); play/ holds the 3D games' engine and the hall's previews
 hooks/              React hooks shared by components (use-theme-mode.ts reads the page's theme)
 lib/                Application logic, design tokens, Supabase and query clients
-lib/hero/           The hero's islands as data and pure functions (shared by SVG and 3D)
+lib/hero/           The islands as data and pure functions (the tour's 3D scene)
 lib/game/           The islands as data and pure functions: islands, ids, stages, sky
 lib/play/           The 3D games' engine without Three.js: module, physics, character, camera, input, settings
 lib/games/          The games: what they share (workers, the compiler) and each game (city/, forest/, warehouse/, workshop/)
@@ -656,6 +694,7 @@ content/            Course material: schema.ts, index.ts, <language>/<track>/<mo
                     and the words of the 3D engine's games: play.ts, <language>/play/
 i18n/               The languages: routing, navigation, request config, which messages a browser gets
 messages/           The words of the interface: uz.json, ru.json, en.json
+Maps/               The worlds' pictures: the panorama, one per world, the map of the hub
 proxy.ts            Sends an address without a language to the right one
 store/              Zustand stores
 supabase/config.toml The local Supabase of the sign-in tests

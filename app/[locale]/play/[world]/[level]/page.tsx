@@ -13,6 +13,7 @@ import { tracksIn } from "@/content";
 import { worldsIn } from "@/content/worlds";
 import { worldNamespaces } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
+import { realmOf } from "@/lib/realms";
 import { pageAlternates } from "@/lib/alternates";
 import { findLessonById, lessonPath } from "@/lib/tracks";
 import {
@@ -65,7 +66,7 @@ export default async function LevelPage({ params }: PageProps<"/[locale]/play/[w
   const lesson = findLessonById(tracksIn(locale), level.lessonId);
 
   return (
-    <PageShell>
+    <PageShell realm={realmOf(worldDirection(world))}>
       <PageHeader folio={t("folio.level")} index={number}>
         <Breadcrumbs
           items={[

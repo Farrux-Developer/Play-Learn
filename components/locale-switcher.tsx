@@ -34,7 +34,7 @@ function LocaleLink({
         "flex min-h-11 min-w-11 items-center rounded-tile text-sm font-semibold",
         // The language in use is a raised piece of the tray, so it is told by more than colour.
         locale === current
-          ? "bg-background text-foreground shadow-clay"
+          ? "bg-background text-foreground shadow-glass"
           : "text-muted-foreground hover:text-foreground",
         className,
       )}

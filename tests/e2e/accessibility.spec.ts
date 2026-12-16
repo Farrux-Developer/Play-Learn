@@ -153,35 +153,16 @@ for (const { theme, name } of themes) {
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
 
-    test("the hero, once its 3D scene has taken over, has no accessibility problems", async ({
+    test("the home page, with a world chosen and its panel open, has no accessibility problems", async ({
       page,
     }) => {
-      test.setTimeout(120_000);
-      const hero = page.getByTestId("hero");
       await page.goto("/ru");
-
-      // The scene starts on a sign of interest, such as the pointer moving over the hero.
-      let step = 0;
-      await expect(async () => {
-        step += 1;
-        await page.mouse.move(200 + (step % 2) * 10, 200);
-        await expect(hero).toHaveAttribute("data-scene", "ready", { timeout: 1000 });
-      }).toPass({ timeout: 60_000 });
-      await expect(hero.locator("canvas")).toHaveCount(1);
-      // With the mouse on a name: the ring stops under it.
-      await expect(async () => {
-        await hero
-          .locator('[data-hero-name="ai"] a')
-          .filter({ visible: true })
-          .hover({ force: true });
-        await expect(hero).toHaveAttribute("data-hovered", "ai", { timeout: 1000 });
-      }).toPass({ timeout: 20_000 });
-
+      const hero = page.getByTestId("hero");
       expect(await findAccessibilityProblems(page)).toEqual([]);
 
-      await page.mouse.down();
-      await page.mouse.up();
+      await hero.getByRole("button", { name: "Нейронная роща" }).click();
       await expect(hero).toHaveAttribute("data-chosen", "ai");
+      await expect(hero.getByRole("link", { name: "Поиграть" })).toBeVisible();
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
   });
