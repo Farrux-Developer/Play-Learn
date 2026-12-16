@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  gameMessages,
   hallNamespaces,
   islandNamespaces,
   layoutNamespaces,
@@ -10,6 +11,7 @@ import {
   worldNamespaces,
 } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
+import { gameIslands } from "@/lib/games/islands";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
@@ -34,8 +36,13 @@ describe("the application's source", () => {
   });
 
   it("holds no text in Russian: every word of the interface is in messages/", () => {
-    // Russian answers count ё and е as one letter (lib/checks/answers.ts).
-    const expected = new Map([["lib/checks/answers.ts", ["ё", "е"]]]);
+    // Russian answers count ё and е as one letter (lib/checks/answers.ts),
+    // and the leaderboard refuses rude nicknames in every alphabet of the site
+    // (lib/leaders/board.ts).
+    const expected = new Map([
+      ["lib/checks/answers.ts", ["ё", "е"]],
+      ["lib/leaders/board.ts", Array.from("абдезийклнпстухяё")],
+    ]);
     const found = [...sources].flatMap(([file, source]) => {
       const letters = [...new Set(source.match(/[Ѐ-ӿ]/g))];
       const allowed = expected.get(file) ?? [];
@@ -63,7 +70,7 @@ describe("the messages a browser gets", () => {
     },
     {
       namespaces: hallNamespaces as readonly string[],
-      folders: ["components/play/"],
+      folders: ["components/play/", "components/leaders/"],
     },
     {
       namespaces: worldNamespaces as readonly string[],
@@ -71,7 +78,7 @@ describe("the messages a browser gets", () => {
     },
     {
       namespaces: islandNamespaces as readonly string[],
-      folders: ["components/games/", "components/challenge/"],
+      folders: ["components/games/", "components/challenge/", "components/leaders/"],
     },
   ];
   const pages = [
@@ -121,6 +128,22 @@ describe("the messages a browser gets", () => {
       .map(({ file, namespace }) => `${file}: ${namespace}`);
 
     expect(astray).toEqual([]);
+  });
+
+  // The words of the four games are most of what a game's page would send.
+  it("are, on a game's page, that game's own", () => {
+    const folders = { web: "city", ai: "forest", backend: "warehouse", "game-dev": "workshop" };
+    for (const island of gameIslands) {
+      const part = folders[island];
+      const read = [...sources]
+        .filter(([file]) => file.startsWith(`components/games/${part}/`))
+        .flatMap(([, source]) =>
+          [...source.matchAll(/useTranslations\("Game\.(\w+)/g)].map(([, name]) => name),
+        );
+
+      expect(Object.keys(gameMessages(en, island).Game)).toEqual([part]);
+      expect([...new Set(read)]).toEqual([part]);
+    }
   });
 
   // The 3D games' shell has a provider of its own, with every language in it, and nothing of the

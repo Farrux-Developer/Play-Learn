@@ -153,11 +153,16 @@ for (const { theme, name } of themes) {
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
 
-    test("the home page, with the pointer on a world's panel, has no accessibility problems", async ({
+    test("the home page, with a world chosen and its panel open, has no accessibility problems", async ({
       page,
     }) => {
       await page.goto("/ru");
-      await page.locator(".world-panel").nth(1).hover();
+      const hero = page.getByTestId("hero");
+      expect(await findAccessibilityProblems(page)).toEqual([]);
+
+      await hero.getByRole("button", { name: "Нейронная роща" }).click();
+      await expect(hero).toHaveAttribute("data-chosen", "ai");
+      await expect(hero.getByRole("link", { name: "Поиграть" })).toBeVisible();
       expect(await findAccessibilityProblems(page)).toEqual([]);
     });
   });

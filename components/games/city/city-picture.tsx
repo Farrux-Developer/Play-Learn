@@ -1,9 +1,10 @@
 import { islandColors } from "@/lib/design-tokens";
 import type { CityModel } from "@/lib/games/city/model";
-import { EDGE, paintOf, shade } from "@/lib/games/city/paint";
+import { EDGE, FRAME, PLOT, paintOf, shade } from "@/lib/games/city/paint";
+import { SETBACK } from "@/lib/games/city/parts";
 import { PLOT_HEIGHT, PLOT_WIDTH } from "@/lib/games/city/plot";
 import { UNIT } from "@/lib/games/city/model";
-import { VIEW_HEIGHT, VIEW_WIDTH, boxFaces, depthOf, islandOf } from "@/lib/games/city/view";
+import { VIEW_HEIGHT, VIEW_WIDTH, boxFaces, depthOf, islandRings } from "@/lib/games/city/view";
 
 // Coder City as a still picture: the island, the plot and every building that stands, through the
 // same camera as the 3D scene (lib/games/city/view.ts). Pure, so the server draws it before the
@@ -15,6 +16,9 @@ const emptyCity: CityModel = {
   depth: PLOT_HEIGHT / UNIT,
   buildings: [],
 };
+
+const outline = (points: readonly (readonly [number, number])[]) =>
+  points.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ");
 
 function Box({
   box,
@@ -32,7 +36,7 @@ function Box({
       {faces.map((face, index) => (
         <polygon
           key={index}
-          points={face.points.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ")}
+          points={outline(face.points)}
           fill={index === faces.length - 1 ? lid : shade(wall, face.shade)}
           stroke={EDGE}
           strokeWidth={0.03}
@@ -43,7 +47,16 @@ function Box({
 }
 
 export function CityPicture({ model = emptyCity }: { model?: CityModel }) {
-  const island = islandOf(model);
+  const [top, edge] = islandRings();
+  const plot = {
+    x: 0,
+    z: 0,
+    width: model.width,
+    depth: model.depth,
+    base: 0,
+    height: 0.1,
+    turn: 0,
+  };
   const paint = islandColors.web;
   const standing = model.buildings
     .filter((building) => !building.falls)
@@ -60,20 +73,24 @@ export function CityPicture({ model = emptyCity }: { model?: CityModel }) {
       aria-hidden="true"
       focusable="false"
     >
+      <polygon points={outline(edge)} fill={paint.side} />
+      <polygon points={outline(top)} fill={paint.top} />
       <Box
-        box={{ ...island, base: -island.height * 3, height: island.height * 2 }}
-        wall={paint.rock}
-        lid={paint.side}
+        box={{ ...plot, width: model.width + 0.5, depth: model.depth + 0.5, height: 0.1 }}
+        wall={FRAME}
+        lid={FRAME}
       />
-      <Box box={island} wall={paint.side} lid={paint.top} />
-      <Box
-        box={{ x: 0, z: 0, width: model.width, depth: model.depth, base: 0, height: 0.02, turn: 0 }}
-        wall={shade(paint.top, 0.85)}
-        lid={shade(paint.top, 0.85)}
-      />
+      <Box box={{ ...plot, base: 0.1, height: 0.01 }} wall={PLOT} lid={PLOT} />
       {standing.map((building) => {
         const { wall, lid } = paintOf(building);
-        return <Box key={building.key} box={building} wall={wall} lid={lid} />;
+        const back = building.kind === "plot" || building.kind === "road" ? 0 : SETBACK;
+        const box = {
+          ...building,
+          width: Math.max(building.width - back, 0.1),
+          depth: Math.max(building.depth - back, 0.1),
+        };
+
+        return <Box key={building.key} box={box} wall={wall} lid={lid} />;
       })}
     </svg>
   );

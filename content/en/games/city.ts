@@ -10,6 +10,8 @@ const words: CityWords = {
       "A tag opens and closes: `<main></main>`. Whatever lies between the two is inside it.",
     ],
     success: "the city has three plots: header, main and footer, in that order.",
+    learned:
+      "A page is built from tags: `<header>` is its top, `<main>` its main part, `<footer>` its bottom, and the order in the code is the order on the page.",
     hints: [
       "How many plots are on the island now, and which two are missing?",
       "What does the pair of tags that opens and closes `main` look like?",
@@ -31,6 +33,8 @@ const words: CityWords = {
     ],
     success:
       "the header has a road with three lamps, and the centre two districts with a house in each.",
+    learned:
+      "Tags go inside one another: links live in `<nav>`, and each `<section>` lives in `<main>`.",
     hints: [
       "Inside which tag should the `nav` road go?",
       "Which attribute does a link need to lead somewhere?",
@@ -52,6 +56,8 @@ const words: CityWords = {
     ],
     success:
       "the header is back, and the two districts stand side by side, not one inside the other.",
+    learned:
+      "A misspelt tag or a forgotten closing tag breaks a page, and you find them by reading line by line from the top.",
     hints: [
       "How is the header’s tag spelt, and what does the code say?",
       "How many of the `<section>`s have a closing tag?",
@@ -72,6 +78,8 @@ const words: CityWords = {
     ],
     success:
       "the houses and the tower have colours, different ones, and the houses a radius of at least 8px.",
+    learned:
+      "A CSS rule says what to change and how: `.house { background: … }` paints every house at once.",
     hints: [
       "Which property paints an element’s background?",
       "Which selector picks the tower, and which the houses?",
@@ -94,6 +102,7 @@ const words: CityWords = {
     ],
     success:
       "the tower is turned by at least 5 degrees, the houses have a `transition`, and their windows are lit.",
+    learned: "`transform` turns and moves an element, and `transition` makes a change smooth.",
     hints: [
       "Which property, and which function, turn an element?",
       "In what units is an angle of turn written?",
@@ -114,6 +123,8 @@ const words: CityWords = {
       "Here `.town .house`, two classes, beats `.lit`, one class, so the gold never shows.",
     ],
     success: "the `.lit` houses are gold (`gold`), and the other houses grey (`slategray`).",
+    learned:
+      "When two rules disagree, the more exact one wins: `.town .lit` is stronger than `.lit` alone.",
     hints: [
       "How many classes are in the selector `.town .house`, and how many in `.lit`?",
       "Which selector could pick the lit houses and weigh at least as much as `.town .house`?",
@@ -130,6 +141,8 @@ const words: CityWords = {
     ],
     success:
       "the houses are tomato (`tomato`) with a radius from 8px, and the tower is teal (`teal`).",
+    learned:
+      "A browser silently skips a CSS line with a mistake, so you check the property, the value and the semicolon by eye.",
     hints: [
       "How is the background property spelt?",
       "What stands between a property’s name and its value on each line?",
@@ -149,6 +162,7 @@ const words: CityWords = {
       "`gap: 12px` leaves a path between them. Without `gap` the houses stand wall to wall.",
     ],
     success: "four houses stand in a row inside the street, at least 8px apart.",
+    learned: "`display: flex` puts elements in a row, and `gap` leaves room between them.",
     hints: [
       "Which element needs the `display`: the street or the houses?",
       "Which value of `display` lines the children up in a row?",
@@ -168,6 +182,8 @@ const words: CityWords = {
       "`grid-template-columns: repeat(3, 56px)` makes three columns of 56px. The houses move on to a new row by themselves once the columns are full.",
     ],
     success: "six houses stand in a grid of three by two, without overlapping or leaving the plot.",
+    learned:
+      "`display: grid` makes a grid, and `grid-template-columns` sets how many columns it has and how wide they are.",
     hints: [
       "Which value of `display` turns the block into a grid?",
       "Which property sets how many columns there are, and how wide?",
@@ -188,6 +204,8 @@ const words: CityWords = {
       "`flex-direction: column` puts a flex container’s children one under another instead of in a row.",
     ],
     success: "at 480px the houses stand in a row, and at 300px in a column, all on the plot.",
+    learned:
+      "`@media` turns rules on only for a narrow screen: that is how one site suits both a computer and a phone.",
     hints: [
       "Which rule switches CSS on only on a narrow screen?",
       "Which property of a flex container changes the direction of its row?",
@@ -207,6 +225,8 @@ const words: CityWords = {
       "Or perhaps the houses are simply too wide: `flex-wrap: wrap` moves what does not fit onto a new line.",
     ],
     success: "four houses stand in one row inside the street, at least 8px apart.",
+    learned:
+      "Before fixing a layout, look at the parent: the row, the wrapping and the gaps are set by it, not by the houses.",
     hints: [
       "Which values can `display` have, and is the one in the code among them?",
       "How much room do four houses of this width take, with the gaps?",
@@ -227,6 +247,8 @@ const words: CityWords = {
       '`lamp.classList.add("on")` adds the class `on`, and the lamp lights up. The code runs on “Run” or “Check”.',
     ],
     success: "all five lamps have the class `on`.",
+    learned:
+      "JavaScript finds elements on a page and changes their classes, and `forEach` does it to each in turn.",
     hints: [
       "What is already in the variable `lamps`?",
       "Which method of a list repeats an action for each lamp?",
@@ -243,6 +265,8 @@ const words: CityWords = {
       "After “Run”, click the traffic light in the city, or the button under it.",
     ],
     success: "the light starts red, turns green on a click, and red again on the next.",
+    learned:
+      "`addEventListener` waits for a click and runs your function: that is how a page answers people.",
     hints: [
       "Which event happens when an element is clicked?",
       "Which method of `classList` decides by itself whether to add a class or take it away?",
@@ -264,6 +288,8 @@ const words: CityWords = {
       "Several components side by side are wrapped in `<>…</>`. Each fountain remembers its own.",
     ],
     success: "the city has three fountains, and a click turns each one on and off.",
+    learned:
+      "A React component is written once and used many times, and each copy keeps its own state in `useState`.",
     hints: [
       "Which React hook gives a component a memory?",
       "How can the fountain’s class depend on `on`?",
@@ -284,6 +310,8 @@ const words: CityWords = {
       "A function can be passed, or it can be called. `move` is the function itself; `move()` calls it right now and gives what that call returns.",
     ],
     success: "the lift starts at the bottom, goes up on a click, and comes down on the next.",
+    learned:
+      "A function is handed over without brackets: with them it runs at once, not when someone clicks.",
     hints: [
       "When is `move` called on the last line: on a click, or at once?",
       "What does `addEventListener` get as its second argument when you write `move()`?",
@@ -305,6 +333,8 @@ const words: CityWords = {
     ],
     success:
       "under all the attacks at once, every house stands on the plot, inside the street, without overlapping another.",
+    learned:
+      "A strong layout does not depend on exact sizes: its elements wrap, shrink and stay inside their parent.",
     hints: [
       "What does a flex container do with houses that do not fit on one line?",
       "Are a house’s border and padding part of its width by default, and how do you change that?",

@@ -21,7 +21,6 @@ type SavedProgress = ProgressData & {
 type ProgressState = SavedProgress & {
   solveTask: (lesson: rules.LessonRef, taskId: string, now?: Date) => void;
   submitQuiz: (lesson: rules.LessonRef, score: rules.QuizScore, now?: Date) => void;
-  winGameLevel: (levelId: string, now?: Date) => void;
   winWorldLevel: (levelId: string, now?: Date) => void;
   // Joins an account's progress with this browser's.
   adoptAccount: (userId: string, remote: ProgressData) => void;
@@ -65,9 +64,6 @@ export const useProgressStore = create<ProgressState>()(
       },
       submitQuiz: (lesson, score, now = new Date()) => {
         set((state) => rules.submitQuiz(state, lesson, score, now));
-      },
-      winGameLevel: (levelId, now = new Date()) => {
-        set((state) => rules.winGameLevel(state, levelId, now));
       },
       winWorldLevel: (levelId, now = new Date()) => {
         set((state) => rules.winWorldLevel(state, levelId, now));

@@ -1,20 +1,22 @@
 "use client";
 
-import { Bug, Crown, MousePointerClick, PartyPopper, Play, RotateCcw } from "lucide-react";
+import { Crown, MousePointerClick, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
-import { HintLadder } from "@/components/challenge/hint-ladder";
 import { ChoiceRow, choiceInput } from "@/components/choice-row";
 import { CityView } from "@/components/games/city/city-view";
-import { Checklist } from "@/components/games/checklist";
-import { MissionBriefing } from "@/components/games/mission-briefing";
-import { CodeEditor } from "@/components/lesson/code-editor";
+import { GameEditor } from "@/components/games/game-editor";
+import { CodeHood } from "@/components/games/mission/code-hood";
+import { MissionFrame, type MissionVerdict } from "@/components/games/mission/mission-frame";
+import type { MissionPlayContext } from "@/components/games/mission/mission-game";
 import { sandboxMessages } from "@/components/lesson/sandbox-messages";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import type { CityMission, CityMissionWords } from "@/content/city-schema";
-import { Link } from "@/i18n/navigation";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import type { CodeTask } from "@/lib/code-pieces";
 import { ATTACKS, levelAt, secondsToNext } from "@/lib/games/city/chaos";
+import { hoodOfCity } from "@/lib/games/city/hood";
 import { measureForRules } from "@/lib/games/city/measure";
 import { type CityModel, cityOf } from "@/lib/games/city/model";
 import { NARROW_WIDTH, PLOT_WIDTH } from "@/lib/games/city/plot";
@@ -23,25 +25,19 @@ import type { CitySnapshot } from "@/lib/games/city/snapshot";
 import { preloadCompiler, runCityCode } from "@/lib/sandbox/client";
 import { cn } from "@/lib/utils";
 import { useDraftStore } from "@/store/draft-store";
+import { useGameSettings } from "@/store/game-settings-store";
 
 type Part = "html" | "css" | "javascript" | "jsx";
 
 // Where a mission keeps what the learner typed, one key per language.
-export function cityDraftKey(missionId: string, part: Part): string {
+function cityDraftKey(missionId: string, part: Part): string {
   return `city:${missionId}:${part}`;
 }
 
 // The parts of a mission the learner may change.
-export function editedParts(mission: CityMission): Part[] {
+function editedParts(mission: CityMission): Part[] {
   return mission.kind === "page" ? [...mission.edits] : [mission.language];
 }
-
-type Verdict =
-  | { state: "idle" }
-  | { state: "checking" }
-  | { state: "wrong" }
-  | { state: "won" }
-  | { state: "stopped"; message: string };
 
 type Target = { selector: string; nth: number };
 
@@ -51,36 +47,22 @@ type MissionPlayProps = {
   mission: CityMission;
   words: CityMissionWords;
   // "Mission 3 · Ruins".
-  label: string;
-  hasEffects: boolean;
-  onWon: () => void;
-  // The next mission's index, unless this is the last.
-  next: number | undefined;
-  onPick: (index: number) => void;
-  onStartOver: () => void;
+  context: MissionPlayContext;
 };
 
-// One mission in play: the city on the left, the briefing and the editor on the right. HTML and CSS
-// are measured as the learner types and the checklist ticks; JavaScript runs only on "Run" and
+// One mission of Coder City in play. HTML and CSS are measured as the learner types and the checklist ticks; JavaScript runs only on "Run" and
 // "Check", in the sandbox's worker.
-export function MissionPlay({
-  mission,
-  words,
-  label,
-  hasEffects,
-  onWon,
-  next,
-  onPick,
-  onStartOver,
-}: MissionPlayProps) {
+export function MissionPlay({ mission, words, context }: MissionPlayProps) {
   const t = useTranslations("Game.city");
+  const effects = useGameSettings((state) => state.effects);
+  const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const { onWon } = context;
   const tSandbox = useTranslations("Sandbox");
   const messages = useMemo(() => sandboxMessages(tSandbox), [tSandbox]);
   const drafts = useDraftStore((state) => state.drafts);
   const saveDraft = useDraftStore((state) => state.saveDraft);
   const [measured, setMeasured] = useState<Map<string, CitySnapshot>>();
-  const [verdict, setVerdict] = useState<Verdict>({ state: "idle" });
-  const [hintsOpen, setHintsOpen] = useState(0);
+  const [verdict, setVerdict] = useState<MissionVerdict>({ state: "idle" });
   const [orbit, setOrbit] = useState(0);
   const [width, setWidth] = useState(PLOT_WIDTH);
   // Code missions: the page after the last run, the clicks made since, and the tests' results.
@@ -196,7 +178,10 @@ export function MissionPlay({
       setRunning(false);
       setRun(true);
       if (outcome.error !== undefined || outcome.page === undefined) {
-        setVerdict({ state: "stopped", message: outcome.error ?? t("checkFailed") });
+        setVerdict({
+          state: "stopped",
+          message: outcome.error ? t("stopped", { message: outcome.error }) : t("checkFailed"),
+        });
         return;
       }
       setShownHtml(outcome.page);
@@ -228,8 +213,9 @@ export function MissionPlay({
         run(clicks),
       ]);
       setTested(mission.tests.map((_, index) => outcome.results.at(index)?.passed ?? false));
-      if (outcome.error !== undefined) setVerdict({ state: "stopped", message: outcome.error });
-      else if (outcome.passed) win();
+      if (outcome.error !== undefined) {
+        setVerdict({ state: "stopped", message: t("stopped", { message: outcome.error }) });
+      } else if (outcome.passed) win();
       else setVerdict({ state: "wrong" });
     } catch (error) {
       console.error(error);
@@ -270,25 +256,67 @@ export function MissionPlay({
           { part: "html", text: mission.page.html },
           { part: "css", text: mission.page.css },
         ];
+  const taskOf = (part: Part): CodeTask | undefined => {
+    if (mission.isBug === true) return undefined;
+    if (mission.kind === "code") return mission;
+    if (part !== "html" && part !== "css") return undefined;
+
+    return { starter: mission.starter[part], solution: mission.solution[part] };
+  };
   const isBusy = verdict.state === "checking" || isRunning;
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_1fr]">
-      <section
-        aria-labelledby="mission-title"
-        className={cn(cardVariants(), "order-1 lg:col-start-2 lg:row-start-1")}
-      >
-        <MissionBriefing
-          words={words}
-          label={label}
-          badge={mission.isBug === true ? { text: t("bug"), icon: Bug } : undefined}
-        />
-      </section>
-
-      <div className="order-2 min-w-0 lg:sticky lg:top-24 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+    <MissionFrame
+      game="city"
+      words={words}
+      isBoss={isBoss}
+      context={context}
+      met={met}
+      verdict={verdict}
+      onCheck={() => {
+        void check();
+      }}
+      isBusy={isBusy}
+      actions={
+        mission.kind === "code" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="touch"
+            disabled={isBusy}
+            onClick={() => {
+              setClicks([]);
+              void run([]);
+            }}
+          >
+            <Play aria-hidden="true" />
+            {isRunning ? t("running") : t("run")}
+          </Button>
+        )
+      }
+      hood={
+        <>
+          {fixed.map(({ part, text }) => (
+            <details key={part} className="rounded-tile border p-3 text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+                {t("fixedLabel", { language: t(`languages.${part}`) })}
+              </summary>
+              <pre className="mt-2 overflow-x-auto rounded-sm bg-muted p-3 font-mono text-xs leading-5">
+                <code>{text}</code>
+              </pre>
+            </details>
+          ))}
+          <CodeHood
+            isAround
+            code={hoodOfCity(mission.kind === "page" ? { html, css } : { ...mission.page, code })}
+          />
+        </>
+      }
+      drafts={editedParts(mission).map((part) => cityDraftKey(mission.id, part))}
+      view={
         <CityView
           model={model}
-          hasEffects={hasEffects}
+          hasEffects={effects ?? !prefersReducedMotion}
           orbit={orbit}
           targets={targetKeys}
           onTarget={clickTarget}
@@ -376,121 +404,23 @@ export function MissionPlay({
             <p className="text-sm text-muted-foreground">{t("notRun")}</p>
           )}
         </CityView>
-      </div>
-
-      <section
-        aria-label={t("workLabel")}
-        className={cn(cardVariants(), "order-3 flex flex-col gap-4 lg:col-start-2 lg:row-start-2")}
-      >
-        {editedParts(mission).map((part) => (
-          <CodeEditor
-            key={part}
-            id={`city-editor-${part}`}
-            label={t("editorLabel", { language: t(`languages.${part}`) })}
-            value={part === "html" ? html : part === "css" ? css : code}
-            onChange={(value) => {
-              change(part, value);
-            }}
-            onRun={() => {
-              void checkRef.current();
-            }}
-          />
-        ))}
-        {fixed.map(({ part, text }) => (
-          <details key={part} className="rounded-tile border p-3 text-sm">
-            <summary className="flex min-h-11 cursor-pointer items-center font-medium">
-              {t("fixedLabel", { language: t(`languages.${part}`) })}
-            </summary>
-            <pre className="mt-2 overflow-x-auto rounded-sm bg-muted p-3 font-mono text-xs leading-5">
-              <code>{text}</code>
-            </pre>
-          </details>
-        ))}
-        <Checklist checks={words.checks} met={met} testId="city-checklist" />
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            size="touch"
-            disabled={isBusy}
-            onClick={() => {
-              void check();
-            }}
-          >
-            {verdict.state === "checking" ? t("checking") : t("check")}
-          </Button>
-          {mission.kind === "code" && (
-            <Button
-              type="button"
-              variant="outline"
-              size="touch"
-              disabled={isBusy}
-              onClick={() => {
-                setClicks([]);
-                void run([]);
-              }}
-            >
-              <Play aria-hidden="true" />
-              {isRunning ? t("running") : t("run")}
-            </Button>
-          )}
-          <Button type="button" variant="outline" size="touch" onClick={onStartOver}>
-            <RotateCcw aria-hidden="true" />
-            {t("startOver")}
-          </Button>
-        </div>
-        <div
-          role="status"
-          data-testid="city-verdict"
-          data-state={verdict.state}
-          className="flex flex-col gap-3 empty:hidden"
-        >
-          {verdict.state === "wrong" && <p className="font-medium">{t("notYet")}</p>}
-          {verdict.state === "stopped" && (
-            <p className="font-medium">{t("stopped", { message: verdict.message })}</p>
-          )}
-          {isWon && (
-            <div className="appear flex flex-col gap-3 rounded-tile border border-success/50 bg-success/10 p-4 sm:p-5">
-              <p className="flex items-center gap-2 font-medium">
-                {mission.world === "boss" ? (
-                  <Crown aria-hidden="true" className="size-6 text-warning" />
-                ) : (
-                  <PartyPopper aria-hidden="true" className="size-6 text-success" />
-                )}
-                {mission.world === "boss" ? t("bossWon") : t("won", { title: words.title })}
-              </p>
-              {next !== undefined ? (
-                <Button
-                  type="button"
-                  size="touch"
-                  className="self-start"
-                  onClick={() => {
-                    onPick(next);
-                  }}
-                >
-                  {t("next")}
-                </Button>
-              ) : (
-                <Link
-                  href="/play"
-                  className={cn(
-                    buttonVariants({ variant: "outline", size: "touch" }),
-                    "self-start",
-                  )}
-                >
-                  {t("toIslands")}
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-        <HintLadder
-          hints={words.hints}
-          open={hintsOpen}
-          onOpen={() => {
-            setHintsOpen((open) => open + 1);
+      }
+    >
+      {editedParts(mission).map((part) => (
+        <GameEditor
+          key={part}
+          id={`city-editor-${part}`}
+          label={t("editorLabel", { language: t(`languages.${part}`) })}
+          value={part === "html" ? html : part === "css" ? css : code}
+          onChange={(value) => {
+            change(part, value);
           }}
+          onRun={() => {
+            void checkRef.current();
+          }}
+          task={taskOf(part)}
         />
-      </section>
-    </div>
+      ))}
+    </MissionFrame>
   );
 }

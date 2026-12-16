@@ -20,10 +20,13 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import type { Vec3 } from "@/lib/hero/layout";
 import { type Cloud, createGlowPixels, domeClouds, domeStars, type Star } from "@/lib/game/sky";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
+import { type HourLight, hourLight, readHour, turned } from "@/lib/theme/daylight";
 import { blendLook, dayOf, easeDay, type Look, looks, mixVec3 } from "@/lib/theme/atmosphere";
 import { readMode, subscribeMode } from "@/lib/theme/mode";
 
 const GLOW_PIXELS = 64;
+// Only ever used within one call.
+const tint = new Color();
 
 // One soft round glow, as a texture: the sprites of the stars and the clouds tint it. It is freed with the scene.
 export function useGlowTexture(): Texture {
@@ -105,6 +108,40 @@ export function useLook(dayRef: RefObject<number>, apply: (look: Look, day: numb
   });
 }
 
+// Seconds a new scene takes to move from noon, the light of its still picture, to the visitor's
+// hour; and how much the light must have changed to be set again.
+const HOUR_EASE = 2.6;
+const HOUR_STEP = 0.02;
+
+// Like useLook, with the light of the visitor's own hour (lib/theme/daylight.ts): `apply` is called
+// when the theme's day or the hour has moved.
+export function useDaylight(
+  dayRef: RefObject<number>,
+  apply: (look: Look, day: number, light: HourLight) => void,
+) {
+  const invalidate = useThree((state) => state.invalidate);
+  const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const shownRef = useRef({ day: Number.NaN, hour: Number.NaN, amount: 0 });
+
+  useFrame((_, delta) => {
+    const shown = shownRef.current;
+    const amount = prefersStillness
+      ? 1
+      : Math.min(1, shown.amount + Math.min(delta, MAX_FRAME_SECONDS) / HOUR_EASE);
+    const hour = readHour();
+    const isSame =
+      dayRef.current === shown.day &&
+      amount === shown.amount &&
+      Math.abs(hour - shown.hour) < HOUR_STEP;
+    if (isSame) return;
+
+    shownRef.current = { day: dayRef.current, hour, amount };
+    apply(blendLook(dayRef.current), dayRef.current, hourLight(hour, amount * (2 - amount)));
+    // A scene that draws only when asked needs the frames of the change.
+    if (amount < 1) invalidate();
+  });
+}
+
 type SceneLightsProps = {
   dayRef: RefObject<number>;
   // The two lights' intensities at night (the scale of the day's look multiplies them).
@@ -119,15 +156,21 @@ export function SceneLights({ dayRef, ambient, sun, sunPositions }: SceneLightsP
   const ambientRef = useRef<AmbientLight>(null);
   const sunRef = useRef<DirectionalLight>(null);
 
-  useLook(dayRef, (look, day) => {
+  useDaylight(dayRef, (look, day, light) => {
     if (ambientRef.current) {
+      const [r, g, b] = light.sky;
       ambientRef.current.color.set(look.ambient.color);
+      ambientRef.current.color.multiply(tint.setRGB(r, g, b));
       ambientRef.current.intensity = ambient * look.ambient.scale;
     }
     if (sunRef.current) {
+      const [r, g, b] = light.key;
       sunRef.current.color.set(look.sun.color);
+      sunRef.current.color.multiply(tint.setRGB(r, g, b));
       sunRef.current.intensity = sun * look.sun.scale;
-      sunRef.current.position.set(...mixVec3(sunPositions.night, sunPositions.day, day));
+      sunRef.current.position.set(
+        ...turned(mixVec3(sunPositions.night, sunPositions.day, day), light.turn),
+      );
     }
   });
 

@@ -15,7 +15,7 @@ type WarehouseWorld = (typeof warehouseWorlds)[number];
 
 // The requests of a shift: hand-made, or generated from a description (a load slider changes its
 // rate).
-export type ShiftTraffic =
+type ShiftTraffic =
   | { kind: "arrivals"; arrivals: readonly Arrival[]; seed?: number }
   | { kind: "generated"; spec: TrafficSpec };
 
@@ -92,7 +92,7 @@ export type FloorRule =
   | { kind: "stock"; rack: string; prefix: string };
 
 // What counts as done on a rack mission, judged by sql.js (lib/games/warehouse/sql-floor.ts).
-export type SqlRule =
+type SqlRule =
   // The result, or the `check` query's, equals the solution's (`runSqlTask`).
   | { kind: "result" }
   // `EXPLAIN QUERY PLAN` of the mission's `probe` searches `table` with an index instead of
@@ -101,7 +101,7 @@ export type SqlRule =
 
 // What counts as done on the race (lib/games/warehouse/race.ts). Each query returns one value, and
 // the rule holds when it is 1.
-export type RaceRule =
+type RaceRule =
   // After every interleaving of the robots' statements: nothing oversold.
   | { kind: "invariant"; query: string }
   // After the robots run one after the other: the last box is sold, once.
@@ -177,6 +177,8 @@ export type WarehouseMissionWords = {
   beats: readonly string[];
   // The criterion of success, in words.
   success: string;
+  // What the learner has learnt by the win, in one sentence.
+  learned: string;
   // Free questions that lead to the answer without giving it away.
   hints: readonly [string, string, string];
   // One sentence per rule, in their order: the checklist.

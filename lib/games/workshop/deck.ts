@@ -55,6 +55,21 @@ export function deckLevel(deck: Deck): WorkshopLevel | null {
   return { ...built, goal: { ...built.goal, solid: goal } };
 }
 
+// The deck while it is being built, for the scene: the hero waits over the start's cell, or at the
+// left where there is none yet, and the flag is nowhere until it stands on something.
+export function draftLevel(pieces: readonly Piece[], start: Cell | undefined): WorkshopLevel {
+  return withPieces(
+    {
+      width: DECK_COLUMNS,
+      height: DECK_ROWS,
+      solids: [],
+      start: start ? { x: start.column + 0.5, y: start.row } : { x: 1.5, y: 1 },
+      goal: { solid: -1, left: Number.NaN, right: Number.NaN, rest: false },
+    },
+    pieces,
+  );
+}
+
 const count = (pieces: readonly Piece[], kind: Piece["kind"]) =>
   pieces.filter((piece) => piece.kind === kind).length;
 

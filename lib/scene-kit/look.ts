@@ -13,9 +13,9 @@ export function toonRampPixels(): Uint8Array {
   return Uint8Array.from(TOON_STEPS, (step) => Math.round(step * 255));
 }
 
-// By day the toon colours are mixed this far toward white: under the misty dawn the night's
-// colours would read as mud against the pale sky.
-const DAY_TINT = 0.3;
+// By day the toon colours are mixed this far toward white: just enough that their shade does not
+// read as mud against the pale sky, and not so much that they fade.
+const DAY_TINT = 0.05;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 

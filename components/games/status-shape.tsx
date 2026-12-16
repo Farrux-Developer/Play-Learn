@@ -31,3 +31,23 @@ export function StatusShape({ status, className }: { status: Status; className?:
     </svg>
   );
 }
+
+const statusOf = new Map<string, Status>([
+  ["●", "ok"],
+  ["▲", "check"],
+  ["■", "error"],
+]);
+
+// A text with ●, ▲ and ■ in it, each drawn as its shape. The site's fonts have none of the three,
+// and a browser downloads a whole file of symbols to find that out.
+export function ShapedText({ text }: { text: string }) {
+  return text.split(/([●▲■])/).map((part, index) => {
+    const status = statusOf.get(part);
+
+    return status === undefined ? (
+      part
+    ) : (
+      <StatusShape key={index} status={status} className="inline size-[0.75em] align-baseline" />
+    );
+  });
+}

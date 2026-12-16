@@ -34,12 +34,13 @@ import {
 } from "@/content/workshop-schema";
 import { type CodeError, call, codeErrorOf, compile } from "@/lib/games/compile";
 import {
-  crossesPit,
+  crowdOf,
   curveLevel,
   human,
   humansOf,
   jumpPointsOf,
   sweep,
+  walkPit,
 } from "@/lib/games/workshop/bots";
 import { chaseOf, framingOf } from "@/lib/games/workshop/camera";
 import { type Pool, type Projectile, attack, stuttered } from "@/lib/games/workshop/cost";
@@ -66,18 +67,26 @@ import {
   plateOffOf,
   spacingOf,
 } from "@/lib/games/workshop/judge";
-import { type FrameFunction, pipelineOutcome, runTrace, traceOf } from "@/lib/games/workshop/loop";
+import {
+  type FrameFunction,
+  type TraceRun,
+  pipelineOutcome,
+  runTrace,
+  traceOf,
+} from "@/lib/games/workshop/loop";
 import { explore, followCoins, solve } from "@/lib/games/workshop/reach";
 import { compare, contrastAt } from "@/lib/games/workshop/shade";
 
-// What a check gives back: the measures, the runs the scene can replay (the ghost's, one per rate),
-// the moment the rules done right land at, when the mission compares times, and the error the
+// What a check gives back: the measures, the runs the scene can replay (the ghost's, one per rate;
+// the bots', the cheat pit's walker last), the moment the rules done right land at, when the mission compares times, and the error the
 // learner's code made (with nothing measured).
 export type Checked = {
   measured: Measured;
   runs: Run[];
   reference: number | null;
   error: CodeError | null;
+  // workshop-fixed-step: the game as each steady trace of frames ran it.
+  traces?: TraceRun[];
 };
 
 const checked = (measured: Measured, runs: Run[] = [], reference: number | null = null) => ({
@@ -129,32 +138,34 @@ export function checkTune(mission: TuneMission, settings: Settings): Checked {
   // workshop-feel: the humans over the ledges, then the cheat pit's walker.
   if (mission.humans !== undefined) {
     const points = jumpPointsOf(level);
-    const cleared = humansOf(mission.humans.seed, mission.humans.count).filter((bot) =>
-      reachedGoal(
-        level,
-        simulate(level, rules, human(bot, points, rules), {
-          frames: false,
-          maxSeconds: mission.maxSeconds,
-        }),
-      ),
-    ).length;
-    const measured: Measured = { cleared };
-    if (mission.pit !== undefined) measured.pitCrossed = crossesPit(level, rules, mission.pit);
+    const runs = humansOf(mission.humans.seed, mission.humans.count).map((bot) =>
+      simulate(level, rules, human(bot, points, rules), { maxSeconds: mission.maxSeconds }),
+    );
+    const measured: Measured = { cleared: runs.filter((run) => reachedGoal(level, run)).length };
+    if (mission.pit !== undefined) {
+      const walk = walkPit(level, rules, mission.pit, true);
+      measured.pitCrossed = walk.ending === "reached";
+      runs.push(walk);
+    }
 
-    return checked(measured);
+    return checked(measured, runs);
   }
 
   // workshop-difficulty: the level is built from the curve's sliders, and the bots play it.
   if (mission.bots !== undefined) {
     const curve = curveLevel(knobs, rules);
-    const runs = sweep(curve, rules, mission.bots, {
+    const options = {
       lives: mission.lives,
       checkpoints: knobs.checkpoints ?? 0,
       enemySpeed: knobs.enemySpeed ?? 1,
       maxSeconds: mission.maxSeconds,
-    });
+    };
+    const runs = sweep(curve, rules, mission.bots, options);
 
-    return checked(measureSweep(runs, (curve.sections?.length ?? 0) + 1));
+    return checked(
+      measureSweep(runs, (curve.sections?.length ?? 0) + 1),
+      crowdOf(curve, rules, mission.bots, options).map(({ run }) => run),
+    );
   }
 
   // workshop-camera: the recorded ghost run, filmed by the chase camera.
@@ -189,7 +200,7 @@ export function checkTune(mission: TuneMission, settings: Settings): Checked {
 // The code missions.
 
 // workshop-formula's ledges: the hero stands at the foot of a ledge `height` high and jumps at once.
-function ledgeLevel(height: number): WorkshopLevel {
+export function ledgeLevel(height: number): WorkshopLevel {
   return {
     width: 12,
     height: height + 5,
@@ -280,7 +291,10 @@ export function checkLoop(mission: LoopMission, source: string): Checked {
     };
     const traces = mission.traces.map((spec) => runTrace(frameOf(), traceOf(spec)));
 
-    return checked(measureTraces(traces, runTrace(frameOf(), traceOf(mission.hitch))));
+    return {
+      ...checked(measureTraces(traces, runTrace(frameOf(), traceOf(mission.hitch)))),
+      traces,
+    };
   } catch (error) {
     return failed(error);
   }

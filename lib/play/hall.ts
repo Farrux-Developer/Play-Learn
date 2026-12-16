@@ -10,9 +10,9 @@ export type PartState = "empty" | "begun" | "raised";
 // About how long a first run of each present game takes, in minutes.
 export const PLAY_MINUTES: Record<IslandSlug, number> = {
   web: 60,
-  ai: 30,
-  backend: 35,
-  "game-dev": 30,
+  ai: 45,
+  backend: 55,
+  "game-dev": 50,
 };
 
 // The levels done of the engine's games, by game: level id to the time it was first done.
@@ -47,6 +47,20 @@ export function hallParts(won: Completions, finished: Completions, levels: PlayL
   return Object.fromEntries(
     islandOrder.map((island) => [island, partState(island, won, finished, levels)]),
   ) as HallParts;
+}
+
+// How much of each game is done, as missions won out of all it has.
+export function hallCounts(won: Completions): Record<IslandSlug, { done: number; total: number }> {
+  return Object.fromEntries(
+    islandOrder.map((island) => {
+      const ids = stageIdsOf(island);
+
+      return [
+        island,
+        { done: ids.filter((id) => Object.hasOwn(won, id)).length, total: ids.length },
+      ];
+    }),
+  ) as Record<IslandSlug, { done: number; total: number }>;
 }
 
 // Where each direction's quarter of the shared island is: x and z, from the middle.

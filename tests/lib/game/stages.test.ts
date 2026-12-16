@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { BOSS_MISSION, cityMissionIds } from "@/content/games/city";
+import { BOSS_FOREST, forestMissionIds } from "@/content/games/forest";
+import { BOSS_WAREHOUSE, warehouseMissionIds } from "@/content/games/warehouse";
+import { workshopMissionIds } from "@/content/games/workshop";
+import { WORKSHOP_BOSS } from "@/content/workshop-schema";
 import { type IslandSlug, islandOrder } from "@/lib/game/islands";
 import {
   bossIdOf,
@@ -11,6 +15,9 @@ import {
 } from "@/lib/game/stages";
 import { tracksIn } from "@/content";
 import { useCityStore } from "@/store/city-store";
+import { useForestStore } from "@/store/forest-store";
+import { useWarehouseStore } from "@/store/warehouse-store";
+import { useWorkshopStore } from "@/store/workshop-store";
 
 const at = "2026-12-07T10:00:00.000Z";
 const beaten = (...islands: (typeof islandOrder)[number][]) =>
@@ -64,18 +71,31 @@ describe("each island's stages", () => {
     });
   });
 
-  it("are the old games' stages, kept as facts, on the islands whose new game is not wired yet", () => {
-    for (const island of ["ai", "backend", "game-dev"] as const) {
-      expect(islandStages[island]).toEqual({
-        ids: [1, 2, 3, 4].map((n) => `quest-${island}-${String(n)}`),
-        boss: `quest-${island}-4`,
-        store: "facts",
-      });
-    }
+  it("are the new games' missions on the other islands, each kept in its game's own store", () => {
+    expect(islandStages.ai).toEqual({
+      ids: forestMissionIds,
+      boss: BOSS_FOREST,
+      store: useForestStore,
+    });
+    expect(islandStages.backend).toEqual({
+      ids: warehouseMissionIds,
+      boss: BOSS_WAREHOUSE,
+      store: useWarehouseStore,
+    });
+    expect(islandStages["game-dev"]).toEqual({
+      ids: workshopMissionIds,
+      boss: WORKSHOP_BOSS,
+      store: useWorkshopStore,
+    });
   });
 
   it("list each mission store once", () => {
-    expect(missionStores).toEqual([useCityStore]);
+    expect(missionStores).toEqual([
+      useCityStore,
+      useForestStore,
+      useWarehouseStore,
+      useWorkshopStore,
+    ]);
   });
 });
 
@@ -93,9 +113,12 @@ describe("the stage that Play starts", () => {
     expect(firstUnfinishedStage({}, "ai")).toBe(1);
     expect(firstUnfinishedStage(won(["ai", 1, 1]), "ai")).toBe(2);
     expect(firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1]), "ai")).toBe(4);
-    expect(
-      firstUnfinishedStage(won(["ai", 1, 1], ["ai", 2, 1], ["ai", 3, 1], ["ai", "boss", 1]), "ai"),
-    ).toBe(undefined);
+    const all = stageIdsOf("ai").map((_, index): [IslandSlug, number, number] => [
+      "ai",
+      index + 1,
+      1,
+    ]);
+    expect(firstUnfinishedStage(won(...all), "ai")).toBe(undefined);
   });
 
   it("is a mission of Coder City on the Web island", () => {

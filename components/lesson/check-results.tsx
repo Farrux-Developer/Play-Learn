@@ -19,7 +19,8 @@ function Output({ lines, label }: { lines: string[]; label: string }) {
   );
 }
 
-function DataTable({ table, caption }: { table: ResultTable; caption: string }) {
+// A result as a table, with how many rows there are.
+export function DataTable({ table, caption }: { table: ResultTable; caption: string }) {
   const t = useTranslations("Lesson.check");
 
   return (

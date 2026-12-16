@@ -16,10 +16,11 @@ import {
   PMREMGenerator,
   Scene,
 } from "three";
-import { SkyBackdrop, useLook } from "@/components/three/atmosphere";
+import { SkyBackdrop, useDaylight, useLook } from "@/components/three/atmosphere";
 import { assign } from "@/components/three/code-islands/mutate";
 import { useEngine } from "@/components/three/play/engine";
 import type { RenderPlan } from "@/lib/play/settings";
+import { turned } from "@/lib/theme/daylight";
 
 // The studio's light panels: a room of soft boxes round the scene, warm key, pale fill, sand from
 // the floor. Rendered once into an environment map, so high dynamic range light costs no download.
@@ -92,6 +93,10 @@ function useStudioLight(dayRef: RefObject<number>) {
 }
 
 const SUN = [7, 13, 6] as const;
+const SUN_COLOUR = "#ffe2bd";
+const SKY_COLOUR = "#fff3e2";
+// Only ever used within one call.
+const tint = new Color();
 // How far round the character the sun's shadows reach.
 const REACH = 16;
 
@@ -101,10 +106,18 @@ function Sun({ dayRef, shadowMap }: { dayRef: RefObject<number>; shadowMap: numb
   const { actor } = useEngine();
   const sunRef = useRef<DirectionalLight>(null);
   const skyRef = useRef<HemisphereLight>(null);
+  const from = useRef<readonly [number, number, number]>(SUN);
 
-  useLook(dayRef, (_, day) => {
-    if (sunRef.current) sunRef.current.intensity = 1.1 + 1.5 * day;
-    if (skyRef.current) skyRef.current.intensity = 0.25 + 0.25 * day;
+  useDaylight(dayRef, (_, day, light) => {
+    if (sunRef.current) {
+      sunRef.current.intensity = 1.1 + 1.5 * day;
+      sunRef.current.color.set(SUN_COLOUR).multiply(tint.setRGB(...light.key));
+      from.current = turned(SUN, light.turn);
+    }
+    if (skyRef.current) {
+      skyRef.current.intensity = 0.25 + 0.25 * day;
+      skyRef.current.color.set(SKY_COLOUR).multiply(tint.setRGB(...light.sky));
+    }
   });
 
   useFrame(() => {
@@ -115,16 +128,16 @@ function Sun({ dayRef, shadowMap }: { dayRef: RefObject<number>; shadowMap: numb
     const z = Math.round(actor.position.z / 2) * 2;
     sun.target.position.set(x, y, z);
     sun.target.updateMatrixWorld();
-    sun.position.set(x + SUN[0], y + SUN[1], z + SUN[2]);
+    sun.position.set(x + from.current[0], y + from.current[1], z + from.current[2]);
   });
 
   return (
     <>
-      <hemisphereLight ref={skyRef} args={["#fff3e2", "#b98d63", 0.4]} />
+      <hemisphereLight ref={skyRef} args={[SKY_COLOUR, "#b98d63", 0.4]} />
       <directionalLight
         key={shadowMap}
         ref={sunRef}
-        color="#ffe2bd"
+        color={SUN_COLOUR}
         intensity={2.2}
         castShadow={shadowMap > 0}
         shadow-mapSize={[Math.max(shadowMap, 1), Math.max(shadowMap, 1)]}

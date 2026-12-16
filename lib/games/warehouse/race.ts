@@ -30,7 +30,7 @@ export type RaceError =
   | { kind: "tooManySteps"; steps: number; limit: number };
 
 // A step a robot took, and the error it met (the database then rolls its block back).
-export type RaceStep = { robot: number; statements: readonly string[]; error?: string };
+type RaceStep = { robot: number; statements: readonly string[]; error?: string };
 
 export type RaceTable = { name: string; columns: string[]; rows: SqlValue[][] };
 

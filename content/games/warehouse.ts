@@ -439,7 +439,8 @@ const index: SqlMission = {
   kind: "sql",
   keyLines: ["CREATE INDEX", "ON orders (customer_id)"],
   setup: warehouseDb,
-  starter: `${indexProbe};\n`,
+  // The empty line is the place for what has to come first.
+  starter: `\n${indexProbe};\n`,
   solution: `CREATE INDEX orders_by_customer ON orders (customer_id);\n${indexProbe};\n`,
   probe: indexProbe,
   rules: [{ kind: "plan", table: "orders" }, { kind: "result" }],

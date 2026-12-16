@@ -11,15 +11,8 @@ import { type HeroClock, Island } from "@/components/three/island";
 import { SceneKit } from "@/components/three/kit/scene-kit";
 import { Lifecycle } from "@/components/three/lifecycle";
 import { islandColors } from "@/lib/design-tokens";
-import {
-  type Carousel,
-  type CarouselInput,
-  placeAt,
-  stepCarousel,
-  WHEEL,
-} from "@/lib/hero/carousel";
-import type { Rete, Slot } from "@/lib/hero/layout";
-import { ISLAND } from "@/lib/landmarks/strata";
+import { type Carousel, type CarouselInput, placeAt, stepCarousel } from "@/lib/hero/wheel";
+import type { Slot } from "@/lib/hero/layout";
 import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
 
 // The longest frame anything moves by.
@@ -46,11 +39,7 @@ const centred = (id: LandmarkId, index: number): Slot => ({
   id,
   index,
   position: [0, 0, 0],
-  row: 0,
 });
-
-// The ring the four stand on: the wheel itself, a gilt astrolabe ring turning under them.
-const wheelRete: Rete = { centre: [0, -ISLAND.depth - 0.4, 0], radius: WHEEL.radius };
 
 // Stands the camera back far enough for the whole wheel, and further on a tall stage.
 function aim(camera: PerspectiveCamera, width: number, height: number) {
@@ -166,7 +155,7 @@ function Spoke({
   );
 }
 
-// The home page's wheel of the four worlds (lib/hero/carousel.ts): it turns by itself, slows under
+// The home page's wheel of the four worlds (lib/hero/wheel.ts): it turns by itself, slows under
 // the pointer, turns by hand, and brings a pressed island to the front, larger, while the others
 // step back. The page draws the panel and the buttons; this is only what is seen.
 export function HomeWorldsScene({
@@ -219,7 +208,8 @@ export function HomeWorldsScene({
       <DayEasing dayRef={dayRef} />
       <SceneKit dayRef={dayRef}>
         <HeroLights dayRef={dayRef} />
-        <HeroRete rete={wheelRete} clockRef={clockRef} />
+        {/* The ring the four stand on, turning under them: the wide arrangement's, as large as the wheel. */}
+        <HeroRete arrangement="wide" carouselRef={carouselRef} />
         {landmarkIds.slice(0, built).map((id, index) => (
           <Spoke
             key={id}

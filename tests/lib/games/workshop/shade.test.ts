@@ -15,10 +15,10 @@ import {
   colourOf,
   compare,
   contrastAt,
-  fillTexture,
   lighting,
   luminance,
   mix,
+  paintFilm,
   patternOf,
 } from "@/lib/games/workshop/shade";
 
@@ -129,15 +129,24 @@ describe("the sampler", () => {
   });
 });
 
-describe("the portal's texture", () => {
-  it("fills one reused buffer with RGBA, black where the code gives no colour", () => {
-    const out = new Float32Array(4 * 4 * 4);
-    const filled = fillTexture((u) => (u < 0.5 ? [1, 0.5, 0.25] : null), 0, out, 4);
-    expect(filled).toBe(out);
-    expect([...out.slice(0, 4)]).toEqual([1, 0.5, 0.25, 1]);
-    expect([...out.slice(8, 12)]).toEqual([0, 0, 0, 1]);
-    fillTexture(solution, 1, out, 4);
-    expect(out[0]).toBeCloseTo(solution(0.125, 0.125, 1)[0], 6);
+describe("the portal's film", () => {
+  it("paints every picture in RGBA bytes, black where the code gives no colour", () => {
+    const film = paintFilm((u) => (u < 0.5 ? [1, 0.5, 0.25] : null), 4, 2);
+    expect(film.pixels).toHaveLength(4 * 4 * 4 * 2);
+    expect([...film.pixels.slice(0, 4)]).toEqual([255, 128, 64, 255]);
+    expect([...film.pixels.slice(8, 12)]).toEqual([0, 0, 0, 255]);
+  });
+
+  it("comes round: the picture after the last one is the first", () => {
+    const { pixels, size, count } = paintFilm(solution);
+    const long = size * size * 4;
+    const apart = (a: number, b: number) =>
+      Math.max(
+        ...Array.from({ length: long }, (_, index) =>
+          Math.abs((pixels[a * long + index] ?? 0) - (pixels[b * long + index] ?? 0)),
+        ),
+      );
+    expect(apart(count - 1, 0)).toBeLessThanOrEqual(apart(0, 1) + 1);
   });
 });
 

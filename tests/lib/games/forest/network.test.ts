@@ -222,7 +222,7 @@ describe("the gradient", () => {
 });
 
 // Measured with Neuro-Pet's network on its stages; the forest's network gives them bit for bit,
-// so the measured numbers in content/games/ai.ts and its design document still hold.
+// so the numbers measured for them in its design document still hold.
 describe("Neuro-Pet's stages", () => {
   const ring = examplesOf(ringBerries(24, 3));
   const fog = examplesOf(ringBerries(40, 31, 4));

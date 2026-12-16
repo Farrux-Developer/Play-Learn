@@ -32,7 +32,7 @@ export type FunctionName = "route" | "authorize" | "allow" | "handle" | "respond
 // ":id" in a path matches any one part of an address.
 export type RouteRule = { method: Method; path: string; to: string };
 
-export type MachineSettings = {
+type MachineSettings = {
   // The functions its code must declare. Empty: the machine runs without code.
   functions?: readonly FunctionName[];
   // A gate without code routes by this table.
@@ -64,8 +64,8 @@ export const FIELD_LIMITS = {
 
 // Ticks: a worker's parcel, a desk's, a cache shelf's, and a rack's query.
 export const WORKER_TICKS = 2;
-export const DESK_TICKS = 1;
-export const CACHE_TICKS = 1;
+const DESK_TICKS = 1;
+const CACHE_TICKS = 1;
 export const DB_TICKS = 4;
 // A worker holds at most this many parcels, the one it works on included; more are dropped.
 export const QUEUE_LIMIT = 4;
@@ -100,7 +100,7 @@ export type Pad = Cell & {
 };
 
 // A machine that stands on the floor from the start and cannot be moved.
-export type Fixture = Cell & {
+type Fixture = Cell & {
   id: string;
   kind: NodeKind;
   name?: string;
@@ -128,7 +128,7 @@ export type Blueprint = {
   needs?: Partial<Record<MachineKind, number>>;
 };
 
-export type Rotation = 0 | 1 | 2 | 3;
+type Rotation = 0 | 1 | 2 | 3;
 
 // A machine the learner placed. Its rotation is how it looks; the belts are the blueprint's.
 export type Piece = { pad: string; kind: MachineKind; rotation?: Rotation };

@@ -1,6 +1,6 @@
 // The hero drawn flat, on the server: the four landmarks (their still level of detail), the wood
 // rete under them, its girih disc and the soft shadow discs, seen through the hero's camera at rest
-// (lib/hero/view.ts) in both arrangements, the arc and the 2×2 grid. Every face has the night's
+// (lib/hero/view.ts) in both arrangements, the wide ring and the tall one. Every face has the night's
 // colour and the day's, shaded as the scene shades it at t = 0 (heroShade), so the canvas fades in
 // over the picture without a jump in either theme. It imports no Three.js code.
 //
@@ -71,10 +71,9 @@ export type StillArrangement = {
   // The picture's viewBox is `0 0 width height`: the arrangement's frame.
   readonly width: number;
   readonly height: number;
-  // Far to near: the arc has one; the grid the back row's, then the front row's. Paint each
-  // rete's disc, shadows, band, inner ring and scale, then its islands, before the next rete.
-  readonly retes: readonly StillRete[];
-  // Every face drawn: the islands' faces, and per rete its disc, band, inner ring, scale and a
+  // Paint its disc, shadows, band, inner ring and scale, then its islands.
+  readonly rete: StillRete;
+  // Every face drawn: the islands' faces, and the rete's disc, band, inner ring, scale and a
   // shadow per island. The design document holds it to 1,200 (HERO_BUDGET.stillFaces).
   readonly faces: number;
 };
@@ -383,7 +382,7 @@ function joinPaths(paints: readonly StillPaint[]): StillPaint[] {
   return joined;
 }
 
-function stillIsland(projector: Projector, slot: Slot): StillIsland {
+function drawnIsland(projector: Projector, slot: Slot) {
   const drawn = piecesOf(slot).flatMap(({ mesh, glow }) =>
     visibleFaces(mesh, projector.eye).map((face) => drawnFace(projector, face, glow)),
   );
@@ -393,7 +392,51 @@ function stillIsland(projector: Projector, slot: Slot): StillIsland {
     day,
   }));
 
-  return { id: slot.id, paths: joinPaths(paints), faces: drawn.length };
+  return { island: { id: slot.id, paths: joinPaths(paints), faces: drawn.length }, drawn };
+}
+
+function stillIsland(projector: Projector, slot: Slot): StillIsland {
+  return drawnIsland(projector, slot).island;
+}
+
+// One landmark drawn alone, as the hero's wide arrangement sees it, cut to its own box: the
+// picture that the hall's cards and its shared island show before their scenes start, and all they
+// show without WebGL 2 or under reduced motion. `viewBox` is the box round its faces, in the
+// hero's units, with a margin.
+export type LandmarkStill = StillIsland & {
+  readonly viewBox: readonly [number, number, number, number];
+};
+
+const STILL_MARGIN = 4;
+
+function landmarkStill(projector: Projector, slot: Slot): LandmarkStill {
+  const { island, drawn } = drawnIsland(projector, slot);
+  const left = Math.min(...drawn.map(({ box }) => box.left)) - STILL_MARGIN;
+  const top = Math.min(...drawn.map(({ box }) => box.top)) - STILL_MARGIN;
+  const right = Math.max(...drawn.map(({ box }) => box.right)) + STILL_MARGIN;
+  const bottom = Math.max(...drawn.map(({ box }) => box.bottom)) + STILL_MARGIN;
+
+  return {
+    ...island,
+    viewBox: [round(left), round(top), round(right - left), round(bottom - top)],
+  };
+}
+
+export function buildLandmarkStills(): Record<LandmarkId, LandmarkStill> {
+  const projector = projectorFor("wide");
+  const still = (id: LandmarkId) => {
+    const slot = arrangements.wide.slots.find((candidate) => candidate.id === id);
+    if (!slot) throw new Error(`No slot for the landmark ${id}`);
+
+    return landmarkStill(projector, slot);
+  };
+
+  return {
+    web: still("web"),
+    ai: still("ai"),
+    backend: still("backend"),
+    "game-dev": still("game-dev"),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -476,17 +519,15 @@ function shadowMatrix(projector: Projector, disc: ShadowDisc): StillShadow["matr
   return [round(a, 100), round(b, 100), round(c, 100), round(d, 100), round(e), round(f)];
 }
 
-function stillRete(projector: Projector, arrangement: Arrangement, index: number): StillRete {
-  const layout = arrangements[arrangement];
-  const rete = layout.retes[index];
-  const standing = layout.slots.filter((slot) => layout.standsOn[slot.index] === index);
+function stillRete(projector: Projector, arrangement: Arrangement): StillRete {
+  const { slots, rete } = arrangements[arrangement];
   const discs = shadowDiscs(arrangement);
   const distance = (slot: Slot) => Math.hypot(...sub(slot.position, projector.eye));
   const { band, inner } = RETE;
 
   return {
     disc: loopPath(ringLoop(projector, rete.centre, rete.radius * RETE.disc, 0, RETE.discSegments)),
-    shadows: standing.map((slot) => ({
+    shadows: slots.map((slot) => ({
       id: slot.id,
       matrix: shadowMatrix(projector, discs[slot.index]),
     })),
@@ -499,7 +540,7 @@ function stillRete(projector: Projector, arrangement: Arrangement, index: number
       ...wood(shade(GILT, -0.1)),
     },
     scale: { d: scaleOf(projector, rete), ...wood(shade(GILT, -0.18)) },
-    islands: [...standing]
+    islands: [...slots]
       .sort((one, other) => distance(other) - distance(one))
       .map((slot) => stillIsland(projector, slot)),
   };
@@ -510,31 +551,22 @@ const SHARED_FACES = 4;
 
 function buildStill(arrangement: Arrangement): StillArrangement {
   const projector = projectorFor(arrangement);
-  const { retes } = arrangements[arrangement];
-  // Far to near: the farther rete's centre first.
-  const order = retes
-    .map((rete, index) => ({ index, distance: Math.hypot(...sub(rete.centre, projector.eye)) }))
-    .sort((one, other) => other.distance - one.distance);
-  const drawn = order.map(({ index }) => stillRete(projector, arrangement, index));
+  const rete = stillRete(projector, arrangement);
 
   return {
     arrangement,
     width: projector.width,
     height: projector.height,
-    retes: drawn,
-    faces: drawn.reduce(
-      (sum, rete) =>
-        sum +
-        SHARED_FACES +
-        rete.shadows.length +
-        rete.islands.reduce((total, island) => total + island.faces, 0),
-      0,
-    ),
+    rete,
+    faces:
+      SHARED_FACES +
+      rete.shadows.length +
+      rete.islands.reduce((total, island) => total + island.faces, 0),
   };
 }
 
 // Both arrangements. A server component caches this at build time (`use cache`): it changes only
 // with a new build.
 export function buildIllustration(): Illustration {
-  return { arc: buildStill("arc"), grid: buildStill("grid") };
+  return { wide: buildStill("wide"), tall: buildStill("tall") };
 }

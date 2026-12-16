@@ -10,7 +10,7 @@ import {
   stillMeshes,
 } from "@/lib/hero/budget";
 import { heroEye } from "@/lib/hero/view";
-import { arrangements, RETE_DROP, reteUnder } from "@/lib/hero/layout";
+import { arrangements, RETE_DROP } from "@/lib/hero/layout";
 import { ISLAND } from "@/lib/landmarks/strata";
 import {
   girihDisc,
@@ -33,7 +33,7 @@ import { copiesOf, modelDrawCalls, modelTriangles } from "@/lib/landmarks/model"
 import { landmarkIds } from "@/lib/landmarks/tones";
 import { outlineArea, trianglesArea } from "@/tests/lib/landmarks/outline";
 
-describe.each(["arc", "grid"] as const)("the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the %s", (arrangement) => {
   it("keeps the scene within 24,000 triangles and 24 draw calls", () => {
     const { triangles, drawCalls } = sceneCost(arrangement);
 
@@ -102,28 +102,22 @@ describe.each(["arc", "grid"] as const)("the %s", (arrangement) => {
     expect(stillMeshes(arrangement)).toEqual(stillMeshes(arrangement));
   });
 
-  it("pays for each rete, its girih disc and the shadow discs", () => {
+  it("pays for the rete, its girih disc and the shadow discs", () => {
     const { triangles, drawCalls } = sharedSceneCost(arrangement);
-    const { retes } = arrangements[arrangement];
+    const { rete } = arrangements[arrangement];
 
-    expect(drawCalls).toBe(retes.length * 2 + 1);
-    expect(triangles).toBe(
-      retes.reduce(
-        (sum, rete) => sum + triangleCount(reteMesh(rete.radius)) + RETE.discSegments,
-        0,
-      ) + 8,
-    );
-    expect(stillSharedFaces(arrangement)).toBe(retes.length * 4 + 4);
+    expect(drawCalls).toBe(3);
+    expect(triangles).toBe(triangleCount(reteMesh(rete.radius)) + RETE.discSegments + 8);
+    expect(stillSharedFaces(arrangement)).toBe(8);
   });
 
   it("lays a shadow disc on the rete plane straight under each island", () => {
     const discs = shadowDiscs(arrangement);
-    const { slots } = arrangements[arrangement];
+    const { slots, rete } = arrangements[arrangement];
 
     expect(discs.map(({ id }) => id)).toEqual(slots.map(({ id }) => id));
     slots.forEach((slot, index) => {
       const disc = discs[index];
-      const rete = reteUnder(arrangement, slot);
 
       expect(disc.centre).toEqual([slot.position[0], rete.centre[1], slot.position[2]]);
       expect(disc.centre[1]).toBeCloseTo(slot.position[1] - ISLAND.depth - RETE_DROP);

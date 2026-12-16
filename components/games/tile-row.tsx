@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Crown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { directionLook } from "@/components/tracks/direction-look";
@@ -8,8 +9,8 @@ import { cn } from "@/lib/utils";
 import type { MissionRecords } from "@/store/mission-store";
 
 // Progress as tilework (docs/superpowers/specs/2026-12-11-redesign-design.md, section 8): one tile
-// per mission of an island, an outline until the mission is done, then a glazed tile in the
-// island's colour. A tile keeps a record of the win, its date and an excerpt of the learner's own
+// per mission of an island, its number in it, an outline until the mission is done, then a glazed tile
+// in the island's colour with a tick. A tile keeps a record of the win, its date and an excerpt of the learner's own
 // solution, which a small callout shows while the tile is hovered, focused or tapped. A mission
 // won while the row is on screen is laid (`.tile-lay`, only for a visitor who has not asked for
 // less motion). The same row serves the lobby's panel, a game's HUD and its list of missions.
@@ -65,7 +66,7 @@ export function TileRow({
   missions: readonly TileMission[];
   // The island's records; undefined until this browser's store has been read.
   records: MissionRecords | undefined;
-  // The boss's mission: its tile is turned by 45°.
+  // The boss's mission: its tile has a crown.
   boss?: string;
   // The mission in play.
   current?: string;
@@ -167,23 +168,27 @@ export function TileRow({
                 onPointerLeave={(event) => {
                   if (event.pointerType === "mouse") leave(mission.id);
                 }}
-                className={cn(
-                  "relative grid size-11 place-items-center rounded-sm",
-                  "after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:bg-wood after:opacity-0",
-                  isCurrent && "after:opacity-100",
-                )}
+                className={cn("grid size-11 place-items-center rounded-sm")}
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "block border",
-                    isBoss ? "size-4 rotate-45" : "size-5 rounded-xs",
+                    "relative grid size-8 place-items-center rounded-sm border text-sm font-medium tabular-nums",
                     isDone
                       ? "border-dir-ink bg-dir shadow-glass"
                       : "border-muted-foreground bg-transparent",
+                    isCurrent && "border-2 border-wood bg-accent",
                     isLaid && "tile-lay",
                   )}
-                />
+                >
+                  {isBoss ? <Crown className="size-4" /> : index + 1}
+                  {isDone && (
+                    <Check
+                      strokeWidth={3}
+                      className="absolute -top-1 -right-1 size-3.5 rounded-xs bg-success p-0.5 text-background"
+                    />
+                  )}
+                </span>
                 <span className="sr-only">
                   {isBoss
                     ? t("bossTile", { title: mission.title })

@@ -90,7 +90,7 @@
     "signOut": "Sign out",
     "signOutFailed": "Signing out did not work: the server cannot be reached. Try again a little later.",
     "statsFailed": "What the account holds could not be read. Your progress itself is fine.",
-    "stats": "In the account: {lessons, plural, one {# lesson} other {# lessons}}, {stages, plural, one {# game stage} other {# game stages}}, {levels, plural, one {# world level} other {# world levels}}."
+    "stats": "In the account: {lessons, plural, one {# lesson} other {# lessons}}, {levels, plural, one {# world level} other {# world levels}}."
   },
   "Tracks": {
     "title": "Reference",
@@ -314,58 +314,26 @@
       },
       "ai": {
         "name": "AI Island",
-        "boss": "Overfitting",
-        "game": "Neuro-Pet Trainer",
-        "description": "The AI island’s game: train a real little neural network and keep it from overfitting."
+        "boss": "The Oracle Tree",
+        "game": "Neuro-Forest",
+        "description": "The AI island’s game: teach the creatures of a magic forest to tell good berries from bad ones. Inside are real neural networks that learn before your eyes."
       },
       "backend": {
         "name": "Backend Island",
-        "boss": "DDoS Wave",
-        "game": "Server Dispatcher",
-        "description": "The Backend island’s game: route requests through servers, a cache and a database, and withstand a DDoS wave."
+        "boss": "Black Friday",
+        "game": "Warehouse-Server",
+        "description": "The Backend island’s game: requests have become parcels, and the server a warehouse. Put it in order with real code and SQL, and withstand Black Friday."
       },
       "game-dev": {
         "name": "Game Dev Island",
-        "boss": "Broken Engine",
-        "game": "Physics Lab",
-        "description": "The Game Dev island’s game: tune gravity, friction and the jump, and repair a broken engine."
+        "boss": "The Lag",
+        "game": "World Workshop",
+        "description": "The Game Dev island’s game: build a platformer out of little worlds. You write the loop, the jump, the enemies, the camera and the light, and the hero shows it at once."
       }
     },
     "host": {
-      "islands": "Islands",
       "notFound": "Game not found",
-      "stagesLabel": "The island’s stages",
-      "stage": "Stage {number, number}",
-      "boss": "Boss",
-      "bossLabel": "The island’s boss",
-      "wonMark": "won",
-      "timeLeft": "Time left:",
-      "progress": "Matches the goal: {done, number} of {total, number}",
-      "progressLabel": "How closely the work matches the goal",
-      "mentor": "Mentor",
-      "success": "How you know it worked: {success}",
-      "noClock": "No time limit",
-      "noClockHint": "The clock is part of the challenge, but you can turn it off: the win counts the same.",
-      "checkRegion": "Check and hints",
-      "check": "Check",
-      "checking": "Checking…",
-      "startOver": "Start the stage over",
-      "notYet": "Not a match yet:",
-      "checkFailed": "The check failed. Try again.",
-      "bossBeaten": "Boss defeated: {boss}! Island complete.",
-      "stageWon": "Stage {number, number} won!",
-      "nextStage": "Next stage",
-      "toBoss": "To the boss",
-      "backToIslands": "Back to the islands",
-      "timeUp": "Time’s up!",
-      "timeUpText": "The code is back to its broken state. Try again.",
-      "tryAgain": "Try again",
-      "secondsLeft": "{seconds, plural, one {# second left} other {# seconds left}}",
-      "failed": "The game could not be loaded. Check your connection and reload the page.",
-      "allStages": "The stages of this game",
-      "stageTitle": "Stage {number, number}. {title}",
-      "bossTitle": "Boss. {title}",
-      "noScript": "To play, turn on JavaScript. What each stage teaches is written above."
+      "islands": "Islands"
     },
     "city": {
       "worlds": {
@@ -376,10 +344,6 @@
         "boss": "The boss"
       },
       "hudLabel": "Coder City’s missions",
-      "progress": "{done, number} of {total, number} missions done",
-      "progressLabel": "Missions done",
-      "missionChip": "Mission {number, number}: {title}",
-      "chipDone": "done",
       "mission": "Mission {number, number} · {world}",
       "bossLabel": "The boss",
       "bug": "Bug inspector",
@@ -396,14 +360,11 @@
       "run": "Run",
       "running": "Running…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "won": "Mission done: {title}!",
       "bossWon": "The Chaos Troll is beaten: the city holds!",
       "next": "Next mission",
       "toIslands": "Back to the islands",
-      "allDone": "Every mission of Coder City is done.",
-      "cityTitle": "The city your code builds",
       "width": "Plot width",
       "widthValue": "{px, number} px",
       "status": "{count, plural, one {# building stands} other {# buildings stand}} in the city.",
@@ -426,7 +387,37 @@
       },
       "missionsTitle": "Every mission",
       "noScript": "The game needs JavaScript; without it, here is what each mission teaches.",
-      "workLabel": "Your code and its check"
+      "workLabel": "Your code and its check",
+      "steps": {
+        "html": {
+          "act": "Press a piece of code under the editor: it goes under the marked line. Click another line to mark it.",
+          "watch": "Watch the city: every tag becomes a building. Wrong place? Press “Undo”."
+        },
+        "css": {
+          "act": "Click the line with the name, such as `.house`, and press a piece: it goes inside that rule.",
+          "watch": "Watch the city: it changes at once, so you see what each line does."
+        },
+        "width": {
+          "act": "Build the `@media` rule from the pieces under the last line: inside it, `.street` puts the houses in a column.",
+          "watch": "Move the width slider under the city: a wide plot needs a row, a narrow one a column."
+        },
+        "bug": {
+          "act": "Read someone else’s code line by line and fix the mistakes right in the editor.",
+          "watch": "Look at the city after each change: it shows whether things got better."
+        },
+        "code": {
+          "act": "Build the code from the pieces under the editor: each goes under the marked line.",
+          "watch": "Run the code with the button below it. If there are buttons under the city, press them: they are clicks in the city."
+        },
+        "bugCode": {
+          "act": "Read someone else’s code line by line: what runs at once, and what waits for a click? Fix it in the editor.",
+          "watch": "Run the code and click the lift with the button under the city."
+        },
+        "boss": {
+          "act": "Press the pieces: each line makes the street stronger. Click `.street` or `.house` to choose where one goes.",
+          "watch": "Every 20 seconds the troll strikes again. Need time to think? Stop the attacks under the city."
+        }
+      }
     },
     "forest": {
       "worlds": {
@@ -444,7 +435,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "The check took too long and was stopped. Try again.",
       "won": "Mission done: {title}!",
@@ -455,7 +445,6 @@
       "missionsTitle": "Every mission",
       "noScript": "The game needs JavaScript; without it, here is what each mission teaches.",
       "workLabel": "What you set, and its check",
-      "pictureTitle": "The forest your creatures learn in",
       "baskets": {
         "edible": "Edible",
         "poisonous": "Poisonous",
@@ -481,18 +470,14 @@
       "slope": "Slope (w)",
       "intercept": "Starting height (b)",
       "rate": "Learning rate",
-      "roll": "Roll the ball",
       "hidden": "Hidden neurons",
       "epochs": "Training steps",
       "train": "Train the flock",
       "training": "Training…",
-      "release": "Release the flock",
       "weightHue": "Weight of hue",
       "weightSpots": "Weight of spots",
       "bias": "Bias",
-      "grove": "Grove {number, number}",
       "collect": "Gather from grove {number, number}",
-      "collected": "Gathered",
       "sample": "Red-moss berries in the sample",
       "sampleValue": "{red, number} from red moss, {blue, number} from blue moss",
       "intents": {
@@ -528,12 +513,65 @@
       },
       "peek": "Look inside a creature",
       "peekTitle": "The creature’s network",
-      "peekClose": "Close",
       "case": "Case {number, number}: expected {expected}, got {got}",
       "stopped": "The code stopped: {message}",
       "floorLegend": "The colour of the ground is the creatures’ opinion: warm where they would eat, cool where they would not.",
       "fireflyLegend": "Across: a firefly’s age. Up: the height it flies at. Each thread is the line’s miss on one firefly.",
-      "valleyLegend": "The ball is the line; the lower it lies in the valley, the smaller the line’s error."
+      "valleyLegend": "The ball is the line; the lower it lies in the valley, the smaller the line’s error.",
+      "steps": {
+        "label": {
+          "act": "Look at the colour of the marked berry and press a basket. The next berry is picked for you.",
+          "watch": "Made a mistake? Press the berry again, in the list or in the forest, and choose the other basket."
+        },
+        "mislabel": {
+          "act": "Find a berry whose colour does not suit its basket, press it and move it.",
+          "watch": "In the forest, berries that are alike lie together: a wrong label stands out among its neighbours."
+        },
+        "centroid": {
+          "act": "Click in the forest: the nearer totem goes there. Or move it with the sliders.",
+          "watch": "A totem belongs in the middle of its own kind of berry, not at the edge."
+        },
+        "knn": {
+          "act": "Choose how many neighbours to ask.",
+          "watch": "The colour of the ground is the creatures’ opinion. Small lonely patches are somebody’s mistakes."
+        },
+        "line": {
+          "act": "Move the two sliders: one tilts the line, the other lifts it.",
+          "watch": "The threads from the fireflies to the line are its misses. Make them shorter."
+        },
+        "descent": {
+          "act": "Choose a learning rate: it is how long a step the ball takes on its way down.",
+          "watch": "See whether the ball reached the bottom, and whether it jumped out of the valley."
+        },
+        "code": {
+          "act": "Build the function from the pieces under the editor: each goes under the marked line.",
+          "watch": "The check compares your function with the right one on five examples and shows where they differ."
+        },
+        "neuron": {
+          "act": "Move the sliders: the weights turn the border, and the bias shifts it.",
+          "watch": "The ground changes colour at once. The border has to pass between the two kinds of berry."
+        },
+        "train": {
+          "act": "Change the training settings. Nobody guesses the right ones at once: you find them by trying.",
+          "watch": "Every check trains the creatures again, and the chart shows how the error fell."
+        },
+        "features": {
+          "act": "Tick what the creatures will look at.",
+          "watch": "Ask yourself: does this feature really tell a poisonous berry apart?"
+        },
+        "gather": {
+          "act": "Tick the groves the drone will fly to, or click them in the forest.",
+          "watch": "Choose groves far from one another: their berries will differ."
+        },
+        "fairness": {
+          "act": "Move the slider: it shares the sample between the two mosses.",
+          "watch": "After the check, compare how often the creatures are right on each moss."
+        },
+        "oracle": {
+          "act": "Read a card and press the hollow it belongs to. Then set the training.",
+          "watch": "After the check the Tree answers new questions, and you see which it did not understand."
+        }
+      }
     },
     "warehouse": {
       "name": "Warehouse-Server",
@@ -551,7 +589,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "Your code ran for more than 5 seconds and was stopped. Is there a loop that never ends?",
       "won": "Mission done: {title}!",
@@ -562,7 +599,6 @@
       "missionsTitle": "Every mission",
       "noScript": "The game needs JavaScript; without it, here is what each mission teaches.",
       "workLabel": "Your floor, your code and its check",
-      "pictureTitle": "The warehouse your code runs",
       "machines": {
         "dock": "Dock",
         "gate": "Gate",
@@ -587,12 +623,6 @@
         "replica": "A copy of a server that can take over its work.",
         "rack": "The database: what the warehouse keeps."
       },
-      "methods": {
-        "get": "GET: read",
-        "post": "POST: send something new",
-        "put": "PUT: replace",
-        "delete": "DELETE: remove"
-      },
       "lampsLabel": "Status lamps",
       "lamps": {
         "ok": "● 2xx: success",
@@ -604,28 +634,19 @@
         "clientError": "▲ 4xx: {count, number}",
         "serverError": "■ 5xx: {count, number}"
       },
-      "parcel": "{method} {path}: {status}",
       "floor": {
         "title": "The floor",
-        "keys": "Choose a machine in the tray, then press a pad to place it there. On a pad, R turns its machine and Delete removes it.",
-        "fixture": "{place}: {machine}, fixed in place",
+        "keys": "Pick a machine in the tray, then press a pad to put it there. Delete takes a machine off its pad.",
         "pad": "{place}: {machine}",
         "empty": "{place}: empty, takes {machines}",
-        "named": "{place}, named {name}",
         "load": "Load {percent, number} %",
         "down": "Down",
         "remove": "Remove the machine from {place}",
-        "rotate": "Turn the machine on {place}",
         "tray": "Machines to place",
-        "trayEmpty": "This mission places no machines: everything stands where it must.",
         "budget": "{machine}: {placed, number} placed, at most {allowed, number}",
         "needs": "{machine}: at least {count, number} needed",
-        "picked": "{machine} chosen: press a pad to place it.",
         "placed": "{machine} placed on {place}.",
-        "removed": "{machine} removed from {place}.",
-        "rotated": "{machine} on {place} turned.",
-        "refused": "{machine} cannot stand on {place}.",
-        "taken": "{place} already holds a machine."
+        "removed": "{machine} removed from {place}."
       },
       "inspector": {
         "title": "Inspector",
@@ -639,7 +660,6 @@
           "capacity": "Places in line",
           "ttl": "Forget after (ticks of 100 ms)"
         },
-        "limits": "From {min, number} to {max, number}",
         "routeRow": "Route {number, number}",
         "routeMethod": "Method",
         "routePath": "Path",
@@ -666,9 +686,6 @@
         "time": "{seconds, number} s",
         "speed": "Speed",
         "speedValue": "{speed}×",
-        "follow": "Follow a parcel",
-        "following": "Following parcel {id}: {method} {path}",
-        "stopFollowing": "Stop following",
         "load": "Requests a second",
         "loadValue": "{rps, number} a second",
         "loadChecked": "The check runs the shift at {rates} requests a second.",
@@ -685,8 +702,7 @@
         "users": "Customers’ requests answered 2xx: {ok, number} of {total, number}.",
         "times": "Average answer: {mean, number} ms; 95 of 100 within {p95, number} ms.",
         "queries": "Questions to the racks: {count, number}.",
-        "stale": "Stale answers from the cache: {count, number}.",
-        "load": "{place} at {percent, number} % load."
+        "stale": "Stale answers from the cache: {count, number}."
       },
       "causes": {
         "answered": "answered",
@@ -768,7 +784,6 @@
       "race": {
         "run": "Let the robots go",
         "running": "The robots are at work…",
-        "robot": "Robot {number, number}",
         "step": "Step {number, number}: robot {robot, number}",
         "inTurn": "One after the other",
         "shown": "The order that breaks the rule",
@@ -779,6 +794,38 @@
           "empty": "There is no SQL to run.",
           "unclosed": "A `BEGIN` has no `COMMIT`: close the transaction.",
           "tooManySteps": "A robot may take at most {limit, number} steps; yours takes {steps, number}."
+        },
+        "back": "Previous step",
+        "forward": "Next step"
+      },
+      "steps": {
+        "build": {
+          "act": "Pick a machine in the tray and press a pad. Then press the machine in the warehouse and set it up.",
+          "watch": "Run a shift: the parcels travel along the belts, and the lamps show the answers."
+        },
+        "code": {
+          "act": "Press the machine that runs code and build its function from the pieces: each goes under the marked line.",
+          "watch": "Run a shift and see which parcels got the wrong answer."
+        },
+        "buildCode": {
+          "act": "Put the machine in: pick it in the tray and press a pad. Then build its function from the pieces.",
+          "watch": "Run a shift: you see where each parcel goes and what answer it gets."
+        },
+        "bug": {
+          "act": "Read someone else’s code line by line and add what they forgot.",
+          "watch": "Run a shift and compare the answers before the price changes and after it."
+        },
+        "sql": {
+          "act": "See which columns the tables have, and build the query from the pieces, top to bottom.",
+          "watch": "After the check two tables stand together: yours and the one that is needed."
+        },
+        "race": {
+          "act": "Read the SQL and think: what if the second robot cuts in between the first one’s steps? Fix the query.",
+          "watch": "After the check, go through the steps one by one: you see the order in which the lamp was sold twice."
+        },
+        "boss": {
+          "act": "Mend the machines one at a time: press one and build its code. You have done all of it in earlier missions.",
+          "watch": "Run a shift after each repair: the list below shows what already holds."
         }
       }
     },
@@ -791,7 +838,6 @@
       "check": "Check",
       "checking": "Checking…",
       "startOver": "Start over",
-      "notYet": "Not yet: the checklist shows what is missing.",
       "checkFailed": "The check could not run. Try again.",
       "tooLong": "Your code ran for more than 5 seconds and was stopped. Is there a loop that never ends?",
       "compileFailed": "Your code could not be read: {message}",
@@ -803,21 +849,18 @@
       "missionsTitle": "Every mission",
       "noScript": "The game needs JavaScript; without it, here is what each mission teaches.",
       "workLabel": "Your settings, your code and their check",
-      "pictureTitle": "The workshop and the level your work unfolds into",
       "views": {
         "label": "View",
         "scene": "Scene view",
-        "game": "Game view",
-        "sceneAbout": "The editor: the workshop with its gizmos, hitboxes and counters.",
-        "gameAbout": "Play the level your work has made."
+        "game": "Game view"
       },
       "debug": {
         "toggle": "Debug",
         "on": "Debug is on: hitboxes, frames a second and draw calls are shown.",
         "off": "Debug is off.",
         "fps": "Frames a second: {fps, number}",
+        "frameTime": "Frame: {ms} ms",
         "drawCalls": "Draw calls: {count, number}",
-        "particles": "Particles: {count, number}",
         "allocations": "New objects a tick: {count, number}"
       },
       "play": {
@@ -943,7 +986,9 @@
         "turned": "{piece} turned.",
         "taken": "That cell already holds {piece}.",
         "limit": "At most {limit, number} pieces: remove one first.",
-        "count": "{placed, number} of {limit, number} placed"
+        "count": "{placed, number} of {limit, number} placed",
+        "turn": "Turn the piece",
+        "remove": "Remove the piece under the cursor"
       },
       "colliders": {
         "title": "Colliders",
@@ -1016,7 +1061,7 @@
       "publish": {
         "name": "Your game’s name",
         "nameLimit": "At most {max, number} characters.",
-        "settingsFrom": "It plays by the settings your stations saved; a mission not done yet lends its starting settings.",
+        "settingsFrom": "It plays by the settings your stations saved; a mission not done yet lends the Earth’s.",
         "publish": "Publish into the portal",
         "published": "Published: {name}",
         "notBeatable": "Not published yet: neither your run nor the solver reaches the flag. Play it to the flag first.",
@@ -1035,143 +1080,62 @@
           "cells": "The start or the flag lies off the deck.",
           "tooLong": "The game is too big for a link: remove some pieces."
         }
-      }
-    },
-    "ai": {
-      "worldTitle": "The pet and its fruit",
-      "legend": "Each dot is an example fruit: amber is ripe, green is not. The shading is the pet’s opinion: amber where it would say “ripe”, and the stronger the colour, the surer it is.",
-      "axes": "Across: colour, from green to red. Up: softness, from hard to soft.",
-      "wrongKey": "A ringed fruit is one the pet judges wrong.",
-      "checkKey": "Small hollow dots are new fruit that the pet never trained on.",
-      "brainKey": "On the right is the pet’s brain: each line is a weight; thicker is stronger, solid adds and dashed takes away.",
-      "colour": "Weight of colour",
-      "softness": "Weight of softness",
-      "bias": "Bias",
-      "rate": "Learning rate",
-      "hidden": "Hidden neurons",
-      "fewer": "Fewer hidden neurons",
-      "more": "More hidden neurons",
-      "epochs": "Training steps",
-      "train": "Train the pet",
-      "training": "Training…",
-      "tooLong": "The training took too long and was stopped.",
-      "untrained": "The pet has not trained yet: press “Train the pet”.",
-      "correct": "Examples judged right: {correct, number} of {total, number}",
-      "loss": "Loss on the examples: {loss}",
-      "checkCorrect": "New fruit judged right: {correct, number} of {total, number}",
-      "chartTitle": "Loss during training",
-      "chartTrain": "Solid line: the loss on the examples.",
-      "chartCheck": "Dashed line: the loss on new fruit.",
-      "chartGoal": "Green dashes: the goal, {goal}.",
-      "trained": "Training finished. Examples judged right: {correct, number} of {total, number}. Loss: {loss}.",
-      "problems": {
-        "wrong": "{count, plural, one {# fruit is still judged wrong: it is} other {# fruit are still judged wrong: they are}} ringed on the plot.",
-        "loss": "The loss on the examples is {loss}; it must fall to {goal} or below.",
-        "falling": "At the very last step the loss was still falling: in this many steps the pet does not get far enough.",
-        "bouncing": "The loss jumped up and down instead of settling: each step overshoots.",
-        "check": "New fruit judged right: {correct, number} of {total, number}; the goal is {goal, number}.",
-        "byHeart": "On its own examples the pet is nearly perfect, {correct, number} of {total, number}: it has learned them by heart."
-      }
-    },
-    "backend": {
-      "legendPackets": "Each dot is a request on its way. A ringed dot got a wrong answer; a red one was dropped or turned away.",
-      "legendClients": "On the left are the users who send the requests.",
-      "legendBots": "The two violet ones are bots: they send far more than any user.",
-      "legend": {
-        "route": "In the middle is the router; on the right, the services it can send a request to.",
-        "cache": "In the middle is the server. On the right are the cache, above, and the slow database, below, with the requests waiting for it.",
-        "balance": "In the middle is the load balancer. On the right are three servers, numbered 0, 1 and 2, each with room for four requests; the dashed one is old and slow. A dropped request lands under the balancer.",
-        "ddos": "First comes the limit, then the load balancer, then the three servers. A request the limit turns away lands under it, marked 429."
       },
-      "apiTitle": "What your code works with",
-      "api": {
-        "route": "`route(request)` is called for every request. `request.method` is `\"GET\"` or `\"POST\"`, `request.path` is an address such as `\"/menu/tea\"`. Return the name of a service: `\"menu\"`, `\"orders\"` or `\"notFound\"`.",
-        "cache": "`handle(request, cache, db)` answers a request. `db.query(path)` gives the answer from the database, slowly. `cache` is a `Map`: `cache.has(key)`, `cache.get(key)`, `cache.set(key, value)`.",
-        "balance": "`pick(servers, request)` returns the number of a server, 0, 1 or 2. Each server has `waiting`, how many requests it holds, and `speed`, how many ticks one request takes it.",
-        "ddos": "`allow(request, counts)` returns `true` to let a request in, `false` to turn it away. `request.client` is the sender’s address, `request.time` the time in milliseconds; `counts` is a `Map` kept for the whole run. `pick` is the balancer of the last stage."
+      "stage": {
+        "pause": "Pause",
+        "resume": "Keep watching"
       },
-      "editor": "Your code",
-      "run": "Run the traffic",
-      "running": "Running…",
-      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
-      "notRun": "No traffic has run through this code yet: press “Run the traffic”.",
-      "finished": "The traffic has run.",
-      "stopped": "Your code stopped: {reason}",
-      "stats": {
-        "routed": "Routed right: {served, number} of {total, number}",
-        "answered": "Answered right: {served, number} of {total, number}",
-        "average": "Average answer: {ms, number} ms",
-        "queries": "The database was asked {count, plural, one {# time} other {# times}}",
-        "served": "Served: {served, number} of {total, number}",
-        "dropped": "Dropped at full servers: {count, number}",
-        "users": "Users’ requests served: {served, number} of {total, number}",
-        "rejected": "Turned away by the limit: {count, number}"
+      "portal": {
+        "target": "Target",
+        "yours": "Your portal",
+        "title": "The portal: the target and what your code paints"
       },
-      "problems": {
-        "missing": "Define the function `{name}`: the server calls it for every request.",
-        "thrown": "Your code stopped with an error: {reason}",
-        "misrouted": "`{request}` went to `{answer}`, but it belongs to `{expected}`.",
-        "wrongAnswer": "`{request}` got `{answer}`, but the database holds `{expected}`.",
-        "more": "…and {count, plural, one {# more request} other {# more requests}} like that.",
-        "slow": "The average answer took {ms, number} ms; the goal is {goal, number} ms or less. The database was asked {queries, number} times for {requests, number} requests.",
-        "noServer": "`pick` returned `{value}` {count, plural, one {once} other {# times}}, which is no server: the servers are 0, 1 and 2.",
-        "full": "Server {server, number} was full: {count, plural, one {# request was} other {# requests were}} dropped there.",
-        "users": "Users’ requests served: {served, number} of {total, number}; the goal is {goal, number}.",
-        "usersRejected": "The limit turned away {count, plural, one {# request} other {# requests}} of real users.",
-        "usersDropped": "{count, plural, one {# request} other {# requests}} of real users {count, plural, one {was} other {were}} dropped at full servers."
-      }
-    },
-    "physics": {
-      "legend": {
-        "lab": "The robot runs from the left. Its path is dashed; the green strip under the flag is where it must stop.",
-        "marks": "At the first dashed line it jumps; at the line after the landing it lets go of “run”.",
-        "beam": "The violet beam overhead must not be touched.",
-        "rates": "Three robots run the same code: violet at 30 frames a second, blue at 60, green at 120."
+      "runners": {
+        "rate": "{rate, number} fps",
+        "press": "Key press",
+        "fall": "Fall"
       },
-      "knobs": {
-        "gravity": "Gravity",
-        "jump": "Jump speed",
-        "grip": "Grip of the ground",
-        "speed": "Run speed"
+      "deck": {
+        "title": "The deck",
+        "example": "Take a ready-made level",
+        "clear": "Clear the deck",
+        "rules": "The rules of the game",
+        "own": "My stations’ settings",
+        "earth": "Earth’s rules"
       },
-      "planets": {
-        "moon": "the Moon",
-        "mars": "Mars",
-        "earth": "the Earth",
-        "jupiter": "Jupiter"
-      },
-      "gravityValue": "{planet}, {value} m/s²",
-      "speedValue": "{value} m/s",
-      "gripValue": "{value}",
-      "apiTitle": "What your code works with",
-      "api": {
-        "move": "`move(body, dt)` is called before every frame. `body.x` and `body.y` are the robot’s position in metres, `body.vx` and `body.vy` its speeds in metres a second; the engine sets the speeds. `dt` is the time of one frame in seconds. Change `body` in place.",
-        "update": "`update(body, input, dt)` is called before every frame. `input.right` is true while “run” is held, `input.jump` on the one frame the jump is pressed. `body.onGround` is true while the robot stands on a platform. Change `body.vx`, `body.vy`, `body.x` and `body.y` in place."
-      },
-      "editor": "Your code",
-      "run": "Run the robot",
-      "running": "Running…",
-      "tooLong": "Your code ran too long and was stopped. Is there a loop that never ends?",
-      "notRun": "The robot has not run yet: press “Run the robot”.",
-      "finished": "The robot has run.",
-      "stopped": "Your code stopped: {reason}",
-      "atRate": "At {rate, number} frames a second: {outcome}",
-      "outcomes": {
-        "goal": "The robot stopped on the flag.",
-        "bonked": "The robot hit its head on the beam.",
-        "fellShort": "The robot fell {by} m before the flag.",
-        "fellLong": "The robot fell {by} m past the flag.",
-        "short": "The robot stopped {by} m before the flag.",
-        "long": "The robot stopped {by} m past the flag.",
-        "flew": "The robot flew away and never came back.",
-        "timeout": "The robot was still moving after ten seconds.",
-        "broken": "Your code made a number that is not a number, and the robot was lost.",
-        "late": "The robot landed at {at} s, but the engine done right lands at {expected} s.",
-        "early": "The robot landed at {at} s, but the engine done right lands at {expected} s."
-      },
-      "problems": {
-        "missing": "Define the function `{name}`: the engine calls it before every frame.",
-        "thrown": "Your code stopped with an error: {reason}"
+      "steps": {
+        "tune": {
+          "act": "Move one slider at a time and see what changes in the scene.",
+          "watch": "No luck? Work out what was too much or too little, and change it."
+        },
+        "code": {
+          "act": "Build the function from the pieces under the editor: each goes under the marked line.",
+          "watch": "After the check the robot moves by your code, and you see where it goes wrong."
+        },
+        "bug": {
+          "act": "Press “Check” and see what the robot does wrong. Then find the line that is to blame.",
+          "watch": "Fix one mistake at a time and check again."
+        },
+        "order": {
+          "act": "Reorder the four blocks: drag them or press the arrows.",
+          "watch": "Think what a game has to learn first and what it shows last."
+        },
+        "place": {
+          "act": "Choose the coin in the palette and press cells of the grid to place it.",
+          "watch": "Lay a trail of coins from the start to the secret exit, without big holes."
+        },
+        "shader": {
+          "act": "Build the function from the pieces and set the light with the slider.",
+          "watch": "Compare the two portals: the target is on the left, yours on the right."
+        },
+        "colliders": {
+          "act": "Choose an object and move the edges of its frame with the buttons until it matches the model.",
+          "watch": "The frame is what the robot really bumps into. Do not forget to place two platforms."
+        },
+        "boss": {
+          "act": "Build a level or take a ready one, name your game and publish it into the portal.",
+          "watch": "Build the pool from the pieces, turn on instancing and let the Lag in: the game must not stutter."
+        }
       }
     },
     "howTo": {
@@ -1305,7 +1269,7 @@
   "GameKit": {
     "mentor": "Mentor",
     "success": "How to tell it worked: {success}",
-    "checklist": "Checklist",
+    "checklist": "Done when",
     "met": "done",
     "unmet": "not yet",
     "unknown": "not checked yet",
@@ -1318,8 +1282,6 @@
     "notDone": "Not done yet",
     "recordDate": "Done on {day} {month} {year}",
     "recordExcerpt": "Your solution then",
-    "star": "Girih star: {done, number} of {total, number} tiles laid",
-    "starClosed": "Girih star complete: every tile laid and the boss beaten",
     "months": {
       "jan": "January",
       "feb": "February",
@@ -1333,15 +1295,38 @@
       "oct": "October",
       "nov": "November",
       "dec": "December"
-    }
+    },
+    "hood": "Code under the hood",
+    "hoodHint": "This code does what you have set by hand. It changes along with your settings.",
+    "hoodAround": "This shows where your code stands in a real project, and what calls it.",
+    "beat": "{number, number} of {total, number}",
+    "beatNext": "Go on",
+    "beatBack": "Back",
+    "play": "How to play",
+    "playCheck": "Press “Check”: the game tells you what is wrong.",
+    "missing": "Not yet. This is what is left:",
+    "learned": "What you have learnt",
+    "pieces": "Pieces of code",
+    "piecesHint": "Press a piece: it goes under line {line, number}, which is marked. To choose another place, click a line in the editor.",
+    "piecesSwap": "Line {line, number} does not belong here: a piece takes its place.",
+    "piecesDone": "Every piece is in the code. Check that they stand in the right order.",
+    "piecesLeft": "{count, number} left",
+    "piecePlaced": "already in the code",
+    "lineRemove": "Remove line {line, number}",
+    "pieceUndo": "Undo"
   },
   "Footer": {
-    "tagline": "Learn IT the way you play."
+    "tagline": "Learn IT the way you play.",
+    "credits": {
+      "summary": "What the site is made of",
+      "models": "Every 3D model, island, character and picture is drawn by this project’s own code. There are no third-party models or textures on the site.",
+      "libraries": "The open libraries, icons and fonts that draw the site, and their licences:"
+    }
   },
   "Play": {
     "hall": {
       "title": "The play hall",
-      "description": "Four 3D games by Play-Learn: a city of HTML and CSS, a neural pet, a server room and a physics lab. Learn by playing, right in the browser.",
+      "description": "Four 3D games by Play-Learn: a city of HTML and CSS, a forest of neural networks, a warehouse that is a server, and a workshop of worlds. Learn by playing, right in the browser.",
       "lead": "Pick a game and start. In each one you learn by doing: you build, you tune, and you see at once what came of it.",
       "folio": "Games",
       "time": "≈ {minutes, number} min",
@@ -1349,9 +1334,9 @@
       "playGame": "Play: {game}",
       "games": {
         "web": "Build a grey city anew: houses of HTML, paint of CSS, life from JavaScript.",
-        "ai": "Teach a pet to tell ripe fruit from unripe: a real little neural network.",
-        "backend": "Lead requests through a server room: routes, a cache and balancing on your code.",
-        "game-dev": "Tune gravity and friction, then write the code that moves a robot."
+        "ai": "Teach the forest’s creatures to eat good berries and pass the bad ones: real neural networks.",
+        "backend": "Parcels are requests, and the warehouse is a server. Put it in order with code and SQL.",
+        "game-dev": "Build a platformer piece by piece: the loop, the jump, enemies, the camera and light on your code."
       },
       "state": {
         "empty": "Not started",
@@ -1360,7 +1345,7 @@
       },
       "islandTitle": "Your island",
       "islandFolio": "The shared island",
-      "islandText": "Every game has a quarter here. Start a game and its foundation is laid; finish it and a building rises.",
+      "islandText": "Every game has a quarter here. Begin a game and an islet rises behind its quarter. Each mission adds a plank of the bridge, a tree, a house or a lamp, and a finished game puts up a building.",
       "islandParts": {
         "empty": "{game}: the plot is still empty",
         "begun": "{game}: the foundation is laid",
@@ -1370,16 +1355,20 @@
       "itemsText": "A game you finish gives you a keepsake.",
       "items": {
         "web": "Key to the city",
-        "ai": "The pet’s bell",
-        "backend": "The dispatcher’s lamp",
-        "game-dev": "The robot’s gear"
+        "ai": "A seed of the Oracle Tree",
+        "backend": "The storekeeper’s lamp",
+        "game-dev": "The workshop’s gear"
       },
       "itemLocked": "Waits in “{game}”",
       "itemFound": "Yours",
       "labFolio": "The engine",
       "labTitle": "Try the engine",
       "labText": "A small yard where you can run, jump and push crates. It is where the engine of the new 3D games is tested.",
-      "labLink": "Open the yard"
+      "labLink": "Open the yard",
+      "turnHint": "The island turns by itself. Drag it to turn it yourself.",
+      "islandShare": "{done, number} of {total, number}",
+      "seeds": "Hidden seeds: {found, number} of {total, number}",
+      "seedsDone": "Every seed is found: a golden tree grows on the island"
     },
     "shell": {
       "start": "Play",

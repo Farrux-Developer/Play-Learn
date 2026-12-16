@@ -1,9 +1,11 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
+import { BOSS_WAREHOUSE, warehouseMissions } from "@/content/games/warehouse";
 import { routing } from "@/i18n/routing";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
 import uz from "@/messages/uz.json";
 import { tabTo } from "@/tests/e2e/helpers/focus";
+import { checkMission, missionVerdict, openMission } from "@/tests/e2e/helpers/missions";
 import { inLanguage, languages, sitePages } from "@/tests/e2e/helpers/site";
 
 const messages = { uz, ru, en };
@@ -338,25 +340,21 @@ test.describe("the fonts", () => {
 });
 
 test.describe("numbers", () => {
-  // The cache stage of Server Dispatcher, as it starts, asks the database for every request: its
-  // answers take 4850 ms on average, a number its verdict writes with ICU. English and Russian
-  // group the digits, each in its own way. Uzbek gets the digits alone: Chrome has no Uzbek data
-  // for Intl (tests/app/i18n.test.ts).
+  // Black Friday, as it starts, answers 871 of its 1092 requests, and its verdict writes both with
+  // ICU. English and Russian group the digits, each in its own way. Uzbek gets the digits alone:
+  // Chrome has no Uzbek data for Intl (tests/app/i18n.test.ts).
   for (const [locale, text] of [
-    ["en", "4,850 ms"],
-    ["ru", "4\u00a0850 мс"],
-    ["uz", "4850 ms"],
+    ["en", "1,092"],
+    ["ru", "1\u00a0092"],
+    ["uz", "1092"],
   ] as const) {
     test(`are written the way ${locale} writes them`, async ({ page }) => {
-      await page.goto(inLanguage(locale, "/game/backend?stage=2"));
-      const stage = page.getByTestId("game-stage");
-      await expect(stage).toHaveAttribute("data-stage", "2");
-      await expect(stage.getByTestId("server-room")).toBeVisible({ timeout: 20_000 });
-      await page
-        .getByRole("button", { name: messages[locale].Game.host.check, exact: true })
-        .click();
-
-      await expect(page.getByTestId("game-verdict")).toContainText(text, { timeout: 10_000 });
+      await openMission(page, "warehouse", locale, {
+        number: warehouseMissions.length,
+        id: BOSS_WAREHOUSE,
+      });
+      await checkMission(page, "warehouse", locale);
+      await expect(missionVerdict(page)).toContainText(text, { timeout: 30_000 });
     });
   }
 });

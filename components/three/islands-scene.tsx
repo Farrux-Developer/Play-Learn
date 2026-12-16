@@ -2,15 +2,8 @@
 
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import {
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
-import { PerspectiveCamera } from "three";
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type Group, PerspectiveCamera } from "three";
 import { DayEasing, useDayRef } from "@/components/three/atmosphere";
 import { HeroRete, ShadowDiscs } from "@/components/three/hero-rete";
 import { type HeroClock, Island } from "@/components/three/island";
@@ -18,7 +11,8 @@ import { HeroLights } from "@/components/three/hero-lights";
 import { Lifecycle } from "@/components/three/lifecycle";
 import { SceneKit } from "@/components/three/kit/scene-kit";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { type Arrangement, arrangements, GRID_QUERY } from "@/lib/hero/layout";
+import { type Carousel, type CarouselInput, placeAt, stepCarousel } from "@/lib/hero/carousel";
+import { type Arrangement, arrangements, type Slot, TALL_QUERY } from "@/lib/hero/layout";
 import { MAX_FRAME_SECONDS } from "@/lib/hero/motion";
 import { type HeroCamera, heroCamera, type PageBox, stageViewOffset } from "@/lib/hero/view";
 import type { LandmarkId } from "@/lib/landmarks/tones";
@@ -51,22 +45,25 @@ export type IslandsSceneProps = {
   onReady: () => void;
   onFail: () => void;
   // The island whose name a fine pointer rests on: it turns quickly and its trim brightens.
-  hoveredRef?: RefObject<LandmarkId | null>;
-  // The arrangement to draw, whatever the viewport's shape; else the one GRID_QUERY calls for.
-  arrangement?: Arrangement;
-  // More of the scene: dust, stars, anything that only decorates.
-  children?: ReactNode;
-  // The rings the islands stand on and the soft shadows under them: right over a light page; over
-  // a painted night sky the islands float free, and the rings would only hang askew between them.
-  withGround?: boolean;
+  hoveredRef: RefObject<LandmarkId | null>;
+  // The carousel and what the visitor asks of it (lib/hero/carousel.ts). The scene steps it.
+  carouselRef: RefObject<Carousel>;
+  inputRef: RefObject<CarouselInput>;
+  // The visitor goes in: the camera flies to the chosen island.
+  isEntering: boolean;
+  // After each step, so that the names follow their islands.
+  onStep: () => void;
 };
 
 // Counts the seconds of motion that everything in the scene follows. It starts once the canvas has
 // faded in, and stands still under reduced motion.
 function MotionClock({
   clockRef,
+  carouselRef,
+  inputRef,
   isRunning,
-}: {
+  onStep,
+}: Pick<IslandsSceneProps, "carouselRef" | "inputRef" | "onStep"> & {
   clockRef: RefObject<HeroClock>;
   isRunning: boolean;
 }) {
@@ -84,6 +81,8 @@ function MotionClock({
     }
     clock.seconds += seconds;
     clock.step = seconds;
+    stepCarousel(carouselRef.current, seconds, inputRef.current);
+    onStep();
   }, -2);
 
   return null;
@@ -116,14 +115,19 @@ function aimCamera(camera: PerspectiveCamera, view: HeroCamera, canvas: PageBox,
   camera.updateMatrixWorld();
 }
 
+// How far the camera flies in on an island that a visitor enters, and how long it takes.
+const FLIGHT = { zoom: 5, seconds: 0.75 } as const;
+
 // The hero's camera (lib/hero/view.ts) for the arrangement and the stage's shape, kept in step
-// with the stage's box. It never follows the pointer.
+// with the stage's box. It never follows the pointer; it flies in when the visitor enters a game.
 function CameraRig({
   arrangement,
   stageRef,
+  isEntering,
 }: {
   arrangement: Arrangement;
   stageRef: RefObject<HTMLElement | null>;
+  isEntering: boolean;
 }) {
   const camera = useThree((state) => state.camera);
   const canvas = useThree((state) => state.gl.domElement);
@@ -155,49 +159,74 @@ function CameraRig({
     };
   }, [camera, canvas, size, stageRef, arrangement, invalidate]);
 
+  const flownRef = useRef(0);
+  useFrame((state, delta) => {
+    const flown = isEntering ? Math.min(1, flownRef.current + delta / FLIGHT.seconds) : 0;
+    if (flown === flownRef.current) return;
+    flownRef.current = flown;
+    // Slow to leave, then ever quicker: the page covers the last of it.
+    state.camera.zoom = 1 + (FLIGHT.zoom - 1) * flown ** 2.4;
+    state.camera.updateProjectionMatrix();
+  });
+
   return null;
 }
 
-const nobody: RefObject<LandmarkId | null> = { current: null };
+const ORIGIN: Slot["position"] = [0, 0, 0];
 
-// What the hero shows: the rete (one, or one per row of the grid) with its girih disc, the shadow
-// discs, and the first `built` of the four landmarks.
-function World({
-  arrangement,
-  built,
-  clockRef,
-  dayRef,
-  hoveredRef,
-  withGround,
-}: {
+type WorldProps = {
   arrangement: Arrangement;
-  built: number;
-  withGround: boolean;
   clockRef: RefObject<HeroClock>;
-  dayRef: RefObject<number>;
+  carouselRef: RefObject<Carousel>;
   hoveredRef: RefObject<LandmarkId | null>;
-}) {
-  const { retes } = arrangements[arrangement];
+  stillRef: RefObject<LandmarkId | null>;
+};
+
+// One island where the carousel puts it, which turns and bobs about that place.
+function Seat({ slot, arrangement, carouselRef, ...island }: WorldProps & { slot: Slot }) {
+  const groupRef = useRef<Group>(null);
+  const seated = useMemo<Slot>(() => ({ ...slot, position: ORIGIN }), [slot]);
+
+  useFrame(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    const { position, scale } = placeAt(arrangement, carouselRef.current, slot.index);
+    group.position.set(...position);
+    group.scale.setScalar(scale);
+  });
+
+  return (
+    <group ref={groupRef} position={slot.position}>
+      <Island slot={seated} {...island} />
+    </group>
+  );
+}
+
+// What the hero shows: the carousel's ring with its girih disc, the shadow discs, and the first
+// `built` of the four landmarks.
+function World({
+  built,
+  dayRef,
+  ...world
+}: WorldProps & { built: number; dayRef: RefObject<number> }) {
+  const { arrangement, carouselRef } = world;
   const slots = arrangements[arrangement].slots.slice(0, built);
 
   return (
     <SceneKit dayRef={dayRef}>
       <HeroLights dayRef={dayRef} />
-      {withGround &&
-        retes.map((rete, index) => (
-          <HeroRete key={`${arrangement}-${String(index)}`} rete={rete} clockRef={clockRef} />
-        ))}
-      {withGround && <ShadowDiscs arrangement={arrangement} dayRef={dayRef} />}
+      <HeroRete key={arrangement} arrangement={arrangement} carouselRef={carouselRef} />
+      <ShadowDiscs arrangement={arrangement} carouselRef={carouselRef} dayRef={dayRef} />
       {slots.map((slot) => (
-        <Island key={slot.id} slot={slot} clockRef={clockRef} hoveredRef={hoveredRef} />
+        <Seat key={slot.id} slot={slot} {...world} />
       ))}
     </SceneKit>
   );
 }
 
-const restingView = heroCamera("arc", 2.2);
+const restingView = heroCamera("wide", 2);
 
-const ISLANDS = arrangements.arc.slots.length;
+const ISLANDS = arrangements.wide.slots.length;
 
 // Builds the islands one per animation frame rather than all at once: each landmark's geometry
 // takes a few dozen milliseconds to make, and four in one task would hold up the page. The canvas
@@ -225,18 +254,27 @@ export function IslandsScene({
   isVisible,
   onReady,
   onFail,
-  hoveredRef = nobody,
-  arrangement: chosen,
-  children,
-  withGround = true,
+  hoveredRef,
+  carouselRef,
+  inputRef,
+  isEntering,
+  onStep,
 }: IslandsSceneProps) {
   const clockRef = useRef<HeroClock>({ seconds: 0, step: 0 });
   const dayRef = useDayRef();
   const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
-  // The same question the CSS asks to show the grid's still and names.
-  const isNarrow = useMediaQuery(GRID_QUERY);
-  const arrangement: Arrangement = chosen ?? (isNarrow ? "grid" : "arc");
+  // The same question the CSS asks to show the tall still and its names.
+  const arrangement: Arrangement = useMediaQuery(TALL_QUERY) ? "tall" : "wide";
   const built = useBuiltIslands();
+  // The chosen island, as the islands read it every frame.
+  const stillRef = useMemo<RefObject<LandmarkId | null>>(
+    () => ({
+      get current() {
+        return inputRef.current.chosen;
+      },
+    }),
+    [inputRef],
+  );
   const [maxDpr, setMaxDpr] = useState<number>(DPR.max);
   const lowerResolution = () => {
     setMaxDpr(DPR.low);
@@ -268,19 +306,25 @@ export function IslandsScene({
         style={{ pointerEvents: "none" }}
       >
         {/* The clock comes first, so that each frame moves everything by the same time. */}
-        <MotionClock clockRef={clockRef} isRunning={isVisible && !prefersStillness} />
-        <CameraRig arrangement={arrangement} stageRef={stageRef} />
+        <MotionClock
+          clockRef={clockRef}
+          carouselRef={carouselRef}
+          inputRef={inputRef}
+          isRunning={isVisible && !prefersStillness}
+          onStep={onStep}
+        />
+        <CameraRig arrangement={arrangement} stageRef={stageRef} isEntering={isEntering} />
         {/* The day moves toward the page's theme in place: the scene is never rebuilt. */}
         <DayEasing dayRef={dayRef} />
         <World
           arrangement={arrangement}
           built={built}
           clockRef={clockRef}
+          carouselRef={carouselRef}
           dayRef={dayRef}
           hoveredRef={hoveredRef}
-          withGround={withGround}
+          stillRef={stillRef}
         />
-        {children}
         <Lifecycle isComplete={built >= ISLANDS} onReady={onReady} onFail={onFail} />
         {/* Mounted only while rendering every frame, and only once the islands are built and on
             screen, so that neither a pause nor the frames that build them count as slow. */}

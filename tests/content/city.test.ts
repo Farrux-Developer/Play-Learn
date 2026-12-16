@@ -90,6 +90,7 @@ describe.each(languages)("the words of Coder City in $locale", ({ words }) => {
       expect(mission.beats.length).toBeLessThanOrEqual(4);
       for (const beat of mission.beats) expect(beat.length).toBeLessThanOrEqual(280);
       expect(mission.success.length).toBeGreaterThan(20);
+      expect(mission.learned).toMatch(/^.{40,220}[.!]$/);
     }
   });
 
@@ -122,6 +123,7 @@ describe.each(languages)("the words of Coder City in $locale", ({ words }) => {
       const texts = [
         mission.goal,
         mission.success,
+        mission.learned,
         ...mission.beats,
         ...mission.hints,
         ...mission.checks,

@@ -14,7 +14,14 @@ const wcagTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // veils whose worst case is worked out in app/globals.css and recomputed from the tokens by
 // tests/app/theme-contrast.test.ts, which is why that is honest. The rails behind a list of
 // modules or levels are decoration as well.
-const decorationHidden = "[data-decoration] { display: none !important; }";
+//
+// The bar with a game's "Check" stays at the bottom of the window (`data-sticky-bar`) and covers the
+// work that is scrolled under it, as any sticky bar does. For the scan it stands in its own place in
+// the page, so that everything under it is judged as well.
+const decorationHidden = `
+  [data-decoration] { display: none !important; }
+  [data-sticky-bar] { position: static !important; }
+`;
 
 // Text that axe still cannot judge, checked by hand instead: one selector per case, with the worst
 // case worked out.
@@ -27,11 +34,6 @@ const checkedByHand = [
   // darkest end, #ff6a4d, reads at 6.1:1 on the lightest sky behind a headline (#151a38); by day it
   // is plain accent ink, which axe judges itself.
   ".text-realm",
-  // The labels of Server Dispatcher's room: a server's number, "429", "+12" beside a pile. axe
-  // calls them too short to judge. They are --foreground on the room (--muted) or on a box
-  // (--card, or --muted for the slow server), and packets never cover them; foreground reaches
-  // 4.5:1 on both surfaces in both themes, as tests/app/theme-contrast.test.ts proves.
-  '[data-testid="server-room"] text',
 ];
 
 // The page's window once axe-core's script has run in it.

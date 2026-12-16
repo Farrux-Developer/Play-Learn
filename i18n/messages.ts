@@ -1,4 +1,5 @@
 import type { Messages } from "next-intl";
+import type { GameIsland } from "@/lib/games/islands";
 
 // Which messages reach the browser, and where. Server Components read every message on the
 // server; Client Components get only what a provider hands them, and that travels with the page.
@@ -34,19 +35,19 @@ export const worldNamespaces = [
 
 // An island's game: its host and HUD, the words of the parts every game shares (GameKit: the
 // briefing, the checklist, the tile row, the girih star, the annotation), and what a game reuses
-// of the board, the hints, the lesson's editor and the sandbox's explanations of errors. A game's
-// own words travel inside Game.
+// of the hints, the lesson's checks and the sandbox's explanations of errors. Of Game, which holds
+// the words of all four, a page brings its own game's part (gameMessages).
 export const islandNamespaces = [
   "Game",
   "GameKit",
-  "Blocks",
   "Hints",
+  "Leaders",
   "Lesson",
   "Sandbox",
 ] as const satisfies readonly (keyof Messages)[];
 
 // The hall of the 3D games.
-export const hallNamespaces = ["Play"] as const satisfies readonly (keyof Messages)[];
+export const hallNamespaces = ["Play", "Leaders"] as const satisfies readonly (keyof Messages)[];
 
 // The 3D games' engine (components/play/game-shell.tsx). A game's page brings these in every
 // language, so that the language changes while the game runs.
@@ -62,4 +63,23 @@ export function pickMessages<Key extends keyof Messages>(
   return Object.fromEntries(
     namespaces.map((namespace) => [namespace, messages[namespace]]),
   ) as Pick<Messages, Key>;
+}
+
+// The part of Game that holds an island's own words. The four together are most of what a game's
+// page would send, and no game reads another's.
+const gameParts = {
+  web: "city",
+  ai: "forest",
+  backend: "warehouse",
+  "game-dev": "workshop",
+} as const satisfies Record<GameIsland, keyof Messages["Game"]>;
+
+// What the page of an island's game hands to the browser.
+export function gameMessages(messages: Messages, island: GameIsland) {
+  const part = gameParts[island];
+
+  return {
+    ...pickMessages(messages, islandNamespaces),
+    Game: { [part]: messages.Game[part] },
+  };
 }

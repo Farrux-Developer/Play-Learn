@@ -32,7 +32,7 @@ const tones = landmarkTones("ai");
 
 const same = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-9;
 
-describe.each(["arc", "grid"] as const)("the observatory in the %s", (arrangement) => {
+describe.each(["wide", "tall"] as const)("the observatory in the %s", (arrangement) => {
   const share = landmarkShare(arrangement);
   const index = arrangements[arrangement].slots.findIndex(({ id }) => id === "ai");
 

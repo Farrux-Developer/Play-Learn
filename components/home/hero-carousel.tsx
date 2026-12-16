@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Link } from "@/i18n/navigation";
-import { type Carousel, type CarouselInput, dragCarousel, restCarousel } from "@/lib/hero/carousel";
+import { type Carousel, type CarouselInput, dragCarousel, restCarousel } from "@/lib/hero/wheel";
 import type { LandmarkId } from "@/lib/landmarks/tones";
 import { cn } from "@/lib/utils";
 import { supportsWebGL2 } from "@/lib/webgl";

@@ -37,7 +37,7 @@ export const waveAt = (seconds: number) =>
 // allocations. A frame never takes less than the screen's refresh.
 export const FRAME_BASE_MS = 4;
 export const DRAW_MS = 0.04;
-export const GC_EVERY = 256;
+const GC_EVERY = 256;
 export const GC_PAUSE_MS = 80;
 const REFRESH_MS = 1000 / 60;
 const STEP_MS = 1000 / TICK_RATE;

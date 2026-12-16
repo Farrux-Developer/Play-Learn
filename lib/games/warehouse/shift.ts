@@ -11,6 +11,7 @@ import type {
   ShiftSpec,
   WarehouseMission,
 } from "@/content/warehouse-schema";
+import type { CodeTask } from "@/lib/code-pieces";
 import { type LayoutProblem, floorOf, problemsOf } from "@/lib/games/warehouse/layout";
 import { type Failure, type Run, compareWith, simulate } from "@/lib/games/warehouse/simulate";
 import { type Request, requests, trafficFor } from "@/lib/games/warehouse/traffic";
@@ -65,6 +66,12 @@ const solutionCode = (mission: FloorMission) => ({
   ...mission.solution.code,
 });
 
+// What the learner's code in a machine is built from (lib/code-pieces.ts).
+export const taskOf = (mission: FloorMission, id: string): CodeTask => ({
+  starter: mission.starter.code?.[id] ?? "",
+  solution: solutionCode(mission)[id] ?? "",
+});
+
 const comparesWithReference = (mission: FloorMission) =>
   mission.rules.some((rule) => rule.kind === "reference");
 
@@ -101,7 +108,7 @@ export function playShift(
 }
 
 // A shift run once more with one node down, for a `survives` rule.
-export type Survival = { node: string; fromTick: number; run: Run };
+type Survival = { node: string; fromTick: number; run: Run };
 
 export type Trial = ShiftPlay & { survivals: Survival[] };
 

@@ -1,3 +1,4 @@
+import { ShapedText } from "@/components/games/status-shape";
 import { type Inline, parseInline, parseRichText } from "@/lib/rich-text";
 
 function Parts({ parts }: { parts: Inline[] }) {
@@ -7,7 +8,7 @@ function Parts({ parts }: { parts: Inline[] }) {
         {part.text}
       </code>
     ) : (
-      part.text
+      <ShapedText key={index} text={part.text} />
     ),
   );
 }

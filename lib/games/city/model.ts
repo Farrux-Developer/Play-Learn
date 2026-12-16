@@ -27,6 +27,8 @@ export type Building = {
   key: string;
   // The element it was built from: its index in the snapshot's nodes.
   node: number;
+  // What a rule of the learner's CSS calls it: its class, or its tag.
+  name: string;
   kind: Kind;
   // The centre of its land, in units from the centre of the plot.
   x: number;
@@ -79,6 +81,11 @@ const heights: Readonly<Record<Kind, number>> = {
 
 // Buildings that are not of the kit take their height from their tag.
 const tagHeights: Readonly<Record<string, number>> = {
+  // The parts of a page stand one before another: steps down toward the viewer, so that none hides
+  // the one behind it.
+  header: 2.4,
+  main: 1.5,
+  footer: 0.7,
   h2: 1.9,
   h3: 1.6,
   p: 1,
@@ -163,6 +170,7 @@ export function cityOf(snapshot: CitySnapshot): CityModel {
     buildings.push({
       key,
       node: index,
+      name: node.classes.length > 0 ? `.${node.classes[0]}` : node.tag,
       kind,
       x: centreX / UNIT - width / 2,
       z: front / UNIT - depth / 2,

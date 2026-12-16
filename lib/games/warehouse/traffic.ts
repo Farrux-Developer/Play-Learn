@@ -1,8 +1,8 @@
 // The requests that reach the dock of Warehouse-Server, the Backend island's game
 // (docs/superpowers/specs/2026-12-11-warehouse-server-design.md). Generated from seeds, so every
-// run, every device and every test sees the same traffic. Copied from Server Dispatcher's
-// lib/games/backend/traffic.ts and grown: headers, bodies, idempotency keys, and a generator of
-// whole shifts (`trafficFor`) for the missions with a load slider and for the boss.
+// run, every device and every test sees the same traffic. A request
+// has headers, a body and an idempotency key, and `trafficFor` generates whole shifts for the
+// missions with a load slider and for the boss.
 
 // One tick of the simulation, in milliseconds.
 export const TICK_MS = 100;
@@ -107,7 +107,7 @@ export function headersFor(client: string, role: Role | "none"): Headers {
 }
 
 // One kind of request in a shift's mix.
-export type Ask = {
+type Ask = {
   method?: Method;
   // ":id" is replaced by a whole number drawn from `ids`.
   path: string;
@@ -123,10 +123,10 @@ export type Ask = {
 };
 
 // From `from` to `to` seconds, the customers send `factor` times as many requests.
-export type Wave = { from: number; to: number; factor: number };
+type Wave = { from: number; to: number; factor: number };
 
 // Bots that send `rps` requests a second each, all to one address, as evenly as a machine does.
-export type BotSpec = {
+type BotSpec = {
   count: number;
   rps: number;
   from: number;
