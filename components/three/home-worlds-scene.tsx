@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles, Stars } from "@react-three/drei";
+import { PerformanceMonitor, Sparkles, Stars } from "@react-three/drei";
 import { Canvas, type ThreeEvent, useFrame, useThree } from "@react-three/fiber";
 import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type Group, PerspectiveCamera } from "three";
@@ -18,6 +18,8 @@ import { type LandmarkId, landmarkIds } from "@/lib/landmarks/tones";
 // The longest frame anything moves by.
 const MAX_FRAME = 0.1;
 const DPR_MAX = 1.5;
+const SLOW_DPR = 0.85;
+const heroFrameRates = (): [number, number] => [34, 70];
 
 export type HomeWorldsSceneProps = {
   isActive: boolean;
@@ -173,6 +175,7 @@ export function HomeWorldsScene({
   const hoveredRef = useRef<LandmarkId | null>(null);
   const dayRef = useDayRef();
   const [built, setBuilt] = useState(0);
+  const [isRenderingAtLowerResolution, setLowerResolution] = useState(false);
 
   // One island's geometry per animation frame, so that building them never holds up the page.
   useEffect(() => {
@@ -194,10 +197,18 @@ export function HomeWorldsScene({
   return (
     <Canvas
       flat
-      dpr={[1, DPR_MAX]}
+      dpr={isRenderingAtLowerResolution ? SLOW_DPR : [1, DPR_MAX]}
       frameloop={isActive ? "always" : "demand"}
       camera={{ fov: 34, near: 0.5, far: 200, position: [0, 5, 17] }}
     >
+      {isActive && isVisible && !isRenderingAtLowerResolution && (
+        <PerformanceMonitor
+          bounds={heroFrameRates}
+          onDecline={() => {
+            setLowerResolution(true);
+          }}
+        />
+      )}
       <Driver
         carouselRef={carouselRef}
         inputRef={inputRef}

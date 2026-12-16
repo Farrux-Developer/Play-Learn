@@ -20,6 +20,7 @@
     }
   },
   "Hero": {
+    "tryMission": "Try an HTML mission",
     "start": "Start the journey",
     "directions": {
       "web": "Web development",
@@ -1367,6 +1368,8 @@
       "labLink": "Open the yard",
       "turnHint": "The island turns by itself. Drag it to turn it yourself.",
       "islandShare": "{done, number} of {total, number}",
+      "missionProgress": "Missions completed",
+      "missionProgressFor": "Missions completed in {game}",
       "seeds": "Hidden seeds: {found, number} of {total, number}",
       "seedsDone": "Every seed is found: a golden tree grows on the island"
     },

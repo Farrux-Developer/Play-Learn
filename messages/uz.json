@@ -20,6 +20,7 @@
     }
   },
   "Hero": {
+    "tryMission": "HTML topshirigʻini sinash",
     "start": "Yoʻlni boshlash",
     "directions": {
       "web": "Veb-dasturlash",
@@ -1367,6 +1368,8 @@
       "labLink": "Maydonni ochish",
       "turnHint": "Orol oʻzi aylanadi. Burish uchun uni torting.",
       "islandShare": "{done} / {total}",
+      "missionProgress": "Bajarilgan topshiriqlar",
+      "missionProgressFor": "{game} oʻyinida bajarilgan topshiriqlar",
       "seeds": "Yashirilgan urugʻlar: {found} / {total}",
       "seedsDone": "Barcha urugʻlar topildi: orolda oltin daraxt oʻsmoqda"
     },

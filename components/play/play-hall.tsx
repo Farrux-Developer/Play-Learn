@@ -20,6 +20,7 @@ import { HallLeaders } from "@/components/leaders/hall-leaders";
 import { SectionRule } from "@/components/page";
 import { PreviewScene, SharedIslandScene } from "@/components/play/hall-scene";
 import { SettingsButton, SettingsPanel } from "@/components/play/settings-panel";
+import { ProgressBar } from "@/components/progress/progress-bar";
 import { directionLook } from "@/components/tracks/direction-look";
 import { buttonVariants } from "@/components/ui/button";
 import { isPlainPress, useFlyIn } from "@/hooks/use-fly-in";
@@ -101,10 +102,20 @@ function useHall() {
   );
 }
 
-function GameCard({ game, state }: { game: HallGame; state: PartState }) {
+function GameCard({
+  game,
+  state,
+  count,
+}: {
+  game: HallGame;
+  state: PartState;
+  count: { done: number; total: number };
+}) {
   const t = useTranslations("Play.hall");
   const hoveredRef = useRef<IslandSlug | null>(null);
   const cardRef = useRef<HTMLLIElement>(null);
+  const [isHovered, setHovered] = useState(false);
+  const [isFocused, setFocused] = useState(false);
   const flyIn = useFlyIn();
   const { slug, name, href, picture } = game;
 
@@ -131,14 +142,22 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
         directionLook(slug).dir,
         "flex flex-col",
       )}
-      onPointerEnter={() => {
+      onPointerEnter={(event) => {
+        if (event.pointerType === "touch") return;
         hoveredRef.current = slug;
+        setHovered(true);
       }}
       onPointerLeave={() => {
         hoveredRef.current = null;
+        setHovered(false);
       }}
     >
-      <PreviewScene island={slug} hoveredRef={hoveredRef} picture={picture} />
+      <PreviewScene
+        island={slug}
+        isEngaged={isHovered || isFocused}
+        hoveredRef={hoveredRef}
+        picture={picture}
+      />
       <div className="flex flex-1 flex-col gap-3 p-5 pt-0 sm:p-7 sm:pt-0">
         <h2 className="text-heading">{name}</h2>
         <p className="flex-1 leading-7 text-muted-foreground">{t(`games.${slug}`)}</p>
@@ -150,9 +169,29 @@ function GameCard({ game, state }: { game: HallGame; state: PartState }) {
             {t(`state.${state}`)}
           </Chip>
         </div>
+        <div className="grid gap-2">
+          <div className="flex flex-wrap justify-between gap-x-3 text-sm text-muted-foreground">
+            <span>{t("missionProgress")}</span>
+            <span className="tabular-nums">{t("islandShare", count)}</span>
+          </div>
+          <ProgressBar
+            label={t("missionProgressFor", { game: name })}
+            value={count.done}
+            max={count.total}
+            tone="direction"
+            className="rounded-full"
+          />
+        </div>
         <Link
           href={href}
+          prefetch={false}
           onClick={enter}
+          onFocus={(event) => {
+            setFocused(event.currentTarget.matches(":focus-visible"));
+          }}
+          onBlur={() => {
+            setFocused(false);
+          }}
           aria-label={t("playGame", { game: name })}
           className={cn(buttonVariants({ size: "touch" }), "mt-2 w-full")}
         >
@@ -188,7 +227,12 @@ export function PlayHall({ games }: { games: readonly HallGame[] }) {
     <>
       <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
         {games.map((game) => (
-          <GameCard key={game.slug} game={game} state={parts[game.slug]} />
+          <GameCard
+            key={game.slug}
+            game={game}
+            state={parts[game.slug]}
+            count={counts[game.slug]}
+          />
         ))}
       </ul>
       <section aria-labelledby="shared-island" className="flex flex-col gap-6">

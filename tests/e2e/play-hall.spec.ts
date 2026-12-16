@@ -58,9 +58,12 @@ test("the 3D waits for the visitor, and comes without the physics", async ({ pag
   expect(await downloaded("WebGLRenderer")).toBe(false);
 
   await page.mouse.move(20, 20);
+  await expect(page.getByTestId("preview-web")).toHaveAttribute("data-scene", "static");
+  await page.getByTestId("preview-web").hover();
   await expect(page.getByTestId("preview-web")).toHaveAttribute("data-scene", "ready", {
     timeout: 30_000,
   });
+  await expect(page.getByTestId("preview-ai").locator("canvas")).toHaveCount(0);
   expect(await downloaded("WebGLRenderer")).toBe(true);
   expect(await downloaded("rapier")).toBe(false);
 });
@@ -74,6 +77,11 @@ test("a game begun and a game finished show in the island and the collection", a
   await expect(card(page, "web")).toHaveAttribute("data-state", "begun");
   await expect(card(page, "ai")).toHaveAttribute("data-state", "begun");
   await expect(card(page, "backend")).toHaveAttribute("data-state", "raised");
+  await expect(card(page, "web").getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+  await expect(card(page, "backend").getByRole("progressbar")).toHaveAttribute(
+    "aria-valuenow",
+    String(warehouseMissionIds.length),
+  );
   await expect(page.getByTestId("item-backend")).toHaveAttribute("data-found", "true");
   await expect(page.getByTestId("item-ai")).toHaveAttribute("data-found", "false");
   await expect(page.getByText(/здание построено/)).toHaveCount(1);
