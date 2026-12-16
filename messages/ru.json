@@ -20,6 +20,7 @@
     }
   },
   "Hero": {
+    "tryMission": "Попробовать HTML-миссию",
     "start": "Начать путь",
     "directions": {
       "web": "Веб-разработка",
@@ -1367,6 +1368,8 @@
       "labLink": "Открыть площадку",
       "turnHint": "Остров крутится сам. Потяните его, чтобы повернуть.",
       "islandShare": "{done, number} из {total, number}",
+      "missionProgress": "Пройдено миссий",
+      "missionProgressFor": "Пройдено миссий в игре «{game}»",
       "seeds": "Спрятанные семечки: {found, number} из {total, number}",
       "seedsDone": "Все семечки найдены: на острове растёт золотое дерево"
     },

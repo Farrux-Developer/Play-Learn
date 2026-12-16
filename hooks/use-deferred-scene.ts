@@ -33,7 +33,7 @@ function useOnScreen(ref: RefObject<Element | null>): boolean {
 // When the 3D scene inside `ref` may run. It starts once, the first time the element is on screen
 // and the visitor has interacted or the page has settled. `isActive` then says whether it should
 // keep rendering: only while the element is on screen and the tab is visible.
-export function useDeferredScene(ref: RefObject<Element | null>) {
+export function useDeferredScene(ref: RefObject<Element | null>, enabled = true) {
   const isOnScreen = useOnScreen(ref);
   const isPageVisible = useSyncExternalStore(
     subscribeToVisibility,
@@ -42,7 +42,7 @@ export function useDeferredScene(ref: RefObject<Element | null>) {
   );
   const [isReady, setReady] = useState(false);
   const [hasStarted, setStarted] = useState(false);
-  const isActive = isOnScreen && isPageVisible;
+  const isActive = enabled && isOnScreen && isPageVisible;
 
   useEffect(
     () =>

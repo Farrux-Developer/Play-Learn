@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getLocale } from "next-intl/server";
-import { SmoothScroll } from "@/components/fx/smooth-scroll";
 import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { HomeHero } from "@/components/home/home-hero";
 import { PageShell } from "@/components/page";
@@ -16,7 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function Home() {
   return (
     <PageShell className="relative max-w-none gap-0 px-0 py-0">
-      <SmoothScroll />
       <HomeHero />
       <HiddenSeed id="home" className="absolute right-2 bottom-2" />
     </PageShell>

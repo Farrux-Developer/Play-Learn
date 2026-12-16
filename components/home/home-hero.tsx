@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CodeXml } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { HeroCarousel, type CarouselWorld } from "@/components/home/hero-carousel";
@@ -131,16 +131,29 @@ export async function HomeHero() {
             })}
           </h1>
           <p className="hero-lead max-w-md text-lg leading-8 text-foreground/90">{t("subtitle")}</p>
-          <Link
-            href="/play"
-            className={cn(
-              buttonVariants({ size: "touch" }),
-              "hero-cta h-14 gap-2.5 px-8 text-base",
-            )}
-          >
-            {t("start")}
-            <ArrowRight aria-hidden="true" className="size-5" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/play"
+              className={cn(
+                buttonVariants({ size: "touch" }),
+                "hero-cta h-14 gap-2.5 px-8 text-base",
+              )}
+            >
+              {t("start")}
+              <ArrowRight aria-hidden="true" className="size-5" />
+            </Link>
+            <Link
+              href={gamePath("web", 1)}
+              prefetch={false}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "touch" }),
+                "h-14 gap-2 px-5 text-base",
+              )}
+            >
+              <CodeXml aria-hidden="true" className="size-5 text-wood" />
+              {t("tryMission")}
+            </Link>
+          </div>
         </div>
         <div className="flex justify-center lg:col-span-7">
           <HeroCarousel

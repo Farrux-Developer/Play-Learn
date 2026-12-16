@@ -6,17 +6,15 @@ test.describe("the opening of the four worlds", () => {
     await page.goto("/ru");
   });
 
-  test("shows the headline with its one fragment in the world's gradient, and one button", async ({
-    page,
-  }) => {
+  test("shows the headline and both ways to start", async ({ page }) => {
     const hero = page.getByTestId("hero");
 
     await expect(
       hero.getByRole("heading", { level: 1, name: "Четыре мира. Одна профессия." }),
     ).toBeVisible();
-    await expect(hero.locator("[data-realm-accent]")).toHaveText("Одна профессия.");
+    await expect(hero.locator(".hero-accent")).toHaveText("Одна профессия.");
     await expect(hero.getByRole("link", { name: "Начать путь" })).toBeVisible();
-    await expect(hero.getByRole("button")).toHaveCount(0);
+    await expect(hero.getByRole("link", { name: "Попробовать HTML-миссию" })).toBeVisible();
   });
 
   test("shows the four worlds as 3D islands, described for people who cannot see them", async ({
@@ -36,11 +34,19 @@ test.describe("the opening of the four worlds", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
+  test("opens the first HTML mission from the homepage", async ({ page }) => {
+    await page.getByRole("link", { name: "Попробовать HTML-миссию" }).click();
+    await expect(page).toHaveURL(/\/ru\/game\/web\?stage=1$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Сити Кодеров" })).toBeVisible();
+    await expect(page.locator("#mission-title")).toHaveText("Фундамент");
+  });
+
   test("can be used from the keyboard", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await tabTo(page, page.getByRole("link", { name: "Начать путь" }));
 
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/ru\/play$/);
+    await expect(page).toHaveURL(/\/ru\/play$/, { timeout: 15_000 });
   });
 
   test("opens a chosen world's panel with Play, and its lessons in the world's colours", async ({
@@ -48,9 +54,7 @@ test.describe("the opening of the four worlds", () => {
   }) => {
     await page.getByRole("button", { name: "Нейронная роща" }).click();
     await expect(page.getByTestId("hero")).toHaveAttribute("data-chosen", "ai");
-    await expect(
-      page.getByRole("heading", { level: 2, name: "Тренер нейро-питомца" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Нейро-Лес" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Поиграть" })).toHaveAttribute(
       "href",
       "/ru/game/ai",

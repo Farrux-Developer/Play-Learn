@@ -35,16 +35,16 @@ type SceneState = {
 type HallSceneProps = {
   name: string;
   className?: string;
+  enabled?: boolean;
   // The still picture, which stays without WebGL 2 and after a lost context.
   picture: ReactNode;
   children: (state: SceneState) => ReactNode;
 };
 
-// A small 3D scene of the hall over its still picture: it starts like every scene of the site, once
-// it is on screen and the visitor has shown interest, and fades in when its first frame is drawn.
-function HallScene({ name, className, picture, children }: HallSceneProps) {
+// A small 3D scene of the hall over its still picture. Card previews run only while engaged.
+function HallScene({ name, className, enabled, picture, children }: HallSceneProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const { hasStarted, isActive } = useDeferredScene(ref);
+  const { hasStarted, isActive } = useDeferredScene(ref, enabled);
   const { isStill } = usePlaySettingsReady();
   const [outcome, setOutcome] = useState<"pending" | "ready" | "failed">("pending");
   const canRender = useMemo(() => hasStarted && supportsWebGL2(), [hasStarted]);
@@ -90,13 +90,19 @@ function HallScene({ name, className, picture, children }: HallSceneProps) {
 
 type PreviewProps = {
   island: IslandSlug;
+  isEngaged: boolean;
   hoveredRef: RefObject<IslandSlug | null>;
   picture: ReactNode;
 };
 
-export function PreviewScene({ island, hoveredRef, picture }: PreviewProps) {
+export function PreviewScene({ island, isEngaged, hoveredRef, picture }: PreviewProps) {
   return (
-    <HallScene name={`preview-${island}`} className="aspect-4/3 w-full" picture={picture}>
+    <HallScene
+      name={`preview-${island}`}
+      className="aspect-4/3 w-full"
+      enabled={isEngaged}
+      picture={picture}
+    >
       {(state) => <GamePreview island={island} hoveredRef={hoveredRef} {...state} />}
     </HallScene>
   );

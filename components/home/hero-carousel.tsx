@@ -63,8 +63,11 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
   const prefersStillness = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { hasStarted, isActive } = useDeferredScene(stageRef);
   const [outcome, setOutcome] = useState<"pending" | "ready" | "failed">("pending");
-  const canRender = useMemo(() => hasStarted && supportsWebGL2(), [hasStarted]);
-  const showScene = canRender && !prefersStillness && outcome !== "failed";
+  const canRender = useMemo(
+    () => hasStarted && !prefersStillness && supportsWebGL2(),
+    [hasStarted, prefersStillness],
+  );
+  const showScene = canRender && outcome !== "failed";
   const isSceneVisible = showScene && outcome === "ready";
 
   const [chosen, setChosen] = useState<LandmarkId | null>(null);
@@ -240,6 +243,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
             <div className="flex flex-wrap gap-2">
               <Link
                 href={world.gameHref}
+                prefetch={false}
                 className={cn(buttonVariants({ size: "touch" }), "h-12 gap-2 px-6")}
               >
                 <Play aria-hidden="true" className="size-4" />
@@ -247,6 +251,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
               </Link>
               <Link
                 href={world.trackHref}
+                prefetch={false}
                 className={cn(buttonVariants({ variant: "outline", size: "touch" }), "h-12 gap-2")}
               >
                 <BookOpen aria-hidden="true" className="size-4" />
