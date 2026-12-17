@@ -35,6 +35,7 @@ type MissionItem = {
 
 // What a mission in play gets from its game.
 export type MissionPlayContext = {
+  solo: boolean;
   index: number;
   // The next mission's index, unless this is the last.
   next: number | undefined;
@@ -72,6 +73,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   const [chosen, setChosen] = useState<number>();
   // A new round mounts the mission afresh, after "Start over".
   const [round, setRound] = useState(0);
+  const [solo, setSolo] = useState(false);
   // How often the learner has moved to another mission: its title takes the focus once it is shown.
   const [moves, setMoves] = useState(0);
 
@@ -119,6 +121,17 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
           "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
         )}
       >
+        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={solo}
+            onChange={(event) => {
+              setSolo(event.target.checked);
+            }}
+            className="size-5 accent-current"
+          />
+          {tKit("solo")}
+        </label>
         <TileRow
           island={island}
           missions={missions}
@@ -163,6 +176,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
         ) : (
           <Fragment key={`${shown.id}-${String(round)}`}>
             {children({
+              solo,
               index,
               next: index + 1 < missions.length ? index + 1 : undefined,
               onPick: goTo,
