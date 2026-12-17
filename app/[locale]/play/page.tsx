@@ -1,3 +1,5 @@
+import { RadioTower, ArrowUpRight } from "lucide-react";
+import { auroraEnabled, auroraPath } from "@/lib/aurora/feature";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -47,6 +49,7 @@ async function drawLandmarks() {
 export default async function PlayPage() {
   const locale = await getLocale();
   const t = await getTranslations("Play.hall");
+  const studio = await getTranslations("Aurora");
   const tGame = await getTranslations("Game");
   const tWorld = await getTranslations("World");
   const stills = await drawLandmarks();
@@ -69,6 +72,23 @@ export default async function PlayPage() {
           </div>
           <PageLead>{t("lead")}</PageLead>
         </PageHeader>
+        {auroraEnabled && (
+          <Link
+            href={auroraPath}
+            prefetch={false}
+            className="group rounded-3xl flex items-center gap-4 border border-teal-300/30 bg-[#12344b] p-5 text-white hover:border-teal-200"
+          >
+            <RadioTower aria-hidden className="size-10 shrink-0 text-teal-200" />
+            <span className="flex flex-1 flex-col gap-1">
+              <strong className="font-heading">{studio("title")}</strong>
+              <span className="text-sm text-teal-50">{studio("lead")}</span>
+            </span>
+            <ArrowUpRight
+              aria-hidden
+              className="shrink-0 group-hover:translate-x-1 motion-safe:transition-transform"
+            />
+          </Link>
+        )}
         <PlayHall games={games} />
       </PageMessages>
       <section aria-label={tWorld("worlds")} className="flex flex-col gap-6">

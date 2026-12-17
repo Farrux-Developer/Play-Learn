@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  auroraNamespaces,
   gameMessages,
   hallNamespaces,
   islandNamespaces,
@@ -64,6 +65,7 @@ describe("the messages a browser gets", () => {
   // A level's challenges reuse the lesson's editor and checks, so its page brings the lesson's
   // namespaces too, and its components may read them.
   const homes = [
+    { namespaces: auroraNamespaces as readonly string[], folders: ["components/aurora/"] },
     {
       namespaces: lessonNamespaces as readonly string[],
       folders: ["components/lesson/", "components/world/", "components/games/"],
@@ -82,6 +84,7 @@ describe("the messages a browser gets", () => {
     },
   ];
   const pages = [
+    auroraNamespaces,
     lessonNamespaces,
     hallNamespaces,
     worldNamespaces,

@@ -17,6 +17,8 @@ export const layoutNamespaces = [
   "Tracks",
 ] as const satisfies readonly (keyof Messages)[];
 
+export const auroraNamespaces = ["Aurora"] as const satisfies readonly (keyof Messages)[];
+
 export const lessonNamespaces = [
   "Lesson",
   "Sandbox",
