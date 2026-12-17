@@ -1,5 +1,6 @@
 "use client";
 
+import { SceneExpand } from "@/components/games/mission/scene-expand";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
@@ -82,6 +83,7 @@ export function SceneBox({ picture, scene, status, className, children }: SceneB
             </div>
           </SceneErrorBoundary>
         )}
+        {isReady && <SceneExpand scene={ref} />}
         {children}
       </div>
       <p className="sr-only" role="status" data-testid="world-status">

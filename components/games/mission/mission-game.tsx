@@ -75,6 +75,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   const [round, setRound] = useState(0);
   const [solo, setSolo] = useState(false);
   // How often the learner has moved to another mission: its title takes the focus once it is shown.
+  const [showMap, setShowMap] = useState(false);
   const [moves, setMoves] = useState(0);
 
   // Both are this browser's own: read after the first render.
@@ -99,6 +100,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   const index = chosen ?? opened;
 
   const goTo = (next: number) => {
+    setShowMap(false);
     setChosen(next);
     setRound((value) => value + 1);
     setMoves((value) => value + 1);
@@ -106,6 +108,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   };
   // Until what is saved has been read, the page stands as it arrived: at the first mission.
   const shown = missions[index ?? 0];
+  const guided = !solo && (index ?? 0) === 0;
   const won = missions.filter(({ id }) => Object.hasOwn(done, id)).length;
 
   return (
@@ -132,7 +135,18 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
           />
           {tKit("solo")}
         </label>
+        <button
+          type="button"
+          aria-expanded={showMap}
+          className="ml-auto min-h-11 text-sm font-medium underline underline-offset-4 lg:hidden"
+          onClick={() => {
+            setShowMap(!showMap);
+          }}
+        >
+          {tKit("tilesDone", { done: won, total: missions.length })}
+        </button>
         <TileRow
+          className={showMap ? undefined : "hidden lg:block"}
           island={island}
           missions={missions}
           records={done}
@@ -141,7 +155,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
           onPick={goTo}
           label={t("hudLabel")}
         />
-        <p className="text-sm text-muted-foreground tabular-nums sm:ml-auto">
+        <p className="ml-auto hidden text-sm text-muted-foreground tabular-nums lg:block">
           {tKit("tilesDone", { done: won, total: missions.length })}
         </p>
       </div>
@@ -152,8 +166,11 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
         className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_auto_1fr]"
       >
         <MissionSteps
-          steps={shown.steps}
-          className="order-2 lg:order-none lg:col-span-2 lg:row-start-1"
+          steps={guided ? { act: tKit(`${game}Act`), watch: tKit(`${game}Watch`) } : shown.steps}
+          className={cn(
+            "order-2 lg:order-none lg:col-span-2 lg:row-start-1",
+            guided && "max-lg:sr-only",
+          )}
         />
         <section
           aria-labelledby="mission-title"
@@ -163,7 +180,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
           )}
         >
           <MissionBriefing
-            words={shown.words}
+            words={guided ? { ...shown.words, goal: tKit(`${game}Goal`) } : shown.words}
             label={shown.label}
             badge={shown.isBug ? { text: t("bug"), icon: Bug } : undefined}
           />

@@ -1,5 +1,6 @@
 "use client";
 
+import { SceneExpand } from "@/components/games/mission/scene-expand";
 import dynamic from "next/dynamic";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { CityPicture } from "@/components/games/city/city-picture";
@@ -90,6 +91,7 @@ export function CityView({
             </div>
           </SceneErrorBoundary>
         )}
+        {isReady && <SceneExpand scene={ref} />}
         <div ref={layer} aria-hidden="true" className="pointer-events-none absolute inset-0">
           {labels.map(({ key, name, left, top }) => (
             <span

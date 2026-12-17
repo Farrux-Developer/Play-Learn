@@ -91,7 +91,15 @@ const WOOD: readonly (readonly [number, number, number])[] = [
   [5.8, 0.8, 1.4],
 ];
 
-function Floor({ project, scene }: { project: Project; scene: FloorScene }) {
+function Floor({
+  project,
+  scene,
+  selected,
+}: {
+  project: Project;
+  scene: FloorScene;
+  selected?: number;
+}) {
   const cell = (FLOOR * 2) / CELLS;
   const corners = (x: number, z: number, size: number): Spot3[] => [
     [x, 0.12, z],
@@ -145,11 +153,23 @@ function Floor({ project, scene }: { project: Project; scene: FloorScene }) {
 
         return (
           <g key={berry.index} transform={`translate(${foot.x} ${foot.y})`}>
+            <ellipse rx={r * 1.18} ry={r * 0.5} opacity=".21" fill="#251233" />
+            {berry.index === selected && (
+              <ellipse
+                cy={-r * 0.7}
+                rx={r * 1.55}
+                ry={r * 1.6}
+                stroke="#fff"
+                strokeWidth="3"
+                fill="none"
+              />
+            )}
             {berry.basket === 1 && <ellipse rx={r * 1.5} ry={r * 0.95} fill="#8fc07f" />}
             {berry.basket === 0 && (
               <rect x={-r * 1.4} y={-r * 0.9} width={r * 2.8} height={r * 1.8} fill="#b9788f" />
             )}
             <circle cy={-r * 0.8} r={r} fill={berryColour(berry.hue)} />
+            <circle cx={-r * 0.37} cy={-r * 1.2} r={r * 0.24} fill="white" opacity=".34" />
             {Array.from({ length: spotCount(berry.spots) }, (_, spot) => (
               <circle
                 key={spot}
@@ -338,7 +358,7 @@ function Oracle({
   );
 }
 
-export function ForestPicture({ scene }: { scene: ForestScene }) {
+export function ForestPicture({ scene, selected }: { scene: ForestScene; selected?: number }) {
   const project = projector(scene.stage === "sky" ? skyFraming : forestFraming, WIDTH, HEIGHT);
 
   return (
@@ -352,7 +372,7 @@ export function ForestPicture({ scene }: { scene: ForestScene }) {
       {WOOD.map(([x, z, size]) => (
         <Tree key={`${String(x)}:${String(z)}`} project={project} x={x} z={z} size={size} />
       ))}
-      {scene.stage === "floor" && <Floor project={project} scene={scene} />}
+      {scene.stage === "floor" && <Floor project={project} scene={scene} selected={selected} />}
       {scene.stage === "sky" && <Sky project={project} scene={scene} />}
       {scene.stage === "valley" && <Valley project={project} scene={scene} />}
       {scene.stage === "oracle" && <Oracle project={project} scene={scene} />}

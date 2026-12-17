@@ -1,5 +1,7 @@
 "use client";
 
+import { DoorOpen, Users, Package } from "lucide-react";
+import { gateProgress } from "@/lib/games/first-steps";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -71,6 +73,7 @@ export function FloorPlay({
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.warehouse");
+  const intro = useTranslations("GameKit");
   const key = warehouseDraftKey(mission.id);
   const saved = useDraftStore((state) => state.drafts[key]);
   const saveDraft = useDraftStore((state) => state.saveDraft);
@@ -251,8 +254,59 @@ export function FloorPlay({
   const canEdit =
     chosen !== undefined && mission.kind !== "build" && mission.edits.includes(chosen.id);
 
+  const first = gateProgress(draft);
+  const { wrongRoute } = first;
+  const setRoute = (path: string) => {
+    setSelected("gate");
+    change(first.route(path));
+  };
   return (
     <MissionFrame
+      isBusy={isRunning}
+      moves={
+        mission.id === "warehouse-first-gate"
+          ? {
+              title: intro(first.connected ? "ready" : first.gate ? "route" : "gate"),
+              explanation: intro(
+                !first.gate ? "gateInfo" : wrongRoute ? "routeWrong" : "routeInfo",
+              ),
+              done: first.connected ? 2 : first.gate ? 1 : 0,
+              total: 2,
+              recommended: first.gate ? 1 : 0,
+              choices: first.connected
+                ? []
+                : !first.gate
+                  ? [
+                      {
+                        label: intro("gate"),
+                        icon: DoorOpen,
+                        act: () => {
+                          choose("gate");
+                        },
+                      },
+                    ]
+                  : [
+                      {
+                        label: intro("orders"),
+                        detail: "GET /orders",
+                        icon: Package,
+                        selected: wrongRoute,
+                        act: () => {
+                          setRoute("/orders");
+                        },
+                      },
+                      {
+                        label: intro("users"),
+                        detail: "GET /users",
+                        icon: Users,
+                        act: () => {
+                          setRoute("/users");
+                        },
+                      },
+                    ],
+            }
+          : undefined
+      }
       game="warehouse"
       words={words}
       isBoss={isBoss}
@@ -299,7 +353,7 @@ export function FloorPlay({
                     className={cn(
                       "absolute max-w-28 -translate-x-1/2 -translate-y-full truncate rounded-xs border bg-background px-1.5 py-0.5 text-[0.6875rem] leading-4",
                       node?.kind === "desk" && "font-mono",
-                      selected === spot.id && "border-wood bg-accent font-medium",
+                      selected === spot.id && "border-wood bg-popover font-medium ring-1 ring-wood",
                       places.length > 5 && selected !== spot.id && "max-sm:hidden",
                     )}
                   >

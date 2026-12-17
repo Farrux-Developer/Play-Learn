@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { HintLadder } from "@/components/challenge/hint-ladder";
+import { FirstMoves, type Moves } from "@/components/games/mission/first-moves";
+import { useMissionHelp } from "@/hooks/use-mission-help";
 import { Checklist } from "@/components/games/checklist";
 import type { BriefingWords } from "@/components/games/mission-briefing";
 import { MentorTalk } from "@/components/games/mission/mentor-talk";
@@ -27,6 +29,7 @@ export type MissionVerdict =
 
 type MissionFrameProps = {
   game: MissionGameId;
+  moves?: Moves;
   words: BriefingWords & { readonly hints: readonly string[]; readonly checks: readonly string[] };
   isBoss: boolean;
   context: MissionPlayContext;
@@ -58,6 +61,7 @@ type MissionFrameProps = {
 // the code under the hood follow.
 export function MissionFrame({
   game,
+  moves,
   words,
   isBoss,
   context,
@@ -82,7 +86,31 @@ export function MissionFrame({
   const column = useRef<HTMLDivElement>(null);
   useStickyTop(column);
   useGuideNews(solo ? noHints : words.hints, verdict.state, isBoss);
-  const missing = words.checks.at(Math.max(0, met.indexOf(false)));
+  const missing = words.checks.at(
+    Math.max(
+      0,
+      met.findIndex((value) => value !== true),
+    ),
+  );
+  const panel = useRef<HTMLElement>(null);
+  const guided = solo ? undefined : moves;
+  const busy = isBusy || verdict.state === "checking";
+  useMissionHelp(
+    panel,
+    !solo && !busy && verdict.state !== "won",
+    guided,
+    missing,
+    hintsOpen < words.hints.length,
+  );
+  const controls = (
+    <fieldset
+      data-controls
+      disabled={busy}
+      className="flex min-w-0 flex-col gap-4 lg:**:scroll-mb-28"
+    >
+      {children}
+    </fieldset>
+  );
   const said =
     verdict.state === "wrong" && problems.length === 0 && missing !== undefined
       ? [missing]
@@ -92,26 +120,29 @@ export function MissionFrame({
     <>
       <div
         ref={column}
-        className="order-3 flex min-w-0 flex-col gap-3 lg:sticky lg:col-start-1 lg:row-span-2 lg:row-start-2"
+        className="order-3 flex min-w-0 flex-col gap-3 max-lg:contents lg:sticky lg:col-start-1 lg:row-span-2 lg:row-start-2"
       >
-        {view}
-        <MentorTalk beats={words.beats} />
+        <div className="order-3 flex min-w-0 flex-col gap-3">{view}</div>
+        <div className="order-5">
+          <MentorTalk beats={words.beats} />
+        </div>
       </div>
       <section
+        ref={panel}
         aria-label={t("workLabel")}
         className={cn(
           cardVariants({ padding: "compact" }),
           "order-4 flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-3",
         )}
       >
-        {!solo && index === 0 && attempts === 0 && (
-          <p className="rounded-tile bg-muted p-3 text-sm">{tKit("practice")}</p>
-        )}
-        {/* What takes the focus here stops short of the bar that "Check" stands in. */}
-        <div className="flex min-w-0 flex-col gap-4 lg:**:scroll-mb-28">{children}</div>
+        {guided && verdict.state !== "won" && <FirstMoves moves={guided} disabled={busy} />}
+        {!guided && controls}
         <div
           data-sticky-bar
-          className="z-10 -mx-4 flex flex-col gap-3 border-y bg-inherit px-4 py-3 sm:-mx-5 sm:px-5 lg:sticky lg:bottom-0"
+          className={cn(
+            "z-10 -mx-4 flex flex-col gap-3 border-y bg-popover px-4 py-3 sm:-mx-5 sm:px-5",
+            !guided && "lg:sticky lg:bottom-0",
+          )}
         >
           <div
             role="status"
@@ -176,7 +207,8 @@ export function MissionFrame({
               type="button"
               size="touch"
               variant={verdict.state === "won" ? "outline" : "default"}
-              disabled={isBusy || verdict.state === "checking"}
+              data-check=""
+              disabled={busy}
               onClick={() => {
                 setAttempts((value) => value + 1);
                 onCheck();
@@ -189,6 +221,7 @@ export function MissionFrame({
               type="button"
               variant="outline"
               size="touch"
+              disabled={busy}
               onClick={() => {
                 onStartOver(drafts);
               }}
@@ -198,6 +231,13 @@ export function MissionFrame({
             </Button>
           </div>
         </div>
+        {guided && (
+          <>
+            <p className="text-sm text-muted-foreground">{tKit("practice")}</p>
+            <h3 className="text-sm font-semibold">{tKit("manual")}</h3>
+            {controls}
+          </>
+        )}
         {!solo &&
           (verdict.state === "wrong" || verdict.state === "stopped") &&
           suggested > hintsOpen && (

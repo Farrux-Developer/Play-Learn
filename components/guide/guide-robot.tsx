@@ -105,6 +105,7 @@ export default function GuideRobot() {
   const place = guidePlaceOf(pathname);
   const isInGame = pathname.startsWith("/game/");
   const news = useGuideStore((state) => state.news);
+  const help = useGuideStore((state) => state.help);
   const hints = useGuideStore((state) => state.hints);
   const isStill = useMediaQuery("(prefers-reduced-motion: reduce)");
   const [isHidden, setHidden] = useState(() => remembered("localStorage", HIDDEN_KEY));
@@ -138,10 +139,18 @@ export default function GuideRobot() {
   }, [act, isHidden, isInGame, t]);
 
   // It answers what has just happened.
-  const [heard, setHeard] = useState(news);
+  // The first check can finish while the guide chunk is still loading.
+  const [heard, setHeard] = useState(isInGame && news?.kind === "wrong" ? null : news);
   if (news !== heard) {
     setHeard(news);
-    if (news) setLine({ text: t(`news.${news.kind}`), isLasting: false });
+    if (news)
+      setLine({
+        text:
+          news.kind === "wrong" && isInGame && hints.length > 0
+            ? t("offer")
+            : t(`news.${news.kind}`),
+        isLasting: false,
+      });
   }
   useEffect(() => {
     if (news) act(GESTURES[news.kind]);
@@ -195,15 +204,33 @@ export default function GuideRobot() {
     };
   }, [isStill, isHidden]);
 
+  // Offer help once when a learner stalls on a guided action. Never move for them.
+  const pendingStep = help?.move ? help.prompt : undefined;
+  const offered = useRef(false);
+  useEffect(() => {
+    if (!pendingStep || isHidden || offered.current || !isInGame) return;
+    const timer = setTimeout(() => {
+      if (document.hidden) return;
+      offered.current = true;
+      setLine((current) => current ?? { text: t("offer"), isLasting: false });
+    }, 30000);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pendingStep, isHidden, isInGame, t]);
   const speak = () => {
     act("hop");
     const { current } = said;
     if (current.place !== place) said.current = { place, tip: 0 };
     const { tip } = said.current;
-    said.current.tip = tip + 1;
+    const prompt = !line ? help?.prompt : undefined;
+    if (!prompt) said.current.tip = tip + 1;
     const tips = [t(`tips.${place}.one`), t(`tips.${place}.two`), t(`tips.${place}.three`)];
     const hint = hints.length > 0 ? hints[tip % hints.length] : undefined;
-    setLine({ text: hint ?? tips[tip % TIPS], isLasting: true });
+    setLine({
+      text: prompt ?? hint ?? tips[tip % TIPS],
+      isLasting: true,
+    });
   };
 
   const setAway = (isAway: boolean) => {
@@ -273,6 +300,48 @@ export default function GuideRobot() {
                 <X aria-hidden="true" />
               </Button>
             </div>
+            {help && (line.isLasting || line.text === t("offer")) && (
+              <div className="flex flex-col gap-2">
+                <Button
+                  size="touch"
+                  type="button"
+                  onClick={() => {
+                    help.reveal();
+                    setLine(undefined);
+                  }}
+                >
+                  {t("showStep")}
+                </Button>
+                {help.openHint && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="touch"
+                    onClick={() => {
+                      help.openHint?.();
+                      setLine(undefined);
+                    }}
+                  >
+                    {t("openHint")}
+                  </Button>
+                )}
+                {help.move && (
+                  <Button
+                    size="touch"
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      help.reveal();
+                      help.move?.();
+                      act("hop");
+                      setLine(undefined);
+                    }}
+                  >
+                    {t("takeStep")}
+                  </Button>
+                )}
+              </div>
+            )}
             {line.isLasting && (
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" size="touch" onClick={speak}>

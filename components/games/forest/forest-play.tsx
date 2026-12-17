@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowRight, ArrowUp } from "lucide-react";
+import { BerryIcon } from "@/components/games/forest/berry-icon";
+import { baskets } from "@/lib/games/first-steps";
+import { Circle, Square, ArrowRight, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
@@ -64,6 +66,7 @@ export function ForestPlay({
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.forest");
+  const intro = useTranslations("GameKit");
   const tSandbox = useTranslations("Sandbox");
   const draft = useDraftStore((state) => state.drafts[forestDraftKey(mission.id)]);
   const saveDraft = useDraftStore((state) => state.saveDraft);
@@ -185,8 +188,62 @@ export function ForestPlay({
   const hood = hoodOf(mission, answer);
   const cases = run?.cases?.filter((result) => !result.right) ?? [];
 
+  function firstMoves() {
+    if (mission.kind !== "label" || answer.kind !== "label" || context.index !== 0) return;
+    const { current, correcting, count, place } = baskets(
+      answer.labels,
+      mission.solution,
+      selected,
+    );
+    const pick = (basket: 0 | 1) => {
+      const next = place(basket);
+      change({ kind: "label", labels: next.labels });
+      setSelected(next.selected);
+    };
+    const berry = mission.berries[current];
+    return {
+      title:
+        current < 0
+          ? intro("ready")
+          : intro("berry", {
+              n: String(current + 1),
+              color: intro(berry.hue > 0 ? "red" : "blue"),
+            }),
+      explanation: intro(correcting ? "mistake" : "berryRule"),
+      preview:
+        current >= 0 ? (
+          <span className="grid size-16 shrink-0 place-items-center rounded-full bg-background shadow-glass [&_svg]:size-16">
+            <BerryIcon berry={berry} basket={null} />
+          </span>
+        ) : undefined,
+      done: count,
+      total: answer.labels.length,
+      recommended: mission.solution[current] === 1 ? 1 : 0,
+      choices:
+        current < 0
+          ? []
+          : [
+              {
+                label: intro("square"),
+                icon: Square,
+                act: () => {
+                  pick(0);
+                },
+              },
+              {
+                label: intro("round"),
+                icon: Circle,
+                act: () => {
+                  pick(1);
+                },
+              },
+            ],
+    };
+  }
+
   return (
     <MissionFrame
+      moves={firstMoves()}
       game="forest"
       words={words}
       isBoss={isBoss}
@@ -208,7 +265,12 @@ export function ForestPlay({
         <>
           <SceneBox
             status={status}
-            picture={<ForestPicture scene={scene} />}
+            picture={
+              <ForestPicture
+                scene={scene}
+                selected={mission.kind === "label" && !run ? selected : undefined}
+              />
+            }
             scene={(props) => (
               <ForestScene
                 {...props}

@@ -1,6 +1,7 @@
 "use client";
 
-import { Crown, MousePointerClick, Play } from "lucide-react";
+import { foundations } from "@/lib/games/first-steps";
+import { Building2, Warehouse, ListOrdered, Crown, MousePointerClick, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
@@ -54,6 +55,7 @@ type MissionPlayProps = {
 // "Check", in the sandbox's worker.
 export function MissionPlay({ mission, words, context }: MissionPlayProps) {
   const t = useTranslations("Game.city");
+  const intro = useTranslations("GameKit");
   const effects = useGameSettings((state) => state.effects);
   const prefersReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const { onWon } = context;
@@ -234,9 +236,7 @@ export function MissionPlay({ mission, words, context }: MissionPlayProps) {
       setClicks([]);
       setTested(undefined);
     }
-    setVerdict((current) =>
-      current.state === "wrong" || current.state === "stopped" ? { state: "idle" } : current,
-    );
+    setVerdict((current) => (current.state === "checking" ? current : { state: "idle" }));
   };
 
   const clickTarget = (index: number) => {
@@ -263,11 +263,66 @@ export function MissionPlay({ mission, words, context }: MissionPlayProps) {
 
     return { starter: mission.starter[part], solution: mission.solution[part] };
   };
+  const plan = mission.id === "city-foundations" ? foundations(html) : undefined;
+  const part = plan?.missing;
+  const ready = !part && !plan?.repair;
+  const label = part === "main" ? "main" : part === "footer" ? "footer" : "order";
   const isBusy = verdict.state === "checking" || isRunning;
 
   return (
     <MissionFrame
       game="city"
+      moves={
+        mission.id === "city-foundations"
+          ? {
+              title: !plan ? intro("manual") : ready ? intro("ready") : intro(label),
+              explanation: !plan
+                ? words.goal
+                : intro(part === "main" ? "body" : part === "footer" ? "bottom" : "reorder"),
+              done: plan
+                ? ready
+                  ? 2
+                  : plan.tags.length === 1
+                    ? 0
+                    : 1
+                : met.filter(Boolean).length === 3
+                  ? 2
+                  : 0,
+              total: 2,
+              recommended: 0,
+              preview: plan ? (
+                <div className="flex shrink-0 flex-col items-center gap-1 rounded-sm border bg-background p-2 font-mono text-xs">
+                  {["header", "main", "footer"].map((tag) => (
+                    <span
+                      key={tag}
+                      className={
+                        plan.tags.includes(tag)
+                          ? "font-semibold text-success"
+                          : "text-muted-foreground"
+                      }
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              ) : undefined,
+              choices:
+                plan && !ready
+                  ? [
+                      {
+                        label: intro(label),
+                        detail: part ? `<${part}></${part}>` : undefined,
+                        icon:
+                          part === "main" ? Building2 : part === "footer" ? Warehouse : ListOrdered,
+                        act: () => {
+                          change("html", plan.insert(part ?? ""));
+                        },
+                      },
+                    ]
+                  : [],
+            }
+          : undefined
+      }
       words={words}
       isBoss={isBoss}
       context={context}

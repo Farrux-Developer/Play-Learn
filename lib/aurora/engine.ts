@@ -1,5 +1,5 @@
 // Only these custom properties reach the scene. Never evaluate a submitted stylesheet.
-export const initial = { power: 0.25, light: "#ffba65", range: 220, ship: 0, fog: 0 };
+const initial = { power: 0.25, light: "#ffba65", range: 220, ship: 0, fog: 0 };
 export type Scene = typeof initial;
 type Field = keyof Scene;
 export const jobs = ["spark", "color", "route", "wiring", "mist", "storm", "rescue"] as const;
@@ -40,7 +40,7 @@ export const contracts: Record<Job, Contract> = {
   },
 };
 export const keyFor = (field: Field) => "--" + field;
-export function formatValue(field: Field, value: string | number) {
+function formatValue(field: Field, value: string | number) {
   return String(value) + (field === "range" || field === "ship" ? "px" : "");
 }
 

@@ -59,7 +59,7 @@ export function HintLadder({ hints, open, onOpen }: HintLadderProps) {
         </ol>
       )}
       {open <= last && (
-        <Button type="button" variant="outline" size="touch" onClick={reveal}>
+        <Button data-hint-trigger type="button" variant="outline" size="touch" onClick={reveal}>
           <Lightbulb aria-hidden="true" />
           {label}
         </Button>
