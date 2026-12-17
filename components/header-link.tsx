@@ -22,7 +22,12 @@ function CurrentAwareLink({ href, children }: HeaderLinkProps) {
     (href !== "/" && (pathname.startsWith(`${href}/`) || pathname.startsWith("/game/")));
 
   return (
-    <Link href={href} aria-current={isCurrent ? "page" : undefined} className={className}>
+    <Link
+      prefetch={false}
+      href={href}
+      aria-current={isCurrent ? "page" : undefined}
+      className={className}
+    >
       {children}
     </Link>
   );
@@ -44,7 +49,7 @@ export function HeaderLink(props: HeaderLinkProps) {
   return isInBrowser ? (
     <CurrentAwareLink {...props} />
   ) : (
-    <Link href={props.href} className={className}>
+    <Link prefetch={false} href={props.href} className={className}>
       {props.children}
     </Link>
   );

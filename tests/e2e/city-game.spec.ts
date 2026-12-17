@@ -185,3 +185,20 @@ test.describe("without JavaScript", () => {
     await expect(page.getByRole("heading", { level: 3, name: "Хаос-Тролль" })).toBeVisible();
   });
 });
+
+test("practice offers help, solo hides it and skipping keeps solo without awarding progress", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "ru", 1);
+  await expect(page.getByText(ru.GameKit.practice)).toBeVisible();
+  await check(page, "ru");
+  await expect(page.getByTestId("coach")).toBeVisible({ timeout: 20000 });
+  const solo = page.getByRole("checkbox", { name: ru.GameKit.solo });
+  await solo.check();
+  await expect(page.getByTestId("coach")).toHaveCount(0);
+  await page.getByRole("button", { name: ru.GameKit.skipStage, exact: true }).click();
+  await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", cityMissions[1].id);
+  await expect(solo).toBeChecked();
+  await expect(page.getByTestId("mission-hud")).toContainText("Пройдено 0 из");
+});

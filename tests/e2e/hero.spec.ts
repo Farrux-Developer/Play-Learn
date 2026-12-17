@@ -83,9 +83,15 @@ test.describe("the opening of the four worlds", () => {
     page,
   }) => {
     const panorama = page.locator(".hero-bg");
-    await expect(panorama).toHaveAttribute("fetchpriority", "high");
+    const preload = page.locator('link[rel="preload"][as="image"][imagesrcset*="hero-panorama"]');
+    await expect(preload).toHaveAttribute(
+      "imagesrcset",
+      await panorama.evaluate((image: HTMLImageElement) => image.srcset),
+    );
     await expect
-      .poll(() => panorama.evaluate((image: HTMLImageElement) => image.complete))
+      .poll(() =>
+        panorama.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+      )
       .toBe(true);
 
     // The map of the four worlds stands behind a page that belongs to none; a world's page shows

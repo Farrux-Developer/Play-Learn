@@ -925,13 +925,18 @@ html[data-cursor="on"] .cursor-ring {
 /* The preloader of the home page (components/preloader.tsx, lib/preloader.ts). */
 .preloader {
   position: fixed;
-  inset: 0;
+  inset: auto auto 1rem 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  transform-origin: bottom left;
+  transform: scale(0.65);
   z-index: 90;
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.75rem;
+  gap: 1rem;
   background: var(--background);
   pointer-events: none;
 }

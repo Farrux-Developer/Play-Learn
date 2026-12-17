@@ -1268,6 +1268,10 @@
     "label": "Hint {number, number}"
   },
   "GameKit": {
+    "solo": "No hints",
+    "practice": "Practice round. Change one thing and check the result. Mistakes cost no progress.",
+    "skipStage": "Skip",
+    "coach": "Hint after checking",
     "mentor": "Mentor",
     "success": "How to tell it worked: {success}",
     "checklist": "Done when",

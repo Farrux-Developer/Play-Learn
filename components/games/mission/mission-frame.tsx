@@ -15,7 +15,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { useGuideNews } from "@/hooks/use-guide-news";
 import { useStickyTop } from "@/hooks/use-sticky-top";
 import { Link } from "@/i18n/navigation";
+import { automaticHints } from "@/lib/games/coaching";
 import { cn } from "@/lib/utils";
+
+const noHints: readonly string[] = [];
 
 // What the last check said: nothing yet, still running, not there yet, won, or stopped by an error
 // that `message` explains.
@@ -73,10 +76,12 @@ export function MissionFrame({
   const t = useGameWords(game);
   const tKit = useTranslations("GameKit");
   const [hintsOpen, setHintsOpen] = useState(0);
-  const { next, onPick, onStartOver } = context;
+  const [attempts, setAttempts] = useState(0);
+  const { solo, index, next, onPick, onStartOver } = context;
+  const suggested = automaticHints(index, attempts, words.hints.length);
   const column = useRef<HTMLDivElement>(null);
   useStickyTop(column);
-  useGuideNews(words.hints, verdict.state, isBoss);
+  useGuideNews(solo ? noHints : words.hints, verdict.state, isBoss);
   const missing = words.checks.at(Math.max(0, met.indexOf(false)));
   const said =
     verdict.state === "wrong" && problems.length === 0 && missing !== undefined
@@ -99,6 +104,9 @@ export function MissionFrame({
           "order-4 flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-3",
         )}
       >
+        {!solo && index === 0 && attempts === 0 && (
+          <p className="rounded-tile bg-muted p-3 text-sm">{tKit("practice")}</p>
+        )}
         {/* What takes the focus here stops short of the bar that "Check" stands in. */}
         <div className="flex min-w-0 flex-col gap-4 lg:**:scroll-mb-28">{children}</div>
         <div
@@ -169,7 +177,10 @@ export function MissionFrame({
               size="touch"
               variant={verdict.state === "won" ? "outline" : "default"}
               disabled={isBusy || verdict.state === "checking"}
-              onClick={onCheck}
+              onClick={() => {
+                setAttempts((value) => value + 1);
+                onCheck();
+              }}
             >
               {verdict.state === "checking" ? t("checking") : t("check")}
             </Button>
@@ -187,13 +198,40 @@ export function MissionFrame({
             </Button>
           </div>
         </div>
-        <HintLadder
-          hints={words.hints}
-          open={hintsOpen}
-          onOpen={() => {
-            setHintsOpen((open) => open + 1);
-          }}
-        />
+        {!solo &&
+          (verdict.state === "wrong" || verdict.state === "stopped") &&
+          suggested > hintsOpen && (
+            <div
+              role="status"
+              data-testid="coach"
+              className="rounded-tile border bg-muted p-4 text-sm"
+            >
+              <p className="mb-2 font-semibold">{tKit("coach")}</p>
+              <RichLine text={words.hints[suggested - 1]} />
+            </div>
+          )}
+        {next !== undefined && verdict.state !== "won" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="touch"
+            disabled={isBusy || verdict.state === "checking"}
+            onClick={() => {
+              onPick(next);
+            }}
+          >
+            {tKit("skipStage")}
+          </Button>
+        )}
+        {!solo && (
+          <HintLadder
+            hints={words.hints}
+            open={hintsOpen}
+            onOpen={() => {
+              setHintsOpen((open) => open + 1);
+            }}
+          />
+        )}
         <Checklist
           checks={words.checks}
           // A check that does not hold is called out once the learner has asked, not while they work.

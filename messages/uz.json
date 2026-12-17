@@ -1268,6 +1268,10 @@
     "label": "{number}-maslahat"
   },
   "GameKit": {
+    "solo": "Maslahatsiz",
+    "practice": "Mashq bosqichi. Bitta narsani o‘zgartir va natijani tekshir. Xato qilsang, yutuqlaring saqlanadi.",
+    "skipStage": "O‘tkazib yuborish",
+    "coach": "Tekshiruvdan keyingi maslahat",
     "mentor": "Ustoz",
     "success": "Natijani qanday bilish mumkin: {success}",
     "checklist": "Nima chiqishi kerak",
