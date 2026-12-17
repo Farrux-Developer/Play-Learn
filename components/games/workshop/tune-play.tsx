@@ -1,5 +1,6 @@
 "use client";
 
+import { Earth, Moon, MoveUpRight, ArrowUpRight, ArrowUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { CodeHood } from "@/components/games/mission/code-hood";
@@ -63,6 +64,7 @@ export function TunePlay({
   context: MissionPlayContext;
 }) {
   const t = useTranslations("Game.workshop");
+  const intro = useTranslations("GameKit");
   const { knobValue } = useWorkshopWords();
   const key = workshopDraftKey(mission.id);
   const saved = useDraftStore((state) => state.drafts[key]);
@@ -101,8 +103,56 @@ export function TunePlay({
   }, [mission, settings, rules]);
   const hood = hoodOfTune(mission, settings);
 
+  const setKnob = (name: string, value: number) => {
+    saveDraft(key, JSON.stringify({ ...settings, [name]: value }));
+    forget();
+  };
+  const earth = settings.gravity === 9.8;
+  const reached = met.length > 0 && met.every(Boolean);
   return (
     <MissionFrame
+      moves={
+        mission.id === "workshop-gravity"
+          ? {
+              title: intro(reached ? "ready" : earth ? "jump" : "gravity"),
+              explanation: intro(earth ? "jumpInfo" : "gravityInfo"),
+              done: reached ? 2 : earth ? 1 : 0,
+              total: 2,
+              recommended: 1,
+              choices: reached
+                ? []
+                : !earth
+                  ? [
+                      {
+                        icon: Moon,
+                        label: intro("moon"),
+                        detail: knobValue("gravity", 1.6),
+                        selected: settings.gravity === 1.6,
+                        act: () => {
+                          setKnob("gravity", 1.6);
+                        },
+                      },
+                      {
+                        icon: Earth,
+                        label: intro("earth"),
+                        detail: knobValue("gravity", 9.8),
+                        act: () => {
+                          setKnob("gravity", 9.8);
+                        },
+                      },
+                    ]
+                  : [6, 7, 9].map((v, i) => ({
+                      icon: [ArrowUpRight, MoveUpRight, ArrowUp][i],
+                      label: intro(i === 0 ? "low" : i === 1 ? "middle" : "high"),
+                      detail: knobValue("jump", v),
+                      selected: settings.jump === v,
+                      act: () => {
+                        setKnob("jump", v);
+                      },
+                    })),
+            }
+          : undefined
+      }
       game="workshop"
       words={words}
       isBoss={false}
@@ -142,8 +192,7 @@ export function TunePlay({
               max={values.length - 1}
               step={1}
               onChange={(index) => {
-                saveDraft(key, JSON.stringify({ ...settings, [knob]: values[index] ?? value }));
-                forget();
+                setKnob(knob, values[index] ?? value);
               }}
             />
           );

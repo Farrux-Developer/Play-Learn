@@ -1,18 +1,12 @@
 import { Onest, Unbounded } from "next/font/google";
 
-// Onest sets the text and the interface, with its whole weight axis; a third of the pages are in
-// Russian, so it preloads its Cyrillic glyphs too. `display: "swap"` is next/font's default,
-// written out to record the choice: text shows at once in a fallback font while the web font loads.
-const onest = Onest({ subsets: ["latin", "cyrillic"], variable: "--font-onest", display: "swap" });
-// Unbounded, wide and playful, sets the headings, from its variable weight axis. The `latin`
-// files of both fonts hold the Uzbek signs ʻ (U+02BB) and ʼ (U+02BC), and their `cyrillic` files
-// the Russian alphabet; those two are preloaded. The rest of each font (`latin-ext`, 85 KB for
-// Onest alone, and `cyrillic-ext`, where the Cyrillic Uzbek U+049B, U+0493 and U+04B3 live) is
-// declared but fetched only by a page that writes one of its letters, which the site's Latin
-// Uzbek never does. Should a file fail, the system's face ends both stacks in app/globals.css.
-// tests/e2e/home.spec.ts checks the signs on the page.
+// All three languages use Latin glyphs. Preload those subsets only. The unicode ranges
+// emitted by next/font bring in Cyrillic on Russian pages and in multilingual lessons.
+// Onest sets the interface and Unbounded the headings. Their Latin subsets include the
+// Uzbek signs ʻ and ʼ, checked in tests/e2e/home.spec.ts.
+const onest = Onest({ subsets: ["latin"], variable: "--font-onest", display: "swap" });
 const unbounded = Unbounded({
-  subsets: ["latin", "cyrillic"],
+  subsets: ["latin"],
   variable: "--font-unbounded",
   display: "swap",
 });

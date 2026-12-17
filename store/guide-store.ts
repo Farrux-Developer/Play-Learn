@@ -5,7 +5,15 @@ import { create } from "zustand";
 export type GuideNews =
   "won" | "boss" | "wrong" | "seed" | "allSeeds" | "konami" | "knocks" | "tour";
 
+type MissionHelp = {
+  prompt: string | undefined;
+  reveal: () => void;
+  openHint?: (() => void) | undefined;
+  move?: (() => void) | undefined;
+};
 type GuideState = {
+  help: MissionHelp | null;
+  setHelp: (help: MissionHelp | null) => void;
   // The last thing that happened; `count` tells two of a kind apart.
   news: { kind: GuideNews; count: number } | null;
   // The hints of the mission on the page, in order; empty where there is none.
@@ -16,6 +24,10 @@ type GuideState = {
 
 export const useGuideStore = create<GuideState>()((set) => ({
   news: null,
+  help: null,
+  setHelp: (help) => {
+    set({ help });
+  },
   hints: [],
   tell: (kind) => {
     set((state) => ({ news: { kind, count: (state.news?.count ?? 0) + 1 } }));

@@ -248,7 +248,7 @@ export function StageView({
           <div
             role="group"
             aria-label={t("play.controls")}
-            className="flex justify-center gap-3 select-none lg:hidden"
+            className="flex justify-center gap-2 select-none lg:hidden lg:pointer-coarse:flex"
           >
             {touchKeys.map(([key, Icon]) => (
               <Button
@@ -257,12 +257,16 @@ export function StageView({
                 variant="secondary"
                 size="touch"
                 aria-label={t(`play.${key}`)}
-                className="h-14 min-w-20 touch-none"
+                className="h-14 min-w-0 flex-1 touch-none"
                 onPointerDown={(event) => {
+                  event.preventDefault();
                   event.currentTarget.setPointerCapture(event.pointerId);
                   stage.press(key, true);
                 }}
                 onPointerUp={() => {
+                  stage.press(key, false);
+                }}
+                onLostPointerCapture={() => {
                   stage.press(key, false);
                 }}
                 onPointerCancel={() => {

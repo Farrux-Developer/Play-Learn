@@ -2,6 +2,7 @@
 // the machines, and where each parcel is at a moment of the shift. Pure, without React or Three.js:
 // the still picture and the 3D scene draw the same numbers, and Node tests them.
 
+import { returnHeight, droppedHeight } from "@/lib/games/motion";
 import type { SqlMission } from "@/content/warehouse-schema";
 import {
   type Belt,
@@ -194,12 +195,12 @@ export function parcelsAt(
       if (LOST.has(timeline.cause[index] ?? 0)) {
         // Off the belt and onto the paving.
         parcel.x = spot[0] - 0.5;
-        parcel.y = Math.max(0.14, BELT_Y + 0.3 - share * 0.8);
+        parcel.y = droppedHeight(share, BELT_Y + 0.3);
         parcel.z = spot[1] + 0.35 + share * 0.45 + (index % 5) * 0.12;
         parcel.scale = 1 - share ** 4;
       } else {
         parcel.x = spot[0] + (dock[0] - spot[0]) * share;
-        parcel.y = 0.9 + Math.sin(share * Math.PI) * 1.5;
+        parcel.y = returnHeight(share);
         parcel.z = spot[1] + (dock[1] - spot[1]) * share;
         parcel.scale = 0.72;
       }

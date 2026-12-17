@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Keys, Rules, WorkshopLevel } from "@/content/workshop-schema";
 import { type Options, type Run, play, reachedGoal } from "@/lib/games/workshop/engine";
+import { jumpLatch } from "@/lib/games/motion";
 import { STEP } from "@/lib/games/workshop/loop";
 import { type Show, lengthOfShow, newStageClock } from "@/lib/games/workshop/view";
 
@@ -47,6 +48,21 @@ export function useStage(
 ) {
   const clock = useRef(newStageClock());
   const keys = useRef<Keys>(noKeys);
+  const [jump] = useState(jumpLatch);
+  const release = () => {
+    keys.current = noKeys;
+    jump.clear();
+  };
+  useEffect(() => {
+    const reset = () => {
+      keys.current = noKeys;
+      jump.clear();
+    };
+    window.addEventListener("blur", reset);
+    return () => {
+      window.removeEventListener("blur", reset);
+    };
+  }, [jump]);
   const [isPaused, setPaused] = useState(false);
   const [isPlaying, setPlaying] = useState(false);
   // A run of the person's begins again when this grows.
@@ -60,6 +76,10 @@ export function useStage(
     clock.current.hold = hold;
   });
 
+  // Rewind the ghost after a settings change, but preserve the playhead on pause.
+  useEffect(() => {
+    clock.current.t = 0;
+  }, [show]);
   // The show: from its first moment, and again after a rest at its last.
   useEffect(() => {
     if (isPlaying) return;
@@ -70,6 +90,7 @@ export function useStage(
       return;
     }
     if (isPaused) return;
+
     let last = performance.now();
     let frame = requestAnimationFrame(function step(now) {
       const next = clock.current.t + (Math.min(120, now - last) / 1000) * show.speed;
@@ -95,7 +116,7 @@ export function useStage(
         keys: ({ x }) => {
           isAtGoal = level.exit === undefined && x >= level.goal.left && x <= level.goal.right;
 
-          return { ...keys.current };
+          return { ...keys.current, jump: jump.sample(keys.current.jump) };
         },
         // Only a stop at the goal ends a run: a person may stand and think.
         idle: () => isAtGoal && !keys.current.left && !keys.current.right && !keys.current.jump,
@@ -113,7 +134,9 @@ export function useStage(
     const stage = clock.current;
     stage.live = { state, t: 0, before, share: 1 };
     let frame = requestAnimationFrame(function step(now) {
-      saved += Math.min(0.25, (now - last) / 1000);
+      // Do not let switching browser tabs use up a jump or move the character.
+      if (document.hidden || now - last > 500) last = now;
+      saved += Math.max(0, Math.min(0.25, (now - last) / 1000));
       last = now;
       while (saved >= STEP) {
         saved -= STEP;
@@ -144,14 +167,15 @@ export function useStage(
       clearTimeout(again);
       stage.live = null;
     };
-  }, [isPlaying, playable, round]);
+  }, [isPlaying, playable, round, jump]);
 
   const restart = () => {
-    keys.current = noKeys;
+    release();
     setEnding(undefined);
     setRound((value) => value + 1);
   };
   const press = (key: keyof Keys, isDown: boolean) => {
+    if (key === "jump" && isDown && !keys.current.jump) jump.press();
     keys.current = { ...keys.current, [key]: isDown };
   };
 
@@ -164,7 +188,7 @@ export function useStage(
       setPaused((value) => !value);
     },
     start: () => {
-      keys.current = noKeys;
+      release();
       setEnding(undefined);
       setPlaying(true);
     },
@@ -173,9 +197,7 @@ export function useStage(
     },
     restart,
     press,
-    release: () => {
-      keys.current = noKeys;
-    },
+    release,
     keyOf: (code: string): keyof Keys | undefined => keyOf[code],
   };
 }
