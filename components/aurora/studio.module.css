@@ -513,6 +513,7 @@
     padding: 6px 1px;
     overflow-wrap: anywhere;
   }
+  .tabs svg,
   .tabs b {
     display: none;
   }

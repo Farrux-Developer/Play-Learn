@@ -76,12 +76,15 @@ export default async function PlayPage() {
           <Link
             href={auroraPath}
             prefetch={false}
-            className="group rounded-3xl flex items-center gap-4 border border-teal-300/30 bg-[#12344b] p-5 text-white hover:border-teal-200"
+            className={cn(
+              cardVariants({ surface: "hud", interactive: true }),
+              "group flex items-center gap-4 dir-web",
+            )}
           >
-            <RadioTower aria-hidden className="size-10 shrink-0 text-teal-200" />
+            <RadioTower aria-hidden className="size-10 shrink-0 text-dir-ink" />
             <span className="flex flex-1 flex-col gap-1">
               <strong className="font-heading">{studio("title")}</strong>
-              <span className="text-sm text-teal-50">{studio("lead")}</span>
+              <span className="text-sm text-muted-foreground">{studio("lead")}</span>
             </span>
             <ArrowUpRight
               aria-hidden
