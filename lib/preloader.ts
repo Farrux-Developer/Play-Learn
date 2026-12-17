@@ -6,8 +6,8 @@
 export const PRELOADER_KEY = "play-learn:welcomed";
 // The welcome returns after this long away.
 const PRELOADER_REST_MS = 6 * 60 * 60 * 1000;
-const SHOWN_AT_LEAST_MS = 700;
-const SHOWN_AT_MOST_MS = 3000;
+const SHOWN_AT_LEAST_MS = 250;
+const SHOWN_AT_MOST_MS = 1500;
 const FADE_MS = 320;
 
 export const preloaderScript = `(function () {

@@ -12,8 +12,6 @@ import { trackPath } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
 
 // The panorama is the first thing a visitor sees: the browser fetches it at once, first.
-const eager = "eager";
-const high = "high";
 const blurred = "blur";
 const lazy = "lazy";
 
@@ -74,8 +72,7 @@ export async function HomeHero() {
           src={panorama.image}
           alt=""
           fill
-          loading={eager}
-          fetchPriority={high}
+          preload
           placeholder={blurred}
           sizes="100vw"
           className="hero-bg object-cover"
@@ -134,6 +131,7 @@ export async function HomeHero() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/play"
+              prefetch={false}
               className={cn(
                 buttonVariants({ size: "touch" }),
                 "hero-cta h-14 gap-2.5 px-8 text-base",
