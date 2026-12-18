@@ -1,6 +1,9 @@
 "use client";
 
 import { Bug } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Gamepad2, BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode, useEffect, useState } from "react";
 import { cardVariants } from "@/components/card";
@@ -20,6 +23,11 @@ import { cn } from "@/lib/utils";
 import { useDraftStore } from "@/store/draft-store";
 import { useGameSettings } from "@/store/game-settings-store";
 import type { MissionStore } from "@/store/mission-store";
+
+const IslandRace = dynamic(() => import("@/components/games/race/island-race"), {
+  ssr: false,
+  loading: () => <Skeleton className="h-[55svh] rounded-tile" />,
+});
 
 type MissionItem = {
   readonly id: string;
@@ -70,6 +78,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   const done = store((state) => state.done);
   const finish = store((state) => state.finish);
   const [requested] = useState(requestedMission);
+  const [race, setRace] = useState(requested === null);
   const [chosen, setChosen] = useState<number>();
   // A new round mounts the mission afresh, after "Start over".
   const [round, setRound] = useState(0);
@@ -108,6 +117,14 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   };
   // Until what is saved has been read, the page stands as it arrived: at the first mission.
   const shown = missions[index ?? 0];
+  const study = () => {
+    setRace(false);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + "?stage=" + String((index ?? 0) + 1),
+    );
+  };
   const guided = !solo && (index ?? 0) === 0;
   const won = missions.filter(({ id }) => Object.hasOwn(done, id)).length;
 
@@ -117,98 +134,131 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
       data-testid={`${game}-game`}
       data-mission={index === undefined ? undefined : shown.id}
     >
-      <div
-        data-testid="mission-hud"
-        className={cn(
-          cardVariants({ padding: "none" }),
-          "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
-        )}
-      >
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={solo}
-            onChange={(event) => {
-              setSolo(event.target.checked);
+      {index !== undefined && (
+        <div className="flex gap-2">
+          <Button
+            size="touch"
+            variant={race ? "default" : "outline"}
+            aria-pressed={race}
+            onClick={() => {
+              setRace(true);
+              window.history.replaceState(null, "", window.location.pathname);
             }}
-            className="size-5 accent-current"
-          />
-          {tKit("solo")}
-        </label>
-        <button
-          type="button"
-          aria-expanded={showMap}
-          className="ml-auto min-h-11 text-sm font-medium underline underline-offset-4 lg:hidden"
-          onClick={() => {
-            setShowMap(!showMap);
-          }}
-        >
-          {tKit("tilesDone", { done: won, total: missions.length })}
-        </button>
-        <TileRow
-          className={showMap ? undefined : "hidden lg:block"}
-          island={island}
-          missions={missions}
-          records={done}
-          boss={boss}
-          current={shown.id}
-          onPick={goTo}
-          label={t("hudLabel")}
-        />
-        <p className="ml-auto hidden text-sm text-muted-foreground tabular-nums lg:block">
-          {tKit("tilesDone", { done: won, total: missions.length })}
-        </p>
-      </div>
-      {/* What the page arrives with stays: the text is drawn once, and nothing moves when the mission
+          >
+            <Gamepad2 aria-hidden />
+            {tKit("raceTab")}
+          </Button>
+          <Button
+            size="touch"
+            variant={!race ? "default" : "outline"}
+            aria-pressed={!race}
+            onClick={study}
+          >
+            <BookOpen aria-hidden />
+            {tKit("lessonsTab")}
+          </Button>
+        </div>
+      )}
+      {index !== undefined && race ? (
+        <IslandRace island={island} study={study} />
+      ) : (
+        <>
+          <div
+            data-testid="mission-hud"
+            className={cn(
+              cardVariants({ padding: "none" }),
+              "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
+            )}
+          >
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={solo}
+                onChange={(event) => {
+                  setSolo(event.target.checked);
+                }}
+                className="size-5 accent-current"
+              />
+              {tKit("solo")}
+            </label>
+            <button
+              type="button"
+              aria-expanded={showMap}
+              className="ml-auto min-h-11 text-sm font-medium underline underline-offset-4 lg:hidden"
+              onClick={() => {
+                setShowMap(!showMap);
+              }}
+            >
+              {tKit("tilesDone", { done: won, total: missions.length })}
+            </button>
+            <TileRow
+              className={showMap ? undefined : "hidden lg:block"}
+              island={island}
+              missions={missions}
+              records={done}
+              boss={boss}
+              current={shown.id}
+              onPick={goTo}
+              label={t("hudLabel")}
+            />
+            <p className="ml-auto hidden text-sm text-muted-foreground tabular-nums lg:block">
+              {tKit("tilesDone", { done: won, total: missions.length })}
+            </p>
+          </div>
+          {/* What the page arrives with stays: the text is drawn once, and nothing moves when the mission
           takes the skeleton's place. */}
-      <div
-        aria-busy={index === undefined}
-        className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_auto_1fr]"
-      >
-        <MissionSteps
-          steps={guided ? { act: tKit(`${game}Act`), watch: tKit(`${game}Watch`) } : shown.steps}
-          className={cn(
-            "order-2 lg:order-none lg:col-span-2 lg:row-start-1",
-            guided && "max-lg:sr-only",
-          )}
-        />
-        <section
-          aria-labelledby="mission-title"
-          className={cn(
-            cardVariants({ padding: "compact" }),
-            "order-1 lg:col-start-2 lg:row-start-2",
-          )}
-        >
-          <MissionBriefing
-            words={guided ? { ...shown.words, goal: tKit(`${game}Goal`) } : shown.words}
-            label={shown.label}
-            badge={shown.isBug ? { text: t("bug"), icon: Bug } : undefined}
-          />
-        </section>
-        {index === undefined ? (
-          <Skeleton
-            aria-hidden="true"
-            className="order-3 mx-auto aspect-[16/10] w-full max-w-[calc(160svh-8.8rem)] rounded-tile lg:col-start-1 lg:row-span-2 lg:row-start-2"
-          />
-        ) : (
-          <Fragment key={`${shown.id}-${String(round)}`}>
-            {children({
-              solo,
-              index,
-              next: index + 1 < missions.length ? index + 1 : undefined,
-              onPick: goTo,
-              onWon: (excerpt) => {
-                finish(shown.id, excerpt);
-              },
-              onStartOver: (drafts) => {
-                const { clearDraft } = useDraftStore.getState();
-                for (const key of drafts) clearDraft(key);
-                setRound((value) => value + 1);
-              },
-            })}
-          </Fragment>
-        )}
-      </div>
+          <div
+            aria-busy={index === undefined}
+            className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_auto_1fr]"
+          >
+            <MissionSteps
+              steps={
+                guided ? { act: tKit(`${game}Act`), watch: tKit(`${game}Watch`) } : shown.steps
+              }
+              className={cn(
+                "order-2 lg:order-none lg:col-span-2 lg:row-start-1",
+                guided && "max-lg:sr-only",
+              )}
+            />
+            <section
+              aria-labelledby="mission-title"
+              className={cn(
+                cardVariants({ padding: "compact" }),
+                "order-1 lg:col-start-2 lg:row-start-2",
+              )}
+            >
+              <MissionBriefing
+                words={guided ? { ...shown.words, goal: tKit(`${game}Goal`) } : shown.words}
+                label={shown.label}
+                badge={shown.isBug ? { text: t("bug"), icon: Bug } : undefined}
+              />
+            </section>
+            {index === undefined ? (
+              <Skeleton
+                aria-hidden="true"
+                className="order-3 mx-auto aspect-[16/10] w-full max-w-[calc(160svh-8.8rem)] rounded-tile lg:col-start-1 lg:row-span-2 lg:row-start-2"
+              />
+            ) : (
+              <Fragment key={`${shown.id}-${String(round)}`}>
+                {children({
+                  solo,
+                  index,
+                  next: index + 1 < missions.length ? index + 1 : undefined,
+                  onPick: goTo,
+                  onWon: (excerpt) => {
+                    finish(shown.id, excerpt);
+                  },
+                  onStartOver: (drafts) => {
+                    const { clearDraft } = useDraftStore.getState();
+                    for (const key of drafts) clearDraft(key);
+                    setRound((value) => value + 1);
+                  },
+                })}
+              </Fragment>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }

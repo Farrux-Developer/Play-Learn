@@ -1,5 +1,6 @@
 "use client";
 
+import { useSelection } from "@/components/home/hero-selection";
 import { ArrowRight, BookOpen, Hand, Play, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -70,7 +71,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
   const showScene = canRender && outcome !== "failed";
   const isSceneVisible = showScene && outcome === "ready";
 
-  const [chosen, setChosen] = useState<LandmarkId | null>(null);
+  const { chosen, pick: setChosen } = useSelection();
   const [hovered, setHovered] = useState<LandmarkId | null>(null);
   const carouselRef = useRef<Carousel>(restCarousel());
   const inputRef = useRef<CarouselInput>({ chosen: null, isHeld: false, isSlowed: false });
@@ -80,16 +81,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
 
   useEffect(() => {
     inputRef.current.chosen = chosen;
-    const section = stageRef.current?.closest("section");
-    if (!section) return;
-    if (world) {
-      section.dataset.chosen = world.id;
-      section.dataset.realm = world.realm;
-    } else {
-      delete section.dataset.chosen;
-      delete section.dataset.realm;
-    }
-  }, [chosen, world]);
+  }, [chosen]);
 
   useEffect(() => {
     inputRef.current.isSlowed = hovered !== null;
@@ -105,7 +97,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
     return () => {
       window.removeEventListener("keydown", close);
     };
-  }, [chosen]);
+  }, [chosen, setChosen]);
 
   const handleReady = useCallback(() => {
     setOutcome("ready");
@@ -113,10 +105,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
   const handleFail = useCallback(() => {
     setOutcome("failed");
   }, []);
-  const pick = useCallback((id: LandmarkId) => {
-    setChosen((current) => (current === id ? current : id));
-  }, []);
-
+  const pick = setChosen;
   return (
     <div className="flex w-full flex-col items-center gap-4">
       <div className="relative w-full max-w-2xl">
@@ -136,10 +125,11 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
           onPointerMove={(event) => {
             const drag = dragRef.current;
             const stage = stageRef.current;
-            if (!drag || !stage || chosen !== null) return;
+            if (!drag || !stage) return;
             if (!wasDraggedRef.current && Math.abs(event.clientX - drag.startX) < DRAG_START)
               return;
             wasDraggedRef.current = true;
+            if (chosen !== null) return;
             inputRef.current.isHeld = true;
             const now = performance.now();
             dragCarousel(
@@ -151,7 +141,25 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
             drag.x = event.clientX;
             drag.time = now;
           }}
-          onPointerUp={() => {
+          onPointerCancel={() => {
+            dragRef.current = null;
+            inputRef.current.isHeld = false;
+          }}
+          onPointerUp={(event) => {
+            const drag = dragRef.current;
+            const dx = drag ? event.clientX - drag.startX : 0;
+            if (chosen && Math.abs(dx) > 40) {
+              const i = worlds.findIndex((entry) => entry.id === chosen);
+              pick(worlds[(i + worlds.length - Math.sign(dx)) % worlds.length].id);
+            } else if (
+              !isSceneVisible &&
+              !wasDraggedRef.current &&
+              event.target instanceof HTMLElement
+            ) {
+              const orb = event.target.dataset.orb;
+              const selected = worlds.find((entry) => entry.id === orb);
+              if (selected) pick(selected.id);
+            }
             dragRef.current = null;
             inputRef.current.isHeld = false;
           }}
@@ -168,10 +176,16 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
               isSceneVisible && "opacity-0 motion-safe:transition-opacity motion-safe:duration-700",
             )}
           >
-            <span className="hero-orb top-[58%] left-1/2 dir-web" />
-            <span className="hero-orb top-[42%] left-[82%] dir-ai" />
-            <span className="hero-orb top-[30%] left-1/2 dir-backend" />
-            <span className="hero-orb top-[42%] left-[18%] dir-game-dev" />
+            <span data-orb="web" className="hero-orb top-[58%] left-1/2 cursor-pointer dir-web" />
+            <span data-orb="ai" className="hero-orb top-[42%] left-[82%] cursor-pointer dir-ai" />
+            <span
+              data-orb="backend"
+              className="hero-orb top-[30%] left-1/2 cursor-pointer dir-backend"
+            />
+            <span
+              data-orb="game-dev"
+              className="hero-orb top-[42%] left-[18%] cursor-pointer dir-game-dev"
+            />
           </div>
           {showScene && (
             <div

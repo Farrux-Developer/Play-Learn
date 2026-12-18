@@ -5,7 +5,7 @@ import { warehouseMissionIds } from "@/content/games/warehouse";
 import ru from "@/messages/ru.json" with { type: "json" };
 import { saveMissions } from "@/tests/e2e/helpers/progress";
 
-// The hall of the games (/play): its cards, the island they build, the keepsakes and the gear.
+// The hall of the games (/play): its cards, the island they build, and the gear.
 
 const hall = ru.Play.hall;
 const card = (page: Page, slug: string) => page.getByTestId(`game-${slug}`);
@@ -68,7 +68,7 @@ test("the 3D waits for the visitor, and comes without the physics", async ({ pag
   expect(await downloaded("rapier")).toBe(false);
 });
 
-test("a game begun and a game finished show in the island and the collection", async ({ page }) => {
+test("a game begun and a game finished show in the island", async ({ page }) => {
   await saveMissions(page, "city", cityMissionIds.slice(0, 1));
   await saveMissions(page, "forest", forestMissionIds.slice(0, 1));
   await saveMissions(page, "warehouse", warehouseMissionIds);
@@ -82,8 +82,6 @@ test("a game begun and a game finished show in the island and the collection", a
     "aria-valuenow",
     String(warehouseMissionIds.length),
   );
-  await expect(page.getByTestId("item-backend")).toHaveAttribute("data-found", "true");
-  await expect(page.getByTestId("item-ai")).toHaveAttribute("data-found", "false");
   await expect(page.getByText(/здание построено/)).toHaveCount(1);
   await expect(page.getByText(/заложен фундамент/)).toHaveCount(2);
 });
@@ -103,10 +101,11 @@ test("the gear keeps what was chosen, and changes the language in place", async 
   ).toBeChecked();
 });
 
-test("the hall leads to the worlds and to the engine's yard", async ({ page }) => {
+test("the hall keeps the shared island and omits the four extra sections", async ({ page }) => {
   await page.goto("/ru/play");
-
-  await expect(page.locator('a[href="/ru/play/web"]')).toBeVisible();
-  await page.getByRole("link", { name: hall.labLink }).click();
-  await expect(page).toHaveURL(/\/ru\/play\/lab$/);
+  await expect(page.locator("#shared-island")).toBeVisible();
+  await expect(
+    page.locator('#keepsakes, #leaders, a[href="/ru/play/web"], a[href="/ru/play/lab"]'),
+  ).toHaveCount(0);
+  await expect(page.getByText(hall.labTitle)).toHaveCount(0);
 });

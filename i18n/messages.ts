@@ -49,7 +49,7 @@ export const islandNamespaces = [
 ] as const satisfies readonly (keyof Messages)[];
 
 // The hall of the 3D games.
-export const hallNamespaces = ["Play", "Leaders"] as const satisfies readonly (keyof Messages)[];
+export const hallNamespaces = ["Play"] as const satisfies readonly (keyof Messages)[];
 
 // The 3D games' engine (components/play/game-shell.tsx). A game's page brings these in every
 // language, so that the language changes while the game runs.
