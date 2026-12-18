@@ -20,26 +20,14 @@ const town = lines(
 
 const street = (count: number) => lines('<main class="street">', ...houses(count), "</main>");
 
-// A ready-made palette makes the three regions distinct even before the CSS lessons.
-const foundationStyle = lines(
-  "#city { display: grid; justify-items: center; align-content: center; gap: 12px; }",
-  "header, main, footer { box-sizing: border-box; border-radius: 10px; color: #fff1a8; }",
-  "header { width: 170px; height: 72px; background: #ed8458; }",
-  "main { width: 300px; height: 103px; background: #489fe4; }",
-  "footer { width: 220px; height: 56px; background: #41baa0; }",
-);
-
 const ruins: PageMission[] = [
   {
     id: "city-foundations",
     world: "ruins",
     kind: "page",
     edits: ["html"],
-    starter: { html: lines("<header></header>"), css: foundationStyle },
-    solution: {
-      html: lines("<header></header>", "<main></main>", "<footer></footer>"),
-      css: foundationStyle,
-    },
+    starter: { html: lines("<header></header>"), css: "" },
+    solution: { html: lines("<header></header>", "<main></main>", "<footer></footer>"), css: "" },
     rules: [
       { kind: "count", selector: "> main", min: 1, max: 1 },
       { kind: "count", selector: "> footer", min: 1, max: 1 },
@@ -51,10 +39,7 @@ const ruins: PageMission[] = [
     world: "ruins",
     kind: "page",
     edits: ["html"],
-    starter: {
-      html: lines("<header>", "</header>", "<main>", "</main>", "<footer></footer>"),
-      css: "",
-    },
+    starter: { html: lines("<header></header>", "<main></main>", "<footer></footer>"), css: "" },
     solution: {
       html: lines(
         "<header>",

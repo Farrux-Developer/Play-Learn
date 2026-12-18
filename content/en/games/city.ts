@@ -5,7 +5,7 @@ const words: CityWords = {
     title: "Foundations",
     goal: "Put a `<main>` under the `<header>`, and a `<footer>` under it.",
     beats: [
-      "The orange building is the top of the page. Add two more blocks and watch the city grow.",
+      "The city is grey and empty: not one building is left. Here every HTML tag is a plot of land. From above you see its rectangle, and something grows on it.",
       "A page is built from top to bottom: `<header>` is the way into the city, `<main>` the centre where people live, `<footer>` the harbour at the island’s edge.",
       "A tag opens and closes: `<main></main>`. Whatever lies between the two is inside it.",
     ],

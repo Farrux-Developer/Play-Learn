@@ -5,21 +5,15 @@
 import type { Building } from "@/lib/games/city/model";
 
 // Unstyled: what a building is before CSS gives it a background.
-export const CONCRETE = "#b3aa9c";
-const ROAD = "#57504a";
-export const LIGHT_RED = "#d65a4a";
-export const LIGHT_GREEN = "#6da65c";
-export const LAMP_ON = "#ffd98f";
-export const LAMP_OFF = "#7a7268";
-export const WATER = "#86c5d2";
-export const TREE = "#86a356";
-// The ground that no element covers, its wooden frame, and the land of an element with others in it.
-export const PLOT = "#ecd9b6";
-export const FRAME = "#a9764a";
-export const LINE = "#dcc59c";
-export const LAND = "#dccaa6";
-// The dashes of a road.
-export const DASH = "#e9dcc0";
+export const CONCRETE = "#8d95a3";
+const ROAD = "#2b2f3a";
+export const LIGHT_RED = "#ef4444";
+export const LIGHT_GREEN = "#22c55e";
+export const LAMP_ON = "#fde68a";
+export const LAMP_OFF = "#4b5563";
+export const WATER = "#38bdf8";
+export const TREE = "#16a34a";
+export const FIREFLY = "#fef08a";
 export const EDGE = "#00000026";
 
 // A #rrggbb colour made darker (below 1) or lighter.

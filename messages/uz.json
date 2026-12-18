@@ -496,7 +496,12 @@
           "act": "Boʻlaklarni bosing: har bir qator koʻchani mustahkamlaydi. Qayerga qoʻyishni `.street` yoki `.house` ni bosib tanlang.",
           "watch": "Troll har 20 soniyada yana zarba beradi. Oʻylab olish kerakmi? Shahar ostida hujumlarni toʻxtating."
         }
-      }
+      },
+      "missionChip": "{number}-missiya: {title}",
+      "chipDone": "bajarildi",
+      "progress": "{total} missiyadan {done} tasi bajarildi",
+      "progressLabel": "Bajarilgan missiyalar",
+      "guided": "Bosqichma-bosqich yordam"
     },
     "forest": {
       "worlds": {

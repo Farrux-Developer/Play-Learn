@@ -361,10 +361,12 @@ export function MissionPlay({ mission, words, context }: MissionPlayProps) {
               </pre>
             </details>
           ))}
-          <CodeHood
-            isAround
-            code={hoodOfCity(mission.kind === "page" ? { html, css } : { ...mission.page, code })}
-          />
+          {!context.solo && (
+            <CodeHood
+              isAround
+              code={hoodOfCity(mission.kind === "page" ? { html, css } : { ...mission.page, code })}
+            />
+          )}
         </>
       }
       drafts={editedParts(mission).map((part) => cityDraftKey(mission.id, part))}
@@ -473,7 +475,7 @@ export function MissionPlay({ mission, words, context }: MissionPlayProps) {
           onRun={() => {
             void checkRef.current();
           }}
-          task={taskOf(part)}
+          task={context.solo ? undefined : taskOf(part)}
         />
       ))}
     </MissionFrame>

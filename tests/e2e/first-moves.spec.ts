@@ -5,6 +5,7 @@ test.use({ hasTouch: true, reducedMotion: "reduce", viewport: { width: 390, heig
 
 async function start(page: Page, game: string) {
   await page.goto(`/uz/game/${game}?stage=1`);
+  if (game === "web") await page.getByRole("checkbox", { name: uz.Game.city.guided }).check();
   await expect(page.getByTestId("first-moves")).toBeVisible({ timeout: 20000 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
@@ -47,7 +48,7 @@ test("a failed check offers one real move, leaves checking to the learner and re
   await guide.getByRole("button", { name: uz.Guide.takeStep }).click();
   await expect(page.locator("#city-editor-html")).toHaveValue("<header></header>\n<main></main>\n");
   await expect(page.getByTestId("first-moves")).toContainText("1 / 2");
-  await page.getByRole("checkbox", { name: uz.GameKit.solo }).check();
+  await page.getByRole("checkbox", { name: uz.Game.city.guided }).uncheck();
   await expect(page.getByTestId("first-moves")).toHaveCount(0);
   await page.getByTestId("guide-robot").click();
   await expect(guide.getByRole("button", { name: uz.Guide.takeStep })).toHaveCount(0);
@@ -60,6 +61,7 @@ test("the next mission lets the robot uncover a hint without taking over the edi
   await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", "city-streets", {
     timeout: 20000,
   });
+  await page.getByRole("checkbox", { name: uz.Game.city.guided }).check();
   const editor = page.locator("#city-editor-html");
   const before = await editor.inputValue();
   await page.mouse.move(35, 30);

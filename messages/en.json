@@ -496,7 +496,12 @@
           "act": "Press the pieces: each line makes the street stronger. Click `.street` or `.house` to choose where one goes.",
           "watch": "Every 20 seconds the troll strikes again. Need time to think? Stop the attacks under the city."
         }
-      }
+      },
+      "missionChip": "Mission {number, number}: {title}",
+      "chipDone": "done",
+      "progress": "{done, number} of {total, number} missions done",
+      "progressLabel": "Missions done",
+      "guided": "Step-by-step help"
     },
     "forest": {
       "worlds": {

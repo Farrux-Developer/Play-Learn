@@ -58,12 +58,28 @@ type MissionGameProps = {
   missions: readonly MissionItem[];
   boss: string;
   store: MissionStore;
+  // Games with their own mission map open with the manual editor.
+  renderMap?: (props: {
+    current: number;
+    isDone: (id: string) => boolean;
+    onPick: (index: number) => void;
+    guided: boolean;
+    onGuide: (guided: boolean) => void;
+  }) => ReactNode;
   children: (context: MissionPlayContext) => ReactNode;
 };
 
 // A game of missions: the row of tiles, which mission is in play (the one the address names, else
 // the first not done), and what is kept of a win, in this browser only. All four games run in it.
-export function MissionGame({ game, island, missions, boss, store, children }: MissionGameProps) {
+export function MissionGame({
+  game,
+  island,
+  missions,
+  boss,
+  store,
+  renderMap,
+  children,
+}: MissionGameProps) {
   const t = useGameWords(game);
   const tKit = useTranslations("GameKit");
   const isHydrated = useHydrated(store);
@@ -73,7 +89,7 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
   const [chosen, setChosen] = useState<number>();
   // A new round mounts the mission afresh, after "Start over".
   const [round, setRound] = useState(0);
-  const [solo, setSolo] = useState(false);
+  const [solo, setSolo] = useState(renderMap !== undefined);
   // How often the learner has moved to another mission: its title takes the focus once it is shown.
   const [showMap, setShowMap] = useState(false);
   const [moves, setMoves] = useState(0);
@@ -117,61 +133,77 @@ export function MissionGame({ game, island, missions, boss, store, children }: M
       data-testid={`${game}-game`}
       data-mission={index === undefined ? undefined : shown.id}
     >
-      <div
-        data-testid="mission-hud"
-        className={cn(
-          cardVariants({ padding: "none" }),
-          "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
-        )}
-      >
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={solo}
-            onChange={(event) => {
-              setSolo(event.target.checked);
-            }}
-            className="size-5 accent-current"
-          />
-          {tKit("solo")}
-        </label>
-        <button
-          type="button"
-          aria-expanded={showMap}
-          className="ml-auto min-h-11 text-sm font-medium underline underline-offset-4 lg:hidden"
-          onClick={() => {
-            setShowMap(!showMap);
-          }}
+      {renderMap ? (
+        <div data-testid="mission-hud">
+          {renderMap({
+            current: index ?? 0,
+            isDone: (id) => Object.hasOwn(done, id),
+            onPick: goTo,
+            guided: !solo,
+            onGuide: (enabled) => {
+              setSolo(!enabled);
+            },
+          })}
+        </div>
+      ) : (
+        <div
+          data-testid="mission-hud"
+          className={cn(
+            cardVariants({ padding: "none" }),
+            "flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-1.5",
+          )}
         >
-          {tKit("tilesDone", { done: won, total: missions.length })}
-        </button>
-        <TileRow
-          className={showMap ? undefined : "hidden lg:block"}
-          island={island}
-          missions={missions}
-          records={done}
-          boss={boss}
-          current={shown.id}
-          onPick={goTo}
-          label={t("hudLabel")}
-        />
-        <p className="ml-auto hidden text-sm text-muted-foreground tabular-nums lg:block">
-          {tKit("tilesDone", { done: won, total: missions.length })}
-        </p>
-      </div>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+            <input
+              type="checkbox"
+              checked={solo}
+              onChange={(event) => {
+                setSolo(event.target.checked);
+              }}
+              className="size-5 accent-current"
+            />
+            {tKit("solo")}
+          </label>
+          <button
+            type="button"
+            aria-expanded={showMap}
+            className="ml-auto min-h-11 text-sm font-medium underline underline-offset-4 lg:hidden"
+            onClick={() => {
+              setShowMap(!showMap);
+            }}
+          >
+            {tKit("tilesDone", { done: won, total: missions.length })}
+          </button>
+          <TileRow
+            className={showMap ? undefined : "hidden lg:block"}
+            island={island}
+            missions={missions}
+            records={done}
+            boss={boss}
+            current={shown.id}
+            onPick={goTo}
+            label={t("hudLabel")}
+          />
+          <p className="ml-auto hidden text-sm text-muted-foreground tabular-nums lg:block">
+            {tKit("tilesDone", { done: won, total: missions.length })}
+          </p>
+        </div>
+      )}
       {/* What the page arrives with stays: the text is drawn once, and nothing moves when the mission
           takes the skeleton's place. */}
       <div
         aria-busy={index === undefined}
         className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:grid-rows-[auto_auto_1fr]"
       >
-        <MissionSteps
-          steps={guided ? { act: tKit(`${game}Act`), watch: tKit(`${game}Watch`) } : shown.steps}
-          className={cn(
-            "order-2 lg:order-none lg:col-span-2 lg:row-start-1",
-            guided && "max-lg:sr-only",
-          )}
-        />
+        {(!renderMap || !solo) && (
+          <MissionSteps
+            steps={guided ? { act: tKit(`${game}Act`), watch: tKit(`${game}Watch`) } : shown.steps}
+            className={cn(
+              "order-2 lg:order-none lg:col-span-2 lg:row-start-1",
+              guided && "max-lg:sr-only",
+            )}
+          />
+        )}
         <section
           aria-labelledby="mission-title"
           className={cn(

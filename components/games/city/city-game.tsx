@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { CityHud } from "@/components/games/city/city-hud";
 import { MissionPlay } from "@/components/games/city/mission-play";
 import { MissionGame } from "@/components/games/mission/mission-game";
 import { useCitySteps } from "@/components/games/mission/use-steps";
@@ -38,6 +39,7 @@ export function CityGame({ words }: { words: CityWords }) {
       missions={missions}
       boss={BOSS_MISSION}
       store={useCityStore}
+      renderMap={(props) => <CityHud {...props} words={words} missions={cityMissions} />}
     >
       {(context) => {
         const mission = cityMissions[context.index];

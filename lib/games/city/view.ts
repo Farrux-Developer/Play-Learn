@@ -4,7 +4,6 @@
 // takes over from the picture without a jump. Pure, without Three.js.
 
 import type { Building, CityModel } from "@/lib/games/city/model";
-import { framingFrom } from "@/lib/scene-kit/camera";
 
 export type Vec3 = readonly [number, number, number];
 
@@ -13,11 +12,11 @@ export const VIEW_WIDTH = 34;
 const VIEW_ASPECT = 16 / 10;
 export const VIEW_HEIGHT = VIEW_WIDTH / VIEW_ASPECT;
 
-// The island under the plot: how far it reaches from the middle, and its thickness.
-export const ISLAND_RADIUS = 17.5;
-const ISLAND_DEPTH = 1.6;
+// The island under the plot: its margin round the plot and its thickness.
+export const ISLAND_MARGIN = 1.2;
+export const ISLAND_DEPTH = 1.1;
 
-const TARGET: Vec3 = [0, 0.4, -0.6];
+const TARGET: Vec3 = [0, -1.2, 0];
 const DIRECTION: Vec3 = [0.5, 1.05, 1.15];
 const DISTANCE = 40;
 
@@ -36,63 +35,20 @@ const back = normalise(DIRECTION);
 const right = normalise(cross([0, 1, 0], back));
 const up = cross(back, right);
 
-// Where the scene's camera rests, and how near and far the learner may take it.
-export const cityFraming = framingFrom(
-  [TARGET[0] + back[0] * DISTANCE, TARGET[1] + back[1] * DISTANCE, TARGET[2] + back[2] * DISTANCE],
-  TARGET,
-  { viewWidth: VIEW_WIDTH, zoom: { min: 0.7, max: 2.6 } },
-);
+export const camera = {
+  target: TARGET,
+  position: [
+    TARGET[0] + back[0] * DISTANCE,
+    TARGET[1] + back[1] * DISTANCE,
+    TARGET[2] + back[2] * DISTANCE,
+  ] as Vec3,
+};
 
 // A point of the city on the picture, in units from the centre, y down.
 function project(point: Vec3): [number, number] {
   const offset = minus(point, TARGET);
 
   return [dot(offset, right), -dot(offset, up)];
-}
-
-// From how wide a building is a long one, in units.
-const LONG = 8;
-
-export type CityLabel = {
-  key: string;
-  name: string;
-  at: Vec3;
-  // The same place on the picture, in percent of its width and height.
-  left: number;
-  top: number;
-};
-
-// The names in the city, so that a tag or a class in the code can be found in it: one over the first
-// building of each name, and at the front corner of a piece of land, clear of what stands on it.
-export function labelsOf({ buildings }: CityModel): CityLabel[] {
-  const named = new Set<string>();
-
-  return buildings.flatMap((building) => {
-    const { key, name, kind, x, z, width, depth, base, height, falls } = building;
-    if (falls || named.has(name)) return [];
-    named.add(name);
-    const top = base + height;
-    const at: Vec3 =
-      kind === "plot"
-        ? [x - width / 2 + 1, top, z + depth / 2]
-        : kind === "road"
-          ? [x + width / 2 - 1, top, z]
-          : // Long buildings behind one another take their names at different places along them.
-            width > LONG
-            ? [x + width * (0.28 * (named.size % 3) - 0.28), top, z + depth / 2]
-            : [x, top + 0.3, z];
-    const [across, down] = project(at);
-
-    return [
-      {
-        key,
-        name,
-        at,
-        left: 50 + (across / VIEW_WIDTH) * 100,
-        top: 50 + (down / VIEW_HEIGHT) * 100,
-      },
-    ];
-  });
 }
 
 // How far a point is from the camera, for drawing far things first.
@@ -144,14 +100,15 @@ export function boxFaces(
   return faces;
 }
 
-// The island the plot lies on, seen from above: its top, and the shade of its edge under it.
-export function islandRings(): [top: [number, number][], edge: [number, number][]] {
-  const ring = (radius: number, y: number) =>
-    Array.from({ length: 8 }, (_, index) => {
-      const angle = ((index + 0.5) / 8) * Math.PI * 2;
-
-      return project([Math.sin(angle) * radius, y, Math.cos(angle) * radius]);
-    });
-
-  return [ring(ISLAND_RADIUS, 0), ring(ISLAND_RADIUS * 0.96, -ISLAND_DEPTH)];
+// The island the plot lies on: a slab a little larger than the plot.
+export function islandOf(model: Pick<CityModel, "width" | "depth">) {
+  return {
+    x: 0,
+    z: 0,
+    width: model.width + ISLAND_MARGIN * 2,
+    depth: model.depth + ISLAND_MARGIN * 2,
+    base: -ISLAND_DEPTH,
+    height: ISLAND_DEPTH,
+    turn: 0,
+  };
 }

@@ -93,7 +93,16 @@ for (const [island, game] of [
     await page.goto("/uz/game/" + island);
     const original = page.getByTestId(game + "-game");
     await expect(original.getByTestId("mission-hud")).toBeVisible();
-    await expect(original.getByTestId("first-moves")).toBeVisible({ timeout: 15000 });
+    if (game === "city") {
+      await expect(original.locator("#city-editor-html")).toHaveValue("<header></header>\n", {
+        timeout: 15000,
+      });
+      await expect(original.getByTestId("city-hud").getByRole("button")).toHaveCount(16);
+      await expect(original.getByTestId("first-moves")).toHaveCount(0);
+      await expect(original.getByTestId("pieces")).toHaveCount(0);
+    } else {
+      await expect(original.getByTestId("first-moves")).toBeVisible({ timeout: 15000 });
+    }
     await expect(page.locator("[data-studio],[data-testid=race]")).toHaveCount(0);
   });
 }
