@@ -10,9 +10,9 @@ _Bosh sahifani o‘zbek tilida oching. Orollar ko‘rinib tursin._
 
 Assalomu alaykum, hurmatli hakamlar hay’ati va aziz mehmonlar!
 
-Tasavvur qiling, dasturlashni bugun boshladingiz. Ekranda bitta bino va ikkita savol bor. Bu bino nimani anglatadi? Yana bittasini qanday qurish mumkin?
+Tasavvur qiling, birinchi veb-sahifangizdagi tugmani bossangiz, raketa uchadi. Bu tugmani yaratish uchun nimalarni bilish kerak? Keling, buni birgalikda sinab ko‘ramiz.
 
-Bugun siz bilan Play-Learn platformasida kichik shahar quramiz. Taqdimot oxirida esa shu shahardagi uchta bino yordamida veb-sahifa qanday tuzilishini tushuntirib bera olasiz.
+Bugun Play-Learn platformasida raketa uchiramiz, kichik shahar quramiz va sun’iy intellektga o‘rmon jonivorlarining uyini topishni o‘rgatamiz.
 
 ## 0:30–1:15 · Sayt bo‘ylab sayohat
 
@@ -28,19 +28,19 @@ Har bir orol alohida yo‘nalishni ifodalaydi. Veb-dasturlash, sun’iy intellek
 
 _«Yo‘lni boshlash»ni bosing. «O‘yin zali» sahifasida to‘rtta kartani ko‘rsating. Sahifani pastga aylantiring, «Sizning orolingiz»dagi manzarani sichqoncha bilan burang. Sozlamalarni ochib, so‘ng yoping._
 
-Har bir orolda avval poyga boshlanadi. Keyin shu yo‘nalish bo‘yicha missiyalarni bajarish mumkin. Jami 62 ta missiya bor. Bajarilgan topshiriqlar umumiy orolni ham o‘zgartiradi. Keyinroq shu joyga qaytib, nimalar paydo bo‘lganini ko‘ramiz.
+Shaharda kosmodrom quramiz, o‘rmonda jonivorlarga yordam beramiz. Omborda so‘rovlarni yo‘naltiramiz, ustaxonada esa sakrash fizikasini sozlaymiz. Jami 62 ta missiya bor. Ularni bajarganimiz sayin umumiy orolimiz ham o‘zgaradi.
 
 Sozlamalar orqali qurilmaga mos tasvir sifatini, boshqaruv usulini va harakat miqdorini tanlash mumkin. Ranglarni farqlashda qiynaladigan o‘yinchilar uchun ham alohida variantlar bor.
 
 ## 1:50–3:05 · Veb oroli — Koderlar shahri
 
-_Veb orolini oching. «Boshladik!»ni bosing. Kristall yaqinlashganda probelni bosing. Birinchi darvozadan keyin chapdagi «main» yo‘lagiga o‘ting._
+_Veb orolida «Kosmodrom»ni oching. `<h1>` va `<button>`ni bosing. Rangni tanlang, «center»ni, so‘ng «12px» va «click»ni bosing. «Sayt kodi»ni ochib yoping. «Uchirish»ni bosib, besh yulduzni yig‘ing._
 
-Birinchi darvoza sahifaning yuqori qismiga mos keladi. Endi asosiy mazmun qaysi yo‘lakda? Mana, «main»! Uchta darvozadan xatosiz o‘tsak, robot qanot chiqaradi. Shunda sakraganimizda boshqa yo‘lakdagi kristall ham bizga tortiladi.
+HTML sahifaga sarlavha va tugma qo‘shdi. CSS bilan rang, joylashuv va tugma shaklini tanladik. JavaScript esa tugma bosilganda raketani uchiradi. Mana, o‘zimiz yaratgan sahifa yordamida parvozni boshladik!
 
-_«Tanaffus»ni, so‘ng «Missiyalar»ni bosing. «Poydevor» missiyasida «Tezkor boshlash» bo‘limini ko‘rsating. Birinchi binoni ko‘rsatib, sahnani biroz burang. Yuqori o‘ng burchakdagi kengaytirish belgisi ko‘rinsa, sahnani to‘liq ekranda ko‘rsating. Shu tugma bilan orqaga qayting._
+_«Missiyalar»ni bosing. «Poydevor» missiyasida «Tezkor boshlash» bo‘limini oching. Birinchi binoni ko‘rsatib, sahnani biroz burang._
 
-Mana, boshida aytgan binomiz. Undagi `header` yozuvi sahifaning yuqori qismini anglatadi. Odatda bu yerda sayt nomi va menyu bo‘ladi. Asosiy ma’lumotni qayerga joylaymiz?
+Birinchi binodagi «header» yozuvi sahifaning yuqori qismini anglatadi. Odatda bu yerda sayt nomi va menyu bo‘ladi. Asosiy ma’lumotni qayerga joylaymiz?
 
 _«Sahifa markazini qo‘shing»ni bosing. Yangi bino va muharrirdagi `<main></main>` qatorini ketma-ket ko‘rsating._
 
@@ -56,17 +56,17 @@ Endi uchta binoni o‘qiy olamiz. Yuqorida menyu, markazda asosiy mazmun, pastda
 
 ## 3:05–3:50 · Sun’iy intellekt oroli — Neyro-O‘rmon
 
-_«O‘rganish» orqali zalga qayting. O‘rmonda mos shaklni toping. «Missiyalar» orqali «Ikki savat»ni oching. Birinchi ko‘k rezavor uchun ataylab «Dumaloq»ni bosing. Xabarni ko‘rsating, keyin «Kvadrat»ni tanlang._
+_Zalga qaytib, «Neyro-O‘rmon»da «Qutqaruvchilar»ni oching. Birinchi jonivor uchun «Quyosh»ni, ikkinchisi uchun «Oy»ni bosing. Uchinchi jonivor kelganda «O‘xshashini top»ni tanlang._
 
-Sun’iy intellektga misollar tayyorlash qanday boshlanadi? Bu mashqda biz har bir rezavorga belgi beramiz. O‘yin qoidasiga ko‘ra ko‘k va binafsha rezavorlar kvadrat savatga, qizillari dumaloq savatga tushadi. Xato qilsak, shu rezavorni qaytadan tanlaymiz.
+Modelga ikkita misol berdik. Birinchi jonivorning quloqlari kalta, ikkinchisiniki uzun. Uchinchi jonivor rangiga ko‘ra birinchisiga juda o‘xshaydi. Shuning uchun model Quyoshni tavsiya qildi. Lekin uning quloqlariga qarang!
 
-_Ekrandagi rang nomiga qarab 12 ta misolni yakunlang. «Tekshirish»ni bosing._
+_«Oy»ni bosing. Tuzatish haqidagi xabarni ko‘rsating. Keyingi jonivor uchun «Faqat quloqlarni solishtir»ni, so‘ng «Quyosh»ni tanlang._
 
-Hozir biz ma’lumotlarni guruhlarga ajratdik. Keyingi mashqlarda model shu kabi misollardagi o‘xshashliklardan foydalanib, yangi obyektni qanday tasniflashini o‘rganamiz.
+Xato javobni tuzatganimizda model yangi misol oldi. So‘rovni aniqlashtirganimizda esa faqat quloqlar uzunligini solishtirdi. Demak, sun’iy intellektdan foydalanishda aniq savol berish ham, javobni tekshirish ham muhim.
 
 ## 3:50–4:35 · Bekend oroli — Ombor-Server
 
-_Bekend orolidagi GET, POST va DELETE darvozalarini ko‘rsating. «Missiyalar» orqali «Birinchi darvoza»ni oching. «Darvozani o‘rnatish»ni bosing. Ikkala manzilni ko‘rsating._
+_Bekend orolini oching. «Birinchi darvoza» missiyasida «Darvozani o‘rnatish»ni bosing. Ikkala manzilni ko‘rsating._
 
 Tasavvur qiling, sayt foydalanuvchilar ro‘yxatini so‘radi. So‘rovni manzili yozilgan jo‘natma deb olaylik. Darvoza uni qaysi bo‘limga yo‘naltirishi kerak?
 
@@ -76,7 +76,7 @@ GET ma’lumotni olishni bildiradi. Server so‘ralgan manzilga qarab javob bera
 
 ## 4:35–5:20 · Geymdev oroli — Olamlar ustaxonasi
 
-_Geymdev orolida bir marta sakrang. «Missiyalar» orqali «Gravitatsiya»ni oching. Avval Oy sharoitidagi sakrash yoyini ko‘rsating. «Yer»ni tanlang, so‘ng «Pastroq» va «O‘rtacha»ni sinab ko‘ring._
+_Geymdev orolida «Gravitatsiya» missiyasini oching. Avval Oy sharoitidagi sakrash yoyini ko‘rsating. «Yer»ni tanlang, so‘ng «Pastroq» va «O‘rtacha»ni sinab ko‘ring._
 
 Robot jarlikdan oshib, bayroq yoniga tushishi kerak. Tepada esa to‘sin bor. Sizningcha, eng kuchli sakrash har doim ham yaxshi natija beradimi?
 
@@ -98,7 +98,7 @@ Shaxsiy robotimiz tajriba orttiradi. Ko‘nikmalar xaritasida yorug‘lik dizayn
 
 _Zalga qayting. Umumiy orolni boshlang‘ich holati bilan solishtiring. Ekrandagi natijalarni ko‘rsating. Bosh sahifadagi oroldan «Darslar»ga o‘ting._
 
-Orolimiz qanday o‘zgarganiga qarang. Har bir yangi daraxt, ko‘prik bo‘lagi yoki chiroq bajarilgan ishni eslatadi. Poygada rekord o‘rnatish va yulduz to‘plash mumkin. Missiyalar esa orolni rivojlantiradi. Har kim darslarga o‘ziga qulay paytda qaytadi.
+Orolimiz qanday o‘zgarganiga qarang. Har bir yangi daraxt, ko‘prik bo‘lagi yoki chiroq bajarilgan ishni eslatadi. Har kim darslarga o‘ziga qulay paytda qaytadi.
 
 Murakkab joyni o‘tkazib yuborish, unga keyinroq qaytish va boshidan boshlash mumkin. Tajribali ishtirokchilar «Maslahatsiz» rejimini tanlab, yechimni mustaqil topishadi.
 
@@ -112,22 +112,22 @@ Taqdimot boshida bu yerda bitta bino bor edi. Endi biz sahifa tuza olamiz va und
 
 ## Boshlovchi uchun qisqa eslatma
 
-Sinovdan oldin alohida brauzer profilida ishlang. Namoyish uchun oldindan ochilgan sahifalarni bir xil profilda saqlang. Har bir orolda «Poyga»ni oching. «Missiyalar» bo‘limida «Maslahatsiz» o‘chirilganini tekshiring. Zalga natijalar yozilgach qayta kiring.
+Sinovdan oldin alohida brauzer profilida ishlang. Namoyish uchun sahifalarni bir xil profilda oching. «Kosmodrom» va «Qutqaruvchilar»ni birinchi qadamga qaytaring. Missiyalarda «Maslahatsiz» o‘chirilganini tekshiring.
 
 | Kerakli sahifa | Sayt manzilidan keyingi yo‘l | Tezkor harakat                                      |
 | -------------- | ---------------------------- | --------------------------------------------------- |
 | Bosh sahifa    | `/uz`                        | «HTML topshirig‘ini sinash» birinchi mashqni ochadi |
 | O‘yin zali     | `/uz/play`                   | «O‘rganish» ham shu yerga olib keladi               |
 | Shahar         | `/uz/game/web?stage=1`       | Markaz → pastki qism → tekshirish                   |
-| O‘rmon         | `/uz/game/ai?stage=1`        | Ko‘k va binafsha → kvadrat, qizil → dumaloq         |
+| Qutqaruvchilar | `/uz/game/ai`                | Quyosh → Oy → O‘xshashini top → Oy                  |
 | Ombor          | `/uz/game/backend?stage=1`   | Darvoza → GET /users → tekshirish                   |
 | Ustaxona       | `/uz/game/game-dev?stage=1`  | Yer → o‘rtacha → tekshirish                         |
 | Ko‘rfaz        | `/uz/play/aurora`            | Mayoq quvvati → 1 → topshirish                      |
-| Poyga          | `/uz/game/web`               | Boshladik! → probel → chapga → Missiyalar           |
+| Kosmodrom      | `/uz/game/web`               | h1 → button → rang → center → 12px → click          |
 | Veb-darslar    | `/uz/tracks/web`             | Mavzuni va darsni tanlash                           |
 
-**Telefon va kompyuter.** Poygada chap yoki o‘ng strelka bilan yo‘lakni tanlang. Sakrash uchun probelni bosing. Telefonda mos tugmani bosing yoki barmog‘ingizni yon tomonga yoxud yuqoriga suring. Telefonda missiyalar ro‘yxatini natija hisoblagichiga bosib oching. Shahar, o‘rmon va omborning faol 3D sahnasini yon tomonga surib burang. Yaqinlashtirish uchun ikki barmoqdan yoki sichqoncha g‘ildiragidan foydalaning. Sahifani aylantirish uchun ko‘rsatkichni sahna chetiga olib chiqing. Ustaxonada «Sahna ko‘rinishi» va «O‘yin ko‘rinishi» tugmalari bor.
+**Boshqaruv.** Kosmodromda rakursni o‘zgartirish uchun sahnani suring. O‘rmonda jonivorni uyi tomonga suring yoki uy tugmasini bosing. Sahnani burish uchun yuqoridagi strelkalardan foydalaning. Telefonda missiyalar ro‘yxatini natija hisoblagichiga bosib oching. Ustaxonada «Sahna ko‘rinishi» va «O‘yin ko‘rinishi» tugmalari bor.
 
-**Texnik zaxira.** 3D uchun WebGL 2 ishlaydigan brauzerni oldindan tekshiring. Harakat kamaytirilgan bo‘lsa yoki 3D ishlamasa, poygada kerakli yo‘lakni tanlab «Oldinga»ni bosing. Bu rejimda vaqt cheklanmaydi. Saqlangan qoralama ochilsa, namoyish profilida «Qaytadan boshlash»ni tanlang. Robot yashirilgan bo‘lsa, pastdagi chiroq belgisini bosing.
+**Texnik zaxira.** Kosmodrom va qutqaruvchilar o‘yini WebGL talab qilmaydi. Boshqa 3D sahnalar uchun WebGL 2 ishlashini oldindan tekshiring. Saqlangan qoralama ochilsa, namoyish profilida «Qaytadan boshlash»ni tanlang. Robot yashirilgan bo‘lsa, pastdagi chiroq belgisini bosing.
 
 **Vaqt 90 soniyaga qisqarsa.** 15 soniyada til va orollarni ko‘rsating. 40 soniyada shaharni robot bilan birga quring. 20 soniyada qolgan uchta o‘yinning maqsadini kartalardan tushuntiring. Oxirgi 15 soniyada umumiy oroldagi o‘zgarishni ko‘rsatib, yakuniy fikrni ayting.
