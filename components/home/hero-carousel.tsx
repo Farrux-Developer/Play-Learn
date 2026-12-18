@@ -192,7 +192,7 @@ export function HeroCarousel({ worlds, words }: { worlds: CarouselWorld[]; words
               aria-hidden="true"
               className={cn(
                 "absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700",
-                isSceneVisible ? "opacity-100" : "opacity-0",
+                isSceneVisible ? "opacity-100" : "pointer-events-none opacity-0",
               )}
             >
               <SceneErrorBoundary onError={handleFail}>

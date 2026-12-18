@@ -1,19 +1,14 @@
 import { ArrowRight, CodeXml } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { HeroCarousel, type CarouselWorld } from "@/components/home/hero-carousel";
 import { HeroParallax } from "@/components/home/hero-parallax";
-import { HeroSelection, IslandMap } from "@/components/home/hero-selection";
-import { panorama } from "@/components/realm/realm-images";
+import { HeroSelection, HeroBackdrop } from "@/components/home/hero-selection";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { gameIslands, gamePath } from "@/lib/games/islands";
 import { realmOf } from "@/lib/realms";
 import { trackPath } from "@/lib/tracks";
 import { cn } from "@/lib/utils";
-
-// The panorama is the first thing a visitor sees: the browser fetches it at once, first.
-const blurred = "blur";
 
 // Bits of real code that drift up behind the words, as embers rise from a fire: the four worlds'
 // own languages. Code, not prose, so the same in every language.
@@ -65,16 +60,7 @@ export async function HomeHero() {
     <HeroSelection>
       <HeroParallax />
       <div aria-hidden="true" data-decoration="" className="absolute inset-0 -z-10">
-        <Image
-          src={panorama.image}
-          alt=""
-          fill
-          preload
-          placeholder={blurred}
-          sizes="100vw"
-          className="hero-bg object-cover"
-        />
-        <IslandMap />
+        <HeroBackdrop />
         <div className="hero-veil absolute inset-0" />
         <div className="hero-glow absolute inset-0" />
         {fireflies.map((fly, index) => (

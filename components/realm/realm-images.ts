@@ -10,7 +10,8 @@ import type { Realm } from "@/lib/realms";
 // The pictures of the worlds, from the folder Maps/ at the root of the project. They are imported,
 // so next/image knows their size, serves them as AVIF or WebP at the width a screen needs, and
 // draws a blurred copy of each while it loads. To change a picture, replace its file and keep the
-// name: no code changes. A larger file is welcome (2560 by 1440 for a world, 3:1 for the
+// name. Run npm run maps:intro to refresh the static intro files.
+// Larger sources are welcome (2560 by 1440 for a world, 3:1 for the
 // panorama); next/image scales it down.
 //
 // `mobile` is the same world drawn for a phone held upright (9:16, 1080 by 1920). Until a file
