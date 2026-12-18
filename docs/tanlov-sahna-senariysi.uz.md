@@ -10,9 +10,9 @@ _Bosh sahifani o‘zbek tilida oching. Orollar ko‘rinib tursin._
 
 Assalomu alaykum, hurmatli hakamlar hay’ati va aziz mehmonlar!
 
-Tasavvur qiling, dasturlashni bugun boshladingiz. Ekranda bitta bino va ikkita savol bor. Bu bino nimani anglatadi? Yana bittasini qanday qurish mumkin?
+Tasavvur qiling, dasturlashni bugun boshladingiz. Ekranda bitta kulrang blok bor. U nimani anglatadi? Yana bitta blok qo‘shish uchun qanday kod yozish kerak?
 
-Bugun siz bilan Play-Learn platformasida kichik shahar quramiz. Taqdimot oxirida esa shu shahardagi uchta bino yordamida veb-sahifa qanday tuzilishini tushuntirib bera olasiz.
+Bugun siz bilan Play-Learn platformasida shaharning poydevorini quramiz. Taqdimot oxirida esa uchta blok yordamida veb-sahifa qanday tuzilishini tushuntirib bera olasiz.
 
 ## 0:30–1:15 · Sayt bo‘ylab sayohat
 
@@ -34,13 +34,13 @@ Sozlamalar orqali qurilmaga mos tasvir sifatini, boshqaruv usulini va harakat mi
 
 ## 1:50–3:05 · Veb oroli — Koderlar shahri
 
-_Veb orolini oching. «Poydevor» missiyasida «Tezkor boshlash» bo‘limini ko‘rsating. Birinchi binoni ko‘rsatib, sahnani biroz burang. Yuqori o‘ng burchakdagi kengaytirish belgisi ko‘rinsa, sahnani to‘liq ekranda ko‘rsating. Shu tugma bilan orqaga qayting._
+_Veb orolini oching. «Poydevor» missiyasida HTML muharririni ochiq holda ko‘rsating. Birinchi blok bilan muharrirdagi `<header></header>` qatorini solishtiring. Yuqori o‘ng burchakdagi kengaytirish belgisi ko‘rinsa, sahnani to‘liq ekranda ko‘rsating. Shu tugma bilan orqaga qayting._
 
-Mana, boshida aytgan binomiz. Undagi `header` yozuvi sahifaning yuqori qismini anglatadi. Odatda bu yerda sayt nomi va menyu bo‘ladi. Asosiy ma’lumotni qayerga joylaymiz?
+Mana, boshida aytgan kulrang blokimiz. Muharrirdagi `header` tegi sahifaning yuqori qismini anglatadi. Odatda bu yerda sayt nomi va menyu bo‘ladi. Asosiy ma’lumotni qayerga joylaymiz?
 
-_«Sahifa markazini qo‘shing»ni bosing. Yangi bino va muharrirdagi `<main></main>` qatorini ketma-ket ko‘rsating._
+_Missiyalar yonidagi «Bosqichma-bosqich yordam»ni yoqing. «Sahifa markazini qo‘shing»ni bosing. Yangi blok va muharrirdagi `<main></main>` qatorini ketma-ket ko‘rsating._
 
-Yangi bino bilan birga sahifa kodida ham yangi qator paydo bo‘ldi. Bu `main`, ya’ni asosiy mazmun joylashadigan qism. Endi pastki qism yetishmayapti. Keling, yordamchini sinab ko‘ramiz.
+Yangi blok bilan birga sahifa kodida ham yangi qator paydo bo‘ldi. Bu `main`, ya’ni asosiy mazmun joylashadigan qism. Endi pastki qism yetishmayapti. Keling, yordamchini sinab ko‘ramiz.
 
 _Ataylab «Tekshirish»ni erta bosing. Robot taklifida «Qayerga bosishni ko‘rsat»ni tanlang. So‘ng ekran pastidagi robotni yana bosing va «Bitta yurish qil»ni tanlang. Taklif yopilib qolsa, robotning o‘zini bosing._
 
@@ -48,7 +48,7 @@ Chiroqcha kerakli tugmani ko‘rsatdi. Ruxsat berganimizda esa bir qadamni o‘z
 
 _«Tekshirish»ni bosing. «Nimani o‘rgandingiz» va «Keyingi missiya»ni ko‘rsating._
 
-Endi uchta binoni o‘qiy olamiz. Yuqorida menyu, markazda asosiy mazmun, pastda aloqa ma’lumotlari. Birinchi HTML sahifamizning tuzilishi tayyor.
+Endi har bir blokning vazifasini bilamiz. Yuqorida menyu, markazda asosiy mazmun, pastda aloqa ma’lumotlari. Birinchi HTML sahifamizning tuzilishi tayyor.
 
 ## 3:05–3:50 · Sun’iy intellekt oroli — Neyro-O‘rmon
 
@@ -100,28 +100,28 @@ Murakkab joyni o‘tkazib yuborish, unga keyinroq qaytish va boshidan boshlash m
 
 ## 6:45–7:00 · Yakun
 
-_Uchta bino ko‘rinib turgan «Koderlar shahri»ga qayting._
+_Uchta blok ko‘rinib turgan «Koderlar shahri»ga qayting._
 
-Taqdimot boshida bu yerda bitta bino bor edi. Endi biz sahifa tuza olamiz va undagi har bir qismning vazifasini tushunamiz. Play-Learn orqali o‘quvchi avval sinab ko‘radi, natijani kuzatadi, so‘ng nima uchun shunday bo‘lganini tushuntiradi. E’tiboringiz uchun rahmat!
+Taqdimot boshida bu yerda bitta kulrang blok bor edi. Endi biz sahifa tuza olamiz va undagi har bir qismning vazifasini tushunamiz. Play-Learn orqali o‘quvchi avval sinab ko‘radi, natijani kuzatadi, so‘ng nima uchun shunday bo‘lganini tushuntiradi. E’tiboringiz uchun rahmat!
 
 ---
 
 ## Boshlovchi uchun qisqa eslatma
 
-Sinovdan oldin alohida brauzer profilida ishlang. Namoyish uchun oldindan ochilgan sahifalarni bir xil profilda saqlang. Har bir o‘yinda birinchi missiya tanlanganini va «Maslahatsiz» o‘chirilganini tekshiring. Zalga natijalar yozilgach qayta kiring.
+Sinovdan oldin alohida brauzer profilida ishlang. Namoyish uchun oldindan ochilgan sahifalarni bir xil profilda saqlang. Birinchi missiyalarni oching. Shaharda «Bosqichma-bosqich yordam»ni, qolgan o‘yinlarda «Maslahatsiz»ni o‘chirib qo‘ying. Zalga natijalar yozilgach qayta kiring.
 
 | Kerakli sahifa | Sayt manzilidan keyingi yo‘l | Tezkor harakat                                      |
 | -------------- | ---------------------------- | --------------------------------------------------- |
 | Bosh sahifa    | `/uz`                        | «HTML topshirig‘ini sinash» birinchi mashqni ochadi |
 | O‘yin zali     | `/uz/play`                   | «O‘rganish» ham shu yerga olib keladi               |
-| Shahar         | `/uz/game/web?stage=1`       | Markaz → pastki qism → tekshirish                   |
+| Shahar         | `/uz/game/web?stage=1`       | Yordam → markaz → pastki qism → tekshirish          |
 | O‘rmon         | `/uz/game/ai?stage=1`        | Ko‘k va binafsha → kvadrat, qizil → dumaloq         |
 | Ombor          | `/uz/game/backend?stage=1`   | Darvoza → GET /users → tekshirish                   |
 | Ustaxona       | `/uz/game/game-dev?stage=1`  | Yer → o‘rtacha → tekshirish                         |
 | Ko‘rfaz        | `/uz/play/aurora`            | Mayoq quvvati → 1 → topshirish                      |
 | Veb-darslar    | `/uz/tracks/web`             | Mavzuni va darsni tanlash                           |
 
-**Telefon va kompyuter.** Telefonda missiyalar ro‘yxatini natija hisoblagichiga bosib oching. Shahar, o‘rmon va omborning faol 3D sahnasini yon tomonga surib burang. Yaqinlashtirish uchun ikki barmoqdan yoki sichqoncha g‘ildiragidan foydalaning. Sahifani aylantirish uchun ko‘rsatkichni sahna chetiga olib chiqing. Ustaxonada «Sahna ko‘rinishi» va «O‘yin ko‘rinishi» tugmalari bor.
+**Telefon va kompyuter.** Shaharda missiyani raqami bo‘yicha tanlang. G‘alabadan so‘ng kamera shaharni aylanib chiqadi. Qolgan o‘yinlarda telefonda ro‘yxatni natija hisoblagichiga bosib oching. O‘rmon va omborning faol 3D sahnasini yon tomonga surib burang. Yaqinlashtirish uchun ikki barmoqdan yoki sichqoncha g‘ildiragidan foydalaning. Sahifani aylantirish uchun ko‘rsatkichni sahna chetiga olib chiqing. Ustaxonada «Sahna ko‘rinishi» va «O‘yin ko‘rinishi» tugmalari bor.
 
 **Texnik zaxira.** 3D uchun WebGL 2 ishlaydigan brauzerni oldindan tekshiring. Harakat kamaytirilgan bo‘lsa yoki 3D ishlamasa, dastlabki vazifalarni sxematik rasm va tugmalar orqali ham ko‘rsatish mumkin. Saqlangan qoralama ochilsa, namoyish profilida «Qaytadan boshlash»ni tanlang. Robot yashirilgan bo‘lsa, pastdagi chiroq belgisini bosing.
 
