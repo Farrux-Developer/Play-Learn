@@ -134,7 +134,12 @@ export function MissionGame({
       data-mission={index === undefined ? undefined : shown.id}
     >
       {renderMap ? (
-        <div data-testid="mission-hud">
+        <fieldset
+          data-testid="mission-hud"
+          aria-label={t("hudLabel")}
+          disabled={index === undefined}
+          className="min-w-0"
+        >
           {renderMap({
             current: index ?? 0,
             isDone: (id) => Object.hasOwn(done, id),
@@ -144,7 +149,7 @@ export function MissionGame({
               setSolo(!enabled);
             },
           })}
-        </div>
+        </fieldset>
       ) : (
         <div
           data-testid="mission-hud"

@@ -232,7 +232,7 @@ test("practice offers help, solo hides it and skipping keeps solo without awardi
 
 test("presenting the 3D city in full screen keeps the learner's page", async ({ page }) => {
   await open(page, "uz", 1);
-  await page.locator('[data-move="0"]').click();
+  await page.locator("#city-editor-html").fill("<header></header>\n<main></main>");
   await expect(page.getByTestId("city")).toHaveAttribute("data-buildings", "2");
   await page.getByRole("button", { name: uz.GameKit.expandScene }).click({ timeout: 20000 });
   await expect(page.locator('[data-testid="city"]:fullscreen')).toBeVisible();
