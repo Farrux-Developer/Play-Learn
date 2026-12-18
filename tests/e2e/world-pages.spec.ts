@@ -30,10 +30,8 @@ test("the hero's button starts the games", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Начать путь" })).toHaveAttribute("href", "/ru/play");
 });
 
-test("the hall opens the Web world", async ({ page }) => {
-  await page.goto(ru("/play"));
-
-  await page.getByRole("link", { name: web.title }).click();
+test("the old Web world still opens by its address", async ({ page }) => {
+  await page.goto(ru("/play/web"));
   await expect(page).toHaveURL(/\/ru\/play\/web$/);
   await expect(page.getByRole("heading", { level: 1, name: web.title })).toBeVisible();
   for (const level of web.levels) {

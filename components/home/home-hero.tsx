@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { HeroCarousel, type CarouselWorld } from "@/components/home/hero-carousel";
 import { HeroParallax } from "@/components/home/hero-parallax";
-import { panorama, realmPictures } from "@/components/realm/realm-images";
+import { HeroSelection, IslandMap } from "@/components/home/hero-selection";
+import { panorama } from "@/components/realm/realm-images";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { gameIslands, gamePath } from "@/lib/games/islands";
@@ -13,7 +14,6 @@ import { cn } from "@/lib/utils";
 
 // The panorama is the first thing a visitor sees: the browser fetches it at once, first.
 const blurred = "blur";
-const lazy = "lazy";
 
 // Bits of real code that drift up behind the words, as embers rise from a fire: the four worlds'
 // own languages. Code, not prose, so the same in every language.
@@ -45,6 +45,7 @@ export async function HomeHero() {
   const t = await getTranslations("Hero");
   const tr = await getTranslations("Realms");
   const tg = await getTranslations("Game");
+  const hall = await getTranslations("Play.hall");
 
   const worlds: CarouselWorld[] = gameIslands.map((island) => {
     const realm = realmOf(island) ?? "web";
@@ -54,18 +55,14 @@ export async function HomeHero() {
       realm,
       place: tr(`${realm}.place`),
       game: tg(`islands.${island}.game`),
-      description: tg(`islands.${island}.description`),
+      description: hall(`games.${island}`),
       gameHref: gamePath(island),
       trackHref: trackPath({ slug: island }),
     };
   });
 
   return (
-    <section
-      aria-labelledby="hero-title"
-      data-testid="hero"
-      className="home-hero relative isolate overflow-hidden text-foreground"
-    >
+    <HeroSelection>
       <HeroParallax />
       <div aria-hidden="true" data-decoration="" className="absolute inset-0 -z-10">
         <Image
@@ -77,23 +74,7 @@ export async function HomeHero() {
           sizes="100vw"
           className="hero-bg object-cover"
         />
-        {/* Each world's picture, small and soft, shown when its island is chosen. */}
-        {gameIslands.map((island) => {
-          const realm = realmOf(island) ?? "web";
-
-          return (
-            <Image
-              key={island}
-              src={realmPictures[realm].image}
-              alt=""
-              fill
-              loading={lazy}
-              sizes="160px"
-              data-world={island}
-              className="hero-world-bg object-cover"
-            />
-          );
-        })}
+        <IslandMap />
         <div className="hero-veil absolute inset-0" />
         <div className="hero-glow absolute inset-0" />
         {fireflies.map((fly, index) => (
@@ -169,6 +150,6 @@ export async function HomeHero() {
           />
         </div>
       </div>
-    </section>
+    </HeroSelection>
   );
 }

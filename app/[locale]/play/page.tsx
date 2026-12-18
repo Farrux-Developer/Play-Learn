@@ -5,23 +5,17 @@ import { cacheLife } from "next/cache";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cardVariants } from "@/components/card";
 import { LandmarkPicture } from "@/components/game/landmark-picture";
-import { PageHeader, PageLead, PageShell, PageTitle, SectionRule } from "@/components/page";
+import { PageHeader, PageLead, PageShell, PageTitle } from "@/components/page";
 import { PageMessages } from "@/components/page-messages";
 import { HallSettings, PlayHall } from "@/components/play/play-hall";
-import { CourseLink } from "@/components/tracks/course-link";
-import { directionLook } from "@/components/tracks/direction-look";
-import { GlyphTile } from "@/components/tracks/glyph-tile";
-import { buttonVariants } from "@/components/ui/button";
-import { worldsIn } from "@/content/worlds";
 import { hallNamespaces } from "@/i18n/messages";
 import { Link } from "@/i18n/navigation";
 import { pageAlternates } from "@/lib/alternates";
 import { islandOrder } from "@/lib/game/islands";
 import { buildLandmarkStills } from "@/lib/hero/illustration";
 import { gamePath } from "@/lib/games/islands";
-import { LAB_PATH } from "@/lib/play/lab";
 import { cn } from "@/lib/utils";
-import { PLAY_PATH, worldDirection, worldPath } from "@/lib/worlds";
+import { PLAY_PATH } from "@/lib/worlds";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Play.hall");
@@ -44,14 +38,11 @@ async function drawLandmarks() {
   return Promise.resolve(buildLandmarkStills());
 }
 
-// The hall of the games: the four games, the island they build together and the keepsakes; then the
-// worlds, which teach the lessons by playing, and the yard where the 3D engine is tried.
 export default async function PlayPage() {
-  const locale = await getLocale();
   const t = await getTranslations("Play.hall");
   const studio = await getTranslations("Aurora");
   const tGame = await getTranslations("Game");
-  const tWorld = await getTranslations("World");
+
   const stills = await drawLandmarks();
   const games = islandOrder.map((slug) => ({
     slug,
@@ -94,47 +85,6 @@ export default async function PlayPage() {
         )}
         <PlayHall games={games} />
       </PageMessages>
-      <section aria-label={tWorld("worlds")} className="flex flex-col gap-6">
-        <SectionRule index={3} label={tWorld("worlds")} />
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6">
-          {worldsIn(locale).map((world) => {
-            const { dir, Icon } = directionLook(worldDirection(world));
-
-            return (
-              <li
-                key={world.id}
-                className={cn(
-                  cardVariants({ surface: "band", interactive: true }),
-                  dir,
-                  "relative flex flex-col gap-4",
-                )}
-              >
-                <GlyphTile className="size-14 [&_svg]:size-7">
-                  <Icon aria-hidden="true" />
-                </GlyphTile>
-                <h2 className="text-heading">
-                  {/* The link covers the whole card. */}
-                  <CourseLink href={worldPath(world)} className="after:absolute after:inset-0">
-                    {world.title}
-                  </CourseLink>
-                </h2>
-                <p className="leading-7 text-muted-foreground">{world.description}</p>
-              </li>
-            );
-          })}
-          <li className={cn(cardVariants(), "flex flex-col items-start gap-4")}>
-            <p className="text-label text-muted-foreground uppercase">{t("labFolio")}</p>
-            <h2 className="text-heading">{t("labTitle")}</h2>
-            <p className="flex-1 leading-7 text-muted-foreground">{t("labText")}</p>
-            <Link
-              href={LAB_PATH}
-              className={cn(buttonVariants({ variant: "outline", size: "touch" }))}
-            >
-              {t("labLink")}
-            </Link>
-          </li>
-        </ul>
-      </section>
     </PageShell>
   );
 }

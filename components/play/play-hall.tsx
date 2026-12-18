@@ -1,22 +1,13 @@
 "use client";
 
-import { BellIcon, ClockIcon, CogIcon, KeyRoundIcon, LampDeskIcon, LockIcon } from "lucide-react";
+import { ClockIcon } from "lucide-react";
 import { type Locale, useTranslations } from "next-intl";
-import {
-  type ComponentType,
-  type MouseEvent,
-  type ReactNode,
-  type SVGProps,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { cardVariants } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { HiddenSeed } from "@/components/guide/hidden-seed";
 import { StatusShape } from "@/components/games/status-shape";
-import { HallLeaders } from "@/components/leaders/hall-leaders";
+
 import { SectionRule } from "@/components/page";
 import { PreviewScene, SharedIslandScene } from "@/components/play/hall-scene";
 import { SettingsButton, SettingsPanel } from "@/components/play/settings-panel";
@@ -49,13 +40,6 @@ export type HallGame = {
   href: string;
   // The island as the hero draws it on the server (components/game/landmark-picture.tsx).
   picture: ReactNode;
-};
-
-const keepsakes: Record<IslandSlug, ComponentType<SVGProps<SVGSVGElement>>> = {
-  web: KeyRoundIcon,
-  ai: BellIcon,
-  backend: LampDeskIcon,
-  "game-dev": CogIcon,
 };
 
 const shapes = { empty: "pending", begun: "pending", raised: "ok" } as const satisfies Record<
@@ -216,7 +200,7 @@ function IslandStill({ parts, games }: { parts: HallParts; games: readonly HallG
 }
 
 // The hall of the games: four cards, each with its island alive in it, the island they build
-// together, and the keepsakes. What was played is read from this browser only.
+// together. What was played is read from this browser only.
 export function PlayHall({ games }: { games: readonly HallGame[] }) {
   const t = useTranslations("Play.hall");
   const { parts, counts, shares } = useHall();
@@ -275,53 +259,6 @@ export function PlayHall({ games }: { games: readonly HallGame[] }) {
             </div>
           </div>
         </div>
-      </section>
-      <HallLeaders games={games} />
-      <section aria-labelledby="keepsakes" className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <h2 id="keepsakes" className="text-heading">
-            {t("itemsTitle")}
-          </h2>
-          <p className="leading-7 text-muted-foreground">{t("itemsText")}</p>
-        </div>
-        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {games.map(({ slug, name }) => {
-            const Keepsake = keepsakes[slug];
-            const isFound = parts[slug] === "raised";
-
-            return (
-              <li
-                key={slug}
-                data-testid={`item-${slug}`}
-                data-found={isFound}
-                className={cn(
-                  cardVariants({ padding: "compact" }),
-                  directionLook(slug).dir,
-                  "flex flex-col items-start gap-3",
-                )}
-              >
-                <span
-                  className={cn(
-                    "grid size-14 place-items-center rounded-tile border",
-                    isFound ? "bg-background text-dir-ink" : "border-dashed text-muted-foreground",
-                  )}
-                >
-                  {isFound ? (
-                    <Keepsake aria-hidden="true" className="size-7" />
-                  ) : (
-                    <LockIcon aria-hidden="true" className="size-5" />
-                  )}
-                </span>
-                <div>
-                  <h3 className="text-base">{t(`items.${slug}`)}</h3>
-                  <p className="text-sm leading-6 text-muted-foreground">
-                    {isFound ? t("itemFound") : t("itemLocked", { game: name })}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
       </section>
     </>
   );
