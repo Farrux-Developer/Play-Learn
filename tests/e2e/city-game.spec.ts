@@ -67,6 +67,31 @@ for (const locale of languages) {
   });
 }
 
+test("the original city map and optional guidance keep handwritten drafts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "ru", 1);
+  const hud = page.getByTestId("city-hud");
+  const help = hud.getByRole("checkbox", { name: ru.Game.city.guided });
+  await expect(help).not.toBeChecked();
+  const editor = page.locator("#city-editor-html");
+  const draft = "<header>Мой город</header>\n<main></main>";
+  await editor.fill(draft);
+  await expect(page.getByTestId("city")).toHaveAttribute("data-buildings", "2");
+  await help.check();
+  await expect(page.getByTestId("first-moves")).toBeVisible();
+  await expect(editor).toHaveValue(draft);
+  await help.uncheck();
+  await expect(page.getByTestId("first-moves")).toHaveCount(0);
+  const missions = hud.getByRole("button");
+  await missions.last().click();
+  await expect(page.getByTestId("troll-state")).toBeVisible();
+  await missions.first().click();
+  await expect(editor).toHaveValue(draft);
+  await page.reload();
+  await expect(editor).toHaveValue(draft);
+  await expect(help).not.toBeChecked();
+});
+
 test("a mission done is kept, counted, and leads to the next", async ({ page }) => {
   await open(page, "ru", 1);
   await expect(page.getByTestId("mission-hud")).toContainText("Пройдено 0 из 16 миссий");
@@ -93,6 +118,7 @@ test("a mission can be won by pressing pieces of code, and says what was learnt"
   page,
 }) => {
   await open(page, "ru", 1);
+  await page.getByRole("checkbox", { name: ru.Game.city.guided }).check();
   await expect(page.getByTestId("steps").getByRole("listitem")).toHaveCount(3);
   const pieces = page.getByTestId("pieces");
   await pieces.getByRole("button", { name: "<footer></footer>" }).click();
@@ -191,21 +217,22 @@ test("practice offers help, solo hides it and skipping keeps solo without awardi
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page, "ru", 1);
+  const help = page.getByRole("checkbox", { name: ru.Game.city.guided });
+  await help.check();
   await expect(page.getByText(ru.GameKit.practice)).toBeVisible();
   await check(page, "ru");
   await expect(page.getByTestId("coach")).toBeVisible({ timeout: 20000 });
-  const solo = page.getByRole("checkbox", { name: ru.GameKit.solo });
-  await solo.check();
+  await help.uncheck();
   await expect(page.getByTestId("coach")).toHaveCount(0);
   await page.getByRole("button", { name: ru.GameKit.skipStage, exact: true }).click();
   await expect(page.getByTestId("city-game")).toHaveAttribute("data-mission", cityMissions[1].id);
-  await expect(solo).toBeChecked();
+  await expect(help).not.toBeChecked();
   await expect(page.getByTestId("mission-hud")).toContainText("Пройдено 0 из");
 });
 
 test("presenting the 3D city in full screen keeps the learner's page", async ({ page }) => {
   await open(page, "uz", 1);
-  await page.locator('[data-move="0"]').click();
+  await page.locator("#city-editor-html").fill("<header></header>\n<main></main>");
   await expect(page.getByTestId("city")).toHaveAttribute("data-buildings", "2");
   await page.getByRole("button", { name: uz.GameKit.expandScene }).click({ timeout: 20000 });
   await expect(page.locator('[data-testid="city"]:fullscreen')).toBeVisible();

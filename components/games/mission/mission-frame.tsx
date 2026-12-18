@@ -82,6 +82,7 @@ export function MissionFrame({
   const [hintsOpen, setHintsOpen] = useState(0);
   const [attempts, setAttempts] = useState(0);
   const { solo, index, next, onPick, onStartOver } = context;
+  const classic = game === "city" && solo;
   const suggested = automaticHints(index, attempts, words.hints.length);
   const column = useRef<HTMLDivElement>(null);
   useStickyTop(column);
@@ -137,6 +138,12 @@ export function MissionFrame({
       >
         {guided && verdict.state !== "won" && <FirstMoves moves={guided} disabled={busy} />}
         {!guided && controls}
+        {classic && (
+          <>
+            {hood}
+            <Checklist checks={words.checks} met={met} />
+          </>
+        )}
         <div
           data-sticky-bar
           className={cn(
@@ -263,7 +270,7 @@ export function MissionFrame({
             {tKit("skipStage")}
           </Button>
         )}
-        {!solo && (
+        {(!solo || classic) && (
           <HintLadder
             hints={words.hints}
             open={hintsOpen}
@@ -272,13 +279,19 @@ export function MissionFrame({
             }}
           />
         )}
-        <Checklist
-          checks={words.checks}
-          // A check that does not hold is called out once the learner has asked, not while they work.
-          met={verdict.state === "wrong" ? met : met.map((holds) => holds === true || undefined)}
-          notes={notes}
-        />
-        {hood}
+        {!classic && (
+          <>
+            <Checklist
+              checks={words.checks}
+              // A check that does not hold is called out once the learner has asked, not while they work.
+              met={
+                verdict.state === "wrong" ? met : met.map((holds) => holds === true || undefined)
+              }
+              notes={notes}
+            />
+            {hood}
+          </>
+        )}
       </section>
     </>
   );

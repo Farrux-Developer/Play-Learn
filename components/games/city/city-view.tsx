@@ -8,7 +8,6 @@ import { SceneErrorBoundary } from "@/components/three/scene-error-boundary";
 import { useDeferredScene } from "@/hooks/use-deferred-scene";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { CityModel } from "@/lib/games/city/model";
-import { labelsOf } from "@/lib/games/city/view";
 import { supportsWebGL2 } from "@/lib/webgl";
 
 // Nothing stands in while the chunk loads: the picture underneath is still showing.
@@ -50,9 +49,6 @@ export function CityView({
   const canRender = useMemo(() => hasStarted && supportsWebGL2(), [hasStarted]);
   const showScene = canRender && !reducedMotion && outcome !== "failed";
   const isReady = showScene && outcome === "ready";
-  const layer = useRef<HTMLDivElement>(null);
-  const labels = useMemo(() => (model ? labelsOf(model) : []), [model]);
-  const points = useMemo(() => labels.map(({ at }) => at), [labels]);
 
   return (
     <div className="flex flex-col gap-3">
@@ -80,7 +76,6 @@ export function CityView({
                 targets={targets}
                 onTarget={onTarget}
                 troll={troll}
-                labels={{ layer, points }}
                 onReady={() => {
                   setOutcome("ready");
                 }}
@@ -92,17 +87,6 @@ export function CityView({
           </SceneErrorBoundary>
         )}
         {isReady && <SceneExpand scene={ref} />}
-        <div ref={layer} aria-hidden="true" className="pointer-events-none absolute inset-0">
-          {labels.map(({ key, name, left, top }) => (
-            <span
-              key={key}
-              style={{ left: `${String(left)}%`, top: `${String(top)}%` }}
-              className="absolute max-w-28 -translate-x-1/2 -translate-y-full truncate rounded-xs border bg-background px-1.5 py-0.5 font-mono text-[0.6875rem] leading-4"
-            >
-              {name}
-            </span>
-          ))}
-        </div>
       </div>
       <p className="sr-only" role="status" data-testid="city-status">
         {status}

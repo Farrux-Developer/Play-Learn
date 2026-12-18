@@ -5,7 +5,7 @@ const words: CityWords = {
     title: "Poydevor",
     goal: "`<header>` ostiga `<main>`, uning ostiga esa `<footer>` qoʻying.",
     beats: [
-      "To‘q sariq bino sahifaning yuqori qismi. Yana ikkita blok qo‘shib, shahar qanday o‘sishini kuzating.",
+      "Shahar kulrang va boʻm-boʻsh: bitta ham bino qolmagan. Bu yerda har bir HTML teg — yer uchastkasi. Tepadan uning toʻrtburchagi koʻrinadi va unda nimadir oʻsib chiqadi.",
       "Sahifa yuqoridan pastga quriladi: `<header>` — shaharga kirish, `<main>` — odamlar yashaydigan markaz, `<footer>` — orol chetidagi port.",
       "Teg ochiladi va yopiladi: `<main></main>`. Ularning orasidagi hamma narsa uning ichida boʻladi.",
     ],
