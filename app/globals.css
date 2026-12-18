@@ -1099,7 +1099,7 @@ html[data-preload="leaving"] .preloader {
 
 /* The home page (components/home/). Its opening follows the theme: by night the painted panorama
    under the night's veil, by day under a veil of the dawn, so the words read in either: the veil
-   is thickest where the words stand (the left on a wide screen, the whole picture on a narrow
+   is thickest where the words stand (the left on a wide screen, the top on a narrow
    one). The backdrop and the stage drift a little against each other with a fine pointer (`--px`,
    `--py`, -1 to 1, components/home/hero-parallax.tsx). */
 :root {
@@ -1141,23 +1141,24 @@ html[data-preload="leaving"] .preloader {
 
 .hero-veil {
   background:
-    linear-gradient(to bottom, transparent 72%, var(--background)),
+    linear-gradient(to bottom, transparent 84%, var(--background)),
     linear-gradient(
       90deg,
-      color-mix(in oklab, var(--hero-ink) 92%, transparent) 0%,
-      color-mix(in oklab, var(--hero-ink) 84%, transparent) 36%,
-      color-mix(in oklab, var(--hero-ink) 55%, transparent) 60%,
-      color-mix(in oklab, var(--hero-ink) 35%, transparent) 100%
+      color-mix(in oklab, var(--hero-ink) 87%, transparent) 0%,
+      color-mix(in oklab, var(--hero-ink) 76%, transparent) 34%,
+      color-mix(in oklab, var(--hero-ink) 26%, transparent) 59%,
+      color-mix(in oklab, var(--hero-ink) 12%, transparent) 100%
     );
 }
 
 @media (max-width: 1023px) {
   .hero-veil {
     background:
-      linear-gradient(to bottom, transparent 75%, var(--background)),
+      linear-gradient(to bottom, transparent 80%, var(--background)),
       linear-gradient(
-        color-mix(in oklab, var(--hero-ink) 88%, transparent),
-        color-mix(in oklab, var(--hero-ink) 66%, transparent)
+        color-mix(in oklab, var(--hero-ink) 83%, transparent) 0,
+        color-mix(in oklab, var(--hero-ink) 74%, transparent) 17rem,
+        color-mix(in oklab, var(--hero-ink) 16%, transparent) 32rem
       );
   }
 }

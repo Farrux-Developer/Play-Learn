@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { realmPictures } from "@/components/realm/realm-images";
+import sky from "@/Maps/intro/hero-panorama.webp";
+import forest from "@/Maps/intro/realm-ai.webp";
+import server from "@/Maps/intro/realm-backend.webp";
+import workshop from "@/Maps/intro/realm-game.webp";
+import city from "@/Maps/intro/realm-web.webp";
+import { panorama, realmPictures } from "@/components/realm/realm-images";
 import type { LandmarkId } from "@/lib/landmarks/tones";
 import { realmOf } from "@/lib/realms";
 
@@ -32,26 +37,62 @@ export function HeroSelection({ children }: { children: ReactNode }) {
   );
 }
 
-// Fetch only the selected map. Remount it on a switch so a slow previous load
-// cannot paint over the current island. The panorama stays underneath.
-export function IslandMap() {
-  const { chosen } = useSelection();
-  if (!chosen) return null;
-  const picture = realmPictures[realmOf(chosen) ?? "web"];
+// These files are compressed once by npm run maps:intro. Hashed static
+// imports work even when the deployment cannot serve /_next/image.
+const maps = { web: city, ai: forest, backend: server, "game-dev": workshop };
+
+function Artwork({ id, onReady }: { id: LandmarkId | null; onReady?: () => void }) {
+  const [original, setOriginal] = useState(false);
+  const picture = id ? realmPictures[realmOf(id) ?? "web"] : null;
+  const compressed = id ? maps[id] : sky;
+  const source = original ? (picture?.image ?? panorama.image) : compressed;
   return (
     <Image
-      key={chosen}
-      src={picture.image}
+      src={source}
       alt=""
       fill
-      sizes="100vw"
-      loading="eager"
-      data-world={chosen}
-      style={{ objectPosition: String(picture.focus * 100) + "% 50%" }}
+      unoptimized
+      {...(id
+        ? { loading: "eager" as const, fetchPriority: "high" as const }
+        : { preload: true, placeholder: "blur" as const })}
+      data-world={id ?? undefined}
+      style={picture ? { objectPosition: String(picture.focus * 100) + "% 50%" } : undefined}
+      onError={() => {
+        setOriginal(true);
+      }}
       onLoad={(e) => {
         e.currentTarget.dataset.loaded = "true";
+        onReady?.();
       }}
-      className="hero-world-bg object-cover"
+      className={id ? "hero-world-bg object-cover" : "hero-bg object-cover"}
     />
+  );
+}
+
+// Keep the last decoded island underneath the pending one. Removing an
+// unselected image cancels its callback, including on rapid A → B → C taps.
+function IslandMaps({ chosen }: { chosen: LandmarkId }) {
+  const [shown, setShown] = useState<LandmarkId>();
+  return (
+    <>
+      {shown && shown !== chosen && <Artwork key={shown} id={shown} />}
+      <Artwork
+        key={chosen}
+        id={chosen}
+        onReady={() => {
+          setShown(chosen);
+        }}
+      />
+    </>
+  );
+}
+
+export function HeroBackdrop() {
+  const { chosen } = useSelection();
+  return (
+    <>
+      <Artwork id={null} />
+      {chosen && <IslandMaps chosen={chosen} />}
+    </>
   );
 }

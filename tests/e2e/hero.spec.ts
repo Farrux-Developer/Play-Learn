@@ -83,10 +83,10 @@ test.describe("the opening of the four worlds", () => {
     page,
   }) => {
     const panorama = page.locator(".hero-bg");
-    const preload = page.locator('link[rel="preload"][as="image"][imagesrcset*="hero-panorama"]');
+    const preload = page.locator('link[rel="preload"][as="image"][href*="hero-panorama"]');
     await expect(preload).toHaveAttribute(
-      "imagesrcset",
-      await panorama.evaluate((image: HTMLImageElement) => image.srcset),
+      "href",
+      await panorama.evaluate((image: HTMLImageElement) => image.getAttribute("src") ?? ""),
     );
     await expect
       .poll(() =>
