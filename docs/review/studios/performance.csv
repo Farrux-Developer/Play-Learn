@@ -1,0 +1,13 @@
+revision,path,run,lcp_ms,cls,js_kib
+0a0c910,/uz/game/web,1,904,0.115,475
+0a0c910,/uz/game/web,2,416,0.115,475
+0a0c910,/uz/game/web,3,416,0.115,475
+d639fb1,/uz/game/web,1,380,0.000,256
+d639fb1,/uz/game/web,2,280,0.000,256
+d639fb1,/uz/game/web,3,508,0.000,256
+0a0c910,/uz/game/ai,1,532,0.101,482
+0a0c910,/uz/game/ai,2,532,0.079,482
+0a0c910,/uz/game/ai,3,404,0.101,482
+d639fb1,/uz/game/ai,1,424,0.000,256
+d639fb1,/uz/game/ai,2,324,0.000,256
+d639fb1,/uz/game/ai,3,480,0.000,256
